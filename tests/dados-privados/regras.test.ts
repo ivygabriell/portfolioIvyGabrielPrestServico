@@ -33,6 +33,7 @@ it.each([
   ['de outro país', ['+1 202', '555', '0100'].join('-')],
   ['em link do WhatsApp', ['https://wa.me', '12025550100'].join('/')],
   ['em link de ligação', ['tel', '202-555-0100'].join(':')],
+  ['logo depois de um \\n escrito em código', `Contato\\n11${NUMERO.join('')}`],
   ['codificado num endereço', ['?phone=', '2B12025550100'].join('%')],
 ])('R-01: acusa telefone %s', (_, texto) => {
   expect(tipos(`contato: ${texto}.`)).toContain('telefone');
@@ -54,6 +55,10 @@ it.each([
 
 it('R-01: acusa e-mail pessoal', () => {
   expect(tipos(['pessoa', 'provedor.internal'].join('@'))).toEqual(['e-mail']);
+});
+
+it('R-01: acusa e-mail codificado num endereço', () => {
+  expect(tipos(['mailto:pessoa', 'provedor.internal'].join('%40'))).toEqual(['e-mail']);
 });
 
 it.each([

@@ -30,6 +30,7 @@ beforeAll(() => {
   repo.escrever('src/pagina.txt', `um\ndois\n${TELEFONE}\n${EMAIL}\n${CHAVE}\n`);
   repo.escrever('package-lock.json', `MZ\n${CHAVE}\n`);
   repo.escrever(`docs/${EMAIL}.md`, 'limpo');
+  repo.escrever(`docs/${CHAVE}.md`, EMAIL);
   repo.escrever('foto.txt', PNG);
   repo.escrever('privado/nota.txt', 'limpo');
   repo.commit('casos');
@@ -84,9 +85,11 @@ it.each([
   ['chave em arquivo que o gitleaks pularia', 'chave (github-pat) em package-lock.json:2\n'],
   ['mudança ainda não adicionada ao Git', 'e-mail em leia.md:1\n'],
   ['dado no nome do arquivo', 'e-mail em nome do arquivo, objeto '],
+  ['chave no nome do arquivo', 'chave (github-pat) em nome do arquivo, objeto '],
+  ['dado em arquivo cujo nome também o traz', 'e-mail em [nome omitido, objeto '],
   ['imagem com extensão de texto', 'binário fora da lista em foto.txt\n'],
   ['arquivo de privado/', 'arquivo da pasta privado/ em privado/nota.txt\n'],
-  ['autor', 'e-mail fora do noreply do GitHub em author do commit (commit '],
+  ['autor', 'e-mail fora do noreply do GitHub em autor do commit (commit '],
   ['quem fez o commit', 'e-mail fora do noreply do GitHub em committer do commit (commit '],
 ])('R-01: recusa %s', (_, linha) => {
   expect(recusado.saida).toContain(linha);

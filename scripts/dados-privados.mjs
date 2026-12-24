@@ -24,8 +24,9 @@ const TERMOS = join('privado', 'nao-citar.txt');
 const SUBMODULO = '160000';
 
 /**
- * O que se confere: o conteúdo de um arquivo (com caminho) ou um texto solto (com onde).
- * @typedef {{ bytes: Buffer, caminho?: string, onde?: string, objeto?: string, commit?: string, lista?: string }} Item
+ * O que se confere: o conteúdo de um arquivo (com caminho) ou um texto solto (com onde). O nome de
+ * um arquivo é um texto solto que aponta para ele (nomeDe).
+ * @typedef {{ bytes: Buffer, caminho?: string, onde?: string, objeto?: string, commit?: string, lista?: string, nomeDe?: Item, nomeComDado?: boolean }} Item
  * @typedef {{ tipo: string, item: Item, linha?: number }} Achado
  */
 
@@ -96,22 +97,26 @@ function arquivosAtuais() {
 
 /**
  * A mensagem e quem assina um commit ou uma tag.
- * @param {string} commit @param {Buffer} bytes
+ * @param {string} commit @param {Buffer} bytes @param {'do commit' | 'da tag'} [de]
  */
-function cabecalho(commit, bytes) {
+function cabecalho(commit, bytes, de = 'do commit') {
   const texto = bytes.toString('utf8');
   const fim = texto.indexOf('\n\n');
   const pessoas = [
     // Com um espaço na frente: quem assinou uma tag juntada por merge.
     ...texto.slice(0, fim).matchAll(/^ ?(author|committer|tagger) (.*)<(.*)>[^>]*$/gm),
   ].map(([, papel, nome = '', email = '']) => ({
-    item: { commit, onde: `${papel} do commit`, bytes: Buffer.from(nome) },
+    item: {
+      commit,
+      onde: `${papel === 'committer' ? papel : 'autor'} ${de}`,
+      bytes: Buffer.from(nome),
+    },
     email,
   }));
-  if (pessoas.length === 0) throw new Falha('um commit não tem autor que dê para ler');
+  if (pessoas.length === 0) throw new Falha('não deu para ler quem assina um commit');
   return {
     itens: [
-      { commit, onde: 'mensagem do commit', bytes: Buffer.from(texto.slice(fim + 2)) },
+      { commit, onde: `mensagem ${de}`, bytes: Buffer.from(texto.slice(fim + 2)) },
       ...pessoas.map(({ item }) => item),
     ],
     /** @type {Achado[]} */
@@ -198,7 +203,7 @@ function conferirEnvio(remoto, entrada) {
       const objeto = lerObjetos([alvo]).get(alvo);
       if (objeto?.tipo === 'commit') break;
       if (objeto?.tipo !== 'tag') throw new Falha('só dá para conferir o envio de commit e de tag');
-      const tag = cabecalho(alvo, objeto.bytes);
+      const tag = cabecalho(alvo, objeto.bytes, 'da tag');
       todos.push(...tag.itens);
       achados.push(...tag.achados);
       alvo = /^object (\w+)/.exec(objeto.bytes.toString('latin1'))?.[1] ?? '';
@@ -227,6 +232,22 @@ function termosPrivados() {
   return termos;
 }
 
+/** @param {Item} item */
+const idCurto = ({ objeto }) => (objeto ? `objeto ${objeto.slice(0, 12)}` : 'mudado no disco');
+
+/**
+ * O nome do arquivo também é público e também pode trazer o dado: vira um texto a conferir.
+ * @param {Item[]} itens @returns {Item[]}
+ */
+function comNomes(itens) {
+  return itens.flatMap((item) => {
+    if (item.caminho === undefined) return [item];
+    const { caminho, commit } = item;
+    const onde = `nome do arquivo, ${idCurto(item)}`;
+    return [item, { bytes: Buffer.from(caminho), onde, commit, nomeDe: item }];
+  });
+}
+
 /** @param {Item[]} itens @param {RegExp[]} termos @returns {Achado[]} */
 function acharNosItens(itens, termos) {
   const textos = itens.map(({ bytes, caminho }) => ({ texto: textoDe(bytes), caminho }));
@@ -248,48 +269,31 @@ function acharNosItens(itens, termos) {
     const item = itens[indice];
     if (item) achados.push({ tipo: `chave (${regra})`, item, linha });
   }
+  for (const { item } of achados) if (item.nomeDe) item.nomeDe.nomeComDado = true;
   return achados;
 }
 
-/** @param {Achado} achado @param {RegExp[]} termos */
-function descrever({ tipo, item, linha }, termos) {
-  const { bytes, caminho, objeto, commit } = item;
-  let lugar = item.onde ?? '';
-  if (caminho !== undefined)
-    lugar = acharNoTexto(caminho, termos).length
-      ? `[nome com dado privado, objeto ${objeto?.slice(0, 12) ?? 'só no disco'}]`
-      : caminho.replace(/\p{Cc}/gu, '?');
-  // Num binário, a linha não quer dizer nada.
-  const comLinha = linha && !bytes.includes(0) ? `:${linha}` : '';
-  return `  ${tipo} em ${lugar}${comLinha}${commit ? ` (commit ${commit.slice(0, 7)})` : ''}`;
+/** @param {Achado} achado */
+function descrever({ tipo, item, linha }) {
+  const { bytes, caminho, commit, onde, nomeComDado, nomeDe } = item;
+  const nome = nomeComDado ? `[nome omitido, ${idCurto(item)}]` : caminho?.replace(/\p{Cc}/gu, '?');
+  // Num binário ou num nome, a linha não quer dizer nada.
+  const comLinha = linha && !nomeDe && !bytes.includes(0) ? `:${linha}` : '';
+  return `  ${tipo} em ${nome ?? onde}${comLinha}${commit ? ` (commit ${commit.slice(0, 7)})` : ''}`;
 }
 
 async function conferir() {
-  const [modo, remoto] = process.argv.slice(2);
+  const [modo, remoto = ''] = process.argv.slice(2);
   process.chdir(linhasDoGit(['rev-parse', '--show-toplevel'])[0] ?? '.');
   if (linhasDoGit(['rev-parse', '--is-shallow-repository'])[0] !== 'false')
     throw new Falha('o clone é raso e esconde commits; no CI, use fetch-depth: 0');
 
+  if (modo === 'pre-push' && !remoto) throw new Falha('o gancho não recebeu o nome do remoto');
   const { itens, achados, escopo } =
-    modo === 'pre-push' && remoto ? conferirEnvio(remoto, readFileSync(0, 'utf8')) : conferirTudo();
+    modo === 'pre-push' ? conferirEnvio(remoto, readFileSync(0, 'utf8')) : conferirTudo();
   await instalarGitleaks();
   const termos = termosPrivados();
-  // O nome do arquivo também é público, e também pode trazer o dado.
-  const nomes = itens.flatMap((item) =>
-    item.caminho === undefined
-      ? []
-      : acharNoTexto(item.caminho, termos).map(({ tipo }) => ({
-          tipo,
-          item: {
-            ...item,
-            caminho: undefined,
-            onde: `nome do arquivo, objeto ${item.objeto?.slice(0, 12)}`,
-          },
-        })),
-  );
-  const linhas = [...achados, ...nomes, ...acharNosItens(itens, termos)].map((achado) =>
-    descrever(achado, termos),
-  );
+  const linhas = [...achados, ...acharNosItens(comNomes(itens), termos)].map(descrever);
   if (linhas.length === 0) {
     console.log(`Dados privados: nada acusado em ${escopo}.`);
     return 0;

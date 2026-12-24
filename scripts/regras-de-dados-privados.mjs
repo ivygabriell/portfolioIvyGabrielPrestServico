@@ -10,8 +10,9 @@ import { createHash } from 'node:crypto';
 // Até três espaços, pontos ou hífens, também os tipográficos, e uma quebra de linha no meio.
 const SEP = '[\\s.\\-\\u2010-\\u2015\\u2212]{0,3}';
 const DDD = '(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])';
-// Antes e depois: nem letra nem dígito, para não acusar hash; nem casa decimal.
-const ANTES = '(?<![A-Za-z0-9]|[0-9][.,])';
+// Antes e depois: nem letra nem dígito, para não acusar hash; nem casa decimal. A letra de um
+// "\n" escrito em código não conta.
+const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9][.,])';
 const DEPOIS = '(?![A-Za-z0-9])';
 const CELULAR = `9${SEP}(?:\\d{4}${SEP}\\d{4}|\\d{2}${SEP}\\d{3}${SEP}\\d{3})`;
 const ANO = '(?:19|20)\\d{2}';
@@ -94,7 +95,10 @@ export function lerTermos(conteudo) {
  */
 export function acharNoTexto(texto, termos) {
   // NFKC iguala dígitos de largura inteira e espaços especiais. As quebras de linha ficam.
-  const normal = texto.normalize('NFKC').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '');
+  const normal = texto
+    .normalize('NFKC')
+    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '')
+    .replaceAll('%40', '@');
   /** @type {Achado[]} */
   const achados = [];
   /** @param {string} tipo @param {string} onde @param {number} indice */
