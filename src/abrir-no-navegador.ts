@@ -1,11 +1,23 @@
-// Apoio dos testes navegador.*.test.ts. Cada idioma tem o próprio arquivo de teste porque o
-// React assume o documento inteiro, e cada arquivo ganha um documento novo.
+// Apoio dos testes navegador.*.test.ts, que rodam no ambiente Node: o HTML precisa sair sem
+// window, como no build, para a diferença entre o build e o navegador aparecer. Cada idioma tem
+// o próprio arquivo de teste porque o React assume o documento inteiro.
+// Limite: o import.meta.env.SSR vale true nos dois lados aqui, e uma diferença por ele escapa.
 import { act } from 'react';
 import { vi } from 'vitest';
+import { builtinEnvironments } from 'vitest/runtime';
 import { gerarPaginas } from './gerar';
 
-/** Abre o HTML pronto, roda o script da página e conta o que o React fez com ela. */
+/** Gera o HTML, abre num navegador simulado, roda o script e conta o que o React fez. */
 export async function abrirNoNavegador(arquivo: string, rodarScript: () => Promise<unknown>) {
+  if (typeof window !== 'undefined') throw new Error('gere o HTML no ambiente Node, sem window');
+  const html = (await gerarPaginas({ pt: '/pt.js', en: '/en.js' })).get(arquivo);
+  if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
+
+  await builtinEnvironments.jsdom.setup(globalThis, { jsdom: { html } });
+  // O script importa os componentes de novo, já com window: um módulo que o lê ao ser importado
+  // também acusa a diferença.
+  vi.resetModules();
+
   // O React avisa da diferença entre o HTML pronto e o componente pelo console e, quando
   // refaz a página, pelo reportError.
   const avisos: unknown[] = [];
@@ -13,12 +25,6 @@ export async function abrirNoNavegador(arquivo: string, rodarScript: () => Promi
   vi.stubGlobal('reportError', (erro: unknown) => avisos.push(erro));
   vi.spyOn(console, 'error').mockImplementation((...aviso) => avisos.push(aviso));
   vi.spyOn(console, 'warn').mockImplementation((...aviso) => avisos.push(aviso));
-
-  const html = (await gerarPaginas({ pt: '/pt.js', en: '/en.js' })).get(arquivo);
-  if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
-  document.open();
-  document.write(html);
-  document.close();
 
   const titulo = document.querySelector('h1');
   await act(rodarScript);

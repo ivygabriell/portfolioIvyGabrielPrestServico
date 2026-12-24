@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { abrirNoNavegador } from './abrir-no-navegador';
 
