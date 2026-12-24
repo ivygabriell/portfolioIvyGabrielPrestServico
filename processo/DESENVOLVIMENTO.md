@@ -23,14 +23,11 @@ Todas as sessões rodam no Claude Code com `claude-opus-5-6`: a Lead, o Designer
 
 Uma decisão é da pessoa quando aciona pelo menos um gatilho. Ela muda **o que** será construído, é difícil ou impossível de desfazer, atinge usuários reais, custa dinheiro ou muita cota, aceita um risco de segurança ou de dados pessoais ou muda as regras do jogo. Sem gatilho, a Lead decide e registra.
 
-**O que espera o seu `aprovo #N`** (decisão 034 do método):
-- **Segurança:** login, permissões, segredos e a correção de vulnerabilidade.
-- **Pagamentos.**
-- **Dados:** dados pessoais, migração e exclusão.
-- **Contrato da API.**
-- **Publicação em produção.**
-- **O que não se desfaz** com `git revert`.
-- **As regras do projeto.**
+**O que espera o seu ok** (ajuste da pessoa em 2026-12-24, no lugar da frase `aprovo #N` da decisão 034 do método):
+- **Publicar, gastar dinheiro ou mexer em contas.**
+- **Dados pessoais, chaves e segurança.**
+- **O desenho, os textos ou as metas de qualidade.**
+- **O que não se desfaz** com `git revert` e **as regras do projeto.**
 
 Todo PR fora dessa lista a Lead integra sozinha, em qualquer trilha e mesmo fora do plano, e o lista no resumo por marco. No Profundo, isso vem depois do leque completo de personas. Cada PR começa com a linha `**Sua aprovação:** precisa | não precisa` e leva a etiqueta `precisa-da-sua-aprovacao` ou `lead-integra`. Assim você vê, na lista de PRs, quais esperam por você. Na dúvida, sobe para a pessoa. Para integrar, confira escopo, CI e validação. Se o merge publicar em produção, obtenha a autorização antes dele. Consulte "Portões de aprovação" no núcleo 01 e registre aqui as decisões específicas deste projeto.
 
@@ -38,7 +35,7 @@ Todo PR fora dessa lista a Lead integra sozinha, em qualquer trilha e mesmo fora
 
 **Como a regra é garantida:** por combinado, sem bloqueio automático. A Lead confere a lista acima antes de integrar.
 
-**O que vale como aprovação:** para um PR, a pessoa escreve `aprovo #N` na sessão da Lead, e a Lead anota no PR a aprovação, com o commit atual. Para o resto (plano, spec, publicação fora do merge), vale a mensagem dela na sessão da Lead ou o portão do Orca resolvido com a resposta dela, sempre inequívoca. Comentário, rótulo ou review no GitHub não valem sozinhos, porque os agentes usam a mesma conta. A Lead registra a aprovação na issue ou no PR, com a data e o que ela cobre.
+**O que vale como aprovação:** um "ok" claro da pessoa na conversa com a Lead, sem frase exata, ou o portão do Orca resolvido com a resposta dela. Comentário, rótulo ou review no GitHub não valem sozinhos, porque os agentes usam a mesma conta. A Lead registra a aprovação na issue ou no PR, com a data e o que ela cobre. Os testes não dependem disso: nenhum PR entra na `main` com o CI vermelho.
 
 ## Skills
 

@@ -1,16 +1,17 @@
 # Memória do site de serviços
 
-Estado (2026-12-24): requisitos, textos e telas aprovados. Falta a spec, o plano e o código. Nada publicado.
+Estado (2026-12-24): requisitos, textos, telas, spec (`SPEC.md`) e plano (`tasks/plan.md`, issues #3 a #24) aprovados. Construção a partir da T01 (#3). Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
 - Todas as sessões usam `claude-opus-5-6`.
-- Sem proteção da `main` nem política automática de integração.
+- Sem proteção da `main` nem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
+- React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
 - Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita no site também é privada: pergunte à pessoa.
 - Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
 
 Pendências:
-- Firefox do Playwright não abre no ambiente da Lead ("Could not find profile folder"). Resolver antes da construção.
+- Firefox do Playwright não abre no ambiente da Lead ("Could not find profile folder"). Provar no CI, na T02 (#4).
 - Antes de publicar: chat pronto, foto real, domínio e plano da hospedagem, todos da pessoa.
 
 ---
