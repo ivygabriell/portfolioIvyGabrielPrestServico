@@ -43,7 +43,7 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
 
 export const test = base.extend<{ guarda: Guarda }>({
   guarda: [
-    async ({ context, baseURL }, usar) => {
+    async ({ context, baseURL, javaScriptEnabled }, usar) => {
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
 
@@ -76,7 +76,8 @@ export const test = base.extend<{ guarda: Guarda }>({
         // para logo depois, como a hidratação do React, e a viagem até aqui.
         await new Promise((pronto) => setTimeout(pronto, 50));
         const cookies = await context.cookies();
-        const guardados = await lerArmazenamento(context);
+        // Sem JavaScript, a página só guarda cookie, e no Firefox a leitura do resto não termina.
+        const guardados = javaScriptEnabled ? await lerArmazenamento(context) : [];
         return [...avisos.splice(0), ...cookies.map(({ name }) => `cookie: ${name}`), ...guardados];
       };
 
