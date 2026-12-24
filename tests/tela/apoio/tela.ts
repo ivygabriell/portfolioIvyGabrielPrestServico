@@ -22,7 +22,7 @@ export const test = base.extend<{ guarda: Guarda }>({
       context.on('weberror', (erro) => avisos.push(`erro da página: ${erro.error().message}`));
       context.on('request', (pedido) => {
         const { origin, protocol } = new URL(pedido.url());
-        if (/^(https?|wss?):$/.test(protocol) && origin !== site)
+        if (/^https?:$/.test(protocol) && origin !== site)
           avisos.push(`outro domínio: ${pedido.url()}`);
       });
       // Nem todo motor escreve a violação no console: o evento é o sinal comum aos três.
