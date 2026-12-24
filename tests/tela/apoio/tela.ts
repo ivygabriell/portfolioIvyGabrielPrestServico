@@ -43,7 +43,7 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
 
 export const test = base.extend<{ guarda: Guarda }>({
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled }, usar) => {
+    async ({ context, baseURL }, usar) => {
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
 
@@ -75,9 +75,8 @@ export const test = base.extend<{ guarda: Guarda }>({
         // Os avisos saem na hora do erro, e a página já carregou: falta só o que ela agendou
         // para logo depois, como a hidratação do React, e a viagem até aqui.
         await new Promise((pronto) => setTimeout(pronto, 50));
-        // Cookie também chega sem JavaScript; o resto do armazenamento, não.
         const cookies = await context.cookies();
-        const guardados = javaScriptEnabled ? await lerArmazenamento(context) : [];
+        const guardados = await lerArmazenamento(context);
         return [...avisos.splice(0), ...cookies.map(({ name }) => `cookie: ${name}`), ...guardados];
       };
 

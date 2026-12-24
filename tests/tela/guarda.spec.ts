@@ -98,9 +98,15 @@ test('falha o teste que não a chama', async ({ page }) => {
   await page.evaluate(() => console.error('de propósito'));
 });
 
-test('não trava com uma navegação em curso', async ({ page }) => {
+// A leitura da primeira página nunca termina: só a troca de documento a interrompe.
+test('lê de novo quando a página navega no meio da leitura', async ({ page }) => {
+  await page.route('/en/', async (rota) => {
+    await new Promise((pronto) => setTimeout(pronto, 500));
+    await rota.continue();
+  });
   await page.goto('/');
   await page.evaluate(() => {
+    caches.keys = () => new Promise(() => {});
     location.href = '/en/';
   });
 });
