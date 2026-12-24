@@ -1,0 +1,149 @@
+// Violações de propósito: provam, em cada motor, que a guarda de apoio/tela.ts acusa.
+import { expect, test } from './apoio/tela';
+
+test('acusa um script em linha, que a CSP bloqueia', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'document.title = "invadido"';
+    document.body.append(script);
+  });
+  await expect(page).not.toHaveTitle('invadido');
+  expect(await guarda.recolher()).toContainEqual(expect.stringContaining('CSP: script-src'));
+});
+
+test('acusa um erro no console', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => console.error('de propósito'));
+  expect(await guarda.recolher()).toEqual(['console: de propósito']);
+});
+
+test('acusa um erro que a página não tratou', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error('de propósito');
+    }, 0);
+  });
+  expect(await guarda.recolher()).toContainEqual(expect.stringMatching(/^erro da página/));
+});
+
+test('acusa um cookie', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.cookie = 'proposito=1';
+  });
+  expect(await guarda.recolher()).toEqual(['cookie: proposito']);
+  await page.context().clearCookies();
+});
+
+test('acusa o localStorage', async ({ page, guarda, baseURL }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('proposito', '1'));
+  expect(await guarda.recolher()).toEqual([`localStorage ou IndexedDB: ${baseURL}`]);
+  await page.evaluate(() => localStorage.clear());
+});
+
+test('acusa o sessionStorage', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => sessionStorage.setItem('proposito', '1'));
+  expect(await guarda.recolher()).toEqual(['sessionStorage: proposito']);
+  await page.evaluate(() => sessionStorage.clear());
+});
+
+test('acusa o IndexedDB', async ({ page, guarda, baseURL }) => {
+  await page.goto('/');
+  await page.evaluate(
+    () =>
+      new Promise<void>((pronto, falhar) => {
+        const pedido = indexedDB.open('proposito');
+        pedido.onerror = () => falhar(pedido.error);
+        pedido.onsuccess = () => {
+          pedido.result.close();
+          pronto();
+        };
+      }),
+  );
+  expect(await guarda.recolher()).toEqual([`localStorage ou IndexedDB: ${baseURL}`]);
+  await page.evaluate(
+    () =>
+      new Promise<void>((pronto, falhar) => {
+        const pedido = indexedDB.deleteDatabase('proposito');
+        pedido.onerror = () => falhar(pedido.error);
+        pedido.onsuccess = () => pronto();
+      }),
+  );
+});
+
+test('acusa o Cache Storage', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await caches.open('proposito');
+  });
+  expect(await guarda.recolher()).toEqual(['Cache Storage: proposito']);
+  await page.evaluate(() => caches.delete('proposito'));
+});
+
+// O Playwright responde no lugar do outro domínio: o teste não sai para a rede.
+test('acusa uma requisição a outro domínio', async ({ page, guarda }) => {
+  await page.route('http://outro-dominio.test/', (rota) => rota.fulfill({ body: 'fora' }));
+  await page.goto('http://outro-dominio.test/');
+  expect(await guarda.recolher()).toContain('outro domínio: http://outro-dominio.test/');
+});
+
+// Só passa se a guarda falhar sozinha: o teste não a pede nem chama o recolher().
+test('falha o teste que não a chama', async ({ page }) => {
+  test.fail();
+  await page.goto('/');
+  await page.evaluate(() => console.error('de propósito'));
+});
+
+// A leitura da primeira página nunca termina: só a troca de documento a interrompe.
+test('lê de novo quando a página navega no meio da leitura', async ({ page }) => {
+  await page.route('/en/', async (rota) => {
+    await new Promise((pronto) => setTimeout(pronto, 500));
+    await rota.continue();
+  });
+  await page.goto('/');
+  await page.evaluate(() => {
+    caches.keys = () => new Promise(() => {});
+    location.href = '/en/';
+  });
+});
+
+test.describe('com o relógio da página parado', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    await page.clock.pauseAt(Date.now() + 60_000);
+  });
+
+  test('não trava', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('acusa um erro no console', async ({ page, guarda }) => {
+    await page.evaluate(() => console.error('de propósito'));
+    expect(await guarda.recolher()).toEqual(['console: de propósito']);
+  });
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('não trava', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('acusa uma imagem de outro domínio', async ({ page, guarda }) => {
+    await page.route('/', async (rota) => {
+      const resposta = await rota.fetch();
+      const imagem = '<img src="http://outro-dominio.test/foto.png" alt="" /></body>';
+      const body = (await resposta.text()).replace('</body>', imagem);
+      await rota.fulfill({ response: resposta, body });
+    });
+    await page.goto('/');
+    expect(await guarda.recolher()).toContainEqual(expect.stringContaining('outro-dominio.test'));
+  });
+});

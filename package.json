@@ -12,14 +12,18 @@
     "check": "npm run check:tipos && npm run check:lint && npm run check:formato",
     "check:tipos": "tsc --noEmit",
     "check:lint": "eslint --max-warnings 0 .",
-    "check:formato": "prettier --check ."
+    "check:formato": "prettier --check .",
+    "servir": "node scripts/servir.mjs",
+    "test:tela": "playwright test"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

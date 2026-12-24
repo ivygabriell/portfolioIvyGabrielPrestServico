@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     // Montar o navegador simulado e o React passa dos 5 s do padrão numa máquina ocupada.
     testTimeout: 20_000,
   },

@@ -9,6 +9,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 const MOTIVO = 'Nada em linha (SPEC.md, "Code Style"): use classe ou arquivo próprio.';
+const FORA_DA_GUARDA =
+  'Fora da guarda: use o test, o page e o context de tests/tela/apoio/tela.ts.';
 
 export default defineConfig([
   globalIgnores(['dist/', 'dist-ssr/']),
@@ -27,6 +29,28 @@ export default defineConfig([
           message: MOTIVO,
         },
         { selector: 'JSXOpeningElement[name.name="style"]', message: MOTIVO },
+      ],
+    },
+  },
+  {
+    files: ['tests/tela/**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: ['@playwright/test', 'playwright/test'].map((name) => ({
+            name,
+            message: FORA_DA_GUARDA,
+            allowTypeImports: true,
+          })),
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'MemberExpression[object.name="browser"][property.name=/^new(Context|Page)$/]',
+          message: FORA_DA_GUARDA,
+        },
       ],
     },
   },
