@@ -1,0 +1,24 @@
+// Vite e Vitest numa configuração só.
+// Referências: https://vite.dev/config/ e https://vitest.dev/config/
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  // Sem a volta automática para o index.html: um endereço errado responde 404 no npm run dev.
+  appType: 'mpa',
+  plugins: [react()],
+  build: {
+    // Nenhum ativo embutido como data: (SPEC.md, "Sem nada em linha").
+    assetsInlineLimit: 0,
+    // O que vai para o navegador. O HTML sai do src/gerar.tsx, pelo scripts/build.mjs.
+    rolldownOptions: {
+      input: {
+        'navegador.pt': 'src/navegador.pt.tsx',
+        'navegador.en': 'src/navegador.en.tsx',
+      },
+    },
+  },
+  test: {
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
+});
