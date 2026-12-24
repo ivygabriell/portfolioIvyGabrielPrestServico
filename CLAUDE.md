@@ -39,12 +39,12 @@ Vale, nesta ordem: a pessoa; este `CLAUDE.md` e o `processo/DESENVOLVIMENTO.md`;
 | `git-workflow-and-versioning`: apagar a branch depois do merge | A branch integrada fica no GitHub. Nunca use `--delete-branch`. |
 | `planning-and-task-breakdown` e `/agent-skills:build`: escrever a lista em `tasks/todo.md` e marcar a tarefa feita nela | As issues do GitHub são a lista de tarefas, em vez do `tasks/todo.md`, como a própria skill manda quando o projeto usa um rastreador. O PR fecha a tarefa com `Closes #N`. |
 | `documentation-and-adrs`: o ADR em `docs/decisions/` quando o projeto não declara outro lugar | Os ADRs deste projeto ficam em `processo/decisoes/NNN-slug.md`, no modelo da skill (status, data, contexto, decisão, alternativas consideradas e consequências). |
-| `definition-of-done`: aprovação humana antes do merge | A aprovação do plano ou da issue cobre as tarefas dele. Um PR fora da lista do aprovo a Lead integra sozinha, em qualquer trilha (núcleo 01, "O resto a Lead integra sozinha"). Na lista vale o `aprovo #N`: segurança, pagamentos, dados, contrato da API, publicação em produção, o que não se desfaz e as regras. |
+| `definition-of-done`: aprovação humana antes do merge | A aprovação do plano ou da issue cobre as tarefas dele. A Lead integra sozinha o que está fora da lista "O que espera o seu ok" do `processo/DESENVOLVIMENTO.md`, sempre com o CI verde e a revisão da trilha. Na lista, vale um "ok" claro da pessoa na conversa. |
 | `/agent-skills:build auto`: rodar o plano inteiro numa sessão | Não se usa. Cada Builder roda `/agent-skills:build` para uma issue, numa sessão, com uma branch e um PR. A Lead abre a sessão da próxima issue. |
 | `constraint-driven-development`: acrescentar a linha do `CONSTRAINTS.md` no `AGENTS.md` e no `CLAUDE.md` | Só neste `CLAUDE.md`. Não crie `AGENTS.md`: o projeto usa só o Claude Code. |
 | `doubt-driven-development` e `code-review-and-quality`: pedir a segunda opinião de outro modelo | Pule a escalada para outro modelo e registre que pulou. A revisão independente vem das personas e de subagentes com contexto limpo. |
 | `spec-driven-development` e `planning-and-task-breakdown`: confirmar com a pessoa | Quem fala com a pessoa é a Lead. As outras sessões perguntam à Lead. |
 | Qualquer skill: abrir outra sessão para delegar | Só a Lead abre sessões. Um subagente para revisão adversária, pesquisa ou o teste que reproduz um bug pode, porque não é uma sessão. |
 | Qualquer skill: um passo que o harness do seu papel não permite | Vale o harness. A skill diz como fazer dentro do que o harness permite. |
-| Qualquer skill: aprovação da pessoa para uma ação | Vale o que diz "O que vale como aprovação" no núcleo 01: para um PR, a frase `aprovo #N` que a pessoa escreve na sessão da Lead. |
+| Qualquer skill: aprovação da pessoa para uma ação | Vale "O que vale como aprovação" do `processo/DESENVOLVIMENTO.md`. A frase `aprovo #N`, citada nos harnesses, não é exigida neste projeto. |
 
