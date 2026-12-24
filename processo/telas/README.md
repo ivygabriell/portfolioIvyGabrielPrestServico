@@ -4,3 +4,11 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 
 | Tela | Requisitos | Estados | Aprovada em | Onde está o original |
 |---|---|---|---|---|
+| Página inteira, sete seções (`capturas/pagina-360.png`, `capturas/pagina-1280.png`) | R-04 a R-13 | movimento reduzido | 2026-12-24 | protótipo em HTML, no computador da pessoa |
+| Como funciona (`capturas/R-09-como-funciona-rolando-*.png`) | R-09 | no meio da rolagem | 2026-12-24 | idem |
+| Página não encontrada (`capturas/R-16-nao-encontrada-*.png`) | R-16, R-03 | parada, pt e en | 2026-12-24 | `nao-encontrada/index.html` e `nao-encontrada/en.html` |
+
+- **O protótipo da página fica fora do repositório**, que é público, porque traz a foto da pessoa. As capturas mostram o lugar da foto vazio.
+- **Seletor de idioma:** as capturas da página são anteriores a ele. O lugar aprovado está no cabeçalho da página não encontrada.
+- **"Quanto tempo leva?":** a resposta aprovada está em `processo/textos.md`.
+- A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).
