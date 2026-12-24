@@ -29,3 +29,25 @@ jobs:
       - run: npm test
       - run: npm run check # tipos, lint e formato
       - run: npm run build
+
+  # Um job por motor, sem esperar o de cima. O relator falha se um tamanho rodar zero testes.
+  tela:
+    name: Testes de tela (${{ matrix.motor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # a falha num motor não esconde o resultado dos outros
+      matrix:
+        motor: [chromium, firefox, webkit]
+    env:
+      TELA_MOTOR: ${{ matrix.motor }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"
+      - run: npm run build
+      - run: npm run test:tela
