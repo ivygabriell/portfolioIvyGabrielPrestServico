@@ -1,3 +1,20 @@
+# Memória do site de serviços
+
+Estado (2026-12-24): requisitos, textos e telas aprovados. Falta a spec, o plano e o código. Nada publicado.
+
+Decisões da pessoa:
+- As decisões de produto estão em `processo/requisitos.md`.
+- Todas as sessões usam `claude-opus-5-6`.
+- Sem proteção da `main` nem política automática de integração.
+- Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita no site também é privada: pergunte à pessoa.
+- Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
+
+Pendências:
+- Firefox do Playwright não abre no ambiente da Lead ("Could not find profile folder"). Resolver antes da construção.
+- Antes de publicar: chat pronto, foto real, domínio e plano da hospedagem, todos da pessoa.
+
+---
+
 # Memória do projeto
 
 A memória do projeto é o que a próxima sessão precisa saber para não recomeçar do zero. Guarde em `processo/memoria-do-projeto.md`. **Regra:** guarde o que não dá para descobrir lendo o código ou o histórico (decisões, preferências, pendências e aprendizados), e nunca dados sensíveis.

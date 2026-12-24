@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Página não encontrada · Ivy Gabriel</title><style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--papel:#FBF7F0;--areia:#EFE6DA;--tinta:#1B1613;--cinza:#655A51;--laranja:#F24A1D;--mostarda:#F0B323;--cobalto:#2D4FD1;--verde:#1E7A57;--saida:cubic-bezier(.2,.8,.2,1);--mola:cubic-bezier(.34,1.5,.5,1);--lado:max(20px,3.125vw,calc((100vw - 1440px)/2))}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--papel);color:var(--tinta);font:400 17px/1.5 Figtree,sans-serif;overflow-x:clip;min-width:320px;min-height:100svh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{color:inherit}ul{list-style:none}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:4px;border-radius:8px}
+.salta{position:absolute;left:20px;top:-60px;background:var(--tinta);color:#fff;padding:10px 18px;border-radius:12px;z-index:60}.salta:focus{top:12px}
+.barra{position:relative;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:80px;padding:0 var(--lado)}
+.logo{justify-self:start;font-weight:900;font-size:32px;line-height:44px;letter-spacing:-.05em;color:var(--laranja);text-decoration:none}
+nav ul{display:flex;gap:clamp(20px,2.8vw,40px)}
+nav a,.idi{display:block;padding:10px 0;font-weight:600;font-size:16px;line-height:24px;text-decoration:none;background:linear-gradient(var(--laranja) 0 0) 0 38px/0 2.5px no-repeat;transition:background-size .25s var(--saida)}nav a:hover,.idi:hover{background-size:100% 2.5px}
+.dir{justify-self:end;display:flex;align-items:center;gap:24px}
+#menu,.so-cel{display:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:28px;background:var(--laranja);color:var(--tinta);font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap;transition:transform .2s var(--saida),background .2s,color .2s}.bt:hover{background:var(--tinta);color:#fff;transform:translateY(-2px)}.bt.p{height:46px;padding:0 22px;font-size:16px}
+.bt.tinta{background:var(--tinta);color:#fff}.bt.tinta:hover{background:#3A312B}
+h1{font-size:min(6.75vw,102px);font-weight:800;letter-spacing:-.05em;line-height:.95;white-space:nowrap}h1 span{display:block}
+.apoio{margin-top:26px;font-size:clamp(19px,1.75vw,24px);line-height:1.35;color:var(--cinza)}.age{margin-top:28px}
+.bot{position:absolute;left:50%;top:2px;width:var(--bd);height:var(--bd);transform:translate(-50%,-100%)}.bot svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}.bot circle{fill:var(--laranja)}.bot path{fill:var(--tinta)}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--tinta);color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:50;width:max-content;max-width:calc(100vw - 40px)}#aviso.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:899px){.barra{display:flex;justify-content:space-between;height:68px}#menu{display:block;height:44px;padding:0 20px;border-radius:22px;background:var(--areia);font-weight:700;font-size:16px}nav ul{display:none;position:absolute;right:var(--lado);top:62px;flex-direction:column;gap:0;min-width:230px;background:#fff;padding:12px 24px 20px;border-radius:20px;box-shadow:0 12px 34px #1B161326}nav.aberta ul{display:flex}.so-cel{display:block}.so-cel .bt{display:flex;height:52px;margin-top:10px;padding:0 22px;font-size:17px;background:var(--laranja)}.dir{display:none}.bt{height:52px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+#aviso{bottom:24px}
+.bot circle{fill:var(--c,var(--laranja))}.bot path{fill:var(--o,var(--tinta))}
+/* o zero é o bot */
+.nd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,5vh,48px);padding:0 var(--lado) 84px;overflow-x:clip}.num{display:flex;align-items:flex-end;justify-content:space-between;--F:min(28vw,46svh,420px);height:calc(var(--F)*.72);font-weight:900;font-size:var(--F);line-height:.72;letter-spacing:0;justify-content:center;gap:.03em}
+.num b{display:block;height:.72em;line-height:.735em;font-weight:900}.num b:first-child{color:var(--cobalto)}.num b:last-child{color:var(--verde)}.num .bot{position:relative;left:auto;top:auto;width:.74em;height:.74em;transform:none;flex:none}
+.nd .bx{width:min(100%,calc(min(28vw,46svh,420px)*2.06));min-width:min(100%,660px);display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}.nd h1{text-wrap:balance;font-size:clamp(34px,3vw,46px);white-space:normal;letter-spacing:-.045em;line-height:1}.nd h1 span{display:inline}.nd .age,.nd .apoio{margin:0}.nd .apoio{margin-top:8px;font-size:18px}
+@media(prefers-reduced-motion:no-preference){.num .bot{animation:rola 1.5s .3s both cubic-bezier(.2,.75,.25,1)}@keyframes rola{from{transform:translateX(100vw)}}.num b:last-child{animation:cede .5s 1s both var(--saida)}@keyframes cede{40%{transform:translateX(.05em) rotate(4deg)}}}
+@media(max-width:899px){.num{--F:min(30vw,220px)}.nd{gap:32px;align-items:flex-start;justify-content:flex-start;padding-top:48px}.nd .bx{width:auto;min-width:0;flex-direction:column;align-items:flex-start}}
+</style></head><body>
+<a class="salta" href="#conteudo">Ir para o conteúdo</a>
+<header class="barra"><a class="logo" href="#" aria-label="Ivy Gabriel, início">IVY</a>
+<nav aria-label="Seções"><button id="menu" aria-expanded="false" aria-controls="lista">Menu</button><ul id="lista"><li><a href="#">Serviços</a></li><li><a href="#">Como funciona</a></li><li><a href="#">Sob medida</a></li><li><a href="#">Quem faz</a></li><li><a href="#">Dúvidas</a></li><li class="so-cel"><a href="en.html" lang="en" hreflang="en">English</a></li><li class="so-cel"><button class="bt" data-orc>Pedir orçamento</button></li></ul></nav>
+<div class="dir"><a class="idi" href="en.html" lang="en" hreflang="en" aria-label="EN, English">EN</a><button class="bt p" data-orc>Pedir orçamento</button></div></header>
+<main id="conteudo" class="nd"><div class="num" aria-hidden="true"><b>4</b><span class="bot"></span><b>4</b></div><div class="bx"><div><h1><span>Esta página</span> <span>não existe.</span></h1><p class="apoio">O endereço pode ter mudado ou estar com erro.</p></div><p class="age"><a class="bt tinta" href="#">Voltar ao início</a></p></div></main>
+<p id="aviso" role="status" data-t="Aqui vai abrir o chat de orçamento com IA."></p><script>
+const $=q=>document.querySelector(q),lim=(x,a,b)=>Math.max(a,Math.min(b,x)),calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nav=$('nav'),mb=$('#menu'),fecha=()=>{nav.classList.remove('aberta');mb.setAttribute('aria-expanded',false);};
+mb.onclick=()=>mb.setAttribute('aria-expanded',nav.classList.toggle('aberta'));
+addEventListener('keydown',e=>{if(e.key=='Escape'&&nav.classList.contains('aberta')){fecha();mb.focus();}});addEventListener('pointerdown',e=>{if(!nav.contains(e.target))fecha();});
+let ta;document.querySelectorAll('[data-orc]').forEach(b=>b.onclick=()=>{fecha();const a=$('#aviso');a.textContent=a.dataset.t;a.classList.add('on');clearTimeout(ta);ta=setTimeout(()=>{a.classList.remove('on');a.textContent='';},2800);});
+/* bot: olhos projetados numa esfera, como no protótipo aprovado */
+const olho=(l,yaw,pit,ab)=>{let s='';const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);for(let i=0;i<20;i++){const a=i/20*Math.PI*2,u=l*.28+Math.cos(a)*.088,v=(Math.sin(a)*.088+Math.sign(Math.sin(a))*.15)*ab,X=Math.cos(v)*Math.sin(u),Y=Math.sin(v),Z=Math.cos(v)*Math.cos(u),Y1=Y*cp+Z*sp,Z1=Z*cp-Y*sp;s+=(i?'L':'M')+(100+96*(X*cy+Z1*sy)).toFixed(1)+' '+(100-96*Y1).toFixed(1);}return s+'Z';};
+let m=null,mt=-9e9;
+function criaBot(el){el.innerHTML='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98"/><path/><path/></svg>';const svg=el.firstChild,p=el.querySelectorAll('path');
+ const b={el,yaw:+(el.dataset.y||0),pit:+(el.dataset.p||0),am:0,av:0,h:0,vh:0,pisca:1+Math.random()*2,olha:null,pula(v){if(!b.h)b.vh=v;},
+  passo(dt,n){const r=el.getBoundingClientRect(),a=m&&n-mt<1800?m:b.olha&&b.olha(),dx=a?a.x-r.left-r.width/2:0,dy=a?a.y-r.top-r.height/2:0,k=1-Math.exp(-dt*7);b.yaw+=(Math.atan2(dx,240)*.52-b.yaw)*k;b.pit+=(-Math.atan2(dy,240)*.5-b.pit)*k;
+   b.pisca-=dt;const ab=b.pisca<0?Math.max(.08,Math.abs(b.pisca+.08)/.08):1;if(b.pisca<-.16)b.pisca=1.8+Math.random()*2;b.vh-=1700*dt;b.h+=b.vh*dt;if(b.h<=0){if(b.vh<-60)b.av-=b.vh/80;b.h=0;b.vh=0;}b.av+=(-b.am*420-b.av*15)*dt;b.am+=b.av*dt;b.pinta(ab);},
+  pinta(ab=1){p[0].setAttribute('d',olho(-1,b.yaw,b.pit,ab));p[1].setAttribute('d',olho(1,b.yaw,b.pit,ab));const e=lim(b.am,-.18,.18);svg.style.transform=`translateY(${-b.h*200/(el.offsetWidth||200)*(el.offsetWidth||200)/200}px) scale(${1+e*.8},${1-e})`;}};
+ el.onclick=()=>{if(!calmo){b.pula(330);acorda();}};b.pinta();return b;}
+const bots=[...document.querySelectorAll('.bot')].map(criaBot);let cena=null,ant=0,vivo=false,ate=0;
+/* sem interação, tudo para depois de 5 s */
+const q=n=>{if(n>ate||document.hidden){vivo=false;bots.forEach(b=>b.pinta());return;}const dt=Math.min(.033,(n-ant)/1000);ant=n;if(cena)cena(n);bots.forEach(b=>b.passo(dt,n));requestAnimationFrame(q);};
+const acorda=()=>{if(calmo)return;ate=performance.now()+5000;if(!vivo){vivo=true;ant=performance.now();requestAnimationFrame(q);}};
+const meio=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};},t0=performance.now(),suave=x=>x*x*(3-2*x);
+addEventListener('pointermove',e=>{m={x:e.clientX,y:e.clientY};mt=performance.now();acorda();},{passive:true});
+bots[0].olha=()=>performance.now()-t0<2100?{x:-300,y:innerHeight/2}:meio($('.age .bt'));acorda();</script></body></html>

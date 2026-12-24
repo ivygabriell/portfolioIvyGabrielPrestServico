@@ -1,40 +1,340 @@
-# Modelo de requisitos
-
-Gabarito para `processo/requisitos.md` (Fase 2, antes da identidade, das telas e da spec). Quem escreve é a Lead, com o guia do Product, no papel de engenheiro de requisitos ou PO. Um requisito é **descrito**, não desenhado: a tela vem depois, ligada a ele. A pessoa aprova a lista, os pesos e a ordem.
-
-## Como escrever bem
-
-- Um requisito, um comportamento que alguém usa, no tamanho que gera tarefas de XS a M (a régua de `planning-and-task-breakdown`). O que gera uma tarefa L ou maior, divida.
-- Cada regra e cada erro escritos, sem "tratar os erros": diga qual erro e o que acontece.
-- Critérios de aceite pelo modelo de critérios de aceite do método: dois avaliadores chegam ao mesmo "sim" ou "não".
-- O peso é uma estimativa com o motivo, não uma promessa. A prioridade proposta é do Product; **a ordem final é da pessoa**.
-
-## Gabarito
-
-```markdown
 # Requisitos
+
+Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
+
+## Entendimento
+
+- **Resultado:** uma landing page em nome de Ivy Gabriel que leva quem visita a clicar em "Pedir orçamento".
+- **Quem usa:** dono ou gestor de empresa, de qualquer setor, que tem um problema no dia a dia e não precisa entender de tecnologia.
+- **Por que agora:** o desenho está aprovado inteiro, e a pessoa pediu a construção.
+- **Sucesso desta entrega:** a página aprovada, reconstruída nas duas línguas, passa em todos os critérios abaixo. Pedidos de orçamento só se medem depois que o chat existir.
+- **Restrições:** repositório público; nada vai ao ar antes de o chat estar pronto e de a pessoa aprovar; nada inventado.
+- **Fora do escopo:** o chat de orçamento, a compra de domínio, a conta de hospedagem e a publicação.
+
+## Decisões da pessoa (2026-12-24)
+
+| Assunto | Decisão |
+|---|---|
+| Desenho | O protótipo aprovado é a única fonte. Na dúvida, vale o protótipo. |
+| Idiomas | Português e inglês |
+| Etapas | Conversa, orçamento, construção e entrega, com o que a página promete em cada uma |
+| "Quanto tempo leva?" | "Depende do projeto. Você vê o prazo no orçamento, antes de começar." |
+| Exemplos de Serviços | Atende todos os que o protótipo mostra |
+| Público | Qualquer empresa, sem setor nem serviço principal. A oficina fica como exemplo. |
+| Contato | Nenhum no rodapé. O site só vai ao ar com o chat pronto. |
+| Trabalhos de cliente | Nenhum por enquanto, e sem essa seção |
+| Hospedagem | Vercel. O domínio fica para a publicação. |
+| Repositório | Público |
+
+## Lista e ordem proposta
 
 | ID | Requisito | Valor | Esforço | Risco | Prioridade proposta |
 |---|---|---|---|---|---|
-| R-01 | Entrar com e-mail e senha | alto | M | alto | 1 |
+| R-01 | Manter dados privados fora do repositório público | alto | P | alto | 1 |
+| R-02 | Manter o site fechado até a publicação | alto | P | médio | 2 |
+| R-03 | Ler o site em português ou em inglês | alto | M | médio | 3 |
+| R-04 | Navegar pela página | alto | P | baixo | 4 |
+| R-05 | Pedir orçamento | alto | P | baixo | 5 |
+| R-06 | Ver bots que acompanham sem atrapalhar | médio | M | médio | 6 |
+| R-07 | Entender no topo o que é oferecido | alto | M | médio | 7 |
+| R-08 | Reconhecer o próprio problema em Serviços | alto | M | baixo | 8 |
+| R-09 | Saber como funciona | alto | M | alto | 9 |
+| R-10 | Comparar ferramenta pronta e sob medida | médio | M | médio | 10 |
+| R-11 | Conhecer quem faz | alto | M | médio | 11 |
+| R-12 | Tirar dúvidas antes de contratar | alto | P | baixo | 12 |
+| R-13 | Receber a chamada final | médio | M | médio | 13 |
+| R-16 | Voltar ao site depois de um endereço errado | médio | P | baixo | 14 |
+| R-14 | Usar a página com teclado, leitor de tela ou movimento reduzido | alto | M | médio | em todas |
+| R-15 | Usar a página em qualquer tela e navegador, sem espera | alto | M | médio | em todas |
 
-## R-01 · Entrar com e-mail e senha
+A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as seções usam. As seções seguem a ordem da página. R-14 e R-15 não são uma etapa no fim: cada seção só fica pronta quando cumpre os dois.
 
-- **Necessidade:** em palavras de quem usa, o problema e não a solução: "preciso de <...>, para <...>". Diga se veio de quem usa ou se é hipótese, e como confirmar.
-- **História:** como <quem usa>, quero <o quê>, para <por quê>.
-- **Regras de negócio:** cada regra numa linha (quem pode, limites, prazos, cálculos).
-- **Casos de erro:** cada erro e o que a pessoa vê (dado inválido, sem permissão, serviço fora do ar, lista vazia).
-- **Critérios de sucesso:** específicos e testáveis, o que precisa ser verdade quando terminar; cada erro é um critério próprio.
-  - [ ] <o que precisa ser verdade, com o número quando houver>
-- **Dependências:** os requisitos que precisam vir antes (R-xx), ou "nenhuma".
-- **Telas:** as telas ligadas a ele (o nome da tela e o registro em `processo/telas/`), ou "sem interface".
-- **Peso:**
-  - Valor (alto, médio, baixo): o quanto importa para quem usa e para o negócio, e por quê.
-  - Esforço (P, M, G): o tamanho da construção e a cota de tokens que deve consumir, e por quê.
-  - Risco (alto, médio, baixo): segurança, dados pessoais ou incerteza técnica, ligado ao mapa de riscos.
-- **Premissas:** o que estamos apostando sem ter confirmado, e como confirmar cada uma.
-- **Prioridade proposta:** a posição e o motivo (valor alto com esforço pequeno vem primeiro; risco alto cedo, para aprender antes de construir o resto).
-- **Fora do escopo:** o que este requisito não cobre.
-```
+**Marcas dos critérios:** `[auto]` vira teste; `[manual]` a Lead ou a pessoa confere e registra.
 
-Cada issue cita os requisitos que atende (campo "Requisitos"); cada PR diz quais atendeu. Requisito novo ou mudado no meio do projeto passa pela pessoa (gatilho "muda o que será construído").
+---
+
+## R-01 · Manter dados privados fora do repositório público
+
+- **Necessidade:** a pessoa precisa construir em público sem expor a própria foto, contatos, preços ou chaves. Confirmada por ela.
+- **História:** como dona do site, quero que o repositório recuse dado privado, para não depender de alguém lembrar.
+- **Regras de negócio:**
+  - Ficam fora do repositório: a foto, preços, telefone, e-mail pessoal, chaves e as anotações de decisão do protótipo.
+  - Há nomes e temas que a pessoa decidiu não citar no site. A lista também é privada e não é escrita aqui.
+  - Capturas de tela registradas no repositório não mostram a foto.
+- **Casos de erro:** dado proibido num arquivo → a verificação falha e diz o arquivo e a linha, sem repetir o dado.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Telefone, e-mail pessoal ou chave, falsos e postos de propósito, fazem a verificação falhar.
+  - [ ] `[auto]` A verificação cobre também os commits do PR, inclusive o que já foi apagado neles.
+  - [ ] `[auto]` Nenhum arquivo de imagem com a foto entra no repositório: toda imagem versionada está numa lista conhecida.
+  - [ ] `[manual]` Antes de cada PR com texto novo, a Lead confere a lista privada do que não se cita.
+- **Dependências:** nenhuma. **Telas:** sem interface.
+- **Peso:** valor alto e risco alto, porque o histórico público não se apaga de verdade; esforço P, porque parte das verificações se adapta do portfólio.
+- **Fora do escopo:** tirar do ar o que já é público em outros lugares.
+
+## R-02 · Manter o site fechado até a publicação
+
+- **Necessidade:** a pessoa não quer cliente chegando a um botão que ainda não funciona. Confirmada por ela.
+- **História:** como dona do site, quero que ele só abra ao público quando eu aprovar, para nenhum pedido se perder.
+- **Regras de negócio:**
+  - Toda versão que não é a de produção pede aos buscadores para não aparecer.
+  - A versão de produção não se gera enquanto faltar o chat, a foto real ou o endereço do site.
+- **Casos de erro:** gerar a produção com uma dessas três faltando → para e diz qual falta.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` A versão de prévia traz `noindex` em todas as páginas.
+  - [ ] `[auto]` A geração de produção falha, com mensagem clara, sem o chat, sem a foto e sem o endereço (três testes).
+  - [ ] `[manual]` Nenhuma conta, domínio ou publicação é criada sem a aprovação escrita da pessoa.
+- **Dependências:** nenhuma. **Telas:** sem interface.
+- **Peso:** valor alto; esforço P; risco médio, porque a hospedagem publica sozinha se for ligada sem cuidado.
+- **Fora do escopo:** configurar a Vercel.
+
+## R-03 · Ler o site em português ou em inglês
+
+- **Necessidade:** quem não lê português precisa entender a oferta. Decisão da pessoa; ainda não há dado de quantos visitantes virão em inglês.
+- **História:** como gestor, quero ler no meu idioma, para decidir sem traduzir.
+- **Regras de negócio:**
+  - Português em `/` e inglês em `/en/`. Ninguém é levado a outro idioma sem pedir.
+  - As duas páginas têm as mesmas seções, na mesma ordem, inclusive os textos das telas de exemplo.
+  - Trocar de idioma mantém a pessoa na mesma seção.
+  - Os textos ficam separados do código.
+- **Casos de erro:** falta um texto numa das línguas → a geração falha e diz qual.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` `/` declara `pt-BR` e `/en/` declara `en`; cada página aponta para a outra como versão no outro idioma.
+  - [ ] `[auto]` Um texto que falta numa língua faz a geração falhar.
+  - [ ] `[auto]` Trocar de idioma em Dúvidas abre a outra língua em Dúvidas.
+  - [ ] `[auto]` Título e descrição da aba estão na língua da página.
+  - [ ] `[manual]` A pessoa aprovou os textos em inglês de `processo/textos.md`.
+- **Dependências:** nenhuma.
+- **Telas:** o seletor de idioma, que o protótipo não tinha, está no cabeçalho de `processo/telas/nao-encontrada/`.
+- **Peso:** valor alto; esforço M, porque dobra textos e testes; risco médio, porque frase em inglês tem outro tamanho e pode quebrar o desenho.
+- **Fora do escopo:** outros idiomas.
+
+## R-04 · Navegar pela página
+
+- **Necessidade:** quem chega com uma dúvida específica quer ir direto a ela. Hipótese; o protótipo aprovado já resolve assim.
+- **História:** como visitante, quero ir direto a uma seção, para não rolar a página toda.
+- **Regras de negócio:**
+  - O menu tem Serviços, Como funciona, Sob medida, Quem faz e Dúvidas. O rodapé repete os cinco.
+  - No celular, o menu abre por um botão, inclui "Pedir orçamento" e fecha ao escolher uma seção, ao tocar fora ou com Esc.
+  - O logo volta ao início.
+- **Casos de erro:** sem JavaScript, os links do menu continuam visíveis e funcionando.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Cada link do menu e do rodapé leva à seção certa, com o título dela visível.
+  - [ ] `[auto]` No celular, o menu fecha nos três casos; com Esc, o foco volta ao botão.
+  - [ ] `[auto]` "Ir para o conteúdo" é o primeiro item do teclado e funciona.
+- **Dependências:** R-03. **Telas:** cabeçalho e rodapé do protótipo.
+- **Peso:** valor alto, esforço P, risco baixo.
+
+## R-05 · Pedir orçamento
+
+- **Necessidade:** quem se convence precisa de um próximo passo único e óbvio. Confirmada pela pessoa.
+- **História:** como gestor, quero pedir um orçamento de qualquer parte da página, para agir na hora em que decido.
+- **Regras de negócio:**
+  - É a única ação principal. Aparece no cabeçalho, no topo, em cada serviço, no fim de cada seção e na chamada final.
+  - Até o chat existir, todo botão só mostra um aviso.
+  - Todos os botões chamam o mesmo ponto do código, para o chat entrar num lugar só.
+- **Casos de erro:** tocar várias vezes seguidas mostra um aviso só, que recomeça a contagem.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Todo "Pedir orçamento" da página mostra o aviso, na língua dela, e não muda a posição da rolagem.
+  - [ ] `[auto]` O aviso é anunciado pelo leitor de tela e some sozinho.
+  - [ ] `[auto]` Trocar a ação num ponto só muda todos os botões.
+- **Dependências:** R-03. **Telas:** botão e aviso do protótipo.
+- **Peso:** valor alto, esforço P, risco baixo.
+- **Fora do escopo:** o chat, qualquer formulário e qualquer envio de dados.
+
+## R-06 · Ver bots que acompanham sem atrapalhar
+
+- **Necessidade:** os bots dão identidade e guiam o olhar. Confirmada pela aprovação do desenho.
+- **História:** como visitante, quero que o movimento me ajude a ver o que mudou, sem me distrair da leitura.
+- **Regras de negócio:**
+  - Sem falas, sem símbolos e sem botão de pausar.
+  - A cor do bot acompanha o que está à vista. Parado, ele nunca cobre texto nem botão.
+  - Os olhos seguem o ponteiro. Um toque no bot faz ele pular.
+  - O leitor de tela não anuncia os bots.
+  - Fora da tela ou com a aba escondida, nada anima.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, o bot aparece parado, no lugar certo.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Em repouso, nenhum bot se sobrepõe a texto ou botão, nas larguras do R-15 e nas duas línguas.
+  - [ ] `[auto]` Com a cena fora da tela, nenhum quadro de animação é pedido.
+  - [ ] `[auto]` Sem interação, o bot para de piscar em até 5 s e volta quando a pessoa mexe na página.
+- **Dependências:** nenhuma. **Telas:** todas.
+- **Peso:** valor médio; esforço M; risco médio, porque é código próprio de animação usado em seis seções.
+
+## R-07 · Entender no topo o que é oferecido
+
+- **Necessidade:** quem chega decide em segundos se o site serve para a empresa dele. Hipótese, a confirmar com visitas reais.
+- **História:** como gestor, quero saber logo o que é feito aqui, para decidir se continuo.
+- **Regras de negócio:**
+  - A frase "Construo ... da sua empresa." troca entre os cinco serviços, junto com a cor, a tela de exemplo, o texto de apoio e o bot.
+  - Passa uma vez pelos cinco e volta ao primeiro. Escolher um serviço para a passagem, e é essa a forma de parar.
+  - As telas são marcadas como exemplo.
+- **Casos de erro:** sem JavaScript, aparece o primeiro serviço, completo.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Escolher cada um dos cinco serviços troca frase, apoio, tela e cor, e marca o botão escolhido.
+  - [ ] `[auto]` A passagem termina no primeiro serviço e não recomeça; clique ou foco de teclado a interrompe.
+  - [ ] `[auto]` O leitor de tela lê a frase completa, com os cinco serviços, uma vez só.
+  - [ ] `[auto]` A troca de palavra não empurra o resto da página.
+- **Dependências:** R-03, R-05, R-06. **Telas:** topo.
+- **Peso:** valor alto; esforço M; risco médio, por ser o que carrega primeiro.
+
+## R-08 · Reconhecer o próprio problema em Serviços
+
+- **Necessidade:** quem visita conhece o problema, não o nome da solução. Hipótese que sustenta o desenho aprovado.
+- **História:** como gestor, quero achar a frase que ouço na empresa, para descobrir qual serviço resolve.
+- **Regras de negócio:**
+  - Cinco frases, uma aberta por vez. A aberta mostra o serviço, uma explicação, três exemplos, a cena e o botão.
+  - Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
+  - As cenas são marcadas como exemplo.
+- **Casos de erro:** sem JavaScript, as cinco aparecem abertas.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Abrir uma frase fecha a anterior, por clique e por teclado, com o estado anunciado.
+  - [ ] `[auto]` A altura da seção é a mesma com qualquer frase aberta.
+  - [ ] `[auto]` Depois da troca, a frase escolhida está visível na tela.
+- **Dependências:** R-05, R-06. **Telas:** Serviços.
+- **Peso:** valor alto, esforço M, risco baixo.
+
+## R-09 · Saber como funciona
+
+- **Necessidade:** quem nunca contratou quer saber o que acontece depois do primeiro contato. Hipótese.
+- **História:** como gestor, quero ver as etapas antes de falar com alguém, para não ter surpresa.
+- **Regras de negócio:**
+  - Quatro etapas em ordem: conversa, orçamento, construção e entrega. Sem prazo nem garantia.
+  - Uma linha só desenha as etapas conforme a rolagem, com o bot na ponta.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, as quatro aparecem já desenhadas.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Rolando do começo ao fim da seção, as quatro etapas aparecem na ordem, com texto legível.
+  - [ ] `[auto]` Rolar de volta desfaz o desenho sem travar nem pular.
+  - [ ] `[auto]` O leitor de tela encontra uma lista ordenada de quatro itens, em qualquer ponto da rolagem.
+- **Dependências:** R-05, R-06. **Telas:** Como funciona.
+- **Peso:** valor alto; esforço M; risco alto, porque a animação presa à rolagem é a que mais varia entre navegadores e celulares.
+
+## R-10 · Comparar ferramenta pronta e sob medida
+
+- **Necessidade:** quem já paga por uma ferramenta pronta quer saber por que faria outra. Hipótese.
+- **História:** como gestor, quero ver a diferença, para saber se o meu caso pede algo sob medida.
+- **Regras de negócio:**
+  - Uma chave troca entre "Pronta" e "Sob medida". Na sob medida, só ficam quatro blocos, com os nomes da empresa.
+  - Troca uma vez sozinha, quando aparece, a não ser que a pessoa tenha mexido antes.
+  - Diz que uma ferramenta pronta pode bastar. O exemplo é marcado como uma oficina.
+- **Casos de erro:** sem JavaScript, aparece a versão sob medida.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` A chave funciona por clique e teclado e anuncia o estado.
+  - [ ] `[auto]` A troca automática acontece uma vez e não acontece se a chave já foi usada.
+  - [ ] `[auto]` Nenhum nome de bloco é cortado, nas duas línguas, a partir de 320 px.
+- **Dependências:** R-05, R-06. **Telas:** Sob medida.
+- **Peso:** valor médio, esforço M, risco médio.
+
+## R-11 · Conhecer quem faz
+
+- **Necessidade:** quem contrata quer saber com quem vai falar. Hipótese.
+- **História:** como gestor, quero ver quem faz o trabalho, para confiar antes de contar o meu problema.
+- **Regras de negócio:**
+  - Quatro verbos (conversa, desenha, constrói, entrega), um ativo por vez, com uma frase, a cor e o objeto dele.
+  - Passa uma vez pelos quatro e volta ao primeiro. Escolher um verbo para a passagem.
+  - Não apresenta currículo, cargo, tecnologia nem prêmio.
+  - A foto não fica no repositório. No lugar dela, durante a construção, vai uma silhueta neutra do mesmo tamanho.
+- **Casos de erro:** sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Escolher cada verbo troca a frase, a cor e o objeto, por clique e por teclado.
+  - [ ] `[auto]` A passagem termina no primeiro verbo e não recomeça.
+  - [ ] `[auto]` A imagem tem descrição na língua da página e não muda a posição do resto quando carrega.
+  - [ ] `[manual]` Com a foto real, no computador da pessoa, a seção bate com o protótipo.
+- **Dependências:** R-01, R-02, R-05, R-06. **Telas:** Quem faz.
+- **Peso:** valor alto; esforço M; risco médio, por causa da foto.
+
+## R-12 · Tirar dúvidas antes de contratar
+
+- **Necessidade:** preço, prazo, suporte e dono do código travam a decisão. As respostas são da pessoa; as perguntas são hipótese.
+- **História:** como gestor, quero respostas diretas, para pedir o orçamento sem medo.
+- **Regras de negócio:**
+  - Seis perguntas, uma aberta por vez, começando por "Quanto custa?".
+  - Nenhuma resposta traz número, prazo ou garantia.
+- **Casos de erro:** sem JavaScript, as seis respostas aparecem.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Abrir uma pergunta fecha a anterior, por clique e por teclado, com o estado anunciado.
+  - [ ] `[auto]` Nenhuma página gerada contém "Falta a resposta" nem outro texto provisório.
+- **Dependências:** R-05, R-06. **Telas:** Dúvidas.
+- **Peso:** valor alto, esforço P, risco baixo.
+
+## R-13 · Receber a chamada final
+
+- **Necessidade:** quem leu tudo precisa do convite ali, sem voltar ao topo. Hipótese.
+- **História:** como gestor convencido, quero agir no fim da página, para não procurar o botão.
+- **Regras de negócio:**
+  - Cinco bots trazem a placa com "Traga o problema." e o botão, uma vez.
+  - O rodapé tem o logo, as cinco seções e "© 2026 Ivy Gabriel". Nenhum contato nem rede social.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, a placa já está no lugar.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` A placa chega uma vez, em até 3 s, e o botão funciona ao chegar.
+  - [ ] `[auto]` O teclado alcança o botão mesmo antes de a placa chegar, e ele fica visível.
+  - [ ] `[auto]` A entrada não cria barra de rolagem lateral.
+- **Dependências:** R-04, R-05, R-06. **Telas:** chamada final e rodapé.
+- **Peso:** valor médio, esforço M, risco médio.
+
+## R-16 · Voltar ao site depois de um endereço errado
+
+- **Necessidade:** quem chega por um link quebrado precisa achar o site, não um erro da hospedagem. Pedido da pessoa em 2026-12-24.
+- **História:** como visitante com um endereço errado, quero voltar ao início com um toque, para não desistir.
+- **Regras de negócio:**
+  - Diz "Esta página não existe." em palavras comuns e oferece "Voltar ao início".
+  - O "404" é só desenho: o zero é o bot, que entra rolando uma vez. O leitor de tela não lê o número.
+  - Tem o mesmo cabeçalho do site. Os links do menu levam às seções da página inicial, no idioma certo.
+  - Endereço errado dentro de `/en/` mostra a página em inglês; os outros, em português.
+  - O endereço errado não é repetido na tela.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, o bot já aparece entre os números, e os links funcionam.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Um endereço que não existe responde com o código 404 e a página no idioma certo.
+  - [ ] `[auto]` "Voltar ao início" leva à página inicial do mesmo idioma.
+  - [ ] `[auto]` A página pede aos buscadores para não aparecer, também na produção.
+- **Dependências:** R-03, R-04, R-05, R-06.
+- **Telas:** página não encontrada, aprovada em 2026-12-24, em `processo/telas/nao-encontrada/`.
+- **Peso:** valor médio, esforço P, risco baixo.
+
+## R-14 · Usar a página com teclado, leitor de tela ou movimento reduzido
+
+- **Necessidade:** quem não usa mouse, não enxerga a tela ou passa mal com animação também contrata.
+- **História:** como pessoa que usa tecnologia assistiva, quero o mesmo conteúdo e as mesmas ações, para decidir como qualquer cliente.
+- **Regras de negócio:**
+  - Segue a WCAG 2.2, nível AA.
+  - Movimento reduzido mostra tudo parado e completo, e as escolhas continuam respondendo.
+  - O conteúdo está no HTML, e a página é legível sem JavaScript.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Zero violações do axe em cada seção e estado, nas duas línguas.
+  - [ ] `[auto]` Todo controle é alcançado e acionado só com o teclado, com foco visível.
+  - [ ] `[auto]` Com movimento reduzido, nada se move sozinho e nenhum texto fica escondido.
+  - [ ] `[auto]` Sem JavaScript, todo o texto das sete seções está visível.
+  - [ ] `[manual]` A Lead percorre a página com o VoiceOver antes de propor a publicação.
+- **Dependências:** vale para R-03 a R-13 e R-16. **Telas:** todas.
+- **Peso:** valor alto, esforço M, risco médio.
+
+## R-15 · Usar a página em qualquer tela e navegador, sem espera
+
+- **Necessidade:** o dono da empresa abre no celular, muitas vezes em rede ruim. Hipótese.
+- **História:** como gestor no celular, quero a página inteira e rápida, para não desistir.
+- **Regras de negócio:** começa pelo celular; vale de 320 a 1920 px, em Chrome, Firefox e Safari.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Sem sobra lateral nem texto cortado em 320, 360, 768, 1280 e 1920 px, nas duas línguas.
+  - [ ] `[auto]` Os testes de tela passam nos motores dos três navegadores, em celular, tablet e desktop.
+  - [ ] `[auto]` No perfil de celular: conteúdo principal em até 2,5 s (LCP), deslocamento até 0,1 (CLS) e bloqueio até 200 ms (TBT).
+  - [ ] `[auto]` Nenhum erro no console, nenhum cookie e nenhuma requisição a outro domínio.
+  - [ ] `[manual]` A Lead compara cada seção com o protótipo em 360 e 1280 px, e a pessoa aprova.
+- **Dependências:** vale para R-03 a R-13 e R-16. **Telas:** todas.
+- **Peso:** valor alto, esforço M, risco médio.
+- **Premissa:** os números são os do portfólio, propostos aqui; a pessoa confirma.
+
+---
+
+## Decisões sobre o que o protótipo não trazia
+
+Todas aprovadas pela pessoa em 2026-12-24:
+
+1. **Seletor de idioma.** Um link pequeno, "EN" ou "PT", ao lado de "Pedir orçamento"; no celular, o nome do idioma dentro do menu.
+2. **Piscar dos bots.** Sem interação, eles param em até 5 s. Atende a WCAG 2.2.2 sem botão de pausar.
+3. **Página não encontrada.** Entra nesta entrega (R-16): o "404" em que o zero é o bot.
+
+## Fora desta versão
+
+- O chat de orçamento com IA, feito pela pessoa.
+- Publicação, domínio, conta de hospedagem e plano dela.
+- Imagem de prévia para redes sociais: pede desenho novo.
+- Medição de visitas e aviso de privacidade: dependem do chat e da publicação.
+- Seção de trabalhos de cliente, até haver um trabalho autorizado.
