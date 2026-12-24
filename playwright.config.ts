@@ -21,7 +21,8 @@ export default defineConfig({
   fullyParallel: true,
   // O relator falha a execução se algum projeto rodar zero testes.
   reporter: [['list'], ['./tests/tela/apoio/relator.ts']],
-  use: { baseURL: SITE },
+  // O trace de uma falha vai para um artefato público no CI: sem dado privado nos testes.
+  use: { baseURL: SITE, trace: 'retain-on-failure' },
   webServer: {
     command: 'npm run servir',
     url: SITE,
