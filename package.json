@@ -19,6 +19,7 @@
     "check:rapida": "vitest run --coverage --exclude tests/dados-privados/gancho.test.ts --exclude tests/metas/tipos-lint-formato.test.ts && node scripts/cobertura.mjs",
     "check:tarefa": "node scripts/tarefa.mjs",
     "check:privado": "node scripts/dados-privados.mjs",
+    "check:vulnerabilidades": "node scripts/vulnerabilidades.mjs",
     "servir": "node scripts/servir.mjs",
     "test:tela": "playwright test"
   },
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
