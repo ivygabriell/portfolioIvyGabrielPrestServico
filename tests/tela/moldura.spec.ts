@@ -191,28 +191,37 @@ test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page
   expect(await empurraoDaFonte(page, '/en/')).toBeLessThan(3);
 });
 
-/** Em cada peso do site, quanto a largura dos textos muda da reserva para a Figtree, em %. */
+/** Quanto a largura dos textos de cada peso muda da reserva para a Figtree, em %. */
 const diferencaDeLargura = (page: Page) =>
   page.evaluate(async () => {
     const lapis = document.createElement('canvas').getContext('2d');
     if (!lapis) throw new Error('o navegador não tem canvas');
-    const largura = async (fonte: string) => {
+    const largura = async (fonte: string, texto: string) => {
       await document.fonts.load(fonte);
       lapis.font = fonte;
-      return lapis.measureText(document.body.innerText).width;
+      return lapis.measureText(texto).width;
     };
-    const diferenca = async (peso: number) =>
-      100 *
-      Math.abs(
-        (await largura(`${peso} 100px "Figtree reserva"`)) /
-          (await largura(`${peso} 100px Figtree`)) -
-          1,
-      );
-    return { 400: await diferenca(400), 600: await diferenca(600), 800: await diferenca(800) };
+    const diferenca = async (peso: number, seletor: string) => {
+      const textos = [...document.querySelectorAll(seletor)].map((parte) => parte.textContent);
+      const texto = textos.join(' ');
+      const reserva = await largura(`${peso} 100px "Figtree reserva"`, texto);
+      return 100 * Math.abs(reserva / (await largura(`${peso} 100px Figtree`, texto)) - 1);
+    };
+    return {
+      textos: await diferenca(400, 'p'),
+      links: await diferenca(600, 'li a'),
+      titulos: await diferenca(800, 'h1, h2'),
+    };
   });
 
-test('R-15: a fonte reserva tem a largura da Figtree em cada peso', async ({ page }) => {
+test('R-15: a fonte reserva tem a largura da Figtree em português', async ({ page }) => {
   await page.goto('/');
+  const diferenca = await diferencaDeLargura(page);
+  expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
+});
+
+test('R-15: a fonte reserva tem a largura da Figtree em inglês', async ({ page }) => {
+  await page.goto('/en/');
   const diferenca = await diferencaDeLargura(page);
   expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
 });
