@@ -5,6 +5,8 @@
   --tinta: #1b1613;
   --cinza: #655a51;
   --laranja: #f24a1d;
+  /* Só o logo do rodapé: no fundo areia, o laranja da marca fica em 2,94:1, e o mínimo é 3:1. */
+  --laranja-na-areia: #ef471b;
   --mostarda: #f0b323;
   --cobalto: #2d4fd1;
   --verde: #1e7a57;
