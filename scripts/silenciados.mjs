@@ -18,13 +18,14 @@ const PULA =
 /** @param {string} arquivo */
 function marcasDe(arquivo) {
   const padroes = TESTE.test(arquivo) ? [SILENCIA, PULA] : [SILENCIA];
-  return readFileSync(arquivo, 'utf8')
-    .split('\n')
-    .flatMap((texto, indice) =>
-      padroes
-        .flatMap((padrao) => texto.match(padrao) ?? [])
-        .map((marca) => ({ arquivo, linha: indice + 1, marca })),
-    );
+  const texto = readFileSync(arquivo, 'utf8');
+  return padroes.flatMap((padrao) =>
+    [...texto.matchAll(padrao)].map(({ 0: marca, index }) => ({
+      arquivo,
+      linha: texto.slice(0, index).split('\n').length,
+      marca,
+    })),
+  );
 }
 
 /** As linhas da tabela "Exceções" do CONSTRAINTS.md. Cada uma vale para uma marca. */

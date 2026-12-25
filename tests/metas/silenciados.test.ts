@@ -43,6 +43,13 @@ it.each([
   expect(codigo).toBe(1);
 });
 
+it('acusa a opção que está numa linha só dela', () => {
+  repo.escrever('src/a.test.ts', `it('x', {\n  ${'skip'}: true,\n}, () => {});\n`);
+  const { codigo, saida } = conferir();
+  expect(saida).toContain('src/a.test.ts:2: skip');
+  expect(codigo).toBe(1);
+});
+
 it('aceita um código sem marca nenhuma, com "todo" e "only" em texto', () => {
   repo.escrever('src/a.test.ts', "// Todo teste, todo dia.\nit('usa --only-shell', () => {});\n");
   expect(conferir()).toMatchObject({ codigo: 0 });
