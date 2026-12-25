@@ -5,7 +5,7 @@ export function Inicio({ textos }: { textos: Textos }) {
   return (
     <Documento textos={textos}>
       <main>
-        <h1>{textos.frase}</h1>
+        <h1>{textos.topo.frase.join(' ')}</h1>
       </main>
     </Documento>
   );

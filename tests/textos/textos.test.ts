@@ -1,0 +1,76 @@
+// R-03: os textos do site são os aprovados em processo/textos.md, nas duas línguas.
+import { readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { copiarProjeto, escrever, rodar } from '../trava/projeto';
+
+// O que só o leitor de tela lê e o idioma da página, que não estão em processo/textos.md.
+const SO_NO_SITE = [
+  'pt-BR | en',
+  'Ivy Gabriel, início | Ivy Gabriel, home',
+  'Seções | Sections',
+  'Ivy Gabriel, voltar ao início | Ivy Gabriel, back to top',
+  'Seções do site | Site sections',
+];
+
+/** Uma célula junta vários textos: "**Conversa** · Você conta", "Contas → Clientes". */
+const separar = (celula: string) =>
+  celula
+    .split(/\*\*|·|→|\((?:leitor de tela|screen reader|no celular):|\)/)
+    .map((texto) => texto.trim())
+    .filter((texto) => texto !== '');
+
+/** Junta cada texto em português com o seu par em inglês. */
+function parear(emPortugues: string[], emIngles: string[]): string[] {
+  expect(emIngles, `${emPortugues}`).toHaveLength(emPortugues.length);
+  return emPortugues.map((texto, i) => `${texto} | ${emIngles[i]}`);
+}
+
+const aprovados = () =>
+  readFileSync('processo/textos.md', 'utf8')
+    .split('\n')
+    .filter((linha) => linha.startsWith('|') && !/^\|[-|]+$|\| Inglês \|$/.test(linha))
+    .flatMap((linha) => {
+      const [emPortugues = '', emIngles = ''] = linha.split('|').slice(-3, -1);
+      return parear(separar(emPortugues), separar(emIngles));
+    });
+
+const folhas = (textos: unknown): string[] =>
+  typeof textos === 'string' ? separar(textos) : Object.values(textos as object).flatMap(folhas);
+
+// As repetições contam: "Entrega" aparece em mais de uma seção.
+it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
+  expect(parear(folhas(pt), folhas(en)).sort()).toEqual([...aprovados(), ...SO_NO_SITE].sort());
+});
+
+let pasta: string;
+beforeEach(() => {
+  pasta = copiarProjeto();
+});
+afterEach(() => rmSync(pasta, { recursive: true, force: true }));
+
+function tirarAviso(arquivo: string) {
+  const antes = readFileSync(arquivo, 'utf8');
+  const depois = antes.replace(/^ {2}aviso: .*\n/m, '');
+  expect(depois).not.toBe(antes);
+  escrever(pasta, arquivo, depois);
+}
+
+// É a primeira coisa que o npm run build confere.
+const conferirTipos = () => rodar(pasta, ['npm', 'run', 'check:tipos']);
+
+it('R-03: um texto que falta em inglês para o build, que diz qual', { timeout: 60_000 }, () => {
+  tirarAviso('src/textos/en.ts');
+  const { passou, saida } = conferirTipos();
+  expect(passou).toBe(false);
+  expect(saida).toMatch(/src\/textos\/en\.ts.*'aviso'/);
+});
+
+it('R-03: um texto que falta em português para o build, que diz qual', { timeout: 60_000 }, () => {
+  tirarAviso('src/textos/pt.ts');
+  const { passou, saida } = conferirTipos();
+  expect(passou).toBe(false);
+  expect(saida).toMatch(/src\/textos\/en\.ts.*'aviso'/);
+});
