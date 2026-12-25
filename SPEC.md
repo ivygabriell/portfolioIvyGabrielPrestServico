@@ -129,6 +129,7 @@ O site não tem login, banco, formulário nem envio de dados. O que há para pro
 | Dado privado num repositório público | `check:privado` no fim da tarefa e no CI, com um caso falso que prova que ele acusa |
 | Script estranho na página | política de conteúdo (CSP) só com `'self'`, sem `unsafe-inline`; nenhum recurso de outro domínio |
 | Página dentro de outra, para enganar quem visita | `frame-ancestors 'none'` |
+| Arquivo lido como outro tipo; caminho da página revelado a outro site | `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`, nas páginas, nos arquivos e na 404 |
 | Dependência com falha conhecida | osv-scanner no CI; nota 7 ou mais bloqueia |
 | Publicação sem querer | publicação automática desligada e trava da produção |
 
