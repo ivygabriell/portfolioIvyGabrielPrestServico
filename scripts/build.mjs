@@ -40,7 +40,11 @@ async function gerarScripts() {
     if (!arquivo) throw new Error(`o Vite não gerou o script ${entrada}.`);
     return `/${arquivo.fileName}`;
   };
-  return { arquivos, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
+  const importados = arquivos.flatMap((item) =>
+    item.type === 'chunk' && item.isEntry ? item.imports : [],
+  );
+  const comuns = [...new Set(importados)].map((nome) => `/${nome}`);
+  return { arquivos, comuns, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
 }
 
 /**

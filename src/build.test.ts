@@ -77,6 +77,12 @@ it('o script da página em inglês existe e só traz os textos em inglês', () =
   expect(script).not.toContain('da sua empresa');
 });
 
+it('a página já pede o arquivo que o script importa, sem esperar o script chegar', () => {
+  const importado = /from\s*"\.\/([^"]+)"/.exec(ler(scriptDe('en/index.html')))?.[1];
+  const link = `link[rel="modulepreload"][href="/assets/${importado}"]`;
+  expect(lerPagina('en/index.html').querySelectorAll(link)).toHaveLength(1);
+});
+
 it('não deixa o gerador, que é código de servidor, no computador', () => {
   expect(existsSync('dist-ssr')).toBe(false);
 });
