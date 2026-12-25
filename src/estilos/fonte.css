@@ -7,7 +7,7 @@
 }
 
 /* Enquanto a Figtree não chega: a fonte do aparelho com a altura e a largura dela, para a troca
-   não empurrar a página. As larguras foram medidas com os textos do site.
+   não empurrar a página. A largura de cada peso foi medida com os textos do site.
    https://developer.mozilla.org/docs/Web/CSS/@font-face/size-adjust */
 @font-face {
   font-family: 'Figtree reserva';
@@ -20,9 +20,18 @@
 @font-face {
   font-family: 'Figtree reserva';
   src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
-  font-weight: 600 900;
-  size-adjust: 96%;
-  ascent-override: 99%;
-  descent-override: 26%;
+  font-weight: 600;
+  size-adjust: 95%;
+  ascent-override: 100%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Figtree reserva';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 700 900;
+  size-adjust: 97.5%;
+  ascent-override: 97.4%;
+  descent-override: 25.6%;
   line-gap-override: 0%;
 }

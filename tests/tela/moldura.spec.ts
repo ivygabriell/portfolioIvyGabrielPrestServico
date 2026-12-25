@@ -177,7 +177,7 @@ async function empurraoDaFonte(page: Page, caminho: string): Promise<number> {
   return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
 }
 
-// O CLS só conta o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
+// O Chrome só conta no CLS o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
 test('R-15: a chegada da fonte não empurra a página em português', async ({ page }) => {
   expect(await empurraoDaFonte(page, '/')).toBeLessThan(3);
 });
