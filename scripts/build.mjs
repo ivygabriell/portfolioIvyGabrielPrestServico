@@ -1,9 +1,10 @@
 // Gera os scripts do navegador, o HTML de cada página e grava tudo em dist/, ou na pasta nova
 // passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { decidirVersao } from './ambiente.mjs';
 
@@ -11,6 +12,8 @@ const [, , PASTA] = process.argv;
 const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
 const FOTO = 'privado/foto.webp';
+// Meta do CONSTRAINTS.md: 90 KB comprimidos com gzip.
+const MAXIMO_DE_JAVASCRIPT = 90_000;
 
 if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
   throw new Error(
@@ -26,7 +29,7 @@ function temFoto() {
   return foto !== undefined && foto.isFile() && foto.size > 0;
 }
 
-/** Gera os scripts do navegador e devolve o endereço de cada um, com o hash. */
+/** Gera os scripts do navegador e devolve os arquivos e o endereço de cada entrada, com o hash. */
 async function gerarScripts() {
   const resultado = await build({ build: { outDir: SAIDA } });
   const arquivos = 'output' in resultado ? resultado.output : [];
@@ -37,7 +40,34 @@ async function gerarScripts() {
     if (!arquivo) throw new Error(`o Vite não gerou o script ${entrada}.`);
     return `/${arquivo.fileName}`;
   };
-  return { pt: endereco('navegador.pt'), en: endereco('navegador.en') };
+  return { arquivos, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
+}
+
+/**
+ * Falha se a página carregar JavaScript demais na abertura: os scripts e os modulepreload do HTML
+ * e tudo o que eles importam.
+ * @param {string} pagina
+ * @param {string} html
+ * @param {Awaited<ReturnType<typeof gerarScripts>>['arquivos']} arquivos
+ */
+function conferirJavaScript(pagina, html, arquivos) {
+  const nomes = new Set(
+    [...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/g)].map(([, nome]) => nome),
+  );
+  if (nomes.size === 0) throw new Error(`${pagina} não carrega nenhum script.`);
+  // O Set percorre também o que entra durante a volta.
+  for (const nome of nomes) {
+    const arquivo = arquivos.find(({ fileName }) => fileName === nome);
+    if (arquivo?.type === 'chunk') for (const importado of arquivo.imports) nomes.add(importado);
+  }
+  const bytes = [...nomes]
+    .map((nome) => gzipSync(readFileSync(join(SAIDA, nome ?? ''))).length)
+    .reduce((soma, tamanho) => soma + tamanho, 0);
+  if (bytes > MAXIMO_DE_JAVASCRIPT)
+    throw new Error(
+      `${pagina} carrega ${bytes} bytes de JavaScript; o máximo é ${MAXIMO_DE_JAVASCRIPT}.`,
+    );
+  console.log(`JavaScript de ${pagina}: ${bytes} de ${MAXIMO_DE_JAVASCRIPT} bytes`);
 }
 
 /** @returns {Promise<typeof import('../src/gerar')>} */
@@ -59,11 +89,13 @@ try {
     acao: ACAO,
     temFoto: temFoto(),
   });
-  const paginas = await gerarPaginas(await gerarScripts(), versao);
+  const { arquivos, ...scripts } = await gerarScripts();
+  const paginas = await gerarPaginas(scripts, versao);
   for (const [arquivo, html] of paginas) {
     const destino = join(SAIDA, arquivo);
     mkdirSync(dirname(destino), { recursive: true });
     writeFileSync(destino, html);
+    conferirJavaScript(arquivo, html, arquivos);
   }
 } catch (erro) {
   rmSync(SAIDA, { recursive: true, force: true });
