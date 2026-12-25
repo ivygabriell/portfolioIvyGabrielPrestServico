@@ -147,14 +147,14 @@ const alturas = (page: Page) =>
     .locator('h1, h2, p, a')
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
+/** Espera a fonte entrar em uso, com todos os pesos que a página pediu. */
 const esperarFonte = (page: Page, nome: string) =>
-  page.waitForFunction(
-    (procurada) =>
-      [...document.fonts].some(
-        ({ family, status }) => family.replaceAll('"', '') === procurada && status === 'loaded',
-      ),
-    nome,
-  );
+  page.waitForFunction((procurada) => {
+    const pesos = [...document.fonts]
+      .filter(({ family }) => family.replaceAll('"', '') === procurada)
+      .map(({ status }) => status);
+    return pesos.includes('loaded') && !pesos.includes('loading');
+  }, nome);
 
 /**
  * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
