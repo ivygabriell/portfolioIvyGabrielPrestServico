@@ -151,7 +151,7 @@ it('recusa servir sem o build', () => {
   expect(() => criar({ trailingSlash: true })).toThrow('npm run build');
 });
 
-it('a CSP do vercel.json do site só aceita o próprio site e proíbe moldura', () => {
+it('R-15: o vercel.json do site manda a CSP e os dois cabeçalhos em todo caminho', () => {
   const { headers } = JSON.parse(readFileSync('vercel.json', 'utf8'));
   expect(headers).toEqual([
     {
@@ -161,6 +161,8 @@ it('a CSP do vercel.json do site só aceita o próprio site e proíbe moldura', 
           key: 'Content-Security-Policy',
           value: "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ],
     },
   ]);
