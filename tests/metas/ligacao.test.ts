@@ -61,6 +61,8 @@ it('nenhum job espera outro, pula um passo ou aceita a falha dele', () => {
 
 it('cada comando do npm faz o que a meta pede', () => {
   expect(scripts).toMatchObject({
+    build:
+      'node -e "fs.rmSync(\'dist\', { recursive: true, force: true })" && npm run check:tipos && node scripts/build.mjs',
     check:
       'npm run check:silenciados && npm run check:tipos && npm run check:lint && npm run check:formato',
     'check:silenciados': 'node scripts/silenciados.mjs',
