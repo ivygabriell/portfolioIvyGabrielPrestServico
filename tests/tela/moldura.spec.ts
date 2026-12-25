@@ -141,16 +141,26 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   expect(await sobras(page)).toEqual([]);
 });
 
-/** A altura em que cada título, texto e link começa. */
+/** Onde cada título, texto e link começa. */
 const alturas = (page: Page) =>
   page
     .locator('h1, h2, p, a')
-    .evaluateAll((elementos) =>
-      elementos.map((elemento) => Math.round(elemento.getBoundingClientRect().top)),
-    );
+    .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
-/** Mede com a fonte presa no servidor e depois com ela na tela. */
-async function trocarFonte(page: Page, caminho: string) {
+const esperarFonte = (page: Page, nome: string) =>
+  page.waitForFunction(
+    (procurada) =>
+      [...document.fonts].some(
+        ({ family, status }) => family.replaceAll('"', '') === procurada && status === 'loaded',
+      ),
+    nome,
+  );
+
+/**
+ * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
+ * também carrega depois da página: sem a espera, a medida sairia com uma fonte qualquer.
+ */
+async function empurraoDaFonte(page: Page, caminho: string): Promise<number> {
   let soltar = () => {};
   const presa = new Promise<void>((pronto) => (soltar = pronto));
   await page.route('**/figtree.woff2', async (rota) => {
@@ -159,20 +169,19 @@ async function trocarFonte(page: Page, caminho: string) {
   });
   await page.goto(caminho, { waitUntil: 'commit' });
   await page.getByRole('contentinfo').waitFor();
+  await esperarFonte(page, 'Figtree reserva');
   const antes = await alturas(page);
   soltar();
-  await page.waitForFunction(() =>
-    [...document.fonts].some(({ family, status }) => family === 'Figtree' && status === 'loaded'),
-  );
-  return { antes, depois: await alturas(page) };
+  await esperarFonte(page, 'Figtree');
+  const depois = await alturas(page);
+  return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
 }
 
+// O CLS só conta o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
 test('R-15: a chegada da fonte não empurra a página em português', async ({ page }) => {
-  const { antes, depois } = await trocarFonte(page, '/');
-  expect(depois).toEqual(antes);
+  expect(await empurraoDaFonte(page, '/')).toBeLessThan(3);
 });
 
 test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page }) => {
-  const { antes, depois } = await trocarFonte(page, '/en/');
-  expect(depois).toEqual(antes);
+  expect(await empurraoDaFonte(page, '/en/')).toBeLessThan(3);
 });
