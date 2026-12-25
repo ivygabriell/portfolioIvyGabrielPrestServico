@@ -23,6 +23,7 @@ function nomeUsado(no) {
   if (ts.isPropertyAccessExpression(no)) return no.name;
   if (ts.isElementAccessExpression(no)) return no.argumentExpression;
   if (ts.isPropertyAssignment(no) || ts.isShorthandPropertyAssignment(no)) return no.name;
+  if (ts.isComputedPropertyName(no)) return no.expression;
   if (ts.isBindingElement(no)) return no.propertyName ?? no.name;
   return undefined;
 }
