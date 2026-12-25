@@ -1,6 +1,5 @@
 // R-03: os textos do site são os aprovados em processo/textos.md, nas duas línguas.
 import { readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';

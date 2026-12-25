@@ -83,7 +83,6 @@ test('R-04: o logo do cabeçalho leva ao início, nas duas línguas', async ({ p
 });
 
 // No Mac, o Safari só leva o Tab aos links com a tecla Option.
-// https://support.apple.com/guide/safari/cpsh003/mac
 const tab = (motor: string) =>
   motor === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
