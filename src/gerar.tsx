@@ -25,8 +25,9 @@ interface Versao {
 
 /**
  * As marcas que só os buscadores leem e que mudam com a versão. O React as leva ao <head>.
- * Ficam só no HTML pronto: o navegador não sabe qual é a versão, e o React não mexe no que
- * encontra a mais no <head>.
+ * Ficam só no HTML pronto: o navegador não sabe qual é a versão. O React pula o que encontra a
+ * mais no <head> enquanto a hidratação não falhar; se ela falhar e ele refizer o documento, as
+ * marcas podem sumir. O tests/tela/marcas.spec.ts confere as duas páginas.
  * https://react.dev/blog/2024/12/05/react-19#compatibility-with-third-party-scripts-and-extensions
  */
 function MarcasDaVersao({ producao, site = '' }: Versao) {
