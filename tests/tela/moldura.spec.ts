@@ -147,14 +147,19 @@ const alturas = (page: Page) =>
     .locator('h1, h2, p, a')
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
-/** Espera a fonte entrar em uso, com todos os pesos que a página pediu. */
-const esperarFonte = (page: Page, nome: string) =>
-  page.waitForFunction((procurada) => {
-    const pesos = [...document.fonts]
-      .filter(({ family }) => family.replaceAll('"', '') === procurada)
-      .map(({ status }) => status);
-    return pesos.includes('loaded') && !pesos.includes('loading');
-  }, nome);
+/**
+ * Espera os pesos da fonte que a página pediu, no estado dado. A leitura da altura faz o navegador
+ * montar a página, que é quando ele pede as fontes.
+ */
+const esperarFonte = (page: Page, nome: string, pronta: 'loaded' | 'sem espera') =>
+  page.waitForFunction(
+    ([nome, pronta]) =>
+      document.body.offsetHeight > 0 &&
+      [...document.fonts]
+        .filter(({ family }) => family.replaceAll('"', '') === nome)
+        .every(({ status }) => (pronta === 'loaded' ? status === pronta : status !== 'loading')),
+    [nome, pronta],
+  );
 
 /**
  * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
@@ -169,10 +174,10 @@ async function empurraoDaFonte(page: Page, caminho: string): Promise<number> {
   });
   await page.goto(caminho, { waitUntil: 'commit' });
   await page.getByRole('contentinfo').waitFor();
-  await esperarFonte(page, 'Figtree reserva');
+  await esperarFonte(page, 'Figtree reserva', 'sem espera');
   const antes = await alturas(page);
   soltar();
-  await esperarFonte(page, 'Figtree');
+  await esperarFonte(page, 'Figtree', 'loaded');
   const depois = await alturas(page);
   return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
 }
@@ -184,4 +189,30 @@ test('R-15: a chegada da fonte não empurra a página em português', async ({ p
 
 test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page }) => {
   expect(await empurraoDaFonte(page, '/en/')).toBeLessThan(3);
+});
+
+/** Em cada peso do site, quanto a largura dos textos muda da reserva para a Figtree, em %. */
+const diferencaDeLargura = (page: Page) =>
+  page.evaluate(async () => {
+    const lapis = document.createElement('canvas').getContext('2d');
+    if (!lapis) throw new Error('o navegador não tem canvas');
+    const largura = async (fonte: string) => {
+      await document.fonts.load(fonte);
+      lapis.font = fonte;
+      return lapis.measureText(document.body.innerText).width;
+    };
+    const diferenca = async (peso: number) =>
+      100 *
+      Math.abs(
+        (await largura(`${peso} 100px "Figtree reserva"`)) /
+          (await largura(`${peso} 100px Figtree`)) -
+          1,
+      );
+    return { 400: await diferenca(400), 600: await diferenca(600), 800: await diferenca(800) };
+  });
+
+test('R-15: a fonte reserva tem a largura da Figtree em cada peso', async ({ page }) => {
+  await page.goto('/');
+  const diferenca = await diferencaDeLargura(page);
+  expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
 });
