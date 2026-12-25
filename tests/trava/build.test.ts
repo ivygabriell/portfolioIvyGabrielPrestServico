@@ -104,7 +104,8 @@ it('um build que falha no meio não deixa dist/ nem o gerador', () => {
   escrever(
     pasta,
     'src/paginas/Inicio.tsx',
-    "export function Inicio(): never { throw new Error('quebrou de propósito'); }",
+    // Com o estilo: sem ele, o build para antes de chegar à página.
+    "import '../estilos/base.css'; export function Inicio(): never { throw new Error('quebrou de propósito'); }",
   );
   const { passou, saida } = rodar(pasta, BUILD);
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
