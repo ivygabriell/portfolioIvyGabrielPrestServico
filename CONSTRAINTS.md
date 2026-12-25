@@ -1,0 +1,47 @@
+# Metas de qualidade
+
+Os números são os da tabela "Metas de qualidade" do `SPEC.md`, aprovada pela pessoa em 2026-12-24. Todas bloqueiam o PR. Leia antes de escrever código e não enfraqueça uma meta, um comando ou uma prova para uma mudança passar: mudar este arquivo é mudar as regras do projeto e pede a aprovação da pessoa.
+
+## Metas
+
+| Meta                                                 | Número                | Comando que cobra                                                                  | Onde roda          |
+| ---------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------- | ------------------ |
+| Tipos, lint e formato                                | zero erros            | `npm run check`                                                                    | fim da tarefa e CI |
+| Cobertura das linhas novas em `src/**/*.{ts,tsx}`    | 80%                   | `npm run check:cobertura`                                                          | fim da tarefa e CI |
+| Violações do axe (WCAG 2.2 AA)                       | zero                  | `npm run test:tela`                                                                | CI                 |
+| Conteúdo principal na tela (LCP), no celular         | até 2,5 s             | cobrança no PR 2 da #7                                                             | –                  |
+| Deslocamento (CLS)                                   | até 0,1               | cobrança no PR 2 da #7                                                             | –                  |
+| Bloqueio (TBT)                                       | até 200 ms            | cobrança no PR 2 da #7                                                             | –                  |
+| JavaScript na abertura                               | até 90 KB comprimidos | cobrança no PR 2 da #7                                                             | –                  |
+| Cookies, armazenamento e requisições a outro domínio | zero                  | `npm run test:tela`; o endereço de outro domínio no HTML do `dist/`, no PR 2 da #7 | CI                 |
+| Vulnerabilidade conhecida com nota 7 ou mais         | zero                  | cobrança no PR 2 da #7                                                             | –                  |
+| Teste pulado, isolado ou verificação silenciada      | zero                  | `npm run check:silenciados`, dentro do `npm run check`                             | fim da tarefa e CI |
+
+## Como ler cada meta
+
+- **Cobertura:** conta a linha nova ou mudada desde a `main`, no CI e no computador, também a de um arquivo que ainda não entrou no Git. O arquivo novo que nenhum teste importa conta como não coberto. Na `main`, a base é o commit anterior ao envio.
+- **JavaScript na abertura:** 90 KB são 90.000 bytes comprimidos com gzip, a unidade em que a spec mediu os 69 KB do React.
+- **Teste pulado, isolado ou silenciado:** `skip`, `skipIf`, `runIf`, `only`, `todo` e `fixme` nos testes; `eslint-disable` e regra do ESLint em comentário, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `prettier-ignore` e o `ignore` da cobertura em qualquer arquivo de código. É uma busca no texto: um apelido montado em pedaços escapa dela e fica para a revisão. Um teste marcado para falhar (`test.fail`) roda, e por isso é aceito.
+
+## A prova de que cada uma acusa
+
+Um caso ruim, permanente, que falha pelo motivo certo.
+
+| Meta                                   | Prova                                                                                    |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Tipos, lint e formato                  | `tests/metas/tipos-lint-formato.test.ts`                                                 |
+| Cobertura das linhas novas             | `tests/metas/cobertura.test.ts`                                                          |
+| Axe                                    | `tests/tela/paginas.spec.ts`, "o axe acusa um erro posto de propósito", nas duas línguas |
+| Cookies, armazenamento e requisições   | `tests/tela/guarda.spec.ts`, um caso para cada                                           |
+| Teste pulado ou verificação silenciada | `tests/metas/silenciados.test.ts`                                                        |
+
+## Fim da tarefa
+
+`npm run check:tarefa`, em até 60 s: `check`, `check:privado` e `check:cobertura`, que roda todos os testes do Vitest. Ficam só no CI, porque não cabem no tempo, o `npm run build` e os testes de tela nos três motores.
+
+## Exceções
+
+Cada linha vale para uma marca num arquivo, com o motivo. A exceção sem motivo ou sem uso falha. Exceção nova pede a aprovação da pessoa.
+
+| Arquivo | Marca | Motivo |
+| ------- | ----- | ------ |
