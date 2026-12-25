@@ -21,7 +21,9 @@ export const linhaDaLista = (bytes: Buffer, caminho: string) =>
 // Sem as do CI e sem a pasta de configuração da pessoa, o resultado não depende de quem roda.
 const AMBIENTE = {
   ...Object.fromEntries(
-    Object.entries(process.env).filter(([nome]) => !/^(?:GIT_|BASE_DOS_COMMITS$|BASE_DO_DIFF$)/.test(nome)),
+    Object.entries(process.env).filter(
+      ([nome]) => !/^(?:GIT_|BASE_DOS_COMMITS$|BASE_DO_DIFF$)/.test(nome),
+    ),
   ),
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_NOSYSTEM: '1',
