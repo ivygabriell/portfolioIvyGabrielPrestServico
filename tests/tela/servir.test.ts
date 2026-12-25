@@ -56,6 +56,17 @@ it('serve o script com o tipo que o navegador aceita como módulo', async () => 
   expect(resposta.headers.get('content-type')).toBe('text/javascript; charset=utf-8');
 });
 
+// A Vercel comprime: sem isto, o Lighthouse mediria o JavaScript inteiro.
+// https://vercel.com/docs/how-vercel-cdn-works/compression
+it('comprime com gzip para quem aceita', async () => {
+  const pedir = await servir();
+  const resposta = await pedir('/script.js');
+  expect([resposta.headers.get('content-encoding'), await resposta.text()]).toEqual([
+    'gzip',
+    'export {};',
+  ]);
+});
+
 it('aplica o cabeçalho do vercel.json, com o valor que está no arquivo', async () => {
   const pedir = await servir({
     trailingSlash: true,

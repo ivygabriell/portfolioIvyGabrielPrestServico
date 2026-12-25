@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 /** @type {Record<string, string>} */
 const TIPOS = {
@@ -104,7 +105,13 @@ export function criarServidor(pasta) {
       return;
     }
     const tipo = TIPOS[extname(arquivo)] ?? 'application/octet-stream';
-    resposta.writeHead(200, { 'content-type': tipo }).end(readFileSync(arquivo));
+    resposta.setHeader('content-type', tipo);
+    const bytes = readFileSync(arquivo);
+    // A Vercel comprime o texto para o navegador que aceita, e o Lighthouse mede o que chega.
+    // https://vercel.com/docs/how-vercel-cdn-works/compression
+    const comprimir = /^text|svg/.test(tipo) && /gzip/.test(`${pedido.headers['accept-encoding']}`);
+    if (comprimir) resposta.setHeader('content-encoding', 'gzip');
+    resposta.writeHead(200).end(comprimir ? gzipSync(bytes) : bytes);
   });
 }
 

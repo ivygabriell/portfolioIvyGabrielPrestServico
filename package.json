@@ -20,6 +20,7 @@
     "check:tarefa": "node scripts/tarefa.mjs",
     "check:privado": "node scripts/dados-privados.mjs",
     "check:vulnerabilidades": "node scripts/vulnerabilidades.mjs",
+    "lhci": "lhci collect && lhci assert",
     "servir": "node scripts/servir.mjs",
     "test:tela": "playwright test"
   },
