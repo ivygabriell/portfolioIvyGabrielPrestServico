@@ -10,7 +10,7 @@ const CERTOS = {
   'check:lint': PASSA,
   'check:formato': PASSA,
   'check:privado': PASSA,
-  'check:cobertura': 'node -e "console.log(\'rodou a cobertura\')"',
+  'check:rapida': 'node -e "console.log(\'rodou a cobertura\')"',
 };
 
 let repo: Repositorio;

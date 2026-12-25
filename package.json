@@ -16,6 +16,7 @@
     "check:tipos": "tsc --noEmit",
     "check:lint": "eslint --max-warnings 0 .",
     "check:formato": "prettier --check .",
+    "check:rapida": "vitest run --coverage --exclude tests/dados-privados/gancho.test.ts --exclude tests/metas/tipos-lint-formato.test.ts && node scripts/cobertura.mjs",
     "check:tarefa": "node scripts/tarefa.mjs",
     "check:privado": "node scripts/dados-privados.mjs",
     "servir": "node scripts/servir.mjs",

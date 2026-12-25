@@ -10,7 +10,8 @@ const RAPIDAS = [
   'check:formato',
   'check:privado',
 ];
-const TESTES = 'check:cobertura';
+// A check:cobertura sem os testes lentos, que só mudam com a própria ferramenta.
+const TESTES = 'check:rapida';
 
 /** Roda o comando, mostra a saída dele de uma vez e devolve o nome se ele falhar. */
 const rodar = (/** @type {string} */ nome) =>

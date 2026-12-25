@@ -7,7 +7,7 @@ Os números são os da tabela "Metas de qualidade" do `SPEC.md`, aprovada pela p
 | Meta                                                 | Número                | Comando que cobra                                                                  | Onde roda          |
 | ---------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------- | ------------------ |
 | Tipos, lint e formato                                | zero erros            | `npm run check`                                                                    | fim da tarefa e CI |
-| Cobertura das linhas novas em `src/**/*.{ts,tsx}`    | 80%                   | `npm run check:cobertura`                                                          | fim da tarefa e CI |
+| Cobertura das linhas novas em `src/**/*.{ts,tsx}`    | 80%                   | `npm run check:cobertura`; no fim da tarefa, `npm run check:rapida`                | fim da tarefa e CI |
 | Violações do axe (WCAG 2.2 AA)                       | zero                  | `npm run test:tela`                                                                | CI                 |
 | Conteúdo principal na tela (LCP), no celular         | até 2,5 s             | cobrança no PR 2 da #7                                                             | –                  |
 | Deslocamento (CLS)                                   | até 0,1               | cobrança no PR 2 da #7                                                             | –                  |
@@ -37,7 +37,12 @@ Um caso ruim, permanente, que falha pelo motivo certo.
 
 ## Fim da tarefa
 
-`npm run check:tarefa`, em até 60 s: `check`, `check:privado` e `check:cobertura`, que roda todos os testes do Vitest. Ficam só no CI, porque não cabem no tempo, o `npm run build` e os testes de tela nos três motores.
+`npm run check:tarefa`, em até 60 s: `check`, `check:privado` e `check:rapida`, que roda os testes do Vitest e cobra a cobertura das linhas novas.
+
+Ficam só no CI, porque não cabem no tempo:
+
+- `tests/dados-privados/gancho.test.ts` e `tests/metas/tipos-lint-formato.test.ts`. Quem mudar o gancho, o `eslint.config.js`, o `tsconfig.json` ou o Prettier roda também o `npm test`, que inclui os dois;
+- o `npm run build` e os testes de tela nos três motores.
 
 ## Exceções
 
