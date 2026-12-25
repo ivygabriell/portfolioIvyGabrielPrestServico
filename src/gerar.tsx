@@ -7,31 +7,67 @@ import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
 
+// O build lê daqui a ação do botão: ele só enxerga o TypeScript depois de o Vite o converter.
+export { ACAO } from './orcamento';
+
 /** O endereço do script de cada idioma, com o hash que o Vite põe no nome. */
 interface Scripts {
   pt: string;
   en: string;
 }
 
-async function gerarHtml(textos: Textos, script: string): Promise<string> {
+/** O que o scripts/ambiente.mjs decidiu sobre esta versão. */
+interface Versao {
+  producao: boolean;
+  /** O endereço do site, sem a barra do fim. */
+  site?: string | undefined;
+}
+
+/**
+ * As marcas que só os buscadores leem e que mudam com a versão. O React as leva ao <head>.
+ * Ficam só no HTML pronto: o navegador não sabe qual é a versão. O React pula o que encontra a
+ * mais no <head> enquanto a hidratação não falhar; se ela falhar e ele refizer o documento, as
+ * marcas podem sumir. O tests/tela/marcas.spec.ts confere as duas páginas.
+ * https://react.dev/blog/2024/12/05/react-19#compatibility-with-third-party-scripts-and-extensions
+ */
+function MarcasDaVersao({ producao, site = '' }: Versao) {
+  return (
+    <>
+      {!producao && <meta name="robots" content="noindex" />}
+      <link rel="alternate" hrefLang="pt-BR" href={`${site}/`} />
+      <link rel="alternate" hrefLang="en" href={`${site}/en/`} />
+    </>
+  );
+}
+
+async function gerarHtml(textos: Textos, script: string, versao: Versao): Promise<string> {
   // Um erro dentro de um <Suspense> não derruba a geração: o React só avisa aqui e deixa o
   // substituto no lugar. O build tem de falhar.
   const erros: unknown[] = [];
-  const { prelude } = await prerenderToNodeStream(<Inicio textos={textos} />, {
-    bootstrapModules: [script],
-    onError: (erro) => {
-      erros.push(erro);
+  const { prelude } = await prerenderToNodeStream(
+    <>
+      <Inicio textos={textos} />
+      <MarcasDaVersao {...versao} />
+    </>,
+    {
+      bootstrapModules: [script],
+      onError: (erro) => {
+        erros.push(erro);
+      },
     },
-  });
+  );
   const html = await text(prelude);
   if (erros.length > 0) throw erros[0];
   return html;
 }
 
-/** O HTML de cada página, pelo caminho do arquivo dentro de dist/. */
-export async function gerarPaginas(scripts: Scripts): Promise<Map<string, string>> {
+/** O HTML de cada página, pelo caminho do arquivo dentro de dist/. Sem versão, sai a de prévia. */
+export async function gerarPaginas(
+  scripts: Scripts,
+  versao: Versao = { producao: false },
+): Promise<Map<string, string>> {
   return new Map([
-    ['index.html', await gerarHtml(pt, scripts.pt)],
-    ['en/index.html', await gerarHtml(en, scripts.en)],
+    ['index.html', await gerarHtml(pt, scripts.pt, versao)],
+    ['en/index.html', await gerarHtml(en, scripts.en, versao)],
   ]);
 }

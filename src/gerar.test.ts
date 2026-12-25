@@ -71,3 +71,43 @@ it('cada página carrega só o script do seu idioma', async () => {
   expect(scripts(await lerPagina('index.html'))).toEqual([SCRIPTS.pt]);
   expect(scripts(await lerPagina('en/index.html'))).toEqual([SCRIPTS.en]);
 });
+
+const robots = (html: string) =>
+  new DOMParser()
+    .parseFromString(html, 'text/html')
+    .head.querySelector('meta[name="robots"]')
+    ?.getAttribute('content');
+
+const PRODUCAO = { producao: true, site: 'https://example.com' };
+
+it('R-02: toda página de prévia pede aos buscadores para não aparecer', async () => {
+  const paginas = [...(await gerarPaginas(SCRIPTS, { producao: false }))];
+  expect(paginas.filter(([, html]) => robots(html) !== 'noindex')).toEqual([]);
+});
+
+it('R-02: sem dizer a versão, a página sai com noindex', async () => {
+  expect(robots(await gerar('index.html'))).toBe('noindex');
+});
+
+it('R-02: nenhuma página de produção traz a marca dos buscadores', async () => {
+  const paginas = [...(await gerarPaginas(SCRIPTS, PRODUCAO))];
+  expect(paginas.filter(([, html]) => robots(html) !== undefined)).toEqual([]);
+});
+
+it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
+  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('index.html') ?? '';
+  const pagina = new DOMParser().parseFromString(html, 'text/html');
+  expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
+    'https://example.com/',
+    'https://example.com/en/',
+  ]);
+});
+
+it('R-03: com o endereço do site, a página em inglês aponta para as versões com ele', async () => {
+  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('en/index.html') ?? '';
+  const pagina = new DOMParser().parseFromString(html, 'text/html');
+  expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
+    'https://example.com/',
+    'https://example.com/en/',
+  ]);
+});
