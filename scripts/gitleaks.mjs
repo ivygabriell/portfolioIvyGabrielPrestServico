@@ -15,7 +15,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const VERSAO = '8.30.1';
 /** @type {Record<string, { pacote: string, binario: string }>} */
@@ -37,8 +37,7 @@ const SOMAS = {
     binario: '88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509',
   },
 };
-const PASTA = join(import.meta.dirname, '..', '.ferramentas');
-const BINARIO = join(PASTA, `gitleaks-${VERSAO}`);
+const BINARIO = join(import.meta.dirname, '..', '.ferramentas', `gitleaks-${VERSAO}`);
 const ACHOU = 10;
 // Linhas vazias na frente de cada texto. O gitleaks pula o arquivo que começa como um executável
 // ou um PDF ("MZ", "%PDF"); com elas, nenhum começo engana.
@@ -51,11 +50,11 @@ export class Falha extends Error {}
 const somaDe = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /** Confere o binário e, se faltar ou for outro, baixa o fixado. */
-export async function instalarGitleaks() {
+export async function instalarGitleaks(binario = BINARIO) {
   const plataforma = `${process.platform}_${process.arch}`;
   const somas = SOMAS[plataforma];
   if (!somas) throw new Falha(`não há gitleaks conferido para ${plataforma}`);
-  if (existsSync(BINARIO) && somaDe(readFileSync(BINARIO)) === somas.binario) return;
+  if (existsSync(binario) && somaDe(readFileSync(binario)) === somas.binario) return;
 
   const pacote = `gitleaks_${VERSAO}_${plataforma}.tar.gz`;
   const resposta = await fetch(
@@ -66,8 +65,8 @@ export async function instalarGitleaks() {
   const bytes = Buffer.from(await resposta.arrayBuffer());
   if (somaDe(bytes) !== somas.pacote) throw new Falha('a soma do pacote do gitleaks não confere');
 
-  mkdirSync(PASTA, { recursive: true });
-  const temporaria = mkdtempSync(join(PASTA, 'instalar-'));
+  mkdirSync(dirname(binario), { recursive: true });
+  const temporaria = mkdtempSync(join(dirname(binario), 'instalar-'));
   try {
     writeFileSync(join(temporaria, 'pacote'), bytes);
     const tar = spawnSync('tar', ['-xzf', 'pacote', 'gitleaks'], { cwd: temporaria });
@@ -77,7 +76,7 @@ export async function instalarGitleaks() {
       throw new Falha('a soma do gitleaks extraído não confere');
     chmodSync(extraido, 0o755);
     // Trocar de uma vez: duas instalações ao mesmo tempo não se atrapalham.
-    renameSync(extraido, BINARIO);
+    renameSync(extraido, binario);
   } finally {
     rmSync(temporaria, { recursive: true, force: true });
   }

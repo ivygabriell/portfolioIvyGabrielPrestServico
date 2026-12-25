@@ -192,6 +192,14 @@ function conferirEnvio(remoto, entrada) {
   const todos = [];
   /** @type {Achado[]} */
   const achados = [];
+  // A mesma base do CI, a main do remoto. Só com o que falta enviar, o gancho aprovaria um envio
+  // que o CI recusa depois, já público: a lista da ponta vale para a branch inteira.
+  const [main] = linhasDoGit([
+    'for-each-ref',
+    '--format=%(refname)',
+    `refs/remotes/${remoto}/main`,
+  ]);
+  const base = main ?? `--remotes=${remoto}`;
   let commits = 0;
   for (const linha of entrada.split('\n').filter(Boolean)) {
     const [, enviado = '', refRemota = ''] = linha.split(' ');
@@ -212,12 +220,12 @@ function conferirEnvio(remoto, entrada) {
     const [naPonta] = git(['ls-tree', '-z', alvo, '--', LISTA]).toString().split('\t');
     const idDaLista = naPonta?.split(' ')[2];
     const lista = idDaLista ? lerObjetos([idDaLista]).get(idDaLista)?.bytes.toString() : '';
-    const saem = commitsDe([alvo, '--not', `--remotes=${remoto}`]);
-    commits += saem.total;
-    todos.push(...saem.itens.map((item) => ({ ...item, lista })));
-    achados.push(...saem.achados);
+    const daBranch = commitsDe([alvo, '--not', base]);
+    commits += daBranch.total;
+    todos.push(...daBranch.itens.map((item) => ({ ...item, lista })));
+    achados.push(...daBranch.achados);
   }
-  return { itens: todos, achados, escopo: `${commits} commit(s) que vão sair` };
+  return { itens: todos, achados, escopo: `${commits} commit(s) do envio` };
 }
 
 /** Os termos da lista privada: desta pasta ou, numa worktree, da pasta principal. */
@@ -282,6 +290,27 @@ function descrever({ tipo, item, linha }) {
   return `  ${tipo} em ${nome ?? onde}${comLinha}${commit ? ` (commit ${commit.slice(0, 7)})` : ''}`;
 }
 
+/** O que fazer, conforme o que o relato traz. @type {[string, string][]} */
+const DICAS = [
+  [
+    '(commit ',
+    'Com "(commit ...)", o dado está no histórico: apagar num commit novo não basta. Ainda não enviado: refaça o commit. Já enviado: pare e avise a Lead; uma chave se troca primeiro.',
+  ],
+  [
+    'binário fora da lista',
+    `Binário novo: abra, confira o que mostra e rode shasum -a 256 <arquivo> >> ${LISTA}`,
+  ],
+  [
+    'binário diferente do da lista',
+    `Binário trocado: em ${LISTA}, acrescente a linha nova e mantenha a antiga até o merge, porque o commit antigo também é conferido.`,
+  ],
+  ['metadados no binário', 'Metadados: exporte de novo sem metadados e atualize a lista.'],
+  [
+    'chave (generic-api-key)',
+    'chave (generic-api-key): um identificador com números pode ser alarme falso: renomeie-o. Se for chave de verdade, troque-a.',
+  ],
+];
+
 async function conferir() {
   const [modo, remoto = ''] = process.argv.slice(2);
   process.chdir(linhasDoGit(['rev-parse', '--show-toplevel'])[0] ?? '.');
@@ -291,6 +320,7 @@ async function conferir() {
   if (modo === 'pre-push' && !remoto) throw new Falha('o gancho não recebeu o nome do remoto');
   const { itens, achados, escopo } =
     modo === 'pre-push' ? conferirEnvio(remoto, readFileSync(0, 'utf8')) : conferirTudo();
+  if (itens.length === 0) return 0; // o envio só apaga branches do remoto
   await instalarGitleaks();
   const termos = termosPrivados();
   const linhas = [...achados, ...acharNosItens(comNomes(itens), termos)].map(descrever);
@@ -299,14 +329,10 @@ async function conferir() {
     return 0;
   }
   console.error(`Dados privados: recusado. Conferidos ${escopo}; o dado não é repetido aqui.`);
-  console.error([...new Set(linhas)].join('\n'));
+  const relato = [...new Set(linhas)].join('\n');
+  console.error(relato);
   console.error(
-    [
-      '',
-      'Com "(commit ...)", o dado está no histórico: apagar num commit novo não basta.',
-      'Ainda não enviado: refaça o commit. Já enviado: pare e avise a Lead; uma chave se troca primeiro.',
-      `Binário novo: abra, confira o que mostra e rode shasum -a 256 <arquivo> >> ${LISTA}`,
-    ].join('\n'),
+    ['', ...DICAS.filter(([sinal]) => relato.includes(sinal)).map(([, dica]) => dica)].join('\n'),
   );
   return 1;
 }

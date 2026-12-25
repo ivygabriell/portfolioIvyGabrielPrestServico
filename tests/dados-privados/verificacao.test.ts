@@ -1,6 +1,6 @@
 // R-01: npm run check:privado de ponta a ponta, com o Git e o gitleaks de verdade.
 // Os casos recusados ficam num repositório só, conferido uma vez; cada teste lê a saída.
-import { rmSync } from 'node:fs';
+import { chmodSync, readFileSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import {
@@ -33,6 +33,12 @@ beforeAll(() => {
   repo.escrever(`docs/${CHAVE}.md`, EMAIL);
   repo.escrever('foto.txt', PNG);
   repo.escrever('privado/nota.txt', 'limpo');
+  repo.escrever('docs/PRIVADO/nota.txt', 'limpo');
+  repo.escrever('permitida.txt', `${CHAVE} gitleaks:allow`);
+  repo.escrever('dados.bin', Buffer.from(`\0contato: ${TELEFONE}\0`));
+  repo.escrever('foto.jpg', Buffer.from('\xff\xd8\xff\xe1\0\0Exif\0\0', 'latin1'));
+  repo.escrever('config.txt', ['api_key = "', 'k3J9xQ7vT2mW8zR5pL1n', '"'].join(''));
+  symlinkSync(`/x/${EMAIL}`, join(repo.pasta, 'atalho'));
   repo.commit('casos');
 
   repo.escrever('nota.md', `um\n${TELEFONE}\n`);
@@ -46,7 +52,27 @@ beforeAll(() => {
   repo.escrever(LISTA, '');
   repo.commit('tira');
 
+  // Uma branch sem passado, juntada depois: o dado está no primeiro commit dela.
+  repo.git('switch', '--quiet', '--orphan', 'orfa');
+  repo.escrever('raiz.md', TELEFONE);
+  commits.raiz = repo.commit('raiz');
+  rmSync(join(repo.pasta, 'raiz.md'));
+  repo.escrever('orfa.md', 'limpo');
+  repo.commit('tira');
+  repo.git('switch', '--quiet', 'tarefa');
+  repo.git('merge', '--quiet', '--allow-unrelated-histories', '-m', 'junta', 'orfa');
+
+  // Um ramo lateral, onde o dado entra e sai antes do merge. O refs/replace não o esconde.
   repo.git('switch', '--quiet', '-c', 'outra');
+  repo.escrever('lateral.md', TELEFONE);
+  commits.lateral = repo.commit('põe');
+  repo.git(
+    'replace',
+    repo.git('rev-parse', 'HEAD:lateral.md'),
+    repo.git('rev-parse', 'HEAD:orfa.md'),
+  );
+  rmSync(join(repo.pasta, 'lateral.md'));
+  repo.commit('tira');
   repo.escrever('leia.md', 'lado de lá\n');
   repo.commit('lá');
   repo.git('switch', '--quiet', 'tarefa');
@@ -61,9 +87,10 @@ beforeAll(() => {
   const vazio = ['commit', '--quiet', '--allow-empty', '-m', 'x'];
   repo.rodar('git', vazio, { GIT_AUTHOR_EMAIL: EMAIL });
   repo.rodar('git', vazio, { GIT_COMMITTER_EMAIL: EMAIL });
+  repo.rodar('git', vazio, { GIT_AUTHOR_NAME: TELEFONE });
 
   repo.escrever('leia.md', EMAIL); // só no disco, sem git add
-  recusado = repo.verificar();
+  recusado = repo.verificar({ GITLEAKS_CONFIG: '/nao-existe' });
 }, 60_000);
 
 it('R-01: sai com 1 quando acha', () => {
@@ -89,6 +116,13 @@ it.each([
   ['dado em arquivo cujo nome também o traz', 'e-mail em [nome omitido, objeto '],
   ['imagem com extensão de texto', 'binário fora da lista em foto.txt\n'],
   ['arquivo de privado/', 'arquivo da pasta privado/ em privado/nota.txt\n'],
+  ['privado/ em outra caixa e pasta', 'arquivo da pasta privado/ em docs/PRIVADO/nota.txt\n'],
+  ['chave numa linha marcada como permitida', 'chave (github-pat) em permitida.txt:1\n'],
+  ['texto legível dentro de um binário', 'telefone em dados.bin\n'],
+  ['destino de um link simbólico', 'e-mail em atalho:1\n'],
+  ['metadados, dizendo como resolver', 'exporte de novo sem metadados'],
+  ['chave genérica, dizendo que pode ser alarme falso', 'pode ser alarme falso: renomeie'],
+  ['nome do autor', 'telefone em autor do commit:1 (commit '],
   ['autor', 'e-mail fora do noreply do GitHub em autor do commit (commit '],
   ['quem fez o commit', 'e-mail fora do noreply do GitHub em committer do commit (commit '],
 ])('R-01: recusa %s', (_, linha) => {
@@ -100,6 +134,8 @@ it.each([
   ['a chave que um commit posterior apagou', 'chave (github-pat) em chave.txt:1', 'posto'],
   ['a imagem que saiu da lista', 'binário fora da lista em saiu.png', 'posto'],
   ['o dado posto só no merge', 'e-mail em leia.md:1', 'merge'],
+  ['o dado que entrou e saiu num ramo lateral', 'telefone em lateral.md:1', 'lateral'],
+  ['o dado do primeiro commit de uma branch órfã', 'telefone em raiz.md:1', 'raiz'],
   ['o dado na mensagem', 'telefone em mensagem do commit:3', 'mensagem'],
 ])('R-01: recusa no histórico %s, com o commit', (_, lugar, nome) => {
   expect(recusado.saida).toContain(`${lugar} (commit ${commits[nome]})\n`);
@@ -126,6 +162,55 @@ it('R-01: numa worktree, confere os termos da pasta principal sem repeti-los', (
   expect(saida).toContain('termo da lista privada em leia.md:1');
   expect(saida).not.toMatch(/palavra fict/i);
   expect(codigo).toBe(1);
+});
+
+it('R-01: o .gitignore do projeto ignora privado/, como pasta e como link', () => {
+  const repo = novo();
+  repo.escrever('.gitignore', readFileSync('.gitignore'));
+  repo.escrever('privado/nao-citar.txt', 'x');
+  expect(repo.git('check-ignore', 'privado/nao-citar.txt')).toBe('privado/nao-citar.txt');
+  symlinkSync(repo.pasta, join(repo.pasta, 'src-privado'));
+  renameSync(join(repo.pasta, 'privado'), join(repo.pasta, 'fora'));
+  renameSync(join(repo.pasta, 'src-privado'), join(repo.pasta, 'privado'));
+  expect(repo.git('check-ignore', 'privado')).toBe('privado');
+});
+
+it('confere os commits a partir de BASE_DOS_COMMITS, que o CI define na main', () => {
+  const repo = novo();
+  repo.escrever('nota.md', TELEFONE);
+  const commit = repo.commit('põe');
+  rmSync(join(repo.pasta, 'nota.md'));
+  repo.commit('tira');
+  repo.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  expect(repo.verificar().codigo).toBe(0);
+  const { codigo, saida } = repo.verificar({ BASE_DOS_COMMITS: 'main' });
+  expect(saida).toContain(`telefone em nota.md:1 (commit ${commit})`);
+  expect(codigo).toBe(1);
+});
+
+it('o CI roda a verificação com todo o histórico e a base de cada envio', () => {
+  const job = /^ {2}privado:\n(?: {4}.*\n|\n)+/m.exec(
+    readFileSync('.github/workflows/ci.yml', 'utf8'),
+  )?.[0];
+  expect(job).toContain('fetch-depth: 0');
+  expect(job).toContain('- run: npm run check:privado\n');
+  expect(job).toContain(
+    "BASE_DOS_COMMITS: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}",
+  );
+  expect(job).not.toContain('continue-on-error');
+});
+
+it('num erro inesperado, falha sem repetir a mensagem, que pode trazer o dado', () => {
+  const repo = novo();
+  const arquivo = `${EMAIL}.md`;
+  repo.escrever(arquivo, 'um');
+  repo.commit('x');
+  repo.escrever(arquivo, 'outro tamanho');
+  chmodSync(join(repo.pasta, arquivo), 0o000);
+  const { codigo, saida } = repo.verificar();
+  expect(saida).toContain('erro inesperado');
+  expect(saida).not.toContain(EMAIL);
+  expect(codigo).toBe(2);
 });
 
 it('falha quando a base dos commits não existe', () => {

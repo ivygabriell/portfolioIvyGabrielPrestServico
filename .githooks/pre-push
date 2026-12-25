@@ -1,4 +1,8 @@
 #!/bin/sh
 # R-01: recusa o envio se um commit que vai sair trouxer dado privado. O npm install liga este
 # gancho (scripts/ligar-ganchos.mjs). O repositório é público: depois do envio, não se desfaz.
+if ! command -v node >/dev/null 2>&1; then
+  echo "Dados privados: envio recusado, porque o Node não está no PATH deste programa; envie pelo terminal." >&2
+  exit 1
+fi
 exec node "$(dirname "$0")/../scripts/dados-privados.mjs" pre-push "$1"
