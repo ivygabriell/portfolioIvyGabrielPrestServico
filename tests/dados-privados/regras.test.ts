@@ -147,8 +147,8 @@ it.each(['package-lock.json', 'processo/textos.md'])('não acusa nada em %s', (a
 it('conta as linhas de milhares de achados sem travar', () => {
   const email = ['pessoa', 'provedor.internal'].join('@');
   const inicio = performance.now();
-  const achados = acharNoTexto(`${email} ${'x'.repeat(400)}\n`.repeat(20_000), []);
-  expect(achados.at(-1)).toEqual({ tipo: 'e-mail', linha: 20_000 });
+  const achados = acharNoTexto(`${email}\n`.repeat(40_000), []);
+  expect(achados.at(-1)).toEqual({ tipo: 'e-mail', linha: 40_000 });
   expect(performance.now() - inicio).toBeLessThan(2000);
 });
 

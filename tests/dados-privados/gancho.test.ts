@@ -144,6 +144,7 @@ it('R-01: confere o que só outro remoto tem', () => {
   repo.escrever('nota.md', TELEFONE);
   repo.commit('x');
   repo.git('push', '--quiet', 'fechado', 'tarefa');
+  repo.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   repo.git('config', 'core.hooksPath', resolve('.githooks'));
   const { codigo, saida } = repo.rodar('git', ['push', 'novo', 'tarefa']);
   expect(saida).toContain('telefone em nota.md:1');
