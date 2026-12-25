@@ -26,9 +26,28 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/gitleaks.mjs # os testes de dados privados usam o de verdade
       - run: npm test
       - run: npm run check # tipos, lint e formato
       - run: npm run build
+
+  # R-01. Sem npm ci: a verificação só usa o Node, e nada de fora roda antes dela.
+  privado:
+    name: Dados privados
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # todos os commits da branch, inclusive o que ela apagou
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run check:privado
+        env:
+          # Na main, os commits deste envio; nas outras branches, os que não estão na main.
+          BASE_DOS_COMMITS: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
 
   # Um job por motor, sem esperar o de cima. O relator falha se um tamanho rodar zero testes.
   tela:

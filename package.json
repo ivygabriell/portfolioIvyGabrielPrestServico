@@ -6,6 +6,7 @@
     "node": ">=24.15.0"
   },
   "scripts": {
+    "prepare": "node scripts/ligar-ganchos.mjs",
     "dev": "npm run build && vite preview",
     "build": "npm run check:tipos && node scripts/build.mjs",
     "test": "vitest run",
@@ -13,6 +14,7 @@
     "check:tipos": "tsc --noEmit",
     "check:lint": "eslint --max-warnings 0 .",
     "check:formato": "prettier --check .",
+    "check:privado": "node scripts/dados-privados.mjs",
     "servir": "node scripts/servir.mjs",
     "test:tela": "playwright test"
   },
