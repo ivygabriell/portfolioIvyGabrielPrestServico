@@ -1,4 +1,5 @@
 # CI do site. O NOME DO JOB vira o nome do check: não o renomeie.
+# As metas que ele cobra estão no CONSTRAINTS.md.
 name: CI
 
 # Roda em todo push de qualquer branch: a branch é checada no GitHub antes de ir para a main.
@@ -20,15 +21,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # a cobertura compara com a base
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: node scripts/gitleaks.mjs # os testes de dados privados usam o de verdade
-      - run: npm test
-      - run: npm run check # tipos, lint e formato
+      - run: npm run check:cobertura # todos os testes e a cobertura das linhas novas
+        env:
+          # Na main, o commit anterior a este envio; nas outras branches, a main.
+          BASE_DO_DIFF: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
+      - run: npm run check # silenciados, tipos, lint e formato
       - run: npm run build
 
   # R-01. Sem npm ci: a verificação só usa o Node, e nada de fora roda antes dela.
@@ -37,11 +44,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # todos os commits da branch, inclusive o que ela apagou
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm run check:privado
@@ -61,8 +68,10 @@ jobs:
     env:
       TELA_MOTOR: ${{ matrix.motor }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
