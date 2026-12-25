@@ -1,5 +1,6 @@
-// Gera os scripts do navegador, o HTML de cada página e grava tudo em dist/, ou na pasta nova
-// passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a versão.
+// Gera os scripts do navegador, o estilo e o HTML de cada página e grava tudo em dist/, ou na
+// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a
+// versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
@@ -29,8 +30,8 @@ function temFoto() {
   return foto !== undefined && foto.isFile() && foto.size > 0;
 }
 
-/** Gera os scripts do navegador e devolve os arquivos e o endereço de cada entrada, com o hash. */
-async function gerarScripts() {
+/** Gera os scripts e o estilo e devolve os arquivos e o endereço de cada um, com o hash. */
+async function gerarArquivos() {
   const resultado = await build({ build: { outDir: SAIDA } });
   const arquivos = 'output' in resultado ? resultado.output : [];
 
@@ -44,7 +45,10 @@ async function gerarScripts() {
     item.type === 'chunk' && item.isEntry ? item.imports : [],
   );
   const comuns = [...new Set(importados)].map((nome) => `/${nome}`);
-  return { arquivos, comuns, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
+  const css = arquivos.find(({ fileName }) => fileName.endsWith('.css'));
+  if (!css) throw new Error('o Vite não gerou o estilo.');
+  const estilo = `/${css.fileName}`;
+  return { arquivos, comuns, estilo, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
 }
 
 /**
@@ -52,7 +56,7 @@ async function gerarScripts() {
  * e tudo o que eles importam.
  * @param {string} pagina
  * @param {string} html
- * @param {Awaited<ReturnType<typeof gerarScripts>>['arquivos']} arquivos
+ * @param {Awaited<ReturnType<typeof gerarArquivos>>['arquivos']} arquivos
  */
 function conferirJavaScript(pagina, html, arquivos) {
   const nomes = new Set(
@@ -93,8 +97,8 @@ try {
     acao: ACAO,
     temFoto: temFoto(),
   });
-  const { arquivos, ...scripts } = await gerarScripts();
-  const paginas = await gerarPaginas(scripts, versao);
+  const { arquivos, ...enderecos } = await gerarArquivos();
+  const paginas = await gerarPaginas(enderecos, versao);
   for (const [arquivo, html] of paginas) {
     const destino = join(SAIDA, arquivo);
     mkdirSync(dirname(destino), { recursive: true });

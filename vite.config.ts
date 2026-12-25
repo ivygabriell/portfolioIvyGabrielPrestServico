@@ -10,6 +10,8 @@ export default defineConfig({
   build: {
     // Nenhum ativo embutido como data: (SPEC.md, "Sem nada em linha").
     assetsInlineLimit: 0,
+    // Um arquivo de estilo só, que o scripts/build.mjs põe no HTML das duas páginas.
+    cssCodeSplit: false,
     // O que vai para o navegador. O HTML sai do src/gerar.tsx, pelo scripts/build.mjs.
     rolldownOptions: {
       input: {

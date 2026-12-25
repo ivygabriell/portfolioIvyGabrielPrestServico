@@ -1,0 +1,85 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--papel);
+  color: var(--tinta);
+  font:
+    400 17px/1.5 Figtree,
+    'Figtree reserva',
+    sans-serif;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+ul {
+  list-style: none;
+}
+p {
+  text-wrap: pretty;
+}
+h1 {
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+/* Recebe o foco só pelo "Ir para o conteúdo": não é um controle. */
+main:focus {
+  outline: none;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pular {
+  position: absolute;
+  top: -60px;
+  left: 20px;
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--tinta);
+  color: #fff;
+}
+.pular:focus {
+  top: 12px;
+}
+.logo {
+  color: var(--laranja);
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 44px;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

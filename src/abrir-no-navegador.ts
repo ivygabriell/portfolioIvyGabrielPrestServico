@@ -10,7 +10,9 @@ import { gerarPaginas } from './gerar';
 /** Gera o HTML, abre num navegador simulado, roda o script e conta o que o React fez. */
 export async function abrirNoNavegador(arquivo: string, rodarScript: () => Promise<unknown>) {
   if (typeof window !== 'undefined') throw new Error('gere o HTML no ambiente Node, sem window');
-  const html = (await gerarPaginas({ pt: '/pt.js', en: '/en.js' })).get(arquivo);
+  const html = (await gerarPaginas({ pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' })).get(
+    arquivo,
+  );
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
 
   await builtinEnvironments.jsdom.setup(globalThis, { jsdom: { html } });

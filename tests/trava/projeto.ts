@@ -16,7 +16,14 @@ import { dirname, join, resolve } from 'node:path';
 /** O caminho da cópia. Quem chama apaga. */
 export function copiarProjeto(): string {
   const pasta = realpathSync(mkdtempSync(join(tmpdir(), 'site-build-')));
-  for (const nome of ['src', 'scripts', 'package.json', 'tsconfig.json', 'vite.config.ts'])
+  for (const nome of [
+    'src',
+    'scripts',
+    'public',
+    'package.json',
+    'tsconfig.json',
+    'vite.config.ts',
+  ])
     cpSync(nome, join(pasta, nome), { recursive: true });
   symlinkSync(resolve('node_modules'), join(pasta, 'node_modules'), 'dir');
   return pasta;

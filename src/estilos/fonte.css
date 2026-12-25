@@ -1,0 +1,28 @@
+/* A licença está em public/figtree-OFL.txt. */
+@font-face {
+  font-family: Figtree;
+  src: url('/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+/* Enquanto a Figtree não chega: a fonte do aparelho com a altura e a largura dela, para a troca
+   não empurrar a página. As larguras foram medidas com os textos do site.
+   https://developer.mozilla.org/docs/Web/CSS/@font-face/size-adjust */
+@font-face {
+  font-family: 'Figtree reserva';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 300 500;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Figtree reserva';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 600 900;
+  size-adjust: 96%;
+  ascent-override: 99%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}

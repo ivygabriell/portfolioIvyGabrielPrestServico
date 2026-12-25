@@ -4,10 +4,14 @@ import { expect, it } from 'vitest';
 import { gerarPaginas } from './gerar';
 import { emLinha, versao } from './ler-pagina';
 
-const SCRIPTS = { pt: '/assets/navegador.pt.js', en: '/assets/navegador.en.js' };
+const ARQUIVOS = {
+  pt: '/assets/navegador.pt.js',
+  en: '/assets/navegador.en.js',
+  estilo: '/assets/style.css',
+};
 
 async function gerar(arquivo: string): Promise<string> {
-  const html = (await gerarPaginas(SCRIPTS)).get(arquivo);
+  const html = (await gerarPaginas(ARQUIVOS)).get(arquivo);
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
   return html;
 }
@@ -68,8 +72,8 @@ it('a página em inglês não traz nada em linha', async () => {
 it('cada página carrega só o script do seu idioma', async () => {
   const scripts = (pagina: Document) =>
     [...pagina.querySelectorAll('script')].map((script) => script.getAttribute('src'));
-  expect(scripts(await lerPagina('index.html'))).toEqual([SCRIPTS.pt]);
-  expect(scripts(await lerPagina('en/index.html'))).toEqual([SCRIPTS.en]);
+  expect(scripts(await lerPagina('index.html'))).toEqual([ARQUIVOS.pt]);
+  expect(scripts(await lerPagina('en/index.html'))).toEqual([ARQUIVOS.en]);
 });
 
 const robots = (html: string) =>
@@ -81,7 +85,7 @@ const robots = (html: string) =>
 const PRODUCAO = { producao: true, site: 'https://example.com' };
 
 it('R-02: toda página de prévia pede aos buscadores para não aparecer', async () => {
-  const paginas = [...(await gerarPaginas(SCRIPTS, { producao: false }))];
+  const paginas = [...(await gerarPaginas(ARQUIVOS, { producao: false }))];
   expect(paginas.filter(([, html]) => robots(html) !== 'noindex')).toEqual([]);
 });
 
@@ -90,12 +94,12 @@ it('R-02: sem dizer a versão, a página sai com noindex', async () => {
 });
 
 it('R-02: nenhuma página de produção traz a marca dos buscadores', async () => {
-  const paginas = [...(await gerarPaginas(SCRIPTS, PRODUCAO))];
+  const paginas = [...(await gerarPaginas(ARQUIVOS, PRODUCAO))];
   expect(paginas.filter(([, html]) => robots(html) !== undefined)).toEqual([]);
 });
 
 it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
-  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('index.html') ?? '';
+  const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('index.html') ?? '';
   const pagina = new DOMParser().parseFromString(html, 'text/html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
     'https://example.com/',
@@ -104,7 +108,7 @@ it('R-03: com o endereço do site, a página em português aponta para as versõ
 });
 
 it('R-03: com o endereço do site, a página em inglês aponta para as versões com ele', async () => {
-  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('en/index.html') ?? '';
+  const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('en/index.html') ?? '';
   const pagina = new DOMParser().parseFromString(html, 'text/html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
     'https://example.com/',
@@ -113,7 +117,29 @@ it('R-03: com o endereço do site, a página em inglês aponta para as versões 
 });
 
 it('R-15: cada página já pede o que os dois scripts importam', async () => {
-  const paginas = await gerarPaginas({ ...SCRIPTS, comuns: ['/assets/comum.js'] });
+  const paginas = await gerarPaginas({ ...ARQUIVOS, comuns: ['/assets/comum.js'] });
   const link = '<link rel="modulepreload" href="/assets/comum.js"/>';
   expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(2);
+});
+
+// No <head>, antes do conteúdo: a página não pisca sem estilo nem espera o CSS para pedir a fonte.
+const noTopo = (pagina: Document) =>
+  ['stylesheet', 'preload', 'icon'].map((rel) =>
+    pagina.head.querySelector(`link[rel="${rel}"]`)?.getAttribute('href'),
+  );
+
+it('R-15: a página em português pede o estilo, a fonte e o ícone no topo', async () => {
+  expect(noTopo(await lerPagina('index.html'))).toEqual([
+    '/assets/style.css',
+    '/figtree.woff2',
+    '/icone.svg',
+  ]);
+});
+
+it('R-15: a página em inglês pede o estilo, a fonte e o ícone no topo', async () => {
+  expect(noTopo(await lerPagina('en/index.html'))).toEqual([
+    '/assets/style.css',
+    '/figtree.woff2',
+    '/icone.svg',
+  ]);
 });

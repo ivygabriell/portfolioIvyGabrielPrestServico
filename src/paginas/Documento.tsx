@@ -2,6 +2,9 @@
 // o build e o navegador vira erro de hidratação.
 // https://react.dev/reference/react-dom/client/hydrateRoot#hydrating-an-entire-document
 import type { ReactNode } from 'react';
+import '../estilos/fonte.css';
+import '../estilos/tokens.css';
+import '../estilos/base.css';
 import type { Textos } from '../textos/tipos';
 
 export function Documento({ textos, children }: { textos: Textos; children: ReactNode }) {
@@ -12,6 +15,9 @@ export function Documento({ textos, children }: { textos: Textos; children: Reac
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{textos.titulo}</title>
         <meta name="description" content={textos.descricao} />
+        {/* A fonte está no CSS: sem isto, o navegador só a pediria depois de ler o estilo. */}
+        <link rel="preload" href="/figtree.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="icon" href="/icone.svg" type="image/svg+xml" />
       </head>
       <body>{children}</body>
     </html>
