@@ -34,12 +34,10 @@ const pacote = (name: string, version: string, ...grupos: Aviso[][]) => ({
       .toSorted()
       .at(-1),
   })),
-  vulnerabilities: grupos
-    .flat()
-    .map(({ id, nota }) => ({
-      id,
-      ...(nota && { severity: [{ type: 'CVSS_V3', score: 'CVSS' }] }),
-    })),
+  vulnerabilities: grupos.flat().map(({ id, nota }) => ({
+    id,
+    ...(nota && { severity: [{ type: 'CVSS_V3', score: 'CVSS' }] }),
+  })),
 });
 const CONTROLE = pacote('minimist', '1.2.5', [{ id: 'GHSA-xvch-5gv4-984h', nota: '9.8' }]);
 const LOCK = JSON.stringify({ packages: { '': {}, 'node_modules/a': { version: '1.0.0' } } });
@@ -95,8 +93,8 @@ it('acusa o pacote malicioso, com qualquer nota', () => {
   expect(comResposta([a])).toEqual(['a@1.0.0: GHSA-1, MAL-1, pacote malicioso']);
 });
 
-it('acusa a vulnerabilidade que veio fora dos grupos, sem nota', () => {
-  const a = { ...pacote('a', '1.0.0'), vulnerabilities: [{ id: 'GHSA-1' }] };
+it('acusa a vulnerabilidade que veio fora dos grupos, onde fica a nota', () => {
+  const a = { ...pacote('a', '1.0.0'), vulnerabilities: [{ id: 'GHSA-1', severity: [{}] }] };
   expect(comResposta([a])).toEqual(['a@1.0.0: GHSA-1, com aviso sem nota']);
 });
 
