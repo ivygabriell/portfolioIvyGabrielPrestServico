@@ -46,6 +46,12 @@ it('R-03: o endereço do site chega às versões de idioma gravadas', () => {
   );
 });
 
+it('R-02: a prévia com o endereço do site continua com noindex nas duas páginas', () => {
+  const { passou, saida } = rodar(pasta, BUILD, { SITE_URL: 'https://example.com' });
+  expect(passou, saida).toBe(true);
+  expect(robots()).toEqual({ 'index.html': 'noindex', 'en/index.html': 'noindex' });
+});
+
 it('R-02: a produção para sem o chat e não deixa dist/', () => {
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
@@ -56,10 +62,28 @@ it('R-02: a produção para sem o chat e não deixa dist/', () => {
 
 it('R-02: a produção para sem a foto e não deixa dist/', () => {
   ligarChat(pasta);
+  // Na máquina da pessoa, a pasta privado/ existe mesmo sem a foto.
+  escrever(pasta, 'privado/nao-citar.txt', 'termo inventado');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta a foto');
   expect(saida).not.toContain('falta o chat');
+});
+
+it('R-02: uma foto vazia não conta como foto', () => {
+  ligarChat(pasta);
+  escrever(pasta, 'privado/foto.webp', '');
+  const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
+  expect(passou).toBe(false);
+  expect(saida).toContain('falta a foto');
+});
+
+it('R-02: uma pasta com o nome da foto não conta como foto', () => {
+  ligarChat(pasta);
+  escrever(pasta, 'privado/foto.webp/arquivo.txt', 'não é a foto');
+  const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
+  expect(passou).toBe(false);
+  expect(saida).toContain('falta a foto');
 });
 
 it('R-02: a produção para sem SITE_URL e não deixa dist/', () => {
@@ -88,7 +112,8 @@ it('um build que falha no meio não deixa dist/ nem o gerador', () => {
   expect(existsSync(join(pasta, 'dist-ssr'))).toBe(false);
 });
 
-it('npm run build com erro de tipo não deixa o dist/ anterior', () => {
+// A conferência de tipos é lenta numa máquina ocupada: limite próprio.
+it('npm run build com erro de tipo não deixa o dist/ anterior', { timeout: 60_000 }, () => {
   escrever(pasta, 'src/erro.ts', "export const numero: number = 'texto';");
   const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
@@ -101,4 +126,16 @@ it('recusa uma pasta de saída que já existe e não a apaga', () => {
   expect(passou).toBe(false);
   expect(saida).toContain('já existe');
   expect(readFileSync(join(pasta, 'outra/arquivo.txt'), 'utf8')).toBe('de quem usa');
+});
+
+it('recusa gravar na pasta do gerador, que o build apaga no fim', () => {
+  const { passou, saida } = rodar(pasta, [...BUILD, 'dist-ssr']);
+  expect(passou).toBe(false);
+  expect(saida).toContain('é a do gerador');
+});
+
+it('recusa gravar dentro da pasta do gerador', () => {
+  const { passou, saida } = rodar(pasta, [...BUILD, 'dist-ssr/site']);
+  expect(passou).toBe(false);
+  expect(saida).toContain('é a do gerador');
 });

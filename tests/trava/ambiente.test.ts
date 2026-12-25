@@ -78,6 +78,18 @@ it('R-02: SITE_URL com caminho falha, porque o site fica na raiz', () => {
   );
 });
 
+it('R-02: SITE_URL com busca falha', () => {
+  expect(() => decidirVersao({ ...COMPLETA, siteUrl: 'https://example.com/?a=1' })).toThrow(
+    ENDERECO_INVALIDO,
+  );
+});
+
+it('R-02: SITE_URL com senha falha', () => {
+  expect(() => decidirVersao({ ...COMPLETA, siteUrl: 'https://a:b@example.com' })).toThrow(
+    ENDERECO_INVALIDO,
+  );
+});
+
 it('R-02: SITE_URL inválida falha também na prévia', () => {
   expect(() =>
     decidirVersao({ acao: 'aviso', temFoto: false, siteUrl: 'http://example.com' }),

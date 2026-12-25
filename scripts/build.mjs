@@ -1,8 +1,8 @@
 // Gera os scripts do navegador, o HTML de cada página e grava tudo em dist/, ou na pasta nova
 // passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { decidirVersao } from './ambiente.mjs';
@@ -12,9 +12,19 @@ const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
 const FOTO = 'privado/foto.webp';
 
+if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
+  throw new Error(
+    `a pasta de saída ${PASTA} é a do gerador, que o build apaga no fim: escolha outra.`,
+  );
 // O build apaga a pasta de saída. Só o dist/ é dele: outra, só se ainda não existir.
 if (PASTA !== undefined && existsSync(SAIDA))
   throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
+
+/** Só um arquivo com conteúdo conta. Se ele é mesmo uma imagem, a trava não confere. */
+function temFoto() {
+  const foto = statSync(FOTO, { throwIfNoEntry: false });
+  return foto !== undefined && foto.isFile() && foto.size > 0;
+}
 
 /** Gera os scripts do navegador e devolve o endereço de cada um, com o hash. */
 async function gerarScripts() {
@@ -47,7 +57,7 @@ try {
     ambiente: process.env.AMBIENTE,
     siteUrl: process.env.SITE_URL,
     acao: ACAO,
-    temFoto: existsSync(FOTO),
+    temFoto: temFoto(),
   });
   const paginas = await gerarPaginas(await gerarScripts(), versao);
   for (const [arquivo, html] of paginas) {
