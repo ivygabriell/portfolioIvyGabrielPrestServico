@@ -13,7 +13,7 @@ const FORA_DA_GUARDA =
   'Fora da guarda: use o test, o page e o context de tests/tela/apoio/tela.ts.';
 
 export default defineConfig([
-  globalIgnores(['dist/', 'dist-ssr/']),
+  globalIgnores(['dist/', 'dist-ssr/', 'coverage/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

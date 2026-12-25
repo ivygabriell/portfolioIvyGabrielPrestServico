@@ -22,5 +22,14 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     // Montar o navegador simulado e o React passa dos 5 s do padrão numa máquina ocupada.
     testTimeout: 20_000,
+    // Um teste isolado falha também fora do CI.
+    allowOnly: false,
+    // Só com --coverage. Quem cobra o número é o scripts/cobertura.mjs, nas linhas novas.
+    coverage: {
+      // Também o arquivo que nenhum teste importa, que conta como não coberto.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}'],
+      reporter: ['lcovonly'],
+    },
   },
 });
