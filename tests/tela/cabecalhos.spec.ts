@@ -1,4 +1,5 @@
-// R-15: os cabeçalhos que chegam ao navegador. A CSP é cobrada pela guarda de apoio/tela.ts.
+// R-15: os cabeçalhos que chegam ao navegador. A CSP é cobrada em guarda.spec.ts, que prova que ela
+// está ligada, e em servir.test.ts, que prende o texto.
 import type { Page } from '@playwright/test';
 import { expect, test } from './apoio/tela';
 
@@ -7,7 +8,7 @@ const ESPERADOS = {
   'referrer-policy': 'strict-origin-when-cross-origin',
 };
 
-/** Abre a página, espera o React assumir e confere os cabeçalhos dela e do script. */
+/** Abre a página, espera o React assumir e confere os cabeçalhos dela e do primeiro script. */
 async function conferir(page: Page, caminho: string) {
   const doScript = page.waitForResponse((r) => r.request().resourceType() === 'script');
   const daPagina = await page.goto(caminho);
