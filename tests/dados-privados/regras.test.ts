@@ -1,6 +1,8 @@
 // R-01: as regras puras. Todo caso falso é montado aqui, em tempo de execução, para o
 // arquivo não disparar a própria verificação. Os números são zeros ou a faixa 555-01xx,
 // reservada para exemplo; o domínio .internal é reservado e nunca recebe e-mail.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import {
   acharNoTexto,
@@ -34,6 +36,21 @@ it.each([
   ['em link do WhatsApp', ['https://wa.me', '12025550100'].join('/')],
   ['em link de ligação', ['tel', '202-555-0100'].join(':')],
   ['logo depois de um \\n escrito em código', `Contato\\n11${NUMERO.join('')}`],
+  ['depois de vírgula, num CSV', `1,Pessoa,1,11${NUMERO.join('')},x`],
+  ['formatado depois de vírgula colada', `1,11 ${NUMERO[0]}${NUMERO[1]}-${NUMERO[2]}`],
+  ['junto e sem DDD', `{ ddd: 11, numero: ${NUMERO.join('')} }`],
+  ['sem DDD e com ponto', `${NUMERO[0]}${NUMERO[1]}.${NUMERO[2]}`],
+  ['fixo com 0xx', ['0xx11 3000', '0000'].join('-')],
+  ['com \\u00a0', ['11', `${NUMERO[0]}${NUMERO[1]}`, NUMERO[2]].join('\\u00a0')],
+  ['com \\u202f', ['(11)', ['3000', '0000'].join('-')].join('\\u202f')],
+  ['com \\u2010', ['(11) 3000', '0000'].join('\\u2010')],
+  ['com \\u{2011}', ['(11) 3000', '0000'].join('\\u{2011}')],
+  ['com &nbsp;', ['(11)', '3000', '0000'].join('&nbsp;')],
+  ['com &#160;', ['(11)', '3000', '0000'].join('&#160;')],
+  ['com &#8209;', ['(11) 3000', '0000'].join('&#8209;')],
+  ['com &#x2011;', ['(11) 3000', '0000'].join('&#x2011;')],
+  ['com %20', ['(11)', '3000', '0000'].join('%20')],
+  ['com %E2%80%91', ['(11) 3000', '0000'].join('%E2%80%91')],
   ['codificado num endereço', ['?phone=', '2B12025550100'].join('%')],
 ])('R-01: acusa telefone %s', (_, texto) => {
   expect(tipos(`contato: ${texto}.`)).toContain('telefone');
@@ -49,6 +66,14 @@ it.each([
   ['decimal longo', '13.956834532374101'],
   ['desenho de SVG', 'M12 9 10 11.5 12 13.2 14 9.75 3 5 8 21'],
   ['milissegundos', '1766580000000'],
+  ['z-index alto', 'z-index: 999999999; z-index: 99999999999'],
+  ['medidas de CSS', 'inset: 11px 3000px 2000px; margin: 24px 2400px; 90000px 1234px'],
+  ['viewBox deslocado', '<svg viewBox="-12 -12 2400 3600">'],
+  ['traço de SVG', '<path d="M 12 24 2400 3600 L 11 3000 4000 z"/>'],
+  ['decimais curtos', 'translate(11.3000, 0.900000001) scale(0.912345678)'],
+  ['data e hora', '24/12/2026 21:30, 2026-12-24T21:30:00.000Z, 20261224'],
+  ['mês e anos com barra', '12/2024-2025'],
+  ['porcentagem', '100%25 e 50% 20%'],
 ])('não confunde %s com telefone', (_, texto) => {
   expect(tipos(texto)).toEqual([]);
 });
@@ -77,20 +102,54 @@ it.each([
   ['em dólar', ['US', ' 20'].join('$')],
   ['por extenso', ['300', 'reais'].join(' ')],
   ['só com o cifrão', ['', '1,500.00'].join('$')],
+  ['com &nbsp;', ['R', '&nbsp;1.500'].join('$')],
+  ['com o símbolo numa marca', ['<span>R', '</span> 1.500'].join('$')],
+  ['com o número numa marca', ['R', ' <b class="x">1.500</b>'].join('$')],
+  ['em negrito de Markdown', ['R', ' **1.500**'].join('$')],
+  ['com a sigla depois', ['1500', 'BRL'].join(' ')],
+  ['em euro', ['', ' 1.500'].join('€')],
+  ['com o euro depois', ['1.500 ', ''].join('€')],
+  ['em euro, por extenso', ['500', 'euros'].join(' ')],
 ])('R-01: acusa preço %s', (_, texto) => {
   expect(tipos(`custa ${texto} por mês`)).toEqual(['preço']);
 });
 
-it('não confunde variável de shell nem template com preço', () => {
-  expect(tipos('echo "$1" $2 ${total} s/(a)/$1/')).toEqual([]);
+it.each([
+  ['variável de shell e template', 'echo "$1" $2 ${total} s/(a)/$1/'],
+  ['variável colada a outra', 'mv $dir$1 $BUS$2'],
+  ['texto colado a um grupo', "'header$1' 'Year$2' 'status$3'"],
+  ['palavra comum', 'os dados reais de 2026 e os 3 casos reais'],
+])('não confunde %s com preço', (_, texto) => {
+  expect(tipos(texto)).toEqual([]);
 });
 
 it('R-01: acusa imagem embutida em texto', () => {
   expect(tipos(['data:image/png', 'base64,AAAA'].join(';'))).toEqual(['mídia embutida em texto']);
 });
 
-it('R-01: acusa foto em base64 sem o prefixo data:', () => {
-  expect(tipos(['/9j', 'A'.repeat(120)].join('/'))).toEqual(['mídia embutida em texto']);
+it.each([
+  ['numa linha só', 'A'.repeat(120)],
+  ['em linhas de 64', `${'A'.repeat(60)}\n${'A'.repeat(64)}\n${'A'.repeat(64)}`],
+  ['em linhas de 76 com recuo', `${'A'.repeat(72)}\r\n    ${'A'.repeat(76)}`],
+  ['com \\n escrito em código', `${'A'.repeat(72)}\\n${'A'.repeat(76)}`],
+])('R-01: acusa foto em base64 sem o prefixo data:, %s', (_, resto) => {
+  expect(tipos(['/9j', resto].join('/'))).toEqual(['mídia embutida em texto']);
+});
+
+it('R-01: não aceita um domínio só porque termina em .com', () => {
+  expect(tipos(['pessoa@nao', 'example.com'].join('-'))).toEqual(['e-mail']);
+});
+
+it.each(['package-lock.json', 'processo/textos.md'])('não acusa nada em %s', (arquivo) => {
+  expect(acharNoTexto(readFileSync(arquivo, 'utf8'), [])).toEqual([]);
+});
+
+it('conta as linhas de milhares de achados sem travar', () => {
+  const email = ['pessoa', 'provedor.internal'].join('@');
+  const inicio = performance.now();
+  const achados = acharNoTexto(`${email} ${'x'.repeat(400)}\n`.repeat(20_000), []);
+  expect(achados.at(-1)).toEqual({ tipo: 'e-mail', linha: 20_000 });
+  expect(performance.now() - inicio).toBeLessThan(2000);
 });
 
 it('R-01: diz a linha do achado e não devolve o dado', () => {
@@ -105,6 +164,8 @@ it.each([
   ['com o acento decomposto', 'palavra ficti\u0301cia'],
   ['com hífen', 'palavra-ficticia.html'],
   ['junto', 'palavraFicticia'],
+  ['com o acento escrito em HTML', 'palavra fict&iacute;cia'],
+  ['com espaço escrito em código', 'palavra\\u00a0ficticia'],
   ['quebrado em duas linhas', 'palavra\n  fictícia'],
 ])('R-01: acusa o termo %s', (_, texto) => {
   expect(tipos(texto, lerTermos('\n  Palavra Fictícia \r\n\n'))).toEqual([TERMO]);
@@ -144,6 +205,12 @@ const SOMA_DO_PNG = '7e47b0ea2ecbb4b2eb3a0a0a3f6d0f1c';
 
 it('R-01: recusa binário fora da lista', () => {
   expect(conferirBinario('foto.png', PNG, '')).toEqual(['binário fora da lista']);
+});
+
+it('R-01: recusa o binário da lista em outro caminho', () => {
+  const lista = `${createHash('sha256').update(PNG).digest('hex')}  logo.png\n`;
+  expect(conferirBinario('logo.png', PNG, lista)).toEqual([]);
+  expect(conferirBinario('foto.png', PNG, lista)).toEqual(['binário fora da lista']);
 });
 
 it('R-01: recusa binário com o conteúdo trocado', () => {

@@ -10,43 +10,49 @@ import { createHash } from 'node:crypto';
 // Até três espaços, pontos ou hífens, também os tipográficos, e uma quebra de linha no meio.
 const SEP = '[\\s.\\-\\u2010-\\u2015\\u2212]{0,3}';
 const DDD = '(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])';
-// Antes e depois: nem letra nem dígito, para não acusar hash; nem casa decimal. A letra de um
-// "\n" escrito em código não conta.
-const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9][.,])';
+// Antes e depois: nem letra nem dígito, para não acusar hash; nem ponto decimal. A vírgula não
+// conta, porque separa colunas de CSV, nem a letra de um "\n" escrito em código. Só noves é
+// z-index, não telefone.
+const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9]\\.)(?!9{9,}(?![0-9]))';
 const DEPOIS = '(?![A-Za-z0-9])';
 const CELULAR = `9${SEP}(?:\\d{4}${SEP}\\d{4}|\\d{2}${SEP}\\d{3}${SEP}\\d{3})`;
 const ANO = '(?:19|20)\\d{2}';
 const FIXO = `(?!${ANO}${SEP}${ANO})[2-5]\\d{3}${SEP}\\d{4}`;
 
 const TELEFONES = [
-  `${ANTES}(?:55${SEP})?\\(?\\s?0?${DDD}\\s?\\)?/?${SEP}(?:${CELULAR}|${FIXO})${DEPOIS}`,
-  `${ANTES}9\\s?\\d{4}[\\s\\-\\u2010-\\u2015\\u2212]\\d{4}${DEPOIS}`,
+  `${ANTES}(?:55${SEP})?(?:\\(\\s?)?(?:0?[xX]{2}\\s?\\(?)?0?${DDD}\\s?\\)?/?${SEP}(?:${CELULAR}|${FIXO})${DEPOIS}`,
+  // Sem DDD, também junto, como num campo "numero" ao lado do "ddd".
+  `${ANTES}9\\s?\\d{4}[\\s.\\-\\u2010-\\u2015\\u2212]?\\d{4}${DEPOIS}`,
   // Qualquer país, com o "+" na frente.
   '(?<![\\w+])\\+[1-9](?:[\\s.()\\-]{0,2}\\d){7,14}(?!\\d)',
-  // Links de conversa e de ligação, com o número codificado ou não.
-  '(?:wa\\.me/|[?&]phone=|\\b(?:tel|sms):)(?:%2B|%20|[\\s+(])*\\d(?:(?:%20|[\\s().\\-]){0,2}\\d){5}',
+  // Links de conversa e de ligação.
+  '(?:wa\\.me/|[?&]phone=|\\b(?:tel|sms):)[\\s+(]*\\d(?:[\\s().\\-]{0,2}\\d){5}',
 ];
 
+// Entre a moeda e o número cabem espaços, uma marca de HTML e os sinais do Markdown.
+const JUNTO = '(?:\\s|</?[a-z][^<>]{0,80}>|[*_~`]){0,6}';
 const PRECOS = [
-  '(?:R|US)\\$\\s{0,3}\\d',
-  '\\b(?:BRL|USD)\\s{0,3}\\d',
-  '\\d\\s{0,3}(?:mil\\s{1,3})?(?:reais|d[óo]lares)\\b',
+  // "header$1" e "$dir$1" são código: antes da moeda não vem letra, dígito, "_" nem "$".
+  `(?<![\\w$])(?:R|US)\\$${JUNTO}\\d`,
+  `(?:€|£|\\b(?:BRL|USD|EUR|GBP)\\b)${JUNTO}\\d`,
+  `\\d${JUNTO}(?:€|£|(?:BRL|USD|EUR|GBP)\\b)`,
+  `\\d${JUNTO}(?:mil\\s{1,3})?(?:reais|d[óo]lares|euros)\\b`,
   '(?<![\\w$\\\\])\\$\\s?(?:\\d{1,3}(?:[.,]\\d{3})+|\\d{1,9}[.,]\\d{2})(?!\\d)',
 ];
 
 const MIDIAS = [
   'data:(?:image|video|audio|font|application)/[\\w.+\\-]{1,40}(?:;[\\w=\\-]{1,40}){0,3};base64,',
-  // O começo de JPEG, PNG, WebP, GIF e PDF em base64.
-  '(?<![A-Za-z0-9+/])(?:/9j/|iVBORw0KGgo|UklGR|R0lGOD|JVBERi0)[A-Za-z0-9+/]{100}',
+  // O começo de JPEG, PNG, WebP, GIF e PDF em base64, inteiro ou quebrado em linhas.
+  '(?<![A-Za-z0-9+/])(?:/9j/|iVBORw0KGgo|UklGR|R0lGOD|JVBERi0)(?:[A-Za-z0-9+/]|(?:\\r?\\n|\\\\n)[ \\t]{0,40}){100}',
 ];
 
 const REGRAS = [
   { tipo: 'telefone', expressao: new RegExp(TELEFONES.join('|'), 'g') },
   { tipo: 'preço', expressao: new RegExp(PRECOS.join('|'), 'gi') },
   { tipo: 'mídia embutida em texto', expressao: new RegExp(MIDIAS.join('|'), 'g') },
+  { tipo: 'e-mail', expressao: /[\w.%+-]{1,64}@(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}/gi },
 ];
 
-const EMAIL = /[\w.%+-]{1,64}@(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}/gi;
 const EMAILS_ACEITOS = [
   /@(?:[a-z0-9-]+\.)*(?:example\.(?:com|net|org)|test|example|invalid|localhost)$/i,
   /^[\w+[\]-]+@users\.noreply\.github\.com$/i,
@@ -60,6 +66,65 @@ const EMAILS_ACEITOS = [
 /** @param {string} email */
 export function emailDeAutorAceito(email) {
   return /^(?:[^@\s]+@users\.noreply\.github\.com|noreply@github\.com)$/i.test(email);
+}
+
+/** @type {Record<string, string>} */
+const NOMES_DE_HTML = {
+  ...{ nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '' },
+  ...{ hyphen: '-', dash: '-', ndash: '-', mdash: '-', minus: '-' },
+  ...{ commat: '@', plus: '+', dollar: '$', euro: '€', pound: '£' },
+};
+
+/** @param {string} trecho sem quebra de linha nova, para a contagem de linhas não mudar */
+const semControle = (trecho) => trecho.replace(/\p{Cc}/gu, ' ');
+
+/** @param {string} numero @param {number} base */
+function caractere(numero, base) {
+  const codigo = Number.parseInt(numero, base);
+  return codigo <= 0x10ffff ? semControle(String.fromCodePoint(codigo)) : ' ';
+}
+
+/**
+ * O texto como a pessoa o lê: um espaço escrito como código em JavaScript, em HTML ou num
+ * endereço vira espaço, e assim com o hífen, o "@" e os outros.
+ * @param {string} texto
+ */
+function decodificar(texto) {
+  return texto
+    .replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (_, a, b, c) =>
+      caractere(a ?? b ?? c, 16),
+    )
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, numero) => caractere(numero, 16))
+    .replace(/&#([0-9]{1,7});/g, (_, numero) => caractere(numero, 10))
+    .replace(/&([a-z])(?:acute|grave|circ|tilde|uml|cedil);/gi, '$1')
+    .replace(/&([a-z]{3,6});/g, (tudo, nome) => NOMES_DE_HTML[nome] ?? tudo)
+    .replace(/(?:%[0-9a-f]{2})+/gi, (codigo) => {
+      try {
+        return semControle(decodeURIComponent(codigo));
+      } catch {
+        return codigo;
+      }
+    });
+}
+
+// As coordenadas de um SVG, que podem ter a forma de um telefone.
+const DESENHO =
+  /\b(?:viewBox=["'](?:\s*-?[\d.]+,?){4}\s*["']|d=["']\s*M[-MLHVCSQTAZ\d\s.,]*["'])/gi;
+
+/**
+ * Diz a linha de cada posição, pedidas em ordem crescente, sem recontar o texto a cada uma.
+ * @param {string} texto
+ */
+function contadorDeLinhas(texto) {
+  let linha = 1;
+  let quebra = texto.indexOf('\n');
+  return (/** @type {number} */ indice) => {
+    while (quebra !== -1 && quebra < indice) {
+      linha += 1;
+      quebra = texto.indexOf('\n', quebra + 1);
+    }
+    return linha;
+  };
 }
 
 /** @param {string} texto */
@@ -95,24 +160,23 @@ export function lerTermos(conteudo) {
  */
 export function acharNoTexto(texto, termos) {
   // NFKC iguala dígitos de largura inteira e espaços especiais. As quebras de linha ficam.
-  const normal = texto
+  const normal = decodificar(texto)
     .normalize('NFKC')
     .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '')
-    .replaceAll('%40', '@');
+    .replace(DESENHO, (trecho) => trecho.replace(/[^\n]/g, ' '));
   /** @type {Achado[]} */
   const achados = [];
-  /** @param {string} tipo @param {string} onde @param {number} indice */
-  const acusar = (tipo, onde, indice) =>
-    achados.push({ tipo, linha: onde.slice(0, indice).split('\n').length });
+  /** @param {string} tipo @param {string} onde @param {RegExp} expressao */
+  const acusar = (tipo, onde, expressao) => {
+    const linhaDe = contadorDeLinhas(onde);
+    for (const { 0: trecho, index } of onde.matchAll(expressao))
+      if (tipo !== 'e-mail' || !EMAILS_ACEITOS.some((aceito) => aceito.test(trecho)))
+        achados.push({ tipo, linha: linhaDe(index) });
+  };
 
-  for (const { tipo, expressao } of REGRAS)
-    for (const { index } of normal.matchAll(expressao)) acusar(tipo, normal, index);
-  for (const { 0: email, index } of normal.matchAll(EMAIL))
-    if (!EMAILS_ACEITOS.some((aceito) => aceito.test(email))) acusar('e-mail', normal, index);
+  for (const { tipo, expressao } of REGRAS) acusar(tipo, normal, expressao);
   const dobrado = semAcento(normal);
-  for (const termo of termos)
-    for (const { index } of dobrado.matchAll(termo))
-      acusar('termo da lista privada', dobrado, index);
+  for (const termo of termos) acusar('termo da lista privada', dobrado, termo);
   return achados;
 }
 
