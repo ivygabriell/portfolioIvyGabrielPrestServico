@@ -21,7 +21,7 @@ Os números são os da tabela "Metas de qualidade" do `SPEC.md`, aprovada pela p
 
 - **Cobertura:** conta a linha nova ou mudada desde a `main`, no CI e no computador, também a de um arquivo que ainda não entrou no Git. O arquivo novo que nenhum teste importa conta como não coberto. Na `main`, a base é o commit anterior ao envio.
 - **JavaScript na abertura:** 90 KB são 90.000 bytes comprimidos com gzip, a unidade em que a spec mediu os 69 KB do React.
-- **Teste pulado, isolado ou silenciado:** `skip`, `skipIf`, `runIf`, `only`, `todo` e `fixme` nos testes; `eslint-disable` e regra do ESLint em comentário, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `prettier-ignore` e o `ignore` da cobertura em qualquer arquivo de código. É uma busca no texto: um apelido montado em pedaços escapa dela e fica para a revisão. Um teste marcado para falhar (`test.fail`) roda, e por isso é aceito.
+- **Teste pulado, isolado ou silenciado:** `skip`, `skipIf`, `runIf`, `only`, `todo` e `fixme` nos testes; `eslint-disable` e regra do ESLint em comentário, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `prettier-ignore` e o `ignore` da cobertura em qualquer arquivo de código. Um nome montado em pedaços escapa e fica para a revisão. Um teste marcado para falhar (`test.fail`) roda, e por isso é aceito.
 
 ## A prova de que cada uma acusa
 
@@ -37,7 +37,7 @@ Um caso ruim, permanente, que falha pelo motivo certo.
 
 ## Fim da tarefa
 
-`npm run check:tarefa`, em até 60 s: `check`, `check:privado` e `check:rapida`, que roda os testes do Vitest e cobra a cobertura das linhas novas.
+`npm run check:tarefa`, em até 60 s: `check`, `check:privado` e `check:rapida`, que roda os testes do Vitest e cobra a cobertura das linhas novas. O `check:privado` só vê o arquivo que já passou pelo `git add`: rode o `check:tarefa` depois dele.
 
 Ficam só no CI, porque não cabem no tempo:
 
