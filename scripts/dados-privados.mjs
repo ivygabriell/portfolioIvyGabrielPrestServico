@@ -290,23 +290,27 @@ function descrever({ tipo, item, linha }) {
   return `  ${tipo} em ${nome ?? onde}${comLinha}${commit ? ` (commit ${commit.slice(0, 7)})` : ''}`;
 }
 
-/** O que fazer, conforme o que o relato traz. @type {[string, string][]} */
+/** O que fazer, conforme o que o relato traz. @type {[RegExp, string][]} */
 const DICAS = [
   [
-    '(commit ',
+    /^ {2}(?:telefone|preço) em /m,
+    'Telefone ou preço: se for alarme falso, corrija a regra com um teste; não use --no-verify.',
+  ],
+  [
+    /\(commit /,
     'Com "(commit ...)", o dado está no histórico: apagar num commit novo não basta. Ainda não enviado: refaça o commit. Já enviado: pare e avise a Lead; uma chave se troca primeiro.',
   ],
   [
-    'binário fora da lista',
+    /binário fora da lista/,
     `Binário novo: abra, confira o que mostra e rode shasum -a 256 <arquivo> >> ${LISTA}`,
   ],
   [
-    'binário diferente do da lista',
+    /binário diferente do da lista/,
     `Binário trocado: em ${LISTA}, acrescente a linha nova e mantenha a antiga até o merge, porque o commit antigo também é conferido.`,
   ],
-  ['metadados no binário', 'Metadados: exporte de novo sem metadados e atualize a lista.'],
+  [/metadados no binário/, 'Metadados: exporte de novo sem metadados e atualize a lista.'],
   [
-    'chave (generic-api-key)',
+    /chave \(generic-api-key\)/,
     'chave (generic-api-key): um identificador com números pode ser alarme falso: renomeie-o. Se for chave de verdade, troque-a.',
   ],
 ];
@@ -332,7 +336,7 @@ async function conferir() {
   const relato = [...new Set(linhas)].join('\n');
   console.error(relato);
   console.error(
-    ['', ...DICAS.filter(([sinal]) => relato.includes(sinal)).map(([, dica]) => dica)].join('\n'),
+    ['', ...DICAS.filter(([sinal]) => sinal.test(relato)).map(([, dica]) => dica)].join('\n'),
   );
   return 1;
 }

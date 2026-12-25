@@ -12,8 +12,8 @@ const SEP = '[\\s.\\-\\u2010-\\u2015\\u2212]{0,3}';
 const DDD = '(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])';
 // Antes e depois: nem letra nem dígito, para não acusar hash; nem ponto decimal. A vírgula não
 // conta, porque separa colunas de CSV, nem a letra de um "\n" escrito em código. Só noves é
-// z-index, não telefone.
-const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9]\\.)(?!9{9,}(?![0-9]))';
+// z-index, e 2147483647 é o maior inteiro de 32 bits: nenhum dos dois é telefone.
+const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9]\\.)(?!(?:9{9,}|2147483647)(?![0-9]))';
 const DEPOIS = '(?![A-Za-z0-9])';
 const CELULAR = `9${SEP}(?:\\d{4}${SEP}\\d{4}|\\d{2}${SEP}\\d{3}${SEP}\\d{3})`;
 const ANO = '(?:19|20)\\d{2}';
@@ -107,9 +107,10 @@ function decodificar(texto) {
     });
 }
 
-// As coordenadas de um SVG, que podem ter a forma de um telefone.
+// As coordenadas de um SVG, que podem ter a forma de um telefone. O separador obrigatório entre os
+// números do viewBox evita que a expressão tente todas as divisões de um número longo.
 const DESENHO =
-  /\b(?:viewBox=["'](?:\s*-?[\d.]+,?){4}\s*["']|d=["']\s*M[-MLHVCSQTAZ\d\s.,]*["'])/gi;
+  /\b(?:viewBox=["']\s*-?[\d.]+(?:[\s,]+-?[\d.]+){3}\s*["']|d=["']\s*M[-MLHVCSQTAZ\d\s.,]*["'])/gi;
 
 /**
  * Diz a linha de cada posição, pedidas em ordem crescente, sem recontar o texto a cada uma.
@@ -163,6 +164,9 @@ export function acharNoTexto(texto, termos) {
   const normal = decodificar(texto)
     .normalize('NFKC')
     .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '')
+    // O {" "} do JSX é um espaço, e o recuo de uma linha vale por um só.
+    .replace(/\{(["'`])[ \t]+\1\}/g, ' ')
+    .replace(/[ \t]+/g, ' ')
     .replace(DESENHO, (trecho) => trecho.replace(/[^\n]/g, ' '));
   /** @type {Achado[]} */
   const achados = [];

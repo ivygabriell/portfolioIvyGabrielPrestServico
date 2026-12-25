@@ -81,6 +81,30 @@ const RECUSADOS: [string, () => string[], string][] = [
     'e-mail fora do noreply do GitHub em autor da tag',
   ],
   [
+    'e-mail pessoal na tag de dentro de outra tag',
+    () => {
+      repo.rodar('git', ['tag', '-a', 'v1', '-m', 'x'], { GIT_COMMITTER_EMAIL: EMAIL });
+      repo.git('tag', '-a', 'v2', 'v1', '-m', 'x');
+      return ['v2'];
+    },
+    'e-mail fora do noreply do GitHub em autor da tag',
+  ],
+  [
+    'e-mail pessoal na tag assinada que um merge juntou',
+    () => {
+      // Para copiar a tag no commit do merge, o Git só olha se há um bloco de assinatura.
+      const assinatura = '-----BEGIN PGP SIGNATURE-----\n\nx\n-----END PGP SIGNATURE-----';
+      repo.git('switch', '--quiet', '-c', 'outra');
+      repo.commit('limpo');
+      const tag = ['tag', '-a', 'v1', '-m', `x\n${assinatura}`];
+      repo.rodar('git', tag, { GIT_COMMITTER_EMAIL: EMAIL });
+      repo.git('switch', '--quiet', 'tarefa');
+      repo.git('merge', '--quiet', '--no-ff', '-m', 'junta', 'v1');
+      return ['tarefa'];
+    },
+    'e-mail fora do noreply do GitHub em autor do commit (commit ',
+  ],
+  [
     'dado na mensagem da tag',
     () => {
       repo.git('tag', '-a', 'v1', '-m', TELEFONE);
@@ -172,6 +196,19 @@ it('R-01: recusa o que o CI recusaria, também no que já foi enviado, e diz com
   repo.commit('mantém as duas');
   expect(push('tarefa').codigo).toBe(0);
   expect(repo.verificar().codigo).toBe(0);
+});
+
+it('R-01: usa a lista de binários da branch enviada, não a da branch aberta', () => {
+  const imagem = Buffer.from('<svg/>');
+  comRemoto();
+  repo.escrever('a.svg', imagem);
+  repo.commit('imagem');
+  repo.git('branch', 'sem-lista');
+  repo.escrever(LISTA, linhaDaLista(imagem, 'a.svg'));
+  repo.commit('lista');
+  expect(push('sem-lista').saida).toContain('binário fora da lista em a.svg (commit ');
+  repo.git('switch', '--quiet', 'sem-lista');
+  expect(push('tarefa').codigo).toBe(0);
 });
 
 /** Copia para o repositório temporário o que o npm e o gancho usam, sem o gitleaks. */

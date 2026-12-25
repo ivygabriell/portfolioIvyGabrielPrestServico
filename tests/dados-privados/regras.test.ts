@@ -67,6 +67,7 @@ it.each([
   ['desenho de SVG', 'M12 9 10 11.5 12 13.2 14 9.75 3 5 8 21'],
   ['milissegundos', '1766580000000'],
   ['z-index alto', 'z-index: 999999999; z-index: 99999999999'],
+  ['maior inteiro de 32 bits', 'z-index: 2147483647; const MAX = 2147483647;'],
   ['medidas de CSS', 'inset: 11px 3000px 2000px; margin: 24px 2400px; 90000px 1234px'],
   ['viewBox deslocado', '<svg viewBox="-12 -12 2400 3600">'],
   ['traço de SVG', '<path d="M 12 24 2400 3600 L 11 3000 4000 z"/>'],
@@ -110,6 +111,11 @@ it.each([
   ['em euro', ['', ' 1.500'].join('€')],
   ['com o euro depois', ['1.500 ', ''].join('€')],
   ['em euro, por extenso', ['500', 'euros'].join(' ')],
+  // JSX como o Prettier o quebra.
+  ['com {" "} entre marcas', ['<span>R', '</span>{" "}\n      <b>1.500</b>'].join('$')],
+  ['com recuo entre marcas', ['R', '</span>\n        <span>1.500'].join('$')],
+  ["com {' '} depois do símbolo", ['R', "{' '}\n      <b>1.500</b>"].join('$')],
+  ['com {` `} antes do nome da moeda', ['<b>1.500</b>{` `}\n      ', 'reais'].join('')],
 ])('R-01: acusa preço %s', (_, texto) => {
   expect(tipos(`custa ${texto} por mês`)).toEqual(['preço']);
 });
@@ -152,9 +158,25 @@ it('conta as linhas de milhares de achados sem travar', () => {
   expect(performance.now() - inicio).toBeLessThan(2000);
 });
 
-it('R-01: diz a linha do achado e não devolve o dado', () => {
+it('não trava num viewBox longo e sem fim', () => {
+  const inicio = performance.now();
+  expect(tipos(`<svg viewBox="${'1'.repeat(400)}`)).toEqual([]);
+  expect(performance.now() - inicio).toBeLessThan(2000);
+});
+
+it('R-01: acusa telefone num atributo d que não é um traço', () => {
+  expect(tipos(`<p d="ligar (11) ${NUMERO.join('')}">`)).toEqual(['telefone']);
+});
+
+it.each([
+  ['linhas comuns', 'um\ndois\n', 3],
+  ['uma quebra escrita como \\u000a', 'um\\u000adois\n', 2],
+  ['uma quebra escrita como &#10;', 'um&#10;dois\n', 2],
+  ['uma quebra escrita como %0A', 'um%0Adois\n', 2],
+  ['um traço de SVG em várias linhas', '<path d="M1 2\n  3 4\n  5 6"/>\n', 4],
+])('R-01: diz a linha do achado depois de %s, sem devolver o dado', (_, antes, linha) => {
   const email = ['pessoa', 'provedor.internal'].join('@');
-  expect(acharNoTexto(`um\ndois\n${email}\n`, [])).toEqual([{ tipo: 'e-mail', linha: 3 }]);
+  expect(acharNoTexto(`${antes}${email}\n`, [])).toEqual([{ tipo: 'e-mail', linha }]);
 });
 
 const TERMO = 'termo da lista privada';

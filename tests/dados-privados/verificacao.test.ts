@@ -122,6 +122,9 @@ it.each([
   ['destino de um link simbólico', 'e-mail em atalho:1\n'],
   ['metadados, dizendo como resolver', 'exporte de novo sem metadados'],
   ['chave genérica, dizendo que pode ser alarme falso', 'pode ser alarme falso: renomeie'],
+  ['dado no histórico, dizendo como resolver', 'refaça o commit'],
+  ['binário novo, dizendo como resolver', 'rode shasum -a 256'],
+  ['telefone, dizendo o que fazer num alarme falso', 'corrija a regra com um teste'],
   ['nome do autor', 'telefone em autor do commit:1 (commit '],
   ['autor', 'e-mail fora do noreply do GitHub em autor do commit (commit '],
   ['quem fez o commit', 'e-mail fora do noreply do GitHub em committer do commit (commit '],
@@ -151,6 +154,15 @@ it('R-01: aceita a imagem da lista, avisa sem os termos e recusa o conteúdo tro
   expect(limpo.codigo).toBe(0);
   repo.escrever('logo.png', Buffer.concat([PNG, PNG]));
   expect(repo.verificar().saida).toContain('binário diferente do da lista em logo.png');
+});
+
+it('só dá a dica que se aplica ao achado', () => {
+  const repo = novo();
+  repo.escrever('leia.md', ['R', ' 5'].join('$')); // só no disco, fora do histórico
+  const [, dicas] = repo.verificar().saida.split('\n\n');
+  expect(dicas).toBe(
+    'Telefone ou preço: se for alarme falso, corrija a regra com um teste; não use --no-verify.\n',
+  );
 });
 
 it('R-01: numa worktree, confere os termos da pasta principal sem repeti-los', () => {
@@ -188,10 +200,12 @@ it('confere os commits a partir de BASE_DOS_COMMITS, que o CI define na main', (
   expect(codigo).toBe(1);
 });
 
-it('o CI roda a verificação com todo o histórico e a base de cada envio', () => {
-  const job = /^ {2}privado:\n(?: {4}.*\n|\n)+/m.exec(
-    readFileSync('.github/workflows/ci.yml', 'utf8'),
-  )?.[0];
+it('o CI roda a verificação em toda branch, com todo o histórico e a base de cada envio', () => {
+  const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+  // Até a linha vazia: nenhum filtro a mais, como paths-ignore.
+  expect(ci).toContain("\non:\n  push:\n    branches: ['**']\n\n");
+  const job = /^ {2}privado:\n(?: {4}.*\n|\n)+/m.exec(ci)?.[0];
+  expect(job).not.toMatch(/\bif:/);
   expect(job).toContain('fetch-depth: 0');
   expect(job).toContain('- run: npm run check:privado\n');
   expect(job).toContain(
