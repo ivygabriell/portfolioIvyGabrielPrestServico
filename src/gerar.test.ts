@@ -3,6 +3,9 @@
 import { expect, it } from 'vitest';
 import { gerarPaginas } from './gerar';
 import { emLinha, versao } from './ler-pagina';
+import { en } from './textos/en';
+import { pt } from './textos/pt';
+import type { Textos } from './textos/tipos';
 
 const ARQUIVOS = {
   pt: '/assets/navegador.pt.js',
@@ -142,4 +145,56 @@ it('R-15: a página em inglês pede o estilo, a fonte e o ícone no topo', async
     '/figtree.woff2',
     '/icone.svg',
   ]);
+});
+
+/** Cada seção da página, na ordem: o id e o título. */
+const secoes = (pagina: Document) =>
+  [...pagina.querySelectorAll('main > section')].map(
+    (secao) => `${secao.id}: ${secao.querySelector('h1, h2')?.textContent}`,
+  );
+
+it('R-03: a página em português tem as sete seções, na ordem aprovada', async () => {
+  expect(secoes(await lerPagina('index.html'))).toEqual([
+    ': Construo o aplicativo da sua empresa.',
+    'servicos: Serviços',
+    'como: Como funciona',
+    'medida: Sob medida',
+    'quem: Quem faz',
+    'duvidas: Dúvidas',
+    'orcamento: Traga o problema.',
+  ]);
+});
+
+it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async () => {
+  expect(secoes(await lerPagina('en/index.html'))).toEqual([
+    ': I build the app your company needs.',
+    'servicos: Services',
+    'como: How it works',
+    'medida: Custom built',
+    "quem: Who's behind it",
+    'duvidas: Questions',
+    'orcamento: Bring the problem.',
+  ]);
+});
+
+/** Os textos da página, inclusive os do leitor de tela, que não estão entre os aprovados. */
+function semAprovacao(pagina: Document, textos: Textos): string[] {
+  const folhas = (parte: unknown): unknown[] =>
+    typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
+  const aprovados = new Set([...folhas(textos), textos.topo.frase.join(' '), 'IVY']);
+  return [...pagina.body.querySelectorAll('*')]
+    .flatMap((elemento) => [
+      ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
+      ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
+    ])
+    .filter((texto) => texto !== null)
+    .filter((texto) => !aprovados.has(texto));
+}
+
+it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {
+  expect(semAprovacao(await lerPagina('index.html'), pt)).toEqual([]);
+});
+
+it('R-03: nenhum texto fora dos aprovados sai na página em inglês', async () => {
+  expect(semAprovacao(await lerPagina('en/index.html'), en)).toEqual([]);
 });

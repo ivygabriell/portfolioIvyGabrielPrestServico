@@ -1,0 +1,44 @@
+.cabecalho {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px var(--lado);
+}
+/* No celular, os links ficam à vista, embaixo do logo: é também o estado sem JavaScript. */
+.cabecalho-menu {
+  flex-basis: 100%;
+}
+.cabecalho-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(20px, 2.8vw, 40px);
+}
+.cabecalho-menu a {
+  display: block;
+  padding: 10px 0;
+  background: linear-gradient(var(--laranja) 0 0) 0 38px / 0 2.5px no-repeat;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  text-decoration: none;
+  transition: background-size 0.25s var(--saida);
+}
+.cabecalho-menu a:hover {
+  background-size: 100% 2.5px;
+}
+
+@media (min-width: 900px) {
+  .cabecalho {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    height: 80px;
+    padding-block: 0;
+  }
+  .cabecalho .logo {
+    justify-self: start;
+  }
+}
