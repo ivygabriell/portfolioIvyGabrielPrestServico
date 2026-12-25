@@ -12,8 +12,6 @@ export function Documento({ textos, children }: { textos: Textos; children: Reac
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{textos.titulo}</title>
         <meta name="description" content={textos.descricao} />
-        <link rel="alternate" hrefLang="pt-BR" href="/" />
-        <link rel="alternate" hrefLang="en" href="/en/" />
       </head>
       <body>{children}</body>
     </html>
