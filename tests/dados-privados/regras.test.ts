@@ -31,6 +31,7 @@ it.each([
   ['sem DDD', `${NUMERO[0]}${NUMERO[1]}-${NUMERO[2]}`],
   ['fixo formatado', ['(11) 3000', '0000'].join('-')],
   ['fixo só com dígitos', ['11', '3000', '0000'].join('')],
+  ['fixo parecido com o maior inteiro de 32 bits', ['21', '4748', '0000'].join('')],
   ['quebrado em duas linhas', `(11)\n${NUMERO[0]}${NUMERO[1]}-${NUMERO[2]}`],
   ['de outro país', ['+1 202', '555', '0100'].join('-')],
   ['em link do WhatsApp', ['https://wa.me', '12025550100'].join('/')],
