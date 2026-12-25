@@ -1,12 +1,20 @@
-// Gera os scripts do navegador, o HTML de cada página e grava tudo em dist/.
+// Gera os scripts do navegador, o HTML de cada página e grava tudo em dist/, ou na pasta nova
+// passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { decidirVersao } from './ambiente.mjs';
 
-const SAIDA = 'dist';
+const [, , PASTA] = process.argv;
+const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
+const FOTO = 'privado/foto.webp';
+
+// O build apaga a pasta de saída. Só o dist/ é dele: outra, só se ainda não existir.
+if (PASTA !== undefined && existsSync(SAIDA))
+  throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
 
 /** Gera os scripts do navegador e devolve o endereço de cada um, com o hash. */
 async function gerarScripts() {
@@ -34,8 +42,14 @@ try {
   // O React publicado é sempre o de produção, mesmo que quem chama use outro NODE_ENV.
   process.env.NODE_ENV = 'production';
 
-  const { gerarPaginas } = await carregarGerador();
-  const paginas = await gerarPaginas(await gerarScripts());
+  const { ACAO, gerarPaginas } = await carregarGerador();
+  const versao = decidirVersao({
+    ambiente: process.env.AMBIENTE,
+    siteUrl: process.env.SITE_URL,
+    acao: ACAO,
+    temFoto: existsSync(FOTO),
+  });
+  const paginas = await gerarPaginas(await gerarScripts(), versao);
   for (const [arquivo, html] of paginas) {
     const destino = join(SAIDA, arquivo);
     mkdirSync(dirname(destino), { recursive: true });

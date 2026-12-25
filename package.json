@@ -8,7 +8,7 @@
   "scripts": {
     "prepare": "node scripts/ligar-ganchos.mjs",
     "dev": "npm run build && vite preview",
-    "build": "npm run check:tipos && node scripts/build.mjs",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && npm run check:tipos && node scripts/build.mjs",
     "test": "vitest run",
     "check": "npm run check:tipos && npm run check:lint && npm run check:formato",
     "check:tipos": "tsc --noEmit",

@@ -7,6 +7,9 @@ import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
 
+// O build lê daqui a ação do botão: ele só enxerga o TypeScript depois de o Vite o converter.
+export { ACAO } from './orcamento';
+
 /** O endereço do script de cada idioma, com o hash que o Vite põe no nome. */
 interface Scripts {
   pt: string;

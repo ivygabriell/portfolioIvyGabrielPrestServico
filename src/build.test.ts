@@ -1,71 +1,92 @@
 // @vitest-environment jsdom
-// O npm run build de verdade, do comando aos arquivos em dist/.
+// O build de verdade, do comando aos arquivos, numa pasta temporária: o dist/ de quem roda os
+// testes fica como está.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { beforeAll, expect, it } from 'vitest';
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import { emLinha, versao } from './ler-pagina';
 
+const temporaria = mkdtempSync(join(tmpdir(), 'site-'));
+const SAIDA = join(temporaria, 'site');
+
 beforeAll(() => {
-  execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'pipe' });
+  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined };
+  execFileSync(process.execPath, ['scripts/build.mjs', SAIDA], { stdio: 'pipe', env });
 }, 60_000);
+afterAll(() => {
+  rmSync(temporaria, { recursive: true, force: true });
+});
 
-const lerPagina = (arquivo: string) =>
-  new DOMParser().parseFromString(readFileSync(arquivo, 'utf8'), 'text/html');
+const ler = (arquivo: string) => readFileSync(join(SAIDA, arquivo), 'utf8');
 
-/** O caminho em dist/ do script que a página carrega. */
+const lerPagina = (arquivo: string) => new DOMParser().parseFromString(ler(arquivo), 'text/html');
+
+/** O caminho do script que a página carrega. */
 function scriptDe(arquivo: string): string {
   const src = lerPagina(arquivo).querySelector('script')?.getAttribute('src');
   if (!src) throw new Error(`${arquivo} não carrega nenhum script`);
-  return `dist${src}`;
+  return src;
 }
 
-it('R-03: grava a página em português em dist/index.html', () => {
-  expect(readFileSync('dist/index.html', 'utf8')).toMatch(/^<!DOCTYPE html><html lang="pt-BR">/);
+it('R-03: grava a página em português em index.html', () => {
+  expect(ler('index.html')).toMatch(/^<!DOCTYPE html><html lang="pt-BR">/);
 });
 
-it('R-03: grava a página em inglês em dist/en/index.html', () => {
-  expect(readFileSync('dist/en/index.html', 'utf8')).toMatch(/^<!DOCTYPE html><html lang="en">/);
+it('R-03: grava a página em inglês em en/index.html', () => {
+  expect(ler('en/index.html')).toMatch(/^<!DOCTYPE html><html lang="en">/);
 });
 
-it('R-03: as duas versões gravadas em dist/index.html apontam para os idiomas certos', () => {
-  const pagina = lerPagina('dist/index.html');
+it('R-03: as duas versões gravadas em index.html apontam para os idiomas certos', () => {
+  const pagina = lerPagina('index.html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual(['/', '/en/']);
 });
 
-it('R-03: as duas versões gravadas em dist/en/index.html apontam para os idiomas certos', () => {
-  const pagina = lerPagina('dist/en/index.html');
+it('R-03: as duas versões gravadas em en/index.html apontam para os idiomas certos', () => {
+  const pagina = lerPagina('en/index.html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual(['/', '/en/']);
 });
 
-it('dist/index.html não traz nada em linha', () => {
-  expect(emLinha(lerPagina('dist/index.html'))).toEqual([]);
+it('index.html não traz nada em linha', () => {
+  expect(emLinha(lerPagina('index.html'))).toEqual([]);
 });
 
-it('dist/en/index.html não traz nada em linha', () => {
-  expect(emLinha(lerPagina('dist/en/index.html'))).toEqual([]);
+it('en/index.html não traz nada em linha', () => {
+  expect(emLinha(lerPagina('en/index.html'))).toEqual([]);
 });
 
 // Os scripts do Vite usam import: sem type="module", o navegador os recusa.
 it('a página em português carrega o script como módulo', () => {
-  expect(lerPagina('dist/index.html').querySelector('script')?.type).toBe('module');
+  expect(lerPagina('index.html').querySelector('script')?.type).toBe('module');
 });
 
 it('a página em inglês carrega o script como módulo', () => {
-  expect(lerPagina('dist/en/index.html').querySelector('script')?.type).toBe('module');
+  expect(lerPagina('en/index.html').querySelector('script')?.type).toBe('module');
 });
 
 it('o script da página em português existe e só traz os textos em português', () => {
-  const script = readFileSync(scriptDe('dist/index.html'), 'utf8');
+  const script = ler(scriptDe('index.html'));
   expect(script).toContain('da sua empresa');
   expect(script).not.toContain('your company');
 });
 
 it('o script da página em inglês existe e só traz os textos em inglês', () => {
-  const script = readFileSync(scriptDe('dist/en/index.html'), 'utf8');
+  const script = ler(scriptDe('en/index.html'));
   expect(script).toContain('your company');
   expect(script).not.toContain('da sua empresa');
 });
 
 it('não deixa o gerador, que é código de servidor, no computador', () => {
   expect(existsSync('dist-ssr')).toBe(false);
+});
+
+it('R-02: toda página gravada sem AMBIENTE traz noindex', () => {
+  const paginas = globSync('**/*.html', { cwd: SAIDA });
+  const semMarca = paginas.filter(
+    (arquivo) =>
+      lerPagina(arquivo).querySelector('meta[name="robots"]')?.getAttribute('content') !==
+      'noindex',
+  );
+  expect({ total: paginas.length, semMarca }).toEqual({ total: 2, semMarca: [] });
 });
