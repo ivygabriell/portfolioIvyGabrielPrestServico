@@ -1,33 +1,77 @@
 // As metas só bloqueiam o PR se o CI e o npm chamarem cada comando: aqui se prende essa ligação.
-// O gatilho em toda branch está preso em tests/dados-privados/verificacao.test.ts.
+// O gatilho em toda branch e o job privado estão presos em tests/dados-privados/verificacao.test.ts.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
-const verify = /^ {2}verify:\n(?: {4}.*\n|\n)+/m.exec(ci)?.[0] ?? '';
 const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
 
-it('o CI cobra a cobertura com todo o histórico e a base de cada envio', () => {
-  const passo = /^ {6}- run: npm run check:cobertura(?: #.*)?\n(?: {8}.*\n)+/m.exec(verify)?.[0];
+const jobDe = (nome: string) =>
+  new RegExp(`^ {2}${nome}:\\n(?: {4}.*\\n|\\n)+`, 'm').exec(ci)?.[0] ?? '';
+/** Os comandos do job, na ordem, sem o comentário do fim da linha. */
+const comandosDe = (nome: string) =>
+  [...jobDe(nome).matchAll(/^ {6}- run: (.*?)(?: #.*)?$/gm)].map(([, comando]) => comando);
+
+it.each([
+  [
+    'verify',
+    [
+      'npm ci',
+      'node scripts/gitleaks.mjs',
+      'npm run check:cobertura',
+      'npm run check',
+      'npm run build',
+    ],
+  ],
+  ['vulnerabilidades', ['npm run check:vulnerabilidades']],
+  ['lighthouse', ['npm ci', 'npm run build', 'npm run lhci']],
+  [
+    'tela',
+    [
+      'npm ci',
+      'npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"',
+      'npm run build',
+      'npm run test:tela',
+    ],
+  ],
+])('o job %s roda os comandos das metas dele', (nome, comandos) => {
+  expect(comandosDe(nome)).toEqual(comandos);
+});
+
+it('a cobertura tem todo o histórico e a base de cada envio', () => {
+  const passo = /^ {6}- run: npm run check:cobertura.*\n(?: {8}.*\n)+/m.exec(jobDe('verify'))?.[0];
   expect(passo).toContain(
     "\n          BASE_DO_DIFF: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}\n",
   );
-  expect(verify).toContain('fetch-depth: 0');
+  expect(jobDe('verify')).toContain('fetch-depth: 0');
 });
 
-it('o CI roda o check inteiro', () => {
-  expect(verify).toMatch(/^ {6}- run: npm run check(?: #.*)?$/m);
+it('os testes de tela rodam nos três motores', () => {
+  expect(jobDe('tela')).toContain('\n        motor: [chromium, firefox, webkit]\n');
 });
 
-it('nada no job pula um passo nem aceita a falha dele', () => {
-  expect(verify).not.toMatch(/\bif:|continue-on-error/);
-});
-
-it('o check junta silenciados, tipos, lint e formato', () => {
-  expect(scripts.check).toBe(
-    'npm run check:silenciados && npm run check:tipos && npm run check:lint && npm run check:formato',
+it('nenhum job espera outro, pula um passo ou aceita a falha dele', () => {
+  // A única condição: guardar o relatório de uma falha que já aconteceu.
+  const semRelatorio = ci.replace(
+    /(- uses: actions\/upload-artifact@v7\n) {8}if: failure\(\)\n/,
+    '$1',
   );
-  expect(scripts['check:silenciados']).toBe('node scripts/silenciados.mjs');
+  expect(semRelatorio).not.toMatch(/\b(?:if|needs|defaults|continue-on-error)["']?\s*:/);
+});
+
+it('cada comando do npm faz o que a meta pede', () => {
+  expect(scripts).toMatchObject({
+    check:
+      'npm run check:silenciados && npm run check:tipos && npm run check:lint && npm run check:formato',
+    'check:silenciados': 'node scripts/silenciados.mjs',
+    'check:tipos': 'tsc --noEmit',
+    'check:lint': 'eslint --max-warnings 0 .',
+    'check:formato': 'prettier --check .',
+    'check:cobertura': 'vitest run --coverage && node scripts/cobertura.mjs',
+    'check:vulnerabilidades': 'node scripts/vulnerabilidades.mjs',
+    lhci: 'lhci collect && lhci assert',
+    'test:tela': 'playwright test',
+  });
 });
 
 it('a check:rapida só deixa de fora os dois testes declarados no CONSTRAINTS.md', () => {
@@ -37,4 +81,8 @@ it('a check:rapida só deixa de fora os dois testes declarados no CONSTRAINTS.md
   );
   const metas = readFileSync('CONSTRAINTS.md', 'utf8');
   expect(fora.filter((teste) => !metas.includes(teste))).toEqual([]);
+});
+
+it('o CONSTRAINTS.md não deixa meta sem cobrança', () => {
+  expect(readFileSync('CONSTRAINTS.md', 'utf8')).not.toMatch(/PR 2|\| –/);
 });

@@ -56,6 +56,37 @@ jobs:
           # Na main, os commits deste envio; nas outras branches, os que não estão na main.
           BASE_DOS_COMMITS: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
 
+  # Também sem npm ci: o osv-scanner lê só o package-lock.json, antes de qualquer pacote rodar.
+  vulnerabilidades:
+    name: Vulnerabilidades
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run check:vulnerabilidades
+
+  # Sozinho na máquina, para os outros testes não atrasarem a medição. Usa o Chrome do executor.
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lhci
+
   # Um job por motor, sem esperar o de cima. O relator falha se um tamanho rodar zero testes.
   tela:
     name: Testes de tela (${{ matrix.motor }})
