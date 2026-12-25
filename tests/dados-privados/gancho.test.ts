@@ -1,7 +1,8 @@
 // R-01: o git push de verdade, para um remoto local, com o gancho versionado.
 import { cpSync, existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+import { instalarGitleaks } from '../../scripts/gitleaks.mjs';
 import {
   CHAVE,
   EMAIL,
@@ -15,6 +16,9 @@ import {
 
 const LIGAR = resolve('scripts/ligar-ganchos.mjs');
 const COMMIT_VAZIO = ['commit', '--quiet', '--allow-empty', '-m', 'x'];
+
+// Numa worktree nova, o download não pode contar no tempo do primeiro teste.
+beforeAll(() => instalarGitleaks(), 90_000);
 
 let repo: Repositorio;
 beforeEach(() => {
