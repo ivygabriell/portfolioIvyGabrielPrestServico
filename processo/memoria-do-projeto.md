@@ -1,18 +1,31 @@
 # Memória do site de serviços
 
-Estado (2026-12-24): requisitos, textos, telas, spec (`SPEC.md`) e plano (`tasks/plan.md`, issues #3 a #24) aprovados. Construção a partir da T01 (#3). Nada publicado.
+Estado (2026-12-25): fundação pronta, T01 a T05 (#3 a #7) integradas. O CI cobra testes, tipos, dados privados, vulnerabilidades, carregamento e telas em Chrome, Firefox e Safari. A página ainda não tem o desenho: ele começa na T06 (#8). Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
-- Todas as sessões usam `claude-opus-5-6`.
+- Todas as sessões usam `claude-opus-5-6`. Uma sessão de construção por vez, para não pesar o computador dela.
 - Sem proteção da `main` nem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
 - React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
-- Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita no site também é privada: pergunte à pessoa.
+- Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`, que o Git ignora. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
 - Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
+- Paradas para mostrar o resultado a ela: depois da T05, da T10, da T16 e da T22.
 
 Pendências:
-- Firefox do Playwright não abre no ambiente da Lead ("Could not find profile folder"). Provar no CI, na T02 (#4).
+- Decisão da pessoa: acrescentar os cabeçalhos `X-Content-Type-Options` e `Referrer-Policy`, que não estão na spec.
 - Antes de publicar: chat pronto, foto real, domínio e plano da hospedagem, todos da pessoa.
+- Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
+
+Aprendizados:
+- O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
+- CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
+- Teste que gera o site roda numa cópia (`copiarProjeto()`). Na raiz, dois builds disputam a `dist-ssr/` e falham ao acaso.
+- Um check só está pronto quando um teste prova que ele bloqueia. Na T05, a revisão achou isso trocando o código de saída.
+
+Tarefas (issue · trilha · sessão · passagens · retrabalho):
+- #5 (T03) · Profundo · Builder · sessão fechada no meio e retomada em outra, na mesma branch · ajuste depois da revisão
+- #6 (T04) · Profundo · Builder · idem · um teste acrescentado depois da revisão
+- #7 (T05) · Profundo · Builder · nenhuma · dividida em dois PRs (#30 e #31), cada um com um ajuste depois da revisão
 
 ---
 

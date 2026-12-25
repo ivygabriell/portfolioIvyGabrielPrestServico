@@ -74,10 +74,11 @@ Use o ciclo do núcleo 01, só com o Agent Skills e a `security-audit` da Cloudf
 
 - Método: plugin `metodo` do Claude Code (a skill `metodo:consultar` dá o caminho do núcleo e dos modelos)
 
-- Testes: (preencha)
-- Tipos / lint: (preencha)
-- Build: (preencha)
-- Servidor local: (preencha)
+- Testes: `npm test`; telas nos três navegadores, `npm run test:tela` (o Firefox roda no CI)
+- Fim da tarefa: `npm run check:tarefa`, depois do `git add`
+- Tipos / lint: `npm run check`
+- Build: `npm run build`; metas de carregamento, `npm run lhci` depois dele
+- Servidor local: `npm run dev`, que gera o site e o abre como ele será servido
 
 ## Tarefas e sessões
 
