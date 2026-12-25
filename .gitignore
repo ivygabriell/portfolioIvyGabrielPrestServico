@@ -16,7 +16,6 @@ coverage/
 .claude/settings.local.json
 
 test-results/
-.lighthouseci/
 
 # Foto, lista do que não se cita e o que mais não pode ser público. Sem a barra no fim, para
 # valer também para um link simbólico com este nome.
