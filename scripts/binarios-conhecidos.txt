@@ -1,0 +1,9 @@
+3bbd30ce7b9e72f210083fcf7f503db88c12ef6f27aba3fdc21c24301ff918f4  processo/telas/capturas/R-09-como-funciona-rolando-1280.png
+d924818152e506bbb09cb98da36709dc03d8145e417a38c47f2201ab8db61788  processo/telas/capturas/R-09-como-funciona-rolando-360.png
+437fcf8c4e254e8478c62134cf216acc1a56a9ec7fc3e0b11617242f826393e2  processo/telas/capturas/R-16-nao-encontrada-en-1280.png
+c8d37148077dec075174186664029fc0d265066a8819ae2fdbf97facc8364f97  processo/telas/capturas/R-16-nao-encontrada-en-360.png
+d6251303e8cb52c163e36dfe19e5eea7efb7b47f1a75de232a178ae61f838400  processo/telas/capturas/R-16-nao-encontrada-pt-1280.png
+a72ce0fb5f69e9a8cbd41d861d00e5eda9cf20bac4bb8531e7f91dd99280f100  processo/telas/capturas/R-16-nao-encontrada-pt-360.png
+d6dd268d120de996362870bb34832d9e32da99f6c61a2c3661b10f5ab6db902e  processo/telas/capturas/pagina-1280.png
+5b500b55e745fea280c3ef7ec2d438b2341d7e96bdbfc8cd5470db3326f72148  processo/telas/capturas/pagina-360.png
+4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd  processo/telas/nao-encontrada/figtree.woff2

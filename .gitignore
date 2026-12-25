@@ -16,3 +16,9 @@ coverage/
 .claude/settings.local.json
 
 test-results/
+
+# Foto, lista do que não se cita e o que mais não pode ser público. Sem a barra no fim, para
+# valer também para um link simbólico com este nome.
+privado
+# O gitleaks baixado por scripts/gitleaks.mjs
+.ferramentas/
