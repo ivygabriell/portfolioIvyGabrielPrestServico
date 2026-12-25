@@ -37,7 +37,8 @@ async function servir(config: object = { trailingSlash: true, headers: [REGRA] }
   await new Promise<void>((pronto) => servidor.listen(0, '127.0.0.1', pronto));
   fechar = () => servidor.close();
   const { port } = servidor.address() as AddressInfo;
-  return (caminho: string) => fetch(`http://127.0.0.1:${port}${caminho}`, { redirect: 'manual' });
+  return (caminho: string, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}${caminho}`, { redirect: 'manual', headers });
 }
 
 it('serve a página de cada pasta', async () => {
@@ -54,6 +55,26 @@ it('serve o script com o tipo que o navegador aceita como módulo', async () => 
   const pedir = await servir();
   const resposta = await pedir('/script.js');
   expect(resposta.headers.get('content-type')).toBe('text/javascript; charset=utf-8');
+});
+
+// A Vercel comprime: sem isto, o Lighthouse mediria o JavaScript inteiro.
+// https://vercel.com/docs/how-vercel-cdn-works/compression
+it('comprime com gzip para quem aceita', async () => {
+  const pedir = await servir();
+  const resposta = await pedir('/script.js');
+  expect([resposta.headers.get('content-encoding'), await resposta.text()]).toEqual([
+    'gzip',
+    'export {};',
+  ]);
+});
+
+it('não comprime para quem não aceita gzip', async () => {
+  const pedir = await servir();
+  const resposta = await pedir('/script.js', { 'accept-encoding': 'identity' });
+  expect([resposta.headers.get('content-encoding'), await resposta.text()]).toEqual([
+    null,
+    'export {};',
+  ]);
 });
 
 it('aplica o cabeçalho do vercel.json, com o valor que está no arquivo', async () => {

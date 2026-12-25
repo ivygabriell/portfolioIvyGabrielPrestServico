@@ -14,6 +14,8 @@ export { ACAO } from './orcamento';
 interface Scripts {
   pt: string;
   en: string;
+  /** O que os dois importam. O navegador só os descobriria depois de ler o script. */
+  comuns?: string[];
 }
 
 /** O que o scripts/ambiente.mjs decidiu sobre esta versão. */
@@ -40,7 +42,12 @@ function MarcasDaVersao({ producao, site = '' }: Versao) {
   );
 }
 
-async function gerarHtml(textos: Textos, script: string, versao: Versao): Promise<string> {
+async function gerarHtml(
+  textos: Textos,
+  script: string,
+  comuns: string[],
+  versao: Versao,
+): Promise<string> {
   // Um erro dentro de um <Suspense> não derruba a geração: o React só avisa aqui e deixa o
   // substituto no lugar. O build tem de falhar.
   const erros: unknown[] = [];
@@ -48,6 +55,9 @@ async function gerarHtml(textos: Textos, script: string, versao: Versao): Promis
     <>
       <Inicio textos={textos} />
       <MarcasDaVersao {...versao} />
+      {comuns.map((href) => (
+        <link key={href} rel="modulepreload" href={href} />
+      ))}
     </>,
     {
       bootstrapModules: [script],
@@ -63,11 +73,11 @@ async function gerarHtml(textos: Textos, script: string, versao: Versao): Promis
 
 /** O HTML de cada página, pelo caminho do arquivo dentro de dist/. Sem versão, sai a de prévia. */
 export async function gerarPaginas(
-  scripts: Scripts,
+  { comuns = [], ...scripts }: Scripts,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
   return new Map([
-    ['index.html', await gerarHtml(pt, scripts.pt, versao)],
-    ['en/index.html', await gerarHtml(en, scripts.en, versao)],
+    ['index.html', await gerarHtml(pt, scripts.pt, comuns, versao)],
+    ['en/index.html', await gerarHtml(en, scripts.en, comuns, versao)],
   ]);
 }

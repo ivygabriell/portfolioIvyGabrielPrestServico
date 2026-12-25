@@ -111,3 +111,9 @@ it('R-03: com o endereço do site, a página em inglês aponta para as versões 
     'https://example.com/en/',
   ]);
 });
+
+it('R-15: cada página já pede o que os dois scripts importam', async () => {
+  const paginas = await gerarPaginas({ ...SCRIPTS, comuns: ['/assets/comum.js'] });
+  const link = '<link rel="modulepreload" href="/assets/comum.js"/>';
+  expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(2);
+});

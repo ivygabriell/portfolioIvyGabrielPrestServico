@@ -34,6 +34,7 @@ const ACUSADOS: [string, string, string][] = [
   ['opcao-todo.test.ts', "it('x', { todo: true }, () => {});", 'todo'],
   ['opcao-fixme.test.ts', "it('x', { fixme: true }, () => {});", 'fixme'],
   ['aspas.test.ts', "it('x', { 'skip': true }, () => {});", 'skip'],
+  ['calculada.test.ts', "it('x', { ['skip']: true }, () => {});", 'skip'],
   ['comentario.test.ts', "it('x', { /* porque sim */ skip: true }, () => {});", 'skip'],
   ['desmonta.test.ts', 'const { only } = it;', 'only'],
   ['renomeia.test.ts', 'const { skip: depois } = it;', 'skip'],
