@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 // Meta "Requisições a outro domínio: zero", no HTML de um build de verdade. Pega o que o navegador
 // busca sem a CSP nem a guarda da tela verem, como preconnect e dns-prefetch.
-import { execFileSync } from 'node:child_process';
-import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { copiarProjeto, escrever, ligarChat, rodar } from '../trava/projeto';
 
 const SITE = 'https://example.com';
 
@@ -50,13 +49,16 @@ it('não conta o link de navegação, o hreflang do site nem o endereço relativ
   expect(deFora(html)).toEqual([]);
 });
 
-it('nenhuma página do build aponta para outro domínio', () => {
-  const temporaria = mkdtempSync(join(tmpdir(), 'enderecos-'));
-  const saida = join(temporaria, 'site');
-  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: SITE };
-  execFileSync(process.execPath, ['scripts/build.mjs', saida], { stdio: 'pipe', env });
-  const paginas = globSync('**/*.html', { cwd: saida });
-  const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(saida, pagina), 'utf8')));
-  rmSync(temporaria, { recursive: true, force: true });
+// Numa cópia: na raiz, este build e o de src/build.test.ts disputariam a dist-ssr/.
+it.each(['previa', 'producao'])('nenhuma página da versão de %s aponta para fora', (AMBIENTE) => {
+  const pasta = copiarProjeto();
+  ligarChat(pasta);
+  escrever(pasta, 'privado/foto.webp', 'foto de mentira');
+  const build = [process.execPath, 'scripts/build.mjs'];
+  const { passou, saida } = rodar(pasta, build, { AMBIENTE, SITE_URL: SITE });
+  const paginas = globSync('dist/**/*.html', { cwd: pasta });
+  const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(pasta, pagina), 'utf8')));
+  rmSync(pasta, { recursive: true, force: true });
+  expect(passou, saida).toBe(true);
   expect({ paginas: paginas.length, achados }).toEqual({ paginas: 2, achados: [] });
 });
