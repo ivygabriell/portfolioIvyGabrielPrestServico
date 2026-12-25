@@ -22,6 +22,8 @@ export default {
       },
     },
     assert: {
+      // O CI mostra o valor medido também quando passa.
+      includePassedAssertions: true,
       assertions: {
         'largest-contentful-paint': ate(2500),
         'cumulative-layout-shift': ate(0.1),

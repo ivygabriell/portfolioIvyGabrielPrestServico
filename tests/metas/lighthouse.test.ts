@@ -41,8 +41,9 @@ function afirmar(...medicoes: Medicao[]) {
   return { codigo: status, saida: stripVTControlCharacters(stdout + stderr) };
 }
 
-it('aceita as quatro metas no limite', () => {
+it('aceita as quatro metas no limite e mostra o valor de cada uma', () => {
   const { codigo, saida } = afirmar([2500, 0.1, 200, 90_000]);
+  expect(saida.match(/(?<=found: )\S+/g)).toEqual(['0.1', '2500', '90000', '200']);
   expect(codigo, saida).toBe(0);
 });
 
@@ -63,6 +64,11 @@ it('mede as duas páginas, cinco vezes, no perfil de celular, sem enviar o relat
   const { collect, ...resto } = config.ci;
   expect(collect.url.map((url) => new URL(url).pathname)).toEqual(['/', '/en/']);
   expect(collect.numberOfRuns).toBe(5);
-  expect(collect.settings).toMatchObject({ formFactor: 'mobile', throttlingMethod: 'simulate' });
+  // Igual, e não só parecido: um throttling mais leve aqui afrouxaria as metas.
+  expect(collect.settings).toEqual({
+    formFactor: 'mobile',
+    throttlingMethod: 'simulate',
+    onlyCategories: ['performance'],
+  });
   expect(Object.keys(resto)).toEqual(['assert']);
 });
