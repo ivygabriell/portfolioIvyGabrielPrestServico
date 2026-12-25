@@ -18,10 +18,10 @@ export const linhaDaLista = (bytes: Buffer, caminho: string) =>
   `${createHash('sha256').update(bytes).digest('hex')}  ${caminho}\n`;
 
 // Sem as variáveis GIT_*, o teste nunca alcança o repositório de verdade, nem dentro de um gancho.
-// Sem a do CI e sem a pasta de configuração da pessoa, o resultado não depende de quem roda.
+// Sem as do CI e sem a pasta de configuração da pessoa, o resultado não depende de quem roda.
 const AMBIENTE = {
   ...Object.fromEntries(
-    Object.entries(process.env).filter(([nome]) => !/^(?:GIT_|BASE_DOS_COMMITS$)/.test(nome)),
+    Object.entries(process.env).filter(([nome]) => !/^(?:GIT_|BASE_DOS_COMMITS$|BASE_DO_DIFF$)/.test(nome)),
   ),
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_NOSYSTEM: '1',

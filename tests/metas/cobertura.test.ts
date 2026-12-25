@@ -2,7 +2,7 @@
 // temporário; e, no fim, o comando inteiro, com o Vitest de verdade.
 import { cpSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { criarRepositorio, type Repositorio } from '../dados-privados/repositorio';
 
 let repo: Repositorio;
@@ -38,6 +38,35 @@ it('falha com menos de 80% e diz as linhas', () => {
   expect(codigo).toBe(1);
 });
 
+it('falha com 79%', () => {
+  lcov(arquivo('src/a.ts', [...Array<number>(79).fill(1), ...Array<number>(21).fill(0)]));
+  const { codigo, saida } = conferir();
+  expect(saida).toContain('79 de 100');
+  expect(codigo).toBe(1);
+});
+
+it('conta o arquivo com espaço no nome', () => {
+  lcov(arquivo('src/com espaço.ts', [0]));
+  repo.commit('novo');
+  const { codigo, saida } = conferir();
+  expect(saida).toContain('src/com espaço.ts: 1');
+  expect(codigo).toBe(1);
+});
+
+it('não cobra o que a main tirou depois da separação', () => {
+  const antigo = arquivo('src/a.ts', [0, 0]);
+  repo.commit('antigo');
+  repo.git('switch', '--quiet', '-c', 'outra');
+  repo.git('rm', '--quiet', 'src/a.ts');
+  repo.commit('tira');
+  repo.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  repo.git('switch', '--quiet', 'tarefa');
+  lcov(antigo);
+  const { codigo, saida } = conferir();
+  expect(saida).toContain('0 de 0');
+  expect(codigo).toBe(0);
+});
+
 it('conta o arquivo que ainda não entrou no Git', () => {
   lcov(arquivo('src/a.tsx', [0]));
   expect(conferir().codigo).toBe(1);
@@ -58,6 +87,19 @@ it('usa a base de BASE_DO_DIFF', () => {
   lcov(arquivo('src/a.ts', [0]));
   repo.commit('novo');
   expect(conferir({ BASE_DO_DIFF: 'HEAD' }).codigo).toBe(0);
+});
+
+// Na main, o CI define BASE_DO_DIFF com um commit que não existe no repositório temporário.
+it('o repositório temporário não herda a base de quem roda os testes', async () => {
+  vi.stubEnv('BASE_DO_DIFF', 'nao-existe');
+  vi.resetModules();
+  const apoio = await import('../dados-privados/repositorio');
+  vi.unstubAllEnvs();
+  const outro = apoio.criarRepositorio();
+  outro.escrever('coverage/lcov.info', '');
+  const { codigo, saida } = outro.rodar(process.execPath, [resolve('scripts/cobertura.mjs')]);
+  outro.apagar();
+  expect(codigo, saida).toBe(0);
 });
 
 it('falha se um arquivo novo não está no relatório', () => {
@@ -83,9 +125,11 @@ it('npm run check:cobertura: o arquivo novo que nenhum teste importa conta como 
   symlinkSync(resolve('node_modules'), join(repo.pasta, 'node_modules'));
   repo.escrever('src/so-tipos.ts', 'export interface Coisa {\n  nome: string;\n}\n');
   repo.escrever('src/esquecido.ts', 'export function dobra(n: number) {\n  return n * 2;\n}\n');
+  repo.escrever('src/Esquecido.tsx', 'export function Esquecido() {\n  return <p>oi</p>;\n}\n');
   repo.escrever('src/a.test.ts', "import { it } from 'vitest';\nit('passa', () => {});\n");
   const { codigo, saida } = repo.rodar('npm', ['run', 'check:cobertura']);
   expect(saida).toContain('src/esquecido.ts: ');
+  expect(saida).toContain('src/Esquecido.tsx: ');
   expect(saida).not.toContain('so-tipos');
   expect(codigo).toBe(1);
 });

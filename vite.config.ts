@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     // Montar o navegador simulado e o React passa dos 5 s do padrão numa máquina ocupada.
     testTimeout: 20_000,
     // Um teste isolado falha também fora do CI.

@@ -27,7 +27,8 @@ function linhasNovas() {
   const novas = new Map();
   let arquivo = '';
   for (const linha of diff.split('\n')) {
-    arquivo = /^\+\+\+ b\/(.*)/.exec(linha)?.[1] ?? arquivo;
+    // O Git põe um tab depois do nome que tem espaço.
+    arquivo = /^\+\+\+ b\/(.*?)\t?$/.exec(linha)?.[1] ?? arquivo;
     const [, inicio, total = '1'] = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(linha) ?? [];
     if (inicio === undefined) continue;
     const doTrecho = Array.from({ length: Number(total) }, (_, i) => Number(inicio) + i);
