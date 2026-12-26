@@ -1,0 +1,18 @@
+.topo {
+  padding: 56px var(--lado) 84px;
+}
+.topo h1 {
+  font-size: min(13vw, 92px);
+}
+.topo-uso {
+  margin-top: 26px;
+  color: var(--cinza);
+  font-size: clamp(19px, 1.75vw, 24px);
+  line-height: 1.35;
+}
+
+@media (min-width: 900px) {
+  .topo h1 {
+    font-size: min(6.75vw, 102px);
+  }
+}

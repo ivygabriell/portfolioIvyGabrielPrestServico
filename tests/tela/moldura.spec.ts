@@ -1,0 +1,326 @@
+// O cabeçalho, o rodapé, o "Ir para o conteúdo" e a fonte, nas duas línguas.
+import type { Locator, Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import type { Textos } from '../../src/textos/tipos';
+import { expect, test } from './apoio/tela';
+
+/** Segue cada link da lista e diz a que título ele levou e se o título está na tela. */
+async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
+  const destinos: string[] = [];
+  for (const link of await lista.getByRole('link').all()) {
+    await link.click();
+    const titulo = page.locator(':target').getByRole('heading', { level: 2 });
+    await expect(titulo).toBeInViewport({ ratio: 1 });
+    destinos.push(`${await link.textContent()} → ${await titulo.textContent()}`);
+  }
+  return destinos;
+}
+
+const EM_PORTUGUES = [
+  'Serviços → Serviços',
+  'Como funciona → Como funciona',
+  'Sob medida → Sob medida',
+  'Quem faz → Quem faz',
+  'Dúvidas → Dúvidas',
+];
+const EM_INGLES = [
+  'Services → Services',
+  'How it works → How it works',
+  'Custom built → Custom built',
+  "Who's behind it → Who's behind it",
+  'Questions → Questions',
+];
+
+test('R-04: cada link do menu leva à seção certa, em português', async ({ page }) => {
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: 'Seções', exact: true });
+  expect(await seguirLinks(page, menu)).toEqual(EM_PORTUGUES);
+});
+
+test('R-04: cada link do menu leva à seção certa, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  const menu = page.getByRole('navigation', { name: 'Sections', exact: true });
+  expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
+});
+
+test('R-04: cada link do rodapé leva à seção certa, em português', async ({ page }) => {
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: 'Seções do site' });
+  expect(await seguirLinks(page, menu)).toEqual(EM_PORTUGUES);
+});
+
+test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  const menu = page.getByRole('navigation', { name: 'Site sections' });
+  expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
+});
+
+// No Mac, o Safari só leva o Tab aos links com a tecla Option.
+const tab = (motor: string) =>
+  motor === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+
+const rolagem = (page: Page) => page.evaluate(() => scrollY);
+
+/** Vai ao rodapé, clica no logo e espera a página voltar ao começo. */
+async function voltarPeloLogo(page: Page, logo: string) {
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+  expect(await rolagem(page)).toBeGreaterThan(0);
+  await page.getByRole('link', { name: logo }).click();
+  await expect.poll(() => rolagem(page)).toBe(0);
+}
+
+test('R-04: o logo do rodapé volta ao início, em português', async ({ page }) => {
+  await page.goto('/');
+  await voltarPeloLogo(page, 'Ivy Gabriel, voltar ao início');
+});
+
+test('R-04: o logo do rodapé volta ao início, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  await voltarPeloLogo(page, 'Ivy Gabriel, back to top');
+});
+
+test('R-04: o logo do cabeçalho leva ao início, nas duas línguas', async ({ page }) => {
+  await page.goto('/#duvidas');
+  await page.getByRole('link', { name: 'Ivy Gabriel, início' }).click();
+  await expect.poll(() => rolagem(page)).toBe(0);
+  await page.goto('/en/#duvidas');
+  await page.getByRole('link', { name: 'Ivy Gabriel, home' }).click();
+  await expect.poll(() => rolagem(page)).toBe(0);
+});
+
+/** Aciona o logo do rodapé pelo teclado e dá mais um Tab, que tem de seguir do cabeçalho. */
+async function seguirDoLogo(page: Page, logo: string, motor: string) {
+  await page.getByRole('link', { name: logo }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => rolagem(page)).toBe(0);
+  await page.keyboard.press(tab(motor));
+  await expect(page.getByRole('banner').locator(':focus')).toHaveCount(1);
+}
+
+test('R-14: depois do logo do rodapé, o teclado segue do início', async ({ page, browserName }) => {
+  await page.goto('/');
+  await seguirDoLogo(page, 'Ivy Gabriel, voltar ao início', browserName);
+});
+
+test('R-14: depois do logo do rodapé, o teclado segue do início, em inglês', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/en/');
+  await seguirDoLogo(page, 'Ivy Gabriel, back to top', browserName);
+});
+
+test('R-04: "Ir para o conteúdo" é o primeiro do teclado e leva o foco', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/');
+  await page.keyboard.press(tab(browserName));
+  const pular = page.getByRole('link', { name: 'Ir para o conteúdo' });
+  await expect(pular).toBeFocused();
+  await expect(pular).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('R-04: "Skip to content" é o primeiro do teclado e leva o foco', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/en/');
+  await page.keyboard.press(tab(browserName));
+  const pular = page.getByRole('link', { name: 'Skip to content' });
+  await expect(pular).toBeFocused();
+  await expect(pular).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+/** Percorre os links com o Tab e devolve os que recebem o foco sem um contorno à vista. */
+async function semContorno(page: Page, motor: string): Promise<string[]> {
+  const falhas: string[] = [];
+  for (const link of await page.locator('a').all()) {
+    await page.keyboard.press(tab(motor));
+    await expect(link).toBeFocused();
+    const visivel = await link.evaluate((elemento) => {
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(elemento);
+      const transparente = 'rgba(0, 0, 0, 0)';
+      let atras = elemento.parentElement;
+      while (atras && getComputedStyle(atras).backgroundColor === transparente)
+        atras = atras.parentElement;
+      return (
+        elemento.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+        outlineStyle !== 'none' &&
+        parseFloat(outlineWidth) >= 2 &&
+        ![transparente, atras && getComputedStyle(atras).backgroundColor].includes(outlineColor)
+      );
+    });
+    if (!visivel) falhas.push((await link.textContent()) ?? '');
+  }
+  return falhas;
+}
+
+test('R-14: cada link mostra o contorno do foco, em português', async ({ page, browserName }) => {
+  await page.goto('/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+});
+
+test('R-14: cada link mostra o contorno do foco, em inglês', async ({ page, browserName }) => {
+  await page.goto('/en/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+});
+
+/** Os textos de apoio que aparecem na tela, na ordem. */
+const apoios = (page: Page) =>
+  page.locator('h1 + p, h2 + p').evaluateAll((partes) =>
+    partes
+      .filter((parte) => parte.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      .filter((parte) => parte.clientHeight > 1)
+      .map((parte) => parte.textContent),
+  );
+
+const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
+  topo.usos[0],
+  ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
+];
+
+test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
+  await page.goto('/');
+  expect(await apoios(page)).toEqual(apoiosDe(pt));
+  await page.goto('/en/');
+  expect(await apoios(page)).toEqual(apoiosDe(en));
+});
+
+/**
+ * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte.
+ */
+async function sobras(page: Page): Promise<string[]> {
+  const achadas: string[] = [];
+  for (const width of [320, 360, 768, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    achadas.push(
+      ...(await page.evaluate(() =>
+        [...document.querySelectorAll('body *')]
+          .filter((elemento) => {
+            const texto = document.createRange();
+            texto.selectNodeContents(elemento);
+            return [elemento, texto]
+              .map((parte) => parte.getBoundingClientRect())
+              .some(
+                ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
+              );
+          })
+          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
+      )),
+    );
+  }
+  return achadas;
+}
+
+test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page }) => {
+  await page.goto('/');
+  expect(await sobras(page)).toEqual([]);
+});
+
+test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  expect(await sobras(page)).toEqual([]);
+});
+
+/** Onde cada título, texto e link começa. */
+const alturas = (page: Page) =>
+  page
+    .locator('h1, h2, p, a')
+    .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
+
+/**
+ * Espera a fonte entrar em uso, com todos os pesos que a página pediu. A leitura da altura faz o
+ * navegador montar a página, que é quando ele pede as fontes. Sem nenhuma na lista, o estilo ainda
+ * não chegou.
+ */
+const esperarFonte = (page: Page, nome: string, emUso = true) =>
+  page.waitForFunction(
+    ([nome, emUso]) => {
+      const estados = [...document.fonts]
+        .filter(({ family }) => family.replaceAll('"', '') === nome)
+        .map(({ status }) => status);
+      return (
+        document.body.offsetHeight > 0 &&
+        estados.length > 0 &&
+        !estados.includes('loading') &&
+        (!emUso || estados.includes('loaded'))
+      );
+    },
+    [nome, emUso] as const,
+  );
+
+/**
+ * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
+ * também carrega depois da página: sem a espera, a medida sairia com uma fonte qualquer.
+ */
+async function empurraoDaFonte(page: Page, caminho: string, motor: string): Promise<number> {
+  let soltar = () => {};
+  const presa = new Promise<void>((pronto) => (soltar = pronto));
+  await page.route('**/figtree.woff2', async (rota) => {
+    await presa;
+    await rota.continue();
+  });
+  await page.goto(caminho, { waitUntil: 'commit' });
+  await page.getByRole('contentinfo').waitFor();
+  // O Firefox não carrega a reserva enquanto espera a Figtree: ele usa a Arial, do base.css.
+  await esperarFonte(page, 'Figtree reserva', motor !== 'firefox');
+  const antes = await alturas(page);
+  soltar();
+  await esperarFonte(page, 'Figtree');
+  const depois = await alturas(page);
+  return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
+}
+
+// O Chrome só conta no CLS o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
+test('R-15: a chegada da fonte não empurra a página em português', async ({
+  page,
+  browserName,
+}) => {
+  expect(await empurraoDaFonte(page, '/', browserName)).toBeLessThan(3);
+});
+
+test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page, browserName }) => {
+  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+});
+
+/** Quanto a largura dos textos de cada peso muda da reserva para a Figtree, em %. */
+const diferencaDeLargura = (page: Page) =>
+  page.evaluate(async () => {
+    const lapis = document.createElement('canvas').getContext('2d');
+    if (!lapis) throw new Error('o navegador não tem canvas');
+    const largura = async (fonte: string, texto: string) => {
+      await document.fonts.load(fonte);
+      lapis.font = fonte;
+      return lapis.measureText(texto).width;
+    };
+    const diferenca = async (peso: number, seletor: string) => {
+      const textos = [...document.querySelectorAll(seletor)].map((parte) => parte.textContent);
+      const texto = textos.join(' ');
+      const reserva = await largura(`${peso} 100px "Figtree reserva"`, texto);
+      return 100 * Math.abs(reserva / (await largura(`${peso} 100px Figtree`, texto)) - 1);
+    };
+    return {
+      textos: await diferenca(400, 'p'),
+      links: await diferenca(600, 'li a'),
+      titulos: await diferenca(800, 'h1, h2'),
+    };
+  });
+
+test('R-15: a fonte reserva tem a largura da Figtree em português', async ({ page }) => {
+  await page.goto('/');
+  const diferenca = await diferencaDeLargura(page);
+  expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
+});
+
+test('R-15: a fonte reserva tem a largura da Figtree em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  const diferenca = await diferencaDeLargura(page);
+  expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
+});

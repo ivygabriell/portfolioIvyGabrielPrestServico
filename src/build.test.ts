@@ -83,6 +83,35 @@ it('a página já pede o arquivo que o script importa, sem esperar o script cheg
   expect(lerPagina('en/index.html').querySelectorAll(link)).toHaveLength(1);
 });
 
+/** O que a página e o estilo dela pedem ao site. */
+function pedidos(arquivo: string): string[] {
+  const daPagina = [
+    ...lerPagina(arquivo).querySelectorAll('script, link:not([rel="alternate"])'),
+  ].map((elemento) => elemento.getAttribute('src') ?? elemento.getAttribute('href') ?? '');
+  const estilos = daPagina.filter((endereco) => endereco.endsWith('.css'));
+  const dosEstilos = estilos.flatMap((estilo) =>
+    [...ler(estilo).matchAll(/url\(["']?([^"')]+)/g)].map(([, endereco = '']) => endereco),
+  );
+  return [...daPagina, ...dosEstilos];
+}
+
+it('R-15: tudo o que a página em português pede existe, com a fonte no estilo', () => {
+  const enderecos = pedidos('index.html');
+  expect(enderecos.filter((endereco) => !existsSync(join(SAIDA, endereco)))).toEqual([]);
+  expect(enderecos.filter((endereco) => endereco === '/figtree.woff2')).toHaveLength(2);
+});
+
+it('R-15: tudo o que a página em inglês pede existe, com a fonte no estilo', () => {
+  const enderecos = pedidos('en/index.html');
+  expect(enderecos.filter((endereco) => !existsSync(join(SAIDA, endereco)))).toEqual([]);
+  expect(enderecos.filter((endereco) => endereco === '/figtree.woff2')).toHaveLength(2);
+});
+
+it('o estilo sai com o hash do conteúdo no nome', () => {
+  const estilo = lerPagina('index.html').querySelector('link[rel="stylesheet"]');
+  expect(estilo?.getAttribute('href')).toMatch(/^\/assets\/[\w-]+-[\w-]{8}\.css$/);
+});
+
 it('não deixa o gerador, que é código de servidor, no computador', () => {
   expect(existsSync('dist-ssr')).toBe(false);
 });

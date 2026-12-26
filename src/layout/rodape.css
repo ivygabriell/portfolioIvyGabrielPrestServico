@@ -1,0 +1,53 @@
+.rodape {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 30px var(--lado) 34px;
+  background: var(--areia);
+}
+.rodape .logo {
+  color: var(--laranja-na-areia);
+  font-size: 44px;
+  line-height: 48px;
+}
+.rodape ul {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 36px;
+}
+.rodape li a {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 44px;
+  text-decoration: none;
+}
+.rodape li a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--laranja);
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 6px;
+}
+.rodape p {
+  margin-top: 6px;
+  color: var(--cinza);
+  font-size: 16px;
+}
+
+@media (min-width: 900px) {
+  .rodape {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 14px clamp(24px, 4vw, 60px);
+    padding-top: 34px;
+  }
+  .rodape ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(18px, 2.2vw, 32px);
+  }
+  .rodape p {
+    margin: 0 0 0 auto;
+  }
+}

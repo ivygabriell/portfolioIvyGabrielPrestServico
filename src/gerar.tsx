@@ -10,10 +10,13 @@ import type { Textos } from './textos/tipos';
 // O build lê daqui a ação do botão: ele só enxerga o TypeScript depois de o Vite o converter.
 export { ACAO } from './orcamento';
 
-/** O endereço do script de cada idioma, com o hash que o Vite põe no nome. */
-interface Scripts {
+/** O endereço do que cada página carrega, com o hash que o Vite põe no nome. */
+interface Arquivos {
+  /** O script de cada idioma. */
   pt: string;
   en: string;
+  /** O CSS do site inteiro. */
+  estilo: string;
   /** O que os dois importam. O navegador só os descobriria depois de ler o script. */
   comuns?: string[];
 }
@@ -45,7 +48,7 @@ function MarcasDaVersao({ producao, site = '' }: Versao) {
 async function gerarHtml(
   textos: Textos,
   script: string,
-  comuns: string[],
+  { comuns = [], estilo }: Arquivos,
   versao: Versao,
 ): Promise<string> {
   // Um erro dentro de um <Suspense> não derruba a geração: o React só avisa aqui e deixa o
@@ -55,6 +58,9 @@ async function gerarHtml(
     <>
       <Inicio textos={textos} />
       <MarcasDaVersao {...versao} />
+      {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
+          https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
+      <link rel="stylesheet" href={estilo} precedence="default" />
       {comuns.map((href) => (
         <link key={href} rel="modulepreload" href={href} />
       ))}
@@ -73,11 +79,11 @@ async function gerarHtml(
 
 /** O HTML de cada página, pelo caminho do arquivo dentro de dist/. Sem versão, sai a de prévia. */
 export async function gerarPaginas(
-  { comuns = [], ...scripts }: Scripts,
+  arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
   return new Map([
-    ['index.html', await gerarHtml(pt, scripts.pt, comuns, versao)],
-    ['en/index.html', await gerarHtml(en, scripts.en, comuns, versao)],
+    ['index.html', await gerarHtml(pt, arquivos.pt, arquivos, versao)],
+    ['en/index.html', await gerarHtml(en, arquivos.en, arquivos, versao)],
   ]);
 }

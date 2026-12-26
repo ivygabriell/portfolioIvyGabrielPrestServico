@@ -1,7 +1,7 @@
-/** Os textos de um idioma. O pt.ts e o en.ts têm este tipo: faltou uma chave, o build falha. */
-export interface Textos {
-  lang: 'pt-BR' | 'en';
-  titulo: string;
-  descricao: string;
-  frase: string;
-}
+import type { pt } from './pt';
+
+/** A mesma forma, com qualquer texto no lugar de cada um. */
+type Forma<T> = T extends string ? string : { readonly [Chave in keyof T]: Forma<T[Chave]> };
+
+/** Os textos de um idioma. O en.ts tem as chaves e as listas do pt.ts: faltou uma, o build falha. */
+export type Textos = Forma<typeof pt>;

@@ -3,11 +3,18 @@
 import { expect, it } from 'vitest';
 import { gerarPaginas } from './gerar';
 import { emLinha, versao } from './ler-pagina';
+import { en } from './textos/en';
+import { pt } from './textos/pt';
+import type { Textos } from './textos/tipos';
 
-const SCRIPTS = { pt: '/assets/navegador.pt.js', en: '/assets/navegador.en.js' };
+const ARQUIVOS = {
+  pt: '/assets/navegador.pt.js',
+  en: '/assets/navegador.en.js',
+  estilo: '/assets/style.css',
+};
 
 async function gerar(arquivo: string): Promise<string> {
-  const html = (await gerarPaginas(SCRIPTS)).get(arquivo);
+  const html = (await gerarPaginas(ARQUIVOS)).get(arquivo);
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
   return html;
 }
@@ -68,8 +75,8 @@ it('a página em inglês não traz nada em linha', async () => {
 it('cada página carrega só o script do seu idioma', async () => {
   const scripts = (pagina: Document) =>
     [...pagina.querySelectorAll('script')].map((script) => script.getAttribute('src'));
-  expect(scripts(await lerPagina('index.html'))).toEqual([SCRIPTS.pt]);
-  expect(scripts(await lerPagina('en/index.html'))).toEqual([SCRIPTS.en]);
+  expect(scripts(await lerPagina('index.html'))).toEqual([ARQUIVOS.pt]);
+  expect(scripts(await lerPagina('en/index.html'))).toEqual([ARQUIVOS.en]);
 });
 
 const robots = (html: string) =>
@@ -81,7 +88,7 @@ const robots = (html: string) =>
 const PRODUCAO = { producao: true, site: 'https://example.com' };
 
 it('R-02: toda página de prévia pede aos buscadores para não aparecer', async () => {
-  const paginas = [...(await gerarPaginas(SCRIPTS, { producao: false }))];
+  const paginas = [...(await gerarPaginas(ARQUIVOS, { producao: false }))];
   expect(paginas.filter(([, html]) => robots(html) !== 'noindex')).toEqual([]);
 });
 
@@ -90,12 +97,12 @@ it('R-02: sem dizer a versão, a página sai com noindex', async () => {
 });
 
 it('R-02: nenhuma página de produção traz a marca dos buscadores', async () => {
-  const paginas = [...(await gerarPaginas(SCRIPTS, PRODUCAO))];
+  const paginas = [...(await gerarPaginas(ARQUIVOS, PRODUCAO))];
   expect(paginas.filter(([, html]) => robots(html) !== undefined)).toEqual([]);
 });
 
 it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
-  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('index.html') ?? '';
+  const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('index.html') ?? '';
   const pagina = new DOMParser().parseFromString(html, 'text/html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
     'https://example.com/',
@@ -104,7 +111,7 @@ it('R-03: com o endereço do site, a página em português aponta para as versõ
 });
 
 it('R-03: com o endereço do site, a página em inglês aponta para as versões com ele', async () => {
-  const html = (await gerarPaginas(SCRIPTS, PRODUCAO)).get('en/index.html') ?? '';
+  const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('en/index.html') ?? '';
   const pagina = new DOMParser().parseFromString(html, 'text/html');
   expect([versao(pagina, 'pt-BR'), versao(pagina, 'en')]).toEqual([
     'https://example.com/',
@@ -113,7 +120,83 @@ it('R-03: com o endereço do site, a página em inglês aponta para as versões 
 });
 
 it('R-15: cada página já pede o que os dois scripts importam', async () => {
-  const paginas = await gerarPaginas({ ...SCRIPTS, comuns: ['/assets/comum.js'] });
+  const paginas = await gerarPaginas({ ...ARQUIVOS, comuns: ['/assets/comum.js'] });
   const link = '<link rel="modulepreload" href="/assets/comum.js"/>';
   expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(2);
+});
+
+// No <head>, antes do conteúdo: a página não pisca sem estilo nem espera o CSS para pedir a fonte.
+// Sem o crossorigin, o navegador pede a fonte duas vezes.
+const noTopo = (pagina: Document) =>
+  ['[rel="stylesheet"]', '[rel="preload"][crossorigin=""]', '[rel="icon"]'].map((tipo) =>
+    pagina.head.querySelector(`link${tipo}`)?.getAttribute('href'),
+  );
+
+it('R-15: a página em português pede o estilo, a fonte e o ícone no topo', async () => {
+  expect(noTopo(await lerPagina('index.html'))).toEqual([
+    '/assets/style.css',
+    '/figtree.woff2',
+    '/icone.svg',
+  ]);
+});
+
+it('R-15: a página em inglês pede o estilo, a fonte e o ícone no topo', async () => {
+  expect(noTopo(await lerPagina('en/index.html'))).toEqual([
+    '/assets/style.css',
+    '/figtree.woff2',
+    '/icone.svg',
+  ]);
+});
+
+/** Cada seção da página, na ordem: o id, o título e o apoio. */
+const secoes = (pagina: Document) =>
+  [...pagina.querySelectorAll('main > section')].map(
+    (secao) =>
+      `${secao.id}: ${[...secao.querySelectorAll('h1, h2, h1 + p, h2 + p')].map((parte) => parte.textContent).join(' | ')}`,
+  );
+
+it('R-03: a página em português tem as sete seções, na ordem aprovada', async () => {
+  expect(secoes(await lerPagina('index.html'))).toEqual([
+    ': Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
+    'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
+    'como: Como funciona',
+    'medida: Sob medida',
+    'quem: Quem faz | Uma pessoa só, do começo ao fim.',
+    'duvidas: Dúvidas | O que se pergunta antes de contratar.',
+    'orcamento: Traga o problema. | O primeiro passo é uma conversa.',
+  ]);
+});
+
+it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async () => {
+  expect(secoes(await lerPagina('en/index.html'))).toEqual([
+    ': I build the app your company needs. | For your team or your customers to use on their phones.',
+    'servicos: Services | Which of these do you hear at your company?',
+    'como: How it works',
+    'medida: Custom built',
+    "quem: Who's behind it | One person, from start to finish.",
+    'duvidas: Questions | What people ask before hiring.',
+    'orcamento: Bring the problem. | The first step is a conversation.',
+  ]);
+});
+
+/** Os textos da página, inclusive os do leitor de tela, que não estão entre os aprovados. */
+function semAprovacao(pagina: Document, textos: Textos): string[] {
+  const folhas = (parte: unknown): unknown[] =>
+    typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
+  const aprovados = new Set([...folhas(textos), textos.topo.frase.join(' '), 'IVY']);
+  return [...pagina.body.querySelectorAll('*')]
+    .flatMap((elemento) => [
+      ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
+      ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
+    ])
+    .filter((texto) => texto !== null)
+    .filter((texto) => !aprovados.has(texto));
+}
+
+it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {
+  expect(semAprovacao(await lerPagina('index.html'), pt)).toEqual([]);
+});
+
+it('R-03: nenhum texto fora dos aprovados sai na página em inglês', async () => {
+  expect(semAprovacao(await lerPagina('en/index.html'), en)).toEqual([]);
 });

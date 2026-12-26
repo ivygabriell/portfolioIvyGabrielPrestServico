@@ -11,4 +11,5 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **O protótipo da página fica fora do repositório**, que é público, porque traz a foto da pessoa. As capturas mostram o lugar da foto vazio.
 - **Seletor de idioma:** as capturas da página são anteriores a ele. O lugar aprovado está no cabeçalho da página não encontrada.
 - **"Quanto tempo leva?":** a resposta aprovada está em `processo/textos.md`.
+- **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).

@@ -1,0 +1,19 @@
+/* As cores, as medidas e as curvas do protótipo aprovado. */
+:root {
+  --papel: #fbf7f0;
+  --areia: #efe6da;
+  --tinta: #1b1613;
+  --cinza: #655a51;
+  --laranja: #f24a1d;
+  /* Só o logo do rodapé: no fundo areia, o laranja da marca fica em 2,94:1, e o mínimo é 3:1. */
+  --laranja-na-areia: #ef471b;
+  --mostarda: #f0b323;
+  --cobalto: #2d4fd1;
+  --verde: #1e7a57;
+
+  /* A margem lateral: a partir de 1440 px, o conteúdo para de crescer. */
+  --lado: max(20px, 3.125vw, calc((100vw - 1440px) / 2));
+
+  --saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mola: cubic-bezier(0.34, 1.5, 0.5, 1);
+}
