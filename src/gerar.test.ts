@@ -183,7 +183,9 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const folhas = (parte: unknown): unknown[] =>
     typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
-  const aprovados = new Set([...folhas(textos), textos.topo.frase.join(' '), 'IVY']);
+  const { curto, nome } = textos.outroIdioma;
+  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  const aprovados = new Set([...folhas(textos), ...montados]);
   return [...pagina.body.querySelectorAll('*')]
     .flatMap((elemento) => [
       ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),

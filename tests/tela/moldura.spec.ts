@@ -3,12 +3,14 @@ import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
+import { abrirMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
-/** Segue cada link da lista e diz a que título ele levou e se o título está na tela. */
+/** Segue cada link de seção da lista e diz a que título ele levou e se o título está na tela. */
 async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   const destinos: string[] = [];
-  for (const link of await lista.getByRole('link').all()) {
+  for (const link of await lista.locator('a[href^="#"]').all()) {
+    if (!(await link.isVisible())) await abrirMenu(page);
     await link.click();
     const titulo = page.locator(':target').getByRole('heading', { level: 2 });
     await expect(titulo).toBeInViewport({ ratio: 1 });
@@ -55,10 +57,6 @@ test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ pa
   const menu = page.getByRole('navigation', { name: 'Site sections' });
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
-
-// No Mac, o Safari só leva o Tab aos links com a tecla Option.
-const tab = (motor: string) =>
-  motor === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
 
@@ -137,10 +135,10 @@ test('R-04: "Skip to content" é o primeiro do teclado e leva o foco', async ({
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-/** Percorre os links com o Tab e devolve os que recebem o foco sem um contorno à vista. */
+/** Percorre os controles com o Tab e devolve os que recebem o foco sem um contorno à vista. */
 async function semContorno(page: Page, motor: string): Promise<string[]> {
   const falhas: string[] = [];
-  for (const link of await page.locator('a').all()) {
+  for (const link of await page.locator(':is(a, button):visible').all()) {
     await page.keyboard.press(tab(motor));
     await expect(link).toBeFocused();
     const visivel = await link.evaluate((elemento) => {
@@ -238,23 +236,29 @@ const alturas = (page: Page) =>
 /**
  * Espera a fonte entrar em uso, com todos os pesos que a página pediu. A leitura da altura faz o
  * navegador montar a página, que é quando ele pede as fontes. Sem nenhuma na lista, o estilo ainda
- * não chegou.
+ * não chegou. A espera é no Node: dentro da página, ela trava sem JavaScript.
  */
 const esperarFonte = (page: Page, nome: string, emUso = true) =>
-  page.waitForFunction(
-    ([nome, emUso]) => {
-      const estados = [...document.fonts]
-        .filter(({ family }) => family.replaceAll('"', '') === nome)
-        .map(({ status }) => status);
-      return (
-        document.body.offsetHeight > 0 &&
-        estados.length > 0 &&
-        !estados.includes('loading') &&
-        (!emUso || estados.includes('loaded'))
-      );
-    },
-    [nome, emUso] as const,
-  );
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          ([nome, emUso]) => {
+            const estados = [...document.fonts]
+              .filter(({ family }) => family.replaceAll('"', '') === nome)
+              .map(({ status }) => status);
+            return (
+              document.body.offsetHeight > 0 &&
+              estados.length > 0 &&
+              !estados.includes('loading') &&
+              (!emUso || estados.includes('loaded'))
+            );
+          },
+          [nome, emUso] as const,
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
 
 /**
  * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
@@ -271,6 +275,12 @@ async function empurraoDaFonte(page: Page, caminho: string, motor: string): Prom
   await page.getByRole('contentinfo').waitFor();
   // O Firefox não carrega a reserva enquanto espera a Figtree: ele usa a Arial, do base.css.
   await esperarFonte(page, 'Figtree reserva', motor !== 'firefox');
+  const jaChegou = await page.evaluate(() =>
+    [...document.fonts].some(
+      ({ family, status }) => family.replaceAll('"', '') === 'Figtree' && status === 'loaded',
+    ),
+  );
+  expect(jaChegou, 'a Figtree chegou antes da primeira medida: a rota não a prendeu').toBe(false);
   const antes = await alturas(page);
   soltar();
   await esperarFonte(page, 'Figtree');
@@ -288,6 +298,27 @@ test('R-15: a chegada da fonte não empurra a página em português', async ({
 
 test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page, browserName }) => {
   expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+});
+
+// A 330 px, os links em inglês ganhavam uma linha quando a fonte chegava, e o CLS ia a 0,25.
+test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 330, height: 640 });
+  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize({ width: 330, height: 640 });
+    expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+  });
 });
 
 /** Quanto a largura dos textos de cada peso muda da reserva para a Figtree, em %. */
