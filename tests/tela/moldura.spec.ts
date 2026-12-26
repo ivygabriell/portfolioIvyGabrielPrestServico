@@ -170,24 +170,31 @@ const alturas = (page: Page) =>
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
 /**
- * Espera os pesos da fonte que a página pediu, no estado dado. A leitura da altura faz o navegador
- * montar a página, que é quando ele pede as fontes.
+ * Espera a fonte entrar em uso, com todos os pesos que a página pediu. A leitura da altura faz o
+ * navegador montar a página, que é quando ele pede as fontes. Sem nenhuma na lista, o estilo ainda
+ * não chegou.
  */
-const esperarFonte = (page: Page, nome: string, pronta: 'loaded' | 'sem espera') =>
+const esperarFonte = (page: Page, nome: string, emUso = true) =>
   page.waitForFunction(
-    ([nome, pronta]) =>
-      document.body.offsetHeight > 0 &&
-      [...document.fonts]
+    ([nome, emUso]) => {
+      const estados = [...document.fonts]
         .filter(({ family }) => family.replaceAll('"', '') === nome)
-        .every(({ status }) => (pronta === 'loaded' ? status === pronta : status !== 'loading')),
-    [nome, pronta],
+        .map(({ status }) => status);
+      return (
+        document.body.offsetHeight > 0 &&
+        estados.length > 0 &&
+        !estados.includes('loading') &&
+        (!emUso || estados.includes('loaded'))
+      );
+    },
+    [nome, emUso] as const,
   );
 
 /**
  * Prende a Figtree no servidor, solta e diz quantos pixels andou o texto que mais andou. A reserva
  * também carrega depois da página: sem a espera, a medida sairia com uma fonte qualquer.
  */
-async function empurraoDaFonte(page: Page, caminho: string): Promise<number> {
+async function empurraoDaFonte(page: Page, caminho: string, motor: string): Promise<number> {
   let soltar = () => {};
   const presa = new Promise<void>((pronto) => (soltar = pronto));
   await page.route('**/figtree.woff2', async (rota) => {
@@ -196,21 +203,25 @@ async function empurraoDaFonte(page: Page, caminho: string): Promise<number> {
   });
   await page.goto(caminho, { waitUntil: 'commit' });
   await page.getByRole('contentinfo').waitFor();
-  await esperarFonte(page, 'Figtree reserva', 'sem espera');
+  // O Firefox não carrega a reserva enquanto espera a Figtree: ele usa a Arial, do base.css.
+  await esperarFonte(page, 'Figtree reserva', motor !== 'firefox');
   const antes = await alturas(page);
   soltar();
-  await esperarFonte(page, 'Figtree', 'loaded');
+  await esperarFonte(page, 'Figtree');
   const depois = await alturas(page);
   return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
 }
 
 // O Chrome só conta no CLS o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
-test('R-15: a chegada da fonte não empurra a página em português', async ({ page }) => {
-  expect(await empurraoDaFonte(page, '/')).toBeLessThan(3);
+test('R-15: a chegada da fonte não empurra a página em português', async ({
+  page,
+  browserName,
+}) => {
+  expect(await empurraoDaFonte(page, '/', browserName)).toBeLessThan(3);
 });
 
-test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page }) => {
-  expect(await empurraoDaFonte(page, '/en/')).toBeLessThan(3);
+test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page, browserName }) => {
+  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
 });
 
 /** Quanto a largura dos textos de cada peso muda da reserva para a Figtree, em %. */
