@@ -158,7 +158,10 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
   expect(await apoios(page)).toEqual(apoiosDe(en));
 });
 
-/** O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a mostra. */
+/**
+ * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte.
+ */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
   for (const width of [320, 360, 768, 1280, 1920]) {
@@ -167,8 +170,13 @@ async function sobras(page: Page): Promise<string[]> {
       ...(await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
           .filter((elemento) => {
-            const { left, right } = elemento.getBoundingClientRect();
-            return left < 0 || right > document.documentElement.clientWidth + 0.5;
+            const texto = document.createRange();
+            texto.selectNodeContents(elemento);
+            return [elemento, texto]
+              .map((parte) => parte.getBoundingClientRect())
+              .some(
+                ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
+              );
           })
           .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
       )),
