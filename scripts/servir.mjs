@@ -41,15 +41,23 @@ function padrao(source) {
   return new RegExp(`^${partes.map((parte) => parte.replaceAll('.', '\\.')).join('.*')}$`);
 }
 
-/** @param {string} arquivo */
-function lerRegras(arquivo) {
-  const config = JSON.parse(readFileSync(arquivo, 'utf8'));
-  // O git só decide quando a Vercel publica: não muda a resposta.
-  recusarOutrasChaves(config, ['$schema', 'git', 'headers', 'trailingSlash'], 'vercel.json');
-  if (config.trailingSlash !== true)
-    throw new Error('scripts/servir.mjs só imita a Vercel com trailingSlash: true.');
+/**
+ * As regras de rewrites. O statusCode está no esquema oficial, mas não na página da documentação.
+ * https://openapi.vercel.sh/vercel.json
+ * @param {{ source: string, destination: string, statusCode?: number }[]} rewrites
+ */
+function lerRewrites(rewrites) {
+  return rewrites.map((regra) => {
+    const { source, destination, statusCode = 200 } = regra;
+    recusarOutrasChaves(regra, ['source', 'destination', 'statusCode'], `rewrites (${source})`);
+    if (!/^\/[\w\-./]*$/.test(destination))
+      throw new Error(`scripts/servir.mjs não entende o destination ${destination}.`);
+    return { padrao: padrao(source), destination, codigo: statusCode };
+  });
+}
 
-  /** @type {{ source: string, headers: { key: string, value: string }[] }[]} */
+/** @param {{ headers?: { source: string, headers: { key: string, value: string }[] }[] }} config */
+function lerCabecalhos(config) {
   const regras = config.headers ?? [];
   const usados = new Set();
   return regras.map((regra) => {
@@ -62,6 +70,17 @@ function lerRegras(arquivo) {
     }
     return { padrao: padrao(regra.source), headers: regra.headers };
   });
+}
+
+/** @param {string} arquivo */
+function lerRegras(arquivo) {
+  const config = JSON.parse(readFileSync(arquivo, 'utf8'));
+  // O git só decide quando a Vercel publica: não muda a resposta.
+  const aceitas = ['$schema', 'git', 'headers', 'rewrites', 'trailingSlash'];
+  recusarOutrasChaves(config, aceitas, 'vercel.json');
+  if (config.trailingSlash !== true)
+    throw new Error('scripts/servir.mjs só imita a Vercel com trailingSlash: true.');
+  return { cabecalhos: lerCabecalhos(config), rewrites: lerRewrites(config.rewrites ?? []) };
 }
 
 /**
@@ -81,15 +100,32 @@ function acharArquivo(dist, caminho) {
   return dentro && statSync(arquivo, { throwIfNoEntry: false })?.isFile() ? arquivo : undefined;
 }
 
+/**
+ * O arquivo e o código da resposta. Primeiro o arquivo que existe, depois a regra de rewrites e,
+ * por fim, o 404.html da raiz.
+ * https://vercel.com/docs/routing/custom-404-pages#add-a-404.html-file-to-a-static-site
+ * @param {string} dist
+ * @param {string} caminho
+ * @param {ReturnType<typeof lerRewrites>} rewrites
+ */
+function escolherResposta(dist, caminho, rewrites) {
+  const pedido = acharArquivo(dist, caminho);
+  if (pedido) return { arquivo: pedido, codigo: 200 };
+  const regra = rewrites.find((rewrite) => rewrite.padrao.test(caminho));
+  const daRegra = regra && acharArquivo(dist, regra.destination);
+  if (daRegra) return { arquivo: daRegra, codigo: regra.codigo };
+  return { arquivo: acharArquivo(dist, '/404.html'), codigo: 404 };
+}
+
 /** @param {string} pasta A pasta com o vercel.json e o dist/. */
 export function criarServidor(pasta) {
-  const regras = lerRegras(join(pasta, 'vercel.json'));
+  const { cabecalhos, rewrites } = lerRegras(join(pasta, 'vercel.json'));
   const dist = resolve(pasta, 'dist');
   if (!existsSync(dist)) throw new Error('falta o dist/: rode npm run build antes.');
 
   return createServer((pedido, resposta) => {
     const [caminho = '/', ...busca] = (pedido.url ?? '/').split('?');
-    for (const regra of regras)
+    for (const regra of cabecalhos)
       if (regra.padrao.test(caminho))
         for (const { key, value } of regra.headers) resposta.setHeader(key, value);
 
@@ -99,7 +135,7 @@ export function criarServidor(pasta) {
       resposta.writeHead(308, { location: [`${caminho}/`, ...busca].join('?') }).end();
       return;
     }
-    const arquivo = acharArquivo(dist, caminho);
+    const { arquivo, codigo } = escolherResposta(dist, caminho, rewrites);
     if (!arquivo) {
       resposta.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('404');
       return;
@@ -111,7 +147,7 @@ export function criarServidor(pasta) {
     // https://vercel.com/docs/how-vercel-cdn-works/compression
     const comprimir = /^text|svg/.test(tipo) && /gzip/.test(`${pedido.headers['accept-encoding']}`);
     if (comprimir) resposta.setHeader('content-encoding', 'gzip');
-    resposta.writeHead(200).end(comprimir ? gzipSync(bytes) : bytes);
+    resposta.writeHead(codigo).end(comprimir ? gzipSync(bytes) : bytes);
   });
 }
 
