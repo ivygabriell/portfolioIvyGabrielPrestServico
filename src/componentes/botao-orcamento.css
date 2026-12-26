@@ -13,10 +13,13 @@
     background 0.2s,
     color 0.2s;
 }
-.botao:hover {
-  background: var(--tinta);
-  color: #fff;
-  transform: translateY(-2px);
+/* Só com mouse: no toque, o botão ficaria preto até a pessoa tocar em outro lugar. */
+@media (hover: hover) {
+  .botao:hover {
+    background: var(--tinta);
+    color: #fff;
+    transform: translateY(-2px);
+  }
 }
 .botao:active {
   transform: scale(0.97);
