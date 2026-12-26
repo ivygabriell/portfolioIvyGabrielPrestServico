@@ -154,6 +154,14 @@ it('R-06: um toque faz o bot pular e voltar ao chão, e só ele', () => {
   expect(altura()).toBe(0);
 });
 
+it('R-06: o toque usa a força que a seção escolhe', () => {
+  ligar({ salto: () => 230 });
+  bot().click();
+  passar(140);
+  expect(altura()).toBeGreaterThan(12);
+  expect(altura()).toBeLessThan(18);
+});
+
 it('R-06: ele estica ao subir e achata ao cair', () => {
   ligar();
   bot().click();
@@ -189,9 +197,9 @@ it('R-06: outro toque no ar não muda o pulo', () => {
 });
 
 it('R-06: a seção pode fazer o bot parado pular, na altura dela; ele cai e para, sem piscar', () => {
-  const { bots } = ligar({ salto: () => 230 });
+  const { bots } = ligar();
   passar(6000);
-  bots[0]?.pular();
+  bots[0]?.pular(230);
   passar(140);
   expect(altura()).toBeGreaterThan(12);
   expect(altura()).toBeLessThan(18);
@@ -202,9 +210,9 @@ it('R-06: a seção pode fazer o bot parado pular, na altura dela; ele cai e par
 });
 
 it('R-06: passados os 5 s, ele termina o pulo mais alto antes de parar', () => {
-  const { bots } = ligar({ salto: () => 560 });
+  const { bots } = ligar();
   passar(6000);
-  bots[0]?.pular();
+  bots[0]?.pular(560);
   passar(630);
   expect(altura()).toBeGreaterThan(5);
   passar(1000);

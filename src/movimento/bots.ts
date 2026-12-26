@@ -10,21 +10,24 @@ interface Ponto {
 interface Opcoes {
   /** Para onde os bots olham quando o ponteiro está parado. Sem ela, para a frente. */
   olha?: () => Ponto;
-  /** O impulso do pulo, em pixels por segundo: 430 sobe 54 px. */
+  /** O impulso do pulo no toque. Sem ela, o normal. */
   salto?: () => number;
   acaso?: () => number;
 }
 
-export interface BotVivo extends Parte {
-  /** Pula, se estiver no chão e o movimento for permitido. Acorda o laço, sem contar como interação. */
-  pular(): void;
+interface BotVivo extends Parte {
+  /**
+   * Pula, se estiver no chão e o movimento for permitido. Acorda o laço, sem contar como interação.
+   * O impulso é em pixels por segundo: 430 sobe 54 px.
+   */
+  pular(subida?: number): void;
 }
 
 function criarBot(
   elemento: HTMLElement,
   alvo: (agora: number) => Ponto | undefined,
   rodar: () => boolean,
-  { salto = () => 430, acaso = Math.random }: Opcoes,
+  acaso: () => number,
 ): BotVivo {
   const olhos = elemento.querySelectorAll('path');
   let olhar = mirar(0, 0);
@@ -66,9 +69,9 @@ function criarBot(
       mola = { amasso: 0, forca: 0 };
       pintar();
     },
-    pular() {
+    pular(subida = 430) {
       if (noAr() || !rodar()) return;
-      pulo = { altura: 0, subida: salto() };
+      pulo = { altura: 0, subida };
       mola = bater(mola, -3);
     },
   };
@@ -77,16 +80,16 @@ function criarBot(
 /**
  * Dá vida aos bots que já estão na cena, com um laço só. Chame num efeito, e desligue ao desmontar.
  */
-export function animarBots(cena: HTMLElement, opcoes: Opcoes = {}) {
+export function animarBots(cena: HTMLElement, { olha, salto, acaso = Math.random }: Opcoes = {}) {
   const fim = new AbortController();
   const { signal } = fim;
   const ponteiro = { x: 0, y: 0, quando: -Infinity };
   // O ponteiro parado há 1,8 s deixa de interessar.
-  const alvo = (agora: number) => (agora - ponteiro.quando < 1800 ? ponteiro : opcoes.olha?.());
+  const alvo = (agora: number) => (agora - ponteiro.quando < 1800 ? ponteiro : olha?.());
 
   const bots = [...cena.querySelectorAll<HTMLElement>('.bot')].map((elemento) => {
-    const bot = criarBot(elemento, alvo, () => laco.rodar(), opcoes);
-    elemento.addEventListener('click', bot.pular, { signal });
+    const bot = criarBot(elemento, alvo, () => laco.rodar(), acaso);
+    elemento.addEventListener('click', () => bot.pular(salto?.()), { signal });
     return bot;
   });
   const laco = criarLaco(cena, bots, signal);
@@ -98,7 +101,7 @@ export function animarBots(cena: HTMLElement, opcoes: Opcoes = {}) {
     { signal, passive: true },
   );
   return {
-    bots,
+    bots: bots.map(({ pular }) => ({ pular })),
     desligar() {
       fim.abort();
       laco.desligar();
