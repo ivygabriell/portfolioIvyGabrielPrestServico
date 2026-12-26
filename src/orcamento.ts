@@ -1,5 +1,7 @@
 /** O sinal que o src/layout/Aviso.tsx espera. */
 export const PEDIDO = 'pedir-orcamento';
+/** Quanto o aviso fica à vista, em milissegundos. */
+export const DURACAO_DO_AVISO = 2800;
 
 const ACOES = {
   aviso: () => dispatchEvent(new Event(PEDIDO)),

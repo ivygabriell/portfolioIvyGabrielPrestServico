@@ -1,5 +1,6 @@
 // "Pedir orçamento" e o aviso, nas duas línguas (R-05), com o relógio da página parado.
 import type { Page } from '@playwright/test';
+import { DURACAO_DO_AVISO } from '../../src/orcamento';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
@@ -32,7 +33,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
         expect(await rolagem(page)).toBe(antes);
         await expect(botao).toBeFocused();
-        await page.clock.runFor(2800);
+        await page.clock.runFor(DURACAO_DO_AVISO);
         await expect(aviso(page)).toBeHidden();
         await expect(page.getByRole('status')).toHaveCSS('opacity', '0');
       }
@@ -106,7 +107,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(aviso(page)).toBeVisible();
       await expect(page.getByRole('status')).toHaveCSS('transition-duration', '0s');
       await expect(aviso(page)).toHaveCSS('transition-duration', '0s');
-      await page.clock.runFor(2800);
+      await page.clock.runFor(DURACAO_DO_AVISO);
       await expect(aviso(page)).toBeHidden();
     });
 
@@ -117,7 +118,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         const botao = page.getByRole('main').locator(botoes(page)).first();
         await botao.tap();
         await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
-        await page.clock.runFor(2800);
+        await page.clock.runFor(DURACAO_DO_AVISO);
         await expect(page.getByRole('status')).toHaveCSS('opacity', '0');
         await expect(botao).toHaveCSS('background-color', 'rgb(242, 74, 29)');
       });
