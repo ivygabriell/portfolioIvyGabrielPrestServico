@@ -126,9 +126,10 @@ it('R-15: cada página já pede o que os dois scripts importam', async () => {
 });
 
 // No <head>, antes do conteúdo: a página não pisca sem estilo nem espera o CSS para pedir a fonte.
+// Sem o crossorigin, o navegador pede a fonte duas vezes.
 const noTopo = (pagina: Document) =>
-  ['stylesheet', 'preload', 'icon'].map((rel) =>
-    pagina.head.querySelector(`link[rel="${rel}"]`)?.getAttribute('href'),
+  ['[rel="stylesheet"]', '[rel="preload"][crossorigin=""]', '[rel="icon"]'].map((tipo) =>
+    pagina.head.querySelector(`link${tipo}`)?.getAttribute('href'),
   );
 
 it('R-15: a página em português pede o estilo, a fonte e o ícone no topo', async () => {
