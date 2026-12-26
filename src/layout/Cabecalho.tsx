@@ -48,6 +48,7 @@ export function Cabecalho({ textos }: { textos: Textos }) {
   const lista = useRef<HTMLUListElement>(null);
   // Num navegador sem popover, a lista fica sempre à vista: não há o que fechar.
   const fechar = () => lista.current?.hidePopover?.();
+  const { curto, nome: nomeDoIdioma } = textos.outroIdioma;
   const outroIdioma = textos.lang === 'en' ? 'pt-BR' : 'en';
 
   // O id é o destino dos logos. Sem ele, o #top sobe a página, mas o Tab segue de onde estava.
@@ -72,7 +73,7 @@ export function Cabecalho({ textos }: { textos: Textos }) {
           ))}
           <li className="cabecalho-so-celular">
             <LinkDeIdioma lang={outroIdioma} aoEscolher={fechar}>
-              {textos.outroIdioma.nome}
+              {nomeDoIdioma}
             </LinkDeIdioma>
           </li>
         </ul>
@@ -80,9 +81,9 @@ export function Cabecalho({ textos }: { textos: Textos }) {
       <LinkDeIdioma
         lang={outroIdioma}
         className="cabecalho-idioma"
-        rotulo={textos.leitor.outroIdioma}
+        rotulo={`${curto}, ${nomeDoIdioma}`}
       >
-        {textos.outroIdioma.curto}
+        {curto}
       </LinkDeIdioma>
     </header>
   );

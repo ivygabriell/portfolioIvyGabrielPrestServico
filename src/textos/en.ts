@@ -21,7 +21,6 @@ export const en: Textos = {
     menu: 'Sections',
     logoDoRodape: 'Ivy Gabriel, back to top',
     menuDoRodape: 'Site sections',
-    outroIdioma: 'PT, Português',
   },
   topo: {
     frase: ['I build', 'the app', 'your company needs.'],
