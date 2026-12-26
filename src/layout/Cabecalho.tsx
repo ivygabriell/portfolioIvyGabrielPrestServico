@@ -46,7 +46,8 @@ function LinkDeIdioma({ lang, children, className, rotulo, aoEscolher }: PropsDo
 // "Pedir orçamento" entra à direita do idioma e no fim da lista (R-05).
 export function Cabecalho({ textos }: { textos: Textos }) {
   const lista = useRef<HTMLUListElement>(null);
-  const fechar = () => lista.current?.hidePopover();
+  // Num navegador sem popover, a lista fica sempre à vista: não há o que fechar.
+  const fechar = () => lista.current?.hidePopover?.();
   const outroIdioma = textos.lang === 'en' ? 'pt-BR' : 'en';
 
   // O id é o destino dos logos. Sem ele, o #top sobe a página, mas o Tab segue de onde estava.

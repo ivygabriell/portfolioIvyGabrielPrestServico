@@ -48,6 +48,17 @@ it.each(['pointerdown', 'contextmenu'])('R-03: o %s já põe a seção no link',
   expect(link('EN').getAttribute('href')).toMatch(/\/en\/#duvidas$/);
 });
 
+it('R-04: num navegador sem popover, escolher uma seção não dá erro', () => {
+  Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
+  const erros: string[] = [];
+  addEventListener('error', (evento) => {
+    evento.preventDefault();
+    erros.push(evento.message);
+  });
+  link('Dúvidas').click();
+  expect(erros).toEqual([]);
+});
+
 it('R-03: o link de idioma do computador, sem seção no endereço, vai sem #', () => {
   location.hash = '';
   link('EN').click();
