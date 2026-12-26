@@ -1,5 +1,5 @@
 // A página de um endereço errado, nas duas línguas (R-16).
-import type { Page } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/orcamento';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
@@ -14,6 +14,11 @@ const partesDoNumero = (page: Page) =>
       const { left, right } = parte.getBoundingClientRect();
       return { left, right };
     }),
+  );
+
+const deSeguranca = (resposta: Response | null) =>
+  ['content-security-policy', 'x-content-type-options', 'referrer-policy'].map(
+    (nome) => resposta?.headers()[nome],
   );
 
 /** O zero está entre os dois quatros e inteiro na tela. */
@@ -33,6 +38,15 @@ const esperarEntrada = (page: Page) =>
     )
     .toBe(true);
 
+/** Para as animações do estilo num instante, em milissegundos. */
+const pararEntradaEm = (page: Page, instante: number) =>
+  page.evaluate((currentTime) => {
+    for (const animacao of document.getAnimations()) {
+      animacao.pause();
+      animacao.currentTime = currentTime;
+    }
+  }, instante);
+
 for (const { inicio, outro, textos } of [
   { inicio: '/', outro: '/en/', textos: pt },
   { inicio: '/en/', outro: '/', textos: en },
@@ -47,12 +61,10 @@ for (const { inicio, outro, textos } of [
       page,
       guarda,
     }) => {
-      const doInicio = (await page.goto(inicio))?.headers() ?? {};
+      const doInicio = await page.goto(inicio);
       const resposta = await guarda.abrir404(page, ERRADO);
-      const { headers = {} } = { headers: resposta?.headers() };
-      for (const nome of ['content-security-policy', 'x-content-type-options', 'referrer-policy'])
-        expect(headers[nome] ?? 'sem o cabeçalho').toBe(doInicio[nome]);
-      await expect(page).toHaveTitle(textos.naoEncontrada.titulo);
+      expect(deSeguranca(resposta)).toEqual(deSeguranca(doInicio));
+      expect(deSeguranca(resposta)).not.toContain(undefined);
       await expect(page.locator('html')).toHaveAttribute('lang', textos.lang);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     });
@@ -117,41 +129,40 @@ for (const { inicio, outro, textos } of [
         );
       await guarda.abrir404(page, ERRADO);
       await page.evaluate(() => document.fonts.ready);
-      // Segura a entrada no começo, com o bot ainda fora da tela.
-      await page.evaluate(() => {
-        for (const animacao of document.getAnimations()) {
-          animacao.pause();
-          animacao.currentTime = 0;
-        }
-      });
+      // O Lighthouse para de medir antes de o bot chegar: quem confere a entrada é este teste.
+      await pararEntradaEm(page, 0);
+      const antes = await lugares();
       const [, bot] = await partesDoNumero(page);
       expect(bot?.left).toBeGreaterThanOrEqual(page.viewportSize()?.width ?? Infinity);
-      const antes = await lugares();
+      await pararEntradaEm(page, 1100);
+      expect(await lugares()).toEqual(antes);
       await page.evaluate(() => document.getAnimations().forEach((animacao) => animacao.play()));
       await esperarEntrada(page);
       await conferirZeroNoLugar(page);
       expect(await lugares()).toEqual(antes);
-      const vezes = page.locator('.nao-encontrada .bot');
-      await expect(vezes).toHaveCSS('animation-iteration-count', '1');
+      await expect(page.locator('.bot')).toHaveCSS('animation-iteration-count', '1');
     });
 
     test('R-16: o bot tocado pula menos que nas outras cenas', async ({ page, guarda }) => {
+      const altura = () =>
+        page.locator('.bot').evaluate((bot) => bot.style.getPropertyValue('--altura'));
+      await page.clock.install();
       await guarda.abrir404(page, ERRADO);
       await esperarEntrada(page);
-      const bot = page.locator('.nao-encontrada .bot');
-      await bot.click();
-      const maisAlto = await bot.evaluate(async (elemento) => {
-        const alturas: number[] = [];
-        const fim = performance.now() + 700;
-        while (performance.now() < fim) {
-          await new Promise(requestAnimationFrame);
-          alturas.push(Number(elemento.style.getPropertyValue('--altura')));
-        }
-        return Math.max(...alturas);
-      });
+      await page.clock.pauseAt(Date.now() + 60_000);
+      // O laço só anda depois de o navegador avisar que a cena está na tela.
+      await expect
+        .poll(async () => {
+          await page.keyboard.press('Shift');
+          await page.clock.runFor(50);
+          return altura();
+        })
+        .toBe('0.0');
+      await page.locator('.bot').click();
+      await page.clock.runFor(200);
       // O impulso de 330 sobe 32 px; o das outras cenas, 54.
-      expect(maisAlto).toBeGreaterThan(20);
-      expect(maisAlto).toBeLessThan(40);
+      expect(Number(await altura())).toBeGreaterThan(25);
+      expect(Number(await altura())).toBeLessThan(35);
     });
 
     test('R-14, R-16: com movimento reduzido, o bot já está no lugar', async ({ page, guarda }) => {

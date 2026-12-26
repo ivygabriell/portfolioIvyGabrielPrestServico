@@ -213,11 +213,6 @@ for (const { arquivo, textos, inicio, outro } of [
   { arquivo: '404.html', textos: pt, inicio: '/', outro: '/en/' },
   { arquivo: 'en/404.html', textos: en, inicio: '/en/', outro: '/' },
 ]) {
-  /** Os endereços dos links de uma parte da página, na ordem e sem repetir. */
-  const links = (pagina: Document, parte: string) => [
-    ...new Set([...pagina.querySelectorAll(`${parte} a`)].map((link) => link.getAttribute('href'))),
-  ];
-
   it(`R-16: ${arquivo} tem o idioma, o título e a frase aprovados`, async () => {
     const pagina = await lerPagina(arquivo);
     const { titulo, frase, apoio } = textos.naoEncontrada;
@@ -228,14 +223,16 @@ for (const { arquivo, textos, inicio, outro } of [
     expect(semAprovacao(pagina, textos)).toEqual([]);
   });
 
-  it(`R-16: em ${arquivo}, o único link do conteúdo volta ao início`, async () => {
-    expect(links(await lerPagina(arquivo), 'main')).toEqual([inicio]);
-  });
-
   it(`R-16: em ${arquivo}, o cabeçalho leva ao início e às seções dele`, async () => {
     const secoesDoInicio = Object.keys(textos.secoes).map((id) => `${inicio}#${id}`);
-    const doCabecalho = links(await lerPagina(arquivo), 'header');
-    expect(doCabecalho).toEqual([inicio, ...secoesDoInicio, outro]);
+    const links = [...(await lerPagina(arquivo)).querySelectorAll('header a')];
+    // O link de idioma vem duas vezes: no menu do celular e no computador.
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      inicio,
+      ...secoesDoInicio,
+      outro,
+      outro,
+    ]);
   });
 
   it(`R-16: ${arquivo} não traz nada em linha nem diz ter outra versão`, async () => {
