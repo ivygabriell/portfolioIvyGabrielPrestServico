@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
 /** As regras que o axe quebrou, nas da WCAG 2.2 AA. */
@@ -30,6 +31,16 @@ test('R-14: o axe não acusa nada em português', async ({ page }) => {
 test('R-14: o axe não acusa nada em inglês', async ({ page }) => {
   await page.goto('/en/');
   expect(await violacoesDoAxe(page)).toEqual([]);
+});
+
+test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const caminho of ['/', '/en/']) {
+    await page.goto(caminho);
+    await botaoDoMenu(page).click();
+    await expect(page.getByRole('banner').locator('a[hreflang]:visible')).toHaveCount(1);
+    expect(await violacoesDoAxe(page)).toEqual([]);
+  }
 });
 
 test('R-14: o axe acusa um erro posto de propósito em português', async ({ page }) => {

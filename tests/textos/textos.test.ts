@@ -13,6 +13,7 @@ const SO_NO_SITE = [
   'Seções | Sections',
   'Ivy Gabriel, voltar ao início | Ivy Gabriel, back to top',
   'Seções do site | Site sections',
+  'EN, English | PT, Português',
 ];
 
 /** Uma célula junta vários textos: "**Conversa** · Você conta", "Contas → Clientes". */

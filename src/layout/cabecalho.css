@@ -8,16 +8,8 @@
   gap: 12px 20px;
   padding: 12px var(--lado);
 }
-/* No celular, os links ficam à vista, embaixo do logo: é também o estado sem JavaScript. */
-.cabecalho-menu {
-  flex-basis: 100%;
-}
-.cabecalho-menu ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(20px, 2.8vw, 40px);
-}
-.cabecalho-menu a {
+.cabecalho-menu a,
+.cabecalho-idioma {
   display: block;
   padding: 10px 0;
   background: linear-gradient(var(--laranja) 0 0) 0 38px / 0 2.5px no-repeat;
@@ -27,8 +19,54 @@
   text-decoration: none;
   transition: background-size 0.25s var(--saida);
 }
-.cabecalho-menu a:hover {
+.cabecalho-menu a:hover,
+.cabecalho-idioma:hover {
   background-size: 100% 2.5px;
+}
+
+/* À vista, embaixo do logo: é o celular sem JavaScript ou sem popover. As duas colunas não mudam
+   de linha quando a fonte chega. O resto desfaz o estilo que o navegador dá ao popover. */
+.cabecalho-menu {
+  flex-basis: 100%;
+}
+.cabecalho-menu ul {
+  position: static;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 36px;
+  width: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+.cabecalho-menu button,
+.cabecalho-idioma {
+  display: none;
+}
+
+@supports selector(:popover-open) {
+  @media (max-width: 899px) and (scripting: enabled) {
+    .cabecalho {
+      height: 68px;
+      padding-block: 0;
+    }
+    .cabecalho-menu {
+      flex-basis: auto;
+    }
+    .cabecalho-menu button {
+      display: block;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 22px;
+      background: var(--areia);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .cabecalho-menu ul {
+      display: none;
+    }
+  }
 }
 
 @media (min-width: 900px) {
@@ -41,4 +79,29 @@
   .cabecalho .logo {
     justify-self: start;
   }
+  .cabecalho-menu ul {
+    display: flex;
+    gap: clamp(20px, 2.8vw, 40px);
+  }
+  .cabecalho-idioma {
+    display: block;
+    justify-self: end;
+  }
+  .cabecalho-so-celular {
+    display: none;
+  }
+}
+
+/* Em qualquer largura: quem gira o tablet com o menu aberto continua com ele. */
+.cabecalho-menu ul:popover-open {
+  position: absolute;
+  inset: 62px var(--lado) auto auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 230px;
+  padding: 12px 24px 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 34px #1b161326;
 }

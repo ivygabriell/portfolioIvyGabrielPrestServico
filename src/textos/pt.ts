@@ -22,6 +22,7 @@ export const pt = {
     menu: 'Seções',
     logoDoRodape: 'Ivy Gabriel, voltar ao início',
     menuDoRodape: 'Seções do site',
+    outroIdioma: 'EN, English',
   },
   topo: {
     // O meio troca pelas palavras.

@@ -1,8 +1,52 @@
+import { useRef, type MouseEvent, type ReactNode } from 'react';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
+import { secaoAtual } from './secao-atual';
 
-// "Pedir orçamento" entra como o terceiro filho: a grade do computador já guarda o lugar dele.
+/** Põe no link a seção atual, na hora de acionar: serve também para abrir em outra aba. */
+function levarSecao({ currentTarget }: MouseEvent<HTMLAnchorElement>) {
+  const titulos = [...document.querySelectorAll('main :is(h1, h2)')].map((titulo) => ({
+    id: titulo.closest('section')?.id ?? '',
+    y: titulo.getBoundingClientRect().top,
+  }));
+  currentTarget.hash = secaoAtual(titulos, location.hash, innerHeight);
+}
+
+interface PropsDoIdioma {
+  lang: string;
+  children: ReactNode;
+  className?: string;
+  rotulo?: string;
+  aoEscolher?: () => void;
+}
+
+function LinkDeIdioma({ lang, children, className, rotulo, aoEscolher }: PropsDoIdioma) {
+  return (
+    <a
+      className={className}
+      href={lang === 'en' ? '/en/' : '/'}
+      lang={lang}
+      hrefLang={lang}
+      aria-label={rotulo}
+      // O botão do meio e o menu de contexto não disparam o clique; o teclado só dispara ele.
+      onPointerDown={levarSecao}
+      onContextMenu={levarSecao}
+      onClick={(evento) => {
+        levarSecao(evento);
+        aoEscolher?.();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+// "Pedir orçamento" entra à direita do idioma e no fim da lista (R-05).
 export function Cabecalho({ textos }: { textos: Textos }) {
+  const lista = useRef<HTMLUListElement>(null);
+  const fechar = () => lista.current?.hidePopover();
+  const outroIdioma = textos.lang === 'en' ? 'pt-BR' : 'en';
+
   // O id é o destino dos logos. Sem ele, o #top sobe a página, mas o Tab segue de onde estava.
   return (
     <header id="top" className="cabecalho">
@@ -10,14 +54,33 @@ export function Cabecalho({ textos }: { textos: Textos }) {
         IVY
       </a>
       <nav className="cabecalho-menu" aria-label={textos.leitor.menu}>
-        <ul>
+        {/* O navegador abre, fecha com Esc e com o toque fora, devolve o foco e anuncia o estado.
+            https://developer.mozilla.org/docs/Web/API/Popover_API/Using */}
+        <button type="button" popoverTarget="cabecalho-lista">
+          {textos.botaoDoMenu}
+        </button>
+        <ul id="cabecalho-lista" popover="auto" ref={lista}>
           {Object.entries(textos.secoes).map(([id, nome]) => (
             <li key={id}>
-              <a href={`#${id}`}>{nome}</a>
+              <a href={`#${id}`} onClick={fechar}>
+                {nome}
+              </a>
             </li>
           ))}
+          <li className="cabecalho-so-celular">
+            <LinkDeIdioma lang={outroIdioma} aoEscolher={fechar}>
+              {textos.outroIdioma.nome}
+            </LinkDeIdioma>
+          </li>
         </ul>
       </nav>
+      <LinkDeIdioma
+        lang={outroIdioma}
+        className="cabecalho-idioma"
+        rotulo={textos.leitor.outroIdioma}
+      >
+        {textos.outroIdioma.curto}
+      </LinkDeIdioma>
     </header>
   );
 }
