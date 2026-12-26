@@ -9,7 +9,9 @@ function levarSecao({ currentTarget }: MouseEvent<HTMLAnchorElement>) {
     id: titulo.closest('section')?.id ?? '',
     y: titulo.getBoundingClientRect().top,
   }));
-  currentTarget.hash = secaoAtual(titulos, location.hash, innerHeight);
+  // A rolagem pode parar numa fração de pixel antes do fim.
+  const noFim = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  currentTarget.hash = secaoAtual(titulos, location.hash, innerHeight, noFim);
 }
 
 interface PropsDoIdioma {

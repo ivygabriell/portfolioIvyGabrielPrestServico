@@ -41,6 +41,27 @@ for (const { caminho, outro, lang, textos } of [
       await expect(duvidas(page)).toBeInViewport({ ratio: 1 });
     });
 
+    test('R-03: quem escolheu Dúvidas e rolou até Sob medida troca em Sob medida', async ({
+      page,
+    }) => {
+      await page.goto(`${caminho}#duvidas`);
+      await abrirMenu(page);
+      await linkDeIdioma(page).focus();
+      await page.locator('#medida').evaluate((secao) => secao.scrollIntoView());
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(`${outro}#medida`);
+    });
+
+    // No computador, a página acaba antes de Dúvidas chegar ao alto: Quem faz fica acima dela.
+    test('R-03: no fim da página, a escolhida no menu continua valendo', async ({ page }) => {
+      await page.goto(`${caminho}#duvidas`);
+      await abrirMenu(page);
+      await linkDeIdioma(page).focus();
+      await page.locator('#duvidas').evaluate((secao) => secao.scrollIntoView());
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(`${outro}#duvidas`);
+    });
+
     test('R-03: quem escolheu Dúvidas e subiu para trocar abre em Dúvidas', async ({ page }) => {
       await page.goto(`${caminho}#duvidas`);
       await page.evaluate(() => scrollTo(0, 0));

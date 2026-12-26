@@ -21,12 +21,20 @@ it('R-03: no fim da página, leva a última seção', () => {
   expect(secaoAtual(titulos(-3000, -2000, -300), '', ALTURA)).toBe('duvidas');
 });
 
-it('R-03: a escolhida no menu vale enquanto o título dela está na tela', () => {
-  expect(secaoAtual(titulos(-200, 20, 400), '#duvidas', ALTURA)).toBe('duvidas');
+it('R-03: no fim da página, vale a escolhida no menu que está na tela', () => {
+  expect(secaoAtual(titulos(-200, 20, 400), '#duvidas', ALTURA, true)).toBe('duvidas');
 });
 
-it('R-03: quem rolou para longe da escolhida leva a que está na tela', () => {
-  expect(secaoAtual(titulos(-1500, -900, 56), '#servicos', ALTURA)).toBe('duvidas');
+it('R-03: antes do fim, a seção lida vence a escolhida, mesmo com as duas na tela', () => {
+  expect(secaoAtual(titulos(-400, 56, 479), '#duvidas', ALTURA, false)).toBe('servicos');
+});
+
+it('R-03: quem escolheu uma seção e subiu até outra leva a que está na tela', () => {
+  expect(secaoAtual(titulos(-300, 56, 900), '#duvidas', ALTURA, false)).toBe('servicos');
+});
+
+it('R-03: no fim da página, a escolhida que já passou não conta: leva a que está na tela', () => {
+  expect(secaoAtual(titulos(-1500, -900, 56), '#servicos', ALTURA, true)).toBe('duvidas');
 });
 
 it('R-03: no topo, leva a seção do endereço', () => {
