@@ -96,9 +96,14 @@ it('R-02: sem dizer a versão, a página sai com noindex', async () => {
   expect(robots(await gerar('index.html'))).toBe('noindex');
 });
 
-it('R-02: nenhuma página de produção traz a marca dos buscadores', async () => {
+it('R-02, R-16: na produção, só as duas de endereço errado pedem para não aparecer', async () => {
   const paginas = [...(await gerarPaginas(ARQUIVOS, PRODUCAO))];
-  expect(paginas.filter(([, html]) => robots(html) !== undefined)).toEqual([]);
+  expect(paginas.map(([arquivo, html]) => [arquivo, robots(html)])).toEqual([
+    ['index.html', undefined],
+    ['en/index.html', undefined],
+    ['404.html', 'noindex'],
+    ['en/404.html', 'noindex'],
+  ]);
 });
 
 it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
@@ -122,7 +127,7 @@ it('R-03: com o endereço do site, a página em inglês aponta para as versões 
 it('R-15: cada página já pede o que os dois scripts importam', async () => {
   const paginas = await gerarPaginas({ ...ARQUIVOS, comuns: ['/assets/comum.js'] });
   const link = '<link rel="modulepreload" href="/assets/comum.js"/>';
-  expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(2);
+  expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(4);
 });
 
 // No <head>, antes do conteúdo: a página não pisca sem estilo nem espera o CSS para pedir a fonte.
@@ -186,7 +191,8 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
   const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
   const aprovados = new Set([...folhas(textos), ...montados]);
-  return [...pagina.body.querySelectorAll('*')]
+  // O "404" é só desenho: o leitor de tela não o lê.
+  return [...pagina.body.querySelectorAll('*:not([aria-hidden="true"], [aria-hidden="true"] *)')]
     .flatMap((elemento) => [
       ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
       ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
@@ -202,3 +208,39 @@ it('R-03: nenhum texto fora dos aprovados sai na página em português', async (
 it('R-03: nenhum texto fora dos aprovados sai na página em inglês', async () => {
   expect(semAprovacao(await lerPagina('en/index.html'), en)).toEqual([]);
 });
+
+for (const { arquivo, textos, inicio, outro } of [
+  { arquivo: '404.html', textos: pt, inicio: '/', outro: '/en/' },
+  { arquivo: 'en/404.html', textos: en, inicio: '/en/', outro: '/' },
+]) {
+  /** Os endereços dos links de uma parte da página, na ordem e sem repetir. */
+  const links = (pagina: Document, parte: string) => [
+    ...new Set([...pagina.querySelectorAll(`${parte} a`)].map((link) => link.getAttribute('href'))),
+  ];
+
+  it(`R-16: ${arquivo} tem o idioma, o título e a frase aprovados`, async () => {
+    const pagina = await lerPagina(arquivo);
+    const { titulo, frase, apoio } = textos.naoEncontrada;
+    expect(pagina.documentElement.lang).toBe(textos.lang);
+    expect(pagina.title).toBe(titulo);
+    expect(pagina.querySelector('h1')?.textContent).toBe(frase);
+    expect(pagina.querySelector('h1 + p')?.textContent).toBe(apoio);
+    expect(semAprovacao(pagina, textos)).toEqual([]);
+  });
+
+  it(`R-16: em ${arquivo}, o único link do conteúdo volta ao início`, async () => {
+    expect(links(await lerPagina(arquivo), 'main')).toEqual([inicio]);
+  });
+
+  it(`R-16: em ${arquivo}, o cabeçalho leva ao início e às seções dele`, async () => {
+    const secoesDoInicio = Object.keys(textos.secoes).map((id) => `${inicio}#${id}`);
+    const doCabecalho = links(await lerPagina(arquivo), 'header');
+    expect(doCabecalho).toEqual([inicio, ...secoesDoInicio, outro]);
+  });
+
+  it(`R-16: ${arquivo} não traz nada em linha nem diz ter outra versão`, async () => {
+    const pagina = await lerPagina(arquivo);
+    expect(emLinha(pagina)).toEqual([]);
+    expect(pagina.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+  });
+}

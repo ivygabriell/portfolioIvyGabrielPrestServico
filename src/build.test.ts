@@ -123,5 +123,5 @@ it('R-02: toda página gravada sem AMBIENTE traz noindex', () => {
       lerPagina(arquivo).querySelector('meta[name="robots"]')?.getAttribute('content') !==
       'noindex',
   );
-  expect({ total: paginas.length, semMarca }).toEqual({ total: 2, semMarca: [] });
+  expect({ total: paginas.length, semMarca }).toEqual({ total: 4, semMarca: [] });
 });

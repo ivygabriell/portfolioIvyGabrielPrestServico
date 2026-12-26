@@ -60,5 +60,5 @@ it.each(['previa', 'producao'])('nenhuma página da versão de %s aponta para fo
   const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(pasta, pagina), 'utf8')));
   rmSync(pasta, { recursive: true, force: true });
   expect(passou, saida).toBe(true);
-  expect({ paginas: paginas.length, achados }).toEqual({ paginas: 2, achados: [] });
+  expect({ paginas: paginas.length, achados }).toEqual({ paginas: 4, achados: [] });
 });

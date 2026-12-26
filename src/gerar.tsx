@@ -3,6 +3,7 @@
 import { text } from 'node:stream/consumers';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { Inicio } from './paginas/Inicio';
+import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
@@ -46,6 +47,7 @@ function MarcasDaVersao({ producao, site = '' }: Versao) {
 }
 
 async function gerarHtml(
+  Pagina: typeof Inicio,
   textos: Textos,
   script: string,
   { comuns = [], estilo }: Arquivos,
@@ -56,8 +58,13 @@ async function gerarHtml(
   const erros: unknown[] = [];
   const { prelude } = await prerenderToNodeStream(
     <>
-      <Inicio textos={textos} />
-      <MarcasDaVersao {...versao} />
+      <Pagina textos={textos} />
+      {/* R-16: o endereço errado nunca aparece nos buscadores, nem tem versão em outro idioma. */}
+      {Pagina === NaoEncontrada ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <MarcasDaVersao {...versao} />
+      )}
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
       <link rel="stylesheet" href={estilo} precedence="default" />
@@ -83,7 +90,9 @@ export async function gerarPaginas(
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
   return new Map([
-    ['index.html', await gerarHtml(pt, arquivos.pt, arquivos, versao)],
-    ['en/index.html', await gerarHtml(en, arquivos.en, arquivos, versao)],
+    ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, versao)],
+    ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, versao)],
+    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, versao)],
+    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, versao)],
   ]);
 }
