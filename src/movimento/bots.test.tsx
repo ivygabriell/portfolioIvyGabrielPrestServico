@@ -1,0 +1,232 @@
+// @vitest-environment jsdom
+// O laço e a interação dos bots (R-06, R-14), com o relógio simulado. O jsdom não tem observador
+// de tela nem preferência de movimento: os dois são trocados aqui. O navegador de verdade está em
+// tests/tela/bot.spec.ts.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { Bot } from '../componentes/Bot';
+import { animarBots } from './bots';
+import { mirar, olho } from './contas';
+
+const ABERTO = olho(-1, mirar(0, 0));
+let observadores: ((visivel: boolean) => void)[];
+let preferencia: EventTarget & { matches: boolean };
+let pedidos: () => number;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  const pedir = vi.spyOn(window, 'requestAnimationFrame');
+  pedidos = () => pedir.mock.calls.length;
+  observadores = [];
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      avisar: (visivel: boolean) => void;
+      constructor(aoMudar: (entradas: { isIntersecting: boolean }[]) => void) {
+        this.avisar = (visivel) => aoMudar([{ isIntersecting: visivel }]);
+      }
+      observe() {
+        observadores.push(this.avisar);
+      }
+      disconnect() {
+        observadores = observadores.filter((avisar) => avisar !== this.avisar);
+      }
+    },
+  );
+  preferencia = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => preferencia);
+  document.body.innerHTML = renderToStaticMarkup(
+    <div>
+      <Bot cor="tinta" />
+      <Bot cor="verde" />
+    </div>,
+  );
+});
+
+afterEach(() => {
+  esconderAba(false);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const passar = (ms: number) => vi.advanceTimersByTime(ms);
+const bot = () => document.querySelector<HTMLElement>('.bot') ?? document.body;
+const olhoEsquerdo = () => bot().querySelector('path')?.getAttribute('d');
+const altura = () => Number(bot().style.getPropertyValue('--altura'));
+const porNaTela = (visivel: boolean) => observadores.forEach((avisar) => avisar(visivel));
+const mexer = (evento = 'keydown') => window.dispatchEvent(new Event(evento));
+const apontar = (clientX: number, clientY: number) =>
+  window.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY }));
+
+function esconderAba(escondida: boolean) {
+  Object.defineProperty(document, 'hidden', { value: escondida, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+function preferirReduzido(matches: boolean) {
+  preferencia.matches = matches;
+  preferencia.dispatchEvent(new Event('change'));
+}
+/** Quantos quadros são pedidos em um segundo. Parado é nenhum. */
+function quadrosEmUmSegundo() {
+  const antes = pedidos();
+  passar(1000);
+  return pedidos() - antes;
+}
+/** Liga os bots, já na tela. Com o acaso em 0, a primeira piscada vem em 1 s. */
+function ligar(opcoes: Parameters<typeof animarBots>[1] = {}) {
+  const ligados = animarBots(document.querySelector('div') ?? document.body, {
+    acaso: () => 0,
+    ...opcoes,
+  });
+  porNaTela(true);
+  return ligados;
+}
+
+it('R-06: na tela, o bot pisca', () => {
+  ligar();
+  passar(900);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+  passar(180);
+  expect(olhoEsquerdo()).not.toBe(ABERTO);
+});
+
+it('R-06: vários bots na mesma cena usam um laço só', () => {
+  ligar();
+  // O relógio simulado dá um quadro a cada 16 ms.
+  expect(quadrosEmUmSegundo()).toBeLessThanOrEqual(63);
+});
+
+it('R-06: fora da tela, nenhum quadro é pedido, nem quando a pessoa mexe', () => {
+  ligar();
+  passar(100);
+  porNaTela(false);
+  mexer();
+  expect(quadrosEmUmSegundo()).toBe(0);
+  porNaTela(true);
+  expect(quadrosEmUmSegundo()).toBeGreaterThan(50);
+});
+
+it('R-06: com a aba escondida, nenhum quadro é pedido, nem quando a pessoa mexe', () => {
+  ligar();
+  passar(100);
+  esconderAba(true);
+  mexer();
+  expect(quadrosEmUmSegundo()).toBe(0);
+  esconderAba(false);
+  expect(quadrosEmUmSegundo()).toBeGreaterThan(50);
+});
+
+it('R-06: sem interação, o laço para em 5 s, de olhos abertos, mesmo no meio de uma piscada', () => {
+  // Com este sorteio, a segunda piscada vai de 4,92 a 5,08 s.
+  ligar({ acaso: () => 0.377 });
+  passar(4980);
+  expect(olhoEsquerdo()).not.toBe(ABERTO);
+  expect(quadrosEmUmSegundo()).toBeLessThanOrEqual(3);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it.each(['pointermove', 'pointerdown', 'scroll', 'keydown'])(
+  'R-06: parado, ele volta com %s, por mais 5 s',
+  (evento) => {
+    ligar();
+    passar(6000);
+    mexer(evento);
+    passar(3900);
+    expect(quadrosEmUmSegundo()).toBeGreaterThan(50);
+    passar(200);
+    expect(quadrosEmUmSegundo()).toBe(0);
+  },
+);
+
+it('R-06: um toque faz o bot pular e voltar ao chão, e só ele', () => {
+  ligar();
+  passar(100);
+  bot().click();
+  passar(250);
+  expect(altura()).toBeGreaterThan(45);
+  expect(
+    document.querySelector<HTMLElement>('.bot-verde')?.style.getPropertyValue('--altura'),
+  ).toBe('0.0');
+  passar(400);
+  expect(altura()).toBe(0);
+});
+
+it('R-06: outro toque no ar não muda o pulo', () => {
+  ligar();
+  bot().click();
+  passar(250);
+  bot().click();
+  passar(350);
+  expect(altura()).toBe(0);
+});
+
+it('R-06: a seção pode fazer o bot parado pular, na altura dela; ele cai e para, sem piscar', () => {
+  const { bots } = ligar({ salto: () => 230 });
+  passar(6000);
+  bots[0]?.pular();
+  passar(140);
+  expect(altura()).toBeGreaterThan(12);
+  expect(altura()).toBeLessThan(18);
+  passar(1500);
+  expect(altura()).toBe(0);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: se a cena sai da tela no meio do pulo, o bot fica no chão', () => {
+  ligar();
+  bot().click();
+  passar(200);
+  expect(altura()).toBeGreaterThan(0);
+  porNaTela(false);
+  expect(altura()).toBe(0);
+});
+
+it('R-06: os olhos seguem o ponteiro e depois voltam ao alvo da seção', () => {
+  ligar({ olha: () => ({ x: -240, y: 0 }), acaso: () => 1 });
+  apontar(240, 100);
+  passar(1500);
+  expect(olhoEsquerdo()).toBe(olho(-1, mirar(240, 100)));
+  passar(2900);
+  expect(olhoEsquerdo()).toBe(olho(-1, mirar(-240, 0)));
+});
+
+it('R-14: com movimento reduzido, nenhum quadro é pedido e o toque não faz pular', () => {
+  preferencia.matches = true;
+  ligar();
+  bot().click();
+  mexer();
+  expect(quadrosEmUmSegundo()).toBe(0);
+  expect(altura()).toBe(0);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+});
+
+it('R-14: a preferência que muda com a página aberta para o bot no chão, e a volta o religa', () => {
+  ligar();
+  bot().click();
+  passar(200);
+  preferirReduzido(true);
+  expect(altura()).toBe(0);
+  mexer();
+  expect(quadrosEmUmSegundo()).toBe(0);
+  preferirReduzido(false);
+  expect(quadrosEmUmSegundo()).toBeGreaterThan(50);
+});
+
+it('R-06: ao desmontar, não sobra ouvinte, observador nem quadro', () => {
+  const ouvir = vi.spyOn(EventTarget.prototype, 'addEventListener');
+  const { desligar } = ligar();
+  passar(100);
+  desligar();
+  const vivos = ouvir.mock.calls.filter(([, , opcoes]) => {
+    const sinal = typeof opcoes === 'object' ? opcoes?.signal : undefined;
+    return !sinal?.aborted;
+  });
+  expect(vivos).toEqual([]);
+  expect(observadores).toEqual([]);
+  bot().click();
+  mexer();
+  expect(quadrosEmUmSegundo()).toBe(0);
+});

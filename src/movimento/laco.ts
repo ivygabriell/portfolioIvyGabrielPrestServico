@@ -1,0 +1,79 @@
+/** O que se move numa cena: um bot, ou o movimento próprio de uma seção. */
+export interface Parte {
+  /** Lê a tela e faz as contas. Parando, só termina o que começou, e diz se ainda falta. */
+  avancar(dt: number, agora: number, parando: boolean): boolean;
+  /** Escreve na tela, depois de todas as partes lerem: assim o navegador faz a conta uma vez só. */
+  pintar(): void;
+  /** Vai direto para o fim: olhos abertos, no chão. */
+  repousar(): void;
+}
+
+const SEM_INTERACAO = 5000;
+const INTERACOES = ['pointermove', 'pointerdown', 'scroll', 'keydown'];
+
+/**
+ * O laço de uma cena. Ele só pede quadros com a cena na tela, a aba à vista e o movimento
+ * permitido, e para 5 s depois da última interação. Quem chama aborta o sinal, que solta os
+ * ouvintes, e desliga. O rodar o acorda e diz se conseguiu.
+ */
+export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
+  const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
+  let naTela = false;
+  let pedido = 0;
+  let anterior = 0;
+  let ultimaInteracao = performance.now();
+
+  const pode = () => naTela && !document.hidden && !reduzido.matches;
+
+  function quadro(agora: number) {
+    // O primeiro quadro pode ter a hora de antes do pedido, e a aba lenta, um salto grande.
+    const dt = Math.min(0.033, Math.max(0, (agora - anterior) / 1000));
+    anterior = agora;
+    const parando = agora - ultimaInteracao >= SEM_INTERACAO;
+    const faltam = partes.filter((parte) => parte.avancar(dt, agora, parando));
+    partes.forEach((parte) => parte.pintar());
+    if (parando && faltam.length === 0) parar();
+    else pedido = requestAnimationFrame(quadro);
+  }
+
+  function rodar() {
+    if (!pode()) return false;
+    if (pedido === 0) {
+      anterior = performance.now();
+      pedido = requestAnimationFrame(quadro);
+    }
+    return true;
+  }
+
+  function parar() {
+    if (pedido === 0) return;
+    cancelAnimationFrame(pedido);
+    pedido = 0;
+    partes.forEach((parte) => parte.repousar());
+  }
+
+  const conferir = () => {
+    if (!rodar()) parar();
+  };
+  const interagir = () => {
+    ultimaInteracao = performance.now();
+    rodar();
+  };
+
+  const observador = new IntersectionObserver((entradas) => {
+    naTela = entradas.at(-1)?.isIntersecting ?? false;
+    conferir();
+  });
+  observador.observe(cena);
+  for (const nome of INTERACOES) addEventListener(nome, interagir, { signal, passive: true });
+  document.addEventListener('visibilitychange', conferir, { signal });
+  reduzido.addEventListener('change', conferir, { signal });
+
+  return {
+    rodar,
+    desligar() {
+      observador.disconnect();
+      parar();
+    },
+  };
+}
