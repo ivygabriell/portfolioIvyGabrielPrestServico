@@ -38,6 +38,15 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(duvidas(page)).toBeHidden();
     });
 
+    test('R-04: numa tela baixa, a rolagem mostra o menu até o fim', async ({ page }) => {
+      await page.setViewportSize({ width: 568, height: 320 });
+      await botaoDoMenu(page).click();
+      const ultimo = page.getByRole('banner').locator('a[hreflang]:visible');
+      await expect(ultimo).not.toBeInViewport({ ratio: 1 });
+      await ultimo.scrollIntoViewIfNeeded();
+      await expect(ultimo).toBeInViewport({ ratio: 1 });
+    });
+
     // O alto contraste tira o fundo e a sombra, e pinta o contorno transparente.
     test('R-14: a lista aberta tem um contorno para o alto contraste', async ({ page }) => {
       await botaoDoMenu(page).click();
