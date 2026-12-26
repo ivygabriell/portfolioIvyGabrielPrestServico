@@ -1,4 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
+import { BotaoOrcamento } from '../componentes/BotaoOrcamento';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
 import { secaoAtual } from './secao-atual';
@@ -43,7 +44,6 @@ function LinkDeIdioma({ lang, children, className, rotulo, aoEscolher }: PropsDo
   );
 }
 
-// "Pedir orçamento" entra à direita do idioma e no fim da lista (R-05).
 export function Cabecalho({ textos }: { textos: Textos }) {
   const lista = useRef<HTMLUListElement>(null);
   // Num navegador sem popover, a lista fica sempre à vista: não há o que fechar.
@@ -76,15 +76,21 @@ export function Cabecalho({ textos }: { textos: Textos }) {
               {nomeDoIdioma}
             </LinkDeIdioma>
           </li>
+          <li className="cabecalho-so-celular cabecalho-pedir">
+            <BotaoOrcamento texto={textos.pedirOrcamento} />
+          </li>
         </ul>
       </nav>
-      <LinkDeIdioma
-        lang={outroIdioma}
-        className="cabecalho-idioma"
-        rotulo={`${curto}, ${nomeDoIdioma}`}
-      >
-        {curto}
-      </LinkDeIdioma>
+      <div className="cabecalho-direita">
+        <LinkDeIdioma
+          lang={outroIdioma}
+          className="cabecalho-idioma"
+          rotulo={`${curto}, ${nomeDoIdioma}`}
+        >
+          {curto}
+        </LinkDeIdioma>
+        <BotaoOrcamento texto={textos.pedirOrcamento} />
+      </div>
     </header>
   );
 }

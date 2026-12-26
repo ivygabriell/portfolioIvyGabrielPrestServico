@@ -1,19 +1,22 @@
+import type { ReactNode } from 'react';
 import './secao.css';
 
 interface Props {
   id: string;
   titulo: string;
   apoio?: string;
+  children?: ReactNode;
 }
 
-/** A moldura de uma seção, só com a cabeça. */
-export function Secao({ id, titulo, apoio }: Props) {
+/** A moldura de uma seção: a cabeça e o que vier embaixo. */
+export function Secao({ id, titulo, apoio, children }: Props) {
   return (
     <section id={id} className="secao">
       <div className="secao-cabeca">
         <h2>{titulo}</h2>
         {apoio !== undefined && <p>{apoio}</p>}
       </div>
+      {children}
     </section>
   );
 }

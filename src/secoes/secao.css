@@ -18,3 +18,6 @@
   font-size: clamp(18px, 1.5vw, 21px);
   line-height: 1.35;
 }
+.secao > .botao {
+  margin-top: 28px;
+}

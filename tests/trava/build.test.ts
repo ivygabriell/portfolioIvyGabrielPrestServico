@@ -114,12 +114,18 @@ it('um build que falha no meio não deixa dist/ nem o gerador', () => {
 });
 
 // A conferência de tipos é lenta numa máquina ocupada: limite próprio.
-it('npm run build com erro de tipo não deixa o dist/ anterior', { timeout: 60_000 }, () => {
-  escrever(pasta, 'src/erro.ts', "export const numero: number = 'texto';");
-  const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
-  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain('src/erro.ts');
-});
+it(
+  'R-02: npm run build com erro de tipo, como o chat sem a função dele, não deixa o dist/ anterior',
+  { timeout: 60_000 },
+  () => {
+    ligarChat(pasta);
+    escrever(pasta, 'src/erro.ts', "export const numero: number = 'texto';");
+    const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
+    expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+    expect(saida).toContain('src/erro.ts');
+    expect(saida).toContain('src/orcamento.ts');
+  },
+);
 
 it('recusa uma pasta de saída que já existe e não a apaga', () => {
   escrever(pasta, 'outra/arquivo.txt', 'de quem usa');

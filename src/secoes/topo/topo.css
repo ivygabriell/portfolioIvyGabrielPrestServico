@@ -10,9 +10,15 @@
   font-size: clamp(19px, 1.75vw, 24px);
   line-height: 1.35;
 }
+.topo .botao {
+  margin-top: 16px;
+}
 
 @media (min-width: 900px) {
   .topo h1 {
     font-size: min(6.75vw, 102px);
+  }
+  .topo .botao {
+    margin-top: 28px;
   }
 }

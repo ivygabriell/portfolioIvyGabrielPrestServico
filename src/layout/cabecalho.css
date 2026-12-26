@@ -40,9 +40,19 @@
   color: inherit;
   overflow: visible;
 }
-.cabecalho-menu button,
-.cabecalho-idioma {
+.cabecalho-menu > button,
+.cabecalho-direita {
   display: none;
+}
+.cabecalho-pedir .botao {
+  width: 100%;
+  margin-top: 10px;
+  padding: 0 22px;
+}
+@media (scripting: none) {
+  .cabecalho-pedir {
+    display: none;
+  }
 }
 
 @supports selector(:popover-open) {
@@ -54,7 +64,7 @@
     .cabecalho-menu {
       flex-basis: auto;
     }
-    .cabecalho-menu button {
+    .cabecalho-menu > button {
       display: block;
       height: 44px;
       padding: 0 20px;
@@ -62,6 +72,10 @@
       background: var(--areia);
       font-weight: 700;
       font-size: 16px;
+    }
+    /* Como o do .botao: só no alto contraste, e sem tirar o do foco. */
+    .cabecalho-menu > button:not(:focus-visible) {
+      outline: 1px solid transparent;
     }
     .cabecalho-menu ul {
       display: none;
@@ -83,9 +97,16 @@
     display: flex;
     gap: clamp(20px, 2.8vw, 40px);
   }
-  .cabecalho-idioma {
-    display: block;
+  .cabecalho-direita {
+    display: flex;
+    align-items: center;
     justify-self: end;
+    gap: 24px;
+  }
+  .cabecalho-direita .botao {
+    height: 46px;
+    padding: 0 22px;
+    font-size: 16px;
   }
   .cabecalho-so-celular {
     display: none;
