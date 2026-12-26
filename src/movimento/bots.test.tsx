@@ -308,3 +308,34 @@ it('R-06: ao desmontar, não sobra ouvinte, observador nem quadro', () => {
   mexer();
   expect(quadrosEmUmSegundo()).toBe(0);
 });
+
+it('R-06: depois de desligar, pular não religa o laço', () => {
+  const { bots, desligar } = ligar();
+  passar(100);
+  desligar();
+  bots[0]?.pular();
+  expect(quadrosEmUmSegundo()).toBe(0);
+  expect(altura()).toBe(0);
+});
+
+it('R-06: desligar no meio de um quadro não pede outro', () => {
+  const ligados = ligar({
+    olha: () => {
+      ligados.desligar();
+      return { x: 240, y: 0 };
+    },
+  });
+  expect(quadrosEmUmSegundo()).toBe(0);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+});
+
+it('R-06: ligar de novo depois de desligar volta ao normal, com um laço só', () => {
+  ligar().desligar();
+  ligar();
+  bot().click();
+  passar(250);
+  expect(altura()).toBeGreaterThan(45);
+  const quadros = quadrosEmUmSegundo();
+  expect(quadros).toBeGreaterThan(50);
+  expect(quadros).toBeLessThanOrEqual(63);
+});

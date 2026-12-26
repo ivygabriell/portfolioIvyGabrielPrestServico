@@ -23,16 +23,18 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   let anterior = 0;
   let ultimaInteracao = performance.now();
 
-  const pode = () => naTela && !document.hidden && !reduzido.matches;
+  const pode = () => naTela && !document.hidden && !reduzido.matches && !signal.aborted;
 
   function quadro(agora: number) {
     // O primeiro quadro pode ter a hora de antes do pedido, e a aba lenta, um salto grande.
     const dt = Math.min(0.033, Math.max(0, (agora - anterior) / 1000));
     anterior = agora;
     const parando = agora - ultimaInteracao >= SEM_INTERACAO;
-    const faltam = partes.filter((parte) => parte.avancar(dt, agora, parando));
+    const falta = partes.map((parte) => parte.avancar(dt, agora, parando)).some(Boolean);
     partes.forEach((parte) => parte.pintar());
-    if (parando && faltam.length === 0) parar(false);
+    // Uma parte pode ter desligado o laço no meio do quadro.
+    if (!pode()) parar();
+    else if (parando && !falta) parar(false);
     else pedido = requestAnimationFrame(quadro);
   }
 
@@ -46,7 +48,6 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   }
 
   function parar(deRepente = true) {
-    if (pedido === 0) return;
     cancelAnimationFrame(pedido);
     pedido = 0;
     partes.forEach((parte) => parte.repousar(deRepente));
