@@ -3,6 +3,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import type { Textos } from '../../src/textos/tipos';
 import { copiarProjeto, escrever, rodar } from '../trava/projeto';
 
 // O que só o leitor de tela lê e o idioma da página, que não estão em processo/textos.md.
@@ -27,11 +28,13 @@ function parear(emPortugues: string[], emIngles: string[]): string[] {
   return emPortugues.map((texto, i) => `${texto} | ${emIngles[i]}`);
 }
 
+// Toda linha com "|" é de tabela: a que não dá nenhum texto foi mal lida.
 const aprovados = () =>
   readFileSync('processo/textos.md', 'utf8')
     .split('\n')
-    .filter((linha) => linha.startsWith('|') && !/^\|[-|]+$|\| Inglês \|$/.test(linha))
+    .filter((linha) => linha.includes('|') && !/^\|[-|]+$|\| Inglês \|$/.test(linha))
     .flatMap((linha) => {
+      expect(linha).toMatch(/^\|.*[^ |].*\|.*[^ |].*\|$/);
       const [emPortugues = '', emIngles = ''] = linha.split('|').slice(-3, -1);
       return parear(separar(emPortugues), separar(emIngles));
     });
@@ -39,9 +42,12 @@ const aprovados = () =>
 const folhas = (textos: unknown): string[] =>
   typeof textos === 'string' ? separar(textos) : Object.values(textos as object).flatMap(folhas);
 
-// As repetições contam: "Entrega" aparece em mais de uma seção.
+/** Os textos do site, com os que não estão em processo/textos.md primeiro. */
+const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor, aprovados]);
+
+// Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
-  expect(parear(folhas(pt), folhas(en)).sort()).toEqual([...aprovados(), ...SO_NO_SITE].sort());
+  expect(parear(doSite(pt), doSite(en))).toEqual([...SO_NO_SITE, ...aprovados()]);
 });
 
 let pasta: string;
