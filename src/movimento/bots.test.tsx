@@ -53,7 +53,8 @@ afterEach(() => {
 const passar = (ms: number) => vi.advanceTimersByTime(ms);
 const bot = () => document.querySelector<HTMLElement>('.bot') ?? document.body;
 const olhoEsquerdo = () => bot().querySelector('path')?.getAttribute('d');
-const altura = () => Number(bot().style.getPropertyValue('--altura'));
+const medida = (nome: string) => Number(bot().style.getPropertyValue(nome));
+const altura = () => medida('--altura');
 const porNaTela = (visivel: boolean) => observadores.forEach((avisar) => avisar(visivel));
 const mexer = (evento = 'keydown') => window.dispatchEvent(new Event(evento));
 const apontar = (clientX: number, clientY: number) =>
@@ -151,6 +152,31 @@ it('R-06: um toque faz o bot pular e voltar ao chão, e só ele', () => {
   ).toBe('0.0');
   passar(400);
   expect(altura()).toBe(0);
+});
+
+it('R-06: ele estica ao subir e achata ao cair', () => {
+  ligar();
+  bot().click();
+  passar(64);
+  expect(medida('--alto')).toBeGreaterThan(1.05);
+  expect(medida('--largo')).toBeLessThan(0.97);
+  passar(464);
+  expect(medida('--alto')).toBeLessThan(0.9);
+  expect(medida('--largo')).toBeGreaterThan(1.05);
+});
+
+it('R-06: um quadro que atrasa 1 s no meio do pulo não derruba o bot', () => {
+  let quadro: FrameRequestCallback = () => {};
+  vi.mocked(requestAnimationFrame).mockImplementation((pedido) => {
+    quadro = pedido;
+    return 1;
+  });
+  ligar();
+  bot().click();
+  const inicio = performance.now();
+  quadro(inicio + 16);
+  quadro(inicio + 1016);
+  expect(altura()).toBeGreaterThan(10);
 });
 
 it('R-06: outro toque no ar não muda o pulo', () => {

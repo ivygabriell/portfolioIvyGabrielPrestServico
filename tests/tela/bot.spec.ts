@@ -101,10 +101,14 @@ test.describe('com o relógio da página parado', () => {
     await page.clock.runFor(6000);
   });
 
-  test('R-06: o bot tocado sobe, cai no mesmo lugar e para', async ({ page }) => {
+  test('R-06: o bot tocado estica, sobe, cai no mesmo lugar e para', async ({ page }) => {
     const antes = await caixa(page, '.bot-laranja svg');
     await page.locator('.bot-laranja').click();
-    await page.clock.runFor(250);
+    await page.clock.runFor(64);
+    const subindo = await caixa(page, '.bot-laranja svg');
+    expect(subindo.height).toBeGreaterThan(105);
+    expect(subindo.width).toBeLessThan(97);
+    await page.clock.runFor(186);
     const noAlto = await caixa(page, '.bot-laranja svg');
     expect(antes.y - noAlto.y).toBeGreaterThan(45);
     await page.clock.runFor(6000);
