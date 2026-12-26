@@ -1,0 +1,34 @@
+.aviso {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 15px;
+  /* Só aparece no alto contraste, que tira o fundo. */
+  outline: 1px solid transparent;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+}
+/* Só depois do primeiro toque: antes, o estilo que chega tarde faria a região vazia se mover. */
+.aviso:not(:empty) {
+  transition: 0.25s;
+}
+/* O texto sai também do leitor de tela, mas só depois de o aviso sumir. */
+.aviso span {
+  visibility: hidden;
+  transition: visibility 0.25s;
+}
+.aviso-a-vista {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.aviso-a-vista span {
+  visibility: visible;
+}

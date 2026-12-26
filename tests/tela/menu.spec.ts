@@ -1,6 +1,6 @@
 // O menu do celular, nas duas línguas (R-04). No projeto do computador, ele roda na maior largura
 // que ainda tem o botão.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { botaoDoMenu, tab } from './apoio/menu';
@@ -9,6 +9,8 @@ import { expect, test } from './apoio/tela';
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const duvidas = (page: Page) =>
     page.getByRole('banner').getByRole('link', { name: textos.secoes.duvidas });
+
+  const pedir = (parte: Locator) => parte.getByRole('button', { name: textos.pedirOrcamento });
 
   test.describe(`em ${caminho}`, () => {
     test.beforeEach(async ({ page, viewport }) => {
@@ -41,7 +43,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     test('R-04: numa tela baixa, a rolagem mostra o menu até o fim', async ({ page }) => {
       await page.setViewportSize({ width: 568, height: 320 });
       await botaoDoMenu(page).click();
-      const ultimo = page.getByRole('banner').locator('a[hreflang]:visible');
+      const ultimo = pedir(page.getByRole('navigation'));
       await expect(ultimo).not.toBeInViewport({ ratio: 1 });
       await ultimo.scrollIntoViewIfNeeded();
       await expect(ultimo).toBeInViewport({ ratio: 1 });
@@ -69,7 +71,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     }) => {
       await botaoDoMenu(page).focus();
       await page.keyboard.press(tab(browserName));
-      await expect(page.getByRole('contentinfo').locator(':focus')).toHaveCount(1);
+      await expect(pedir(page.locator('.topo'))).toBeFocused();
     });
 
     test('R-14: com o menu aberto, o teclado vai do botão ao primeiro link', async ({
@@ -86,7 +88,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await duvidas(page).press('Enter');
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await page.keyboard.press(tab(browserName));
-      await expect(page.getByRole('contentinfo').locator(':focus')).toHaveCount(1);
+      await expect(pedir(page.locator('#orcamento'))).toBeFocused();
     });
   });
 }

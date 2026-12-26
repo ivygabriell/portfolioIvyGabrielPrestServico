@@ -42,6 +42,16 @@ for (const { caminho, outro, textos } of [
       await expect(page.locator('#duvidas:target')).toHaveCount(1);
     });
 
+    test('R-05: "Pedir orçamento", que não faria nada, não aparece', async ({ page }) => {
+      await page.goto(caminho);
+      const botoes = page.locator('button', { hasText: textos.pedirOrcamento });
+      await expect(botoes).toHaveCount(4);
+      await expect(botoes.filter({ visible: true })).toHaveCount(0);
+      // Nem deixa um item vazio na lista do menu.
+      const itens = page.getByRole('banner').getByRole('listitem');
+      await expect(itens.filter({ hasNotText: /./ })).toHaveCount(0);
+    });
+
     test('R-03: o link de idioma fica à vista e leva à outra língua', async ({ page }) => {
       await page.goto(caminho);
       await page.getByRole('banner').locator('a[hreflang]:visible').click();

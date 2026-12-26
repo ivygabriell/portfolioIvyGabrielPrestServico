@@ -1,0 +1,40 @@
+.botao {
+  display: block;
+  height: 52px;
+  padding: 0 30px;
+  border-radius: 28px;
+  background: var(--laranja);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  transition:
+    transform 0.2s var(--saida),
+    background 0.2s,
+    color 0.2s;
+}
+.botao:hover {
+  background: var(--tinta);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.botao:active {
+  transform: scale(0.97);
+}
+/* Só aparece no alto contraste, que tira o fundo. Com o foco, vale o contorno do base.css. */
+.botao:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+
+@media (min-width: 900px) {
+  .botao {
+    height: 56px;
+    font-size: 18px;
+  }
+}
+/* Sem JavaScript, ele não faria nada. */
+@media (scripting: none) {
+  .botao {
+    display: none;
+  }
+}

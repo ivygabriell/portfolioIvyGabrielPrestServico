@@ -1,15 +1,8 @@
-import { AxeBuilder } from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
-
-/** As regras que o axe quebrou, nas da WCAG 2.2 AA. */
-async function violacoesDoAxe(page: Page): Promise<string[]> {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  return violations.map(({ id, help }) => `${id}: ${help}`);
-}
 
 test('R-15: abre em português', async ({ page }) => {
   await page.goto('/');
@@ -40,6 +33,25 @@ test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async (
     await botaoDoMenu(page).click();
     await expect(page.getByRole('banner').locator('a[hreflang]:visible')).toHaveCount(1);
     expect(await violacoesDoAxe(page)).toEqual([]);
+  }
+});
+
+test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', async ({ page }) => {
+  for (const { caminho, textos } of [
+    { caminho: '/', textos: pt },
+    { caminho: '/en/', textos: en },
+  ]) {
+    await page.goto(caminho);
+    // O axe não anda com o relógio parado: aqui só a contagem do aviso não corre.
+    await page.evaluate(() => {
+      const original = window.setTimeout.bind(window);
+      const semOAviso = (acao: () => void, ms?: number) => (ms === 2800 ? 0 : original(acao, ms));
+      Object.assign(window, { setTimeout: semOAviso });
+    });
+    await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
+    await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+    expect(await violacoesDoAxe(page)).toEqual([]);
+    await expect(page.getByText(textos.aviso)).toBeVisible();
   }
 });
 
