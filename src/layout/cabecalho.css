@@ -104,4 +104,6 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 12px 34px #1b161326;
+  /* Só aparece no alto contraste, que tira o fundo e a sombra. */
+  outline: 1px solid transparent;
 }

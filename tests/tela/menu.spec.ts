@@ -38,6 +38,14 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(duvidas(page)).toBeHidden();
     });
 
+    // O alto contraste tira o fundo e a sombra, e pinta o contorno transparente.
+    test('R-14: a lista aberta tem um contorno para o alto contraste', async ({ page }) => {
+      await botaoDoMenu(page).click();
+      const lista = page.getByRole('banner').getByRole('list');
+      await expect(lista).toHaveCSS('outline', /solid/);
+      await expect(lista).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+    });
+
     test('R-04: Esc fecha o menu e devolve o foco ao botão', async ({ page }) => {
       await botaoDoMenu(page).press('Enter');
       await duvidas(page).focus();
