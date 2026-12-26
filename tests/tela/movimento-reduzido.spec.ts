@@ -18,24 +18,40 @@ function movimentos(page: Page): Promise<string[]> {
         return { nome, parado: /^[0s, ]+$/.test(transitionDuration) && animationName === 'none' };
       }),
     );
-    const { pedidas = [] } = window as { pedidas?: string[] };
+    // A regra do base.css não alcança a animação escrita dentro do SVG.
+    const noSvg = document.querySelectorAll('animate, animateMotion, animateTransform, set');
+    const { pedidas = [] } = window as { pedidas?: Set<string> };
     return [
       ...partes.filter(({ parado }) => !parado).map(({ nome }) => `estilo: ${nome}`),
       ...document.getAnimations().map(({ playState }) => `correndo: ${playState}`),
-      ...pedidas.map((nome) => `script: ${nome}`),
+      ...[...noSvg].map(({ tagName }) => `SVG: ${tagName}`),
+      ...[...pedidas].map((nome) => `script: ${nome}`),
     ];
   });
 }
 
+/** Passa por todas as seções. Cada espera usa o observador do navegador, que avisa também a página. */
+async function rolarAteOFim(page: Page) {
+  for (const parte of await page.locator('main > section, footer').all()) {
+    await parte.scrollIntoViewIfNeeded();
+    await expect(parte).toBeInViewport();
+  }
+}
+
 test.beforeEach(async ({ page }) => {
-  // Guarda também a animação curta, que termina antes de a página ser lida.
+  // Guarda também o que termina antes de a página ser lida, e o quadro que um laço pede.
   await page.addInitScript(() => {
-    const pedidas: string[] = [];
+    const pedidas = new Set<string>();
     Object.assign(window, { pedidas });
     const original = Element.prototype.animate;
     Element.prototype.animate = function (...argumentos) {
-      pedidas.push(this.tagName);
+      pedidas.add(this.tagName);
       return original.apply(this, argumentos);
+    };
+    const pedirQuadro = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (quadro) => {
+      pedidas.add('requestAnimationFrame');
+      return pedirQuadro(quadro);
     };
   });
 });
@@ -44,7 +60,7 @@ for (const { caminho, textos } of [
   { caminho: '/', textos: pt },
   { caminho: '/en/', textos: en },
 ]) {
-  test(`R-14: em ${caminho}, nada se move, nem com o menu aberto nem com o aviso`, async ({
+  test(`R-14: em ${caminho}, nada se move, nem com o menu aberto, o aviso ou a rolagem`, async ({
     page,
   }) => {
     await page.goto(caminho);
@@ -57,6 +73,9 @@ for (const { caminho, textos } of [
     await page.keyboard.press('Escape');
     await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+    expect(await movimentos(page)).toEqual([]);
+
+    await rolarAteOFim(page);
     expect(await movimentos(page)).toEqual([]);
   });
 }
@@ -71,5 +90,34 @@ test('R-14: uma transição e uma animação postas de propósito são acusadas'
     'estilo: SECTION.topo::after',
     'correndo: running',
     'script: H1',
+  ]);
+});
+
+test('R-14: um laço que só começa quando a seção entra na tela é acusado', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const observador = new IntersectionObserver((entradas) => {
+      if (entradas.at(-1)?.isIntersecting) requestAnimationFrame(() => {});
+    });
+    observador.observe(document.querySelector('#quem') ?? document.body);
+  });
+  expect(await movimentos(page)).toEqual([]);
+  await rolarAteOFim(page);
+  expect(await movimentos(page)).toEqual(['script: requestAnimationFrame']);
+});
+
+test('R-14: uma animação escrita dentro do SVG é acusada', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const nomes = ['animate', 'animateMotion', 'animateTransform', 'set'];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.append(...nomes.map((nome) => document.createElementNS(svg.namespaceURI, nome)));
+    document.body.append(svg);
+  });
+  expect(await movimentos(page)).toEqual([
+    'SVG: animate',
+    'SVG: animateMotion',
+    'SVG: animateTransform',
+    'SVG: set',
   ]);
 });
