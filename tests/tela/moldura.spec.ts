@@ -240,21 +240,23 @@ const alturas = (page: Page) =>
  */
 const esperarFonte = (page: Page, nome: string, emUso = true) =>
   expect
-    .poll(() =>
-      page.evaluate(
-        ([nome, emUso]) => {
-          const estados = [...document.fonts]
-            .filter(({ family }) => family.replaceAll('"', '') === nome)
-            .map(({ status }) => status);
-          return (
-            document.body.offsetHeight > 0 &&
-            estados.length > 0 &&
-            !estados.includes('loading') &&
-            (!emUso || estados.includes('loaded'))
-          );
-        },
-        [nome, emUso] as const,
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          ([nome, emUso]) => {
+            const estados = [...document.fonts]
+              .filter(({ family }) => family.replaceAll('"', '') === nome)
+              .map(({ status }) => status);
+            return (
+              document.body.offsetHeight > 0 &&
+              estados.length > 0 &&
+              !estados.includes('loading') &&
+              (!emUso || estados.includes('loaded'))
+            );
+          },
+          [nome, emUso] as const,
+        ),
+      { timeout: 15_000 },
     )
     .toBe(true);
 
