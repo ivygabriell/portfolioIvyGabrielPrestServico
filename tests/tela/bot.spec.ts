@@ -85,12 +85,6 @@ async function quadrosEmUmSegundo(page: Page) {
     return contagem.pedidos;
   });
 }
-const caixa = async (page: Page, parte: string) => {
-  const medida = await page.locator(`.bot-laranja ${parte}`).first().boundingBox();
-  if (!medida) throw new Error(`não há ${parte} na tela`);
-  return medida;
-};
-
 test.describe('com o relógio da página parado', () => {
   test.beforeEach(async ({ page, abrirBancada }) => {
     await page.clock.install();
@@ -108,22 +102,22 @@ test.describe('com o relógio da página parado', () => {
   });
 
   test('R-06: o bot tocado sobe, cai no mesmo lugar e para', async ({ page }) => {
-    const antes = await caixa(page, 'svg');
+    const antes = await caixa(page, '.bot-laranja svg');
     await page.locator('.bot-laranja').click();
     await page.clock.runFor(250);
-    const noAlto = await caixa(page, 'svg');
+    const noAlto = await caixa(page, '.bot-laranja svg');
     expect(antes.y - noAlto.y).toBeGreaterThan(45);
     await page.clock.runFor(6000);
-    expect(await caixa(page, 'svg')).toEqual(antes);
+    expect(await caixa(page, '.bot-laranja svg')).toEqual(antes);
     expect(await quadrosEmUmSegundo(page)).toBe(0);
   });
 
   test('R-06: os olhos seguem o ponteiro', async ({ page }) => {
-    const parado = await caixa(page, 'path');
-    const { x, y } = await caixa(page, 'svg');
+    const parado = await caixa(page, '.bot-laranja path');
+    const { x, y } = await caixa(page, '.bot-laranja svg');
     await page.mouse.move(x + 270, y + 250);
     await page.clock.runFor(1500);
-    const olhando = await caixa(page, 'path');
+    const olhando = await caixa(page, '.bot-laranja path');
     expect(olhando.x).toBeGreaterThan(parado.x + 5);
     expect(olhando.y).toBeGreaterThan(parado.y + 5);
   });
@@ -142,14 +136,14 @@ test.describe('com o relógio da página parado', () => {
   test('R-14: com movimento reduzido, também ligado depois, o bot fica parado', async ({
     page,
   }) => {
-    const antes = await caixa(page, 'svg');
+    const antes = await caixa(page, '.bot-laranja svg');
     await page.locator('.bot-laranja').click();
     await page.clock.runFor(250);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect.poll(() => caixa(page, 'svg')).toEqual(antes);
+    await expect.poll(() => caixa(page, '.bot-laranja svg')).toEqual(antes);
     await page.locator('.bot-laranja').click();
     expect(await quadrosEmUmSegundo(page)).toBe(0);
-    expect(await caixa(page, 'svg')).toEqual(antes);
+    expect(await caixa(page, '.bot-laranja svg')).toEqual(antes);
     await expect(page.locator('.bot-laranja circle')).toHaveCSS('transition-duration', '0s');
   });
 
@@ -157,10 +151,10 @@ test.describe('com o relógio da página parado', () => {
     test.use({ hasTouch: true });
 
     test('R-06: o toque também faz pular', async ({ page }) => {
-      const antes = await caixa(page, 'svg');
+      const antes = await caixa(page, '.bot-laranja svg');
       await page.locator('.bot-laranja').tap();
       await page.clock.runFor(250);
-      expect(antes.y - (await caixa(page, 'svg')).y).toBeGreaterThan(45);
+      expect(antes.y - (await caixa(page, '.bot-laranja svg')).y).toBeGreaterThan(45);
     });
   });
 });

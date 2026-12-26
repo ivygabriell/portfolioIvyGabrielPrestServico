@@ -175,6 +175,35 @@ it('R-06: a seção pode fazer o bot parado pular, na altura dela; ele cai e par
   expect(quadrosEmUmSegundo()).toBe(0);
 });
 
+it('R-06: passados os 5 s, ele termina o pulo mais alto antes de parar', () => {
+  const { bots } = ligar({ salto: () => 560 });
+  passar(6000);
+  bots[0]?.pular();
+  passar(630);
+  expect(altura()).toBeGreaterThan(5);
+  passar(1000);
+  expect(altura()).toBe(0);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: passados os 5 s, ele não pisca nem se ainda estiver no ar', () => {
+  // A segunda piscada seria de 4,92 a 5,08 s, e o pulo vai até 5,4 s.
+  const { bots } = ligar({ acaso: () => 0.377 });
+  passar(4900);
+  bots[0]?.pular();
+  passar(140);
+  expect(altura()).toBeGreaterThan(0);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+});
+
+it('R-06: se a cena sai da tela no meio da piscada, os olhos ficam abertos', () => {
+  ligar();
+  passar(1080);
+  expect(olhoEsquerdo()).not.toBe(ABERTO);
+  porNaTela(false);
+  expect(olhoEsquerdo()).toBe(ABERTO);
+});
+
 it('R-06: se a cena sai da tela no meio do pulo, o bot fica no chão', () => {
   ligar();
   bot().click();
@@ -216,14 +245,17 @@ it('R-14: a preferência que muda com a página aberta para o bot no chão, e a 
 });
 
 it('R-06: ao desmontar, não sobra ouvinte, observador nem quadro', () => {
-  const ouvir = vi.spyOn(EventTarget.prototype, 'addEventListener');
+  // No jsdom, o addEventListener solto é o da janela, e não passa pelo protótipo.
+  const ouvir = [window, EventTarget.prototype].map((onde) => vi.spyOn(onde, 'addEventListener'));
   const { desligar } = ligar();
   passar(100);
+  const ligados = ouvir.flatMap(({ mock }) => mock.calls);
   desligar();
-  const vivos = ouvir.mock.calls.filter(([, , opcoes]) => {
+  const vivos = ligados.filter(([, , opcoes]) => {
     const sinal = typeof opcoes === 'object' ? opcoes?.signal : undefined;
     return !sinal?.aborted;
   });
+  expect(ligados.map(([nome]) => nome)).toContain('pointermove');
   expect(vivos).toEqual([]);
   expect(observadores).toEqual([]);
   bot().click();
