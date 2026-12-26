@@ -59,7 +59,8 @@ function criarBot(
       return noAr() || Math.abs(mola.amasso) > 0.002 || Math.abs(mola.forca) > 0.05;
     },
     pintar,
-    repousar() {
+    repousar(deRepente) {
+      if (deRepente) olhar = mirar(0, 0);
       abertura = 1;
       pulo = { altura: 0, subida: 0 };
       mola = { amasso: 0, forca: 0 };

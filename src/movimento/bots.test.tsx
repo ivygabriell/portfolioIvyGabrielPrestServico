@@ -248,6 +248,26 @@ it('R-06: os olhos seguem o ponteiro e depois voltam ao alvo da seção', () => 
   expect(olhoEsquerdo()).toBe(olho(-1, mirar(-240, 0)));
 });
 
+it.each([
+  ['sair da tela', () => porNaTela(false)],
+  ['esconder a aba', () => esconderAba(true)],
+  ['reduzir o movimento', () => preferirReduzido(true)],
+])('R-06, R-14: ao %s, o bot volta a olhar para a frente', (_, parar) => {
+  ligar();
+  apontar(240, 100);
+  passar(500);
+  expect(olhoEsquerdo()).not.toBe(ABERTO);
+  parar();
+  expect(olhoEsquerdo()).toBe(ABERTO);
+});
+
+it('R-06: na parada de 5 s, à vista, o olhar fica onde estava, sem tranco', () => {
+  ligar({ olha: () => ({ x: -240, y: 0 }) });
+  passar(6000);
+  expect(quadrosEmUmSegundo()).toBe(0);
+  expect(olhoEsquerdo()).toBe(olho(-1, mirar(-240, 0)));
+});
+
 it('R-14: com movimento reduzido, nenhum quadro é pedido e o toque não faz pular', () => {
   preferencia.matches = true;
   ligar();

@@ -4,8 +4,8 @@ export interface Parte {
   avancar(dt: number, agora: number, parando: boolean): boolean;
   /** Escreve na tela, depois de todas as partes lerem: assim o navegador faz a conta uma vez só. */
   pintar(): void;
-  /** Vai direto para o fim: olhos abertos, no chão. */
-  repousar(): void;
+  /** Vai direto para o fim: olhos abertos, no chão. De repente, também volta a olhar para a frente. */
+  repousar(deRepente: boolean): void;
 }
 
 const SEM_INTERACAO = 5000;
@@ -32,7 +32,7 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
     const parando = agora - ultimaInteracao >= SEM_INTERACAO;
     const faltam = partes.filter((parte) => parte.avancar(dt, agora, parando));
     partes.forEach((parte) => parte.pintar());
-    if (parando && faltam.length === 0) parar();
+    if (parando && faltam.length === 0) parar(false);
     else pedido = requestAnimationFrame(quadro);
   }
 
@@ -45,11 +45,11 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
     return true;
   }
 
-  function parar() {
+  function parar(deRepente = true) {
     if (pedido === 0) return;
     cancelAnimationFrame(pedido);
     pedido = 0;
-    partes.forEach((parte) => parte.repousar());
+    partes.forEach((parte) => parte.repousar(deRepente));
   }
 
   const conferir = () => {
