@@ -18,10 +18,13 @@ function movimentos(page: Page): Promise<string[]> {
         return { nome, parado: /^[0s, ]+$/.test(transitionDuration) && animationName === 'none' };
       }),
     );
+    // A regra do base.css não alcança a animação escrita dentro do SVG.
+    const noSvg = document.querySelectorAll('animate, animateMotion, animateTransform, set');
     const { pedidas = [] } = window as { pedidas?: Set<string> };
     return [
       ...partes.filter(({ parado }) => !parado).map(({ nome }) => `estilo: ${nome}`),
       ...document.getAnimations().map(({ playState }) => `correndo: ${playState}`),
+      ...[...noSvg].map(({ tagName }) => `SVG: ${tagName}`),
       ...[...pedidas].map((nome) => `script: ${nome}`),
     ];
   });
@@ -101,4 +104,20 @@ test('R-14: um laço que só começa quando a seção entra na tela é acusado',
   expect(await movimentos(page)).toEqual([]);
   await rolarAteOFim(page);
   expect(await movimentos(page)).toEqual(['script: requestAnimationFrame']);
+});
+
+test('R-14: uma animação escrita dentro do SVG é acusada', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const nomes = ['animate', 'animateMotion', 'animateTransform', 'set'];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.append(...nomes.map((nome) => document.createElementNS(svg.namespaceURI, nome)));
+    document.body.append(svg);
+  });
+  expect(await movimentos(page)).toEqual([
+    'SVG: animate',
+    'SVG: animateMotion',
+    'SVG: animateTransform',
+    'SVG: set',
+  ]);
 });
