@@ -1,5 +1,8 @@
 // O cabeçalho, o rodapé, o "Ir para o conteúdo" e a fonte, nas duas línguas.
 import type { Locator, Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import type { Textos } from '../../src/textos/tipos';
 import { expect, test } from './apoio/tela';
 
 /** Segue cada link da lista e diz a que título ele levou e se o título está na tela. */
@@ -132,6 +135,27 @@ test('R-04: "Skip to content" é o primeiro do teclado e leva o foco', async ({
   await expect(pular).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+});
+
+/** Os textos de apoio que aparecem na tela, na ordem. */
+const apoios = (page: Page) =>
+  page.locator('h1 + p, h2 + p').evaluateAll((partes) =>
+    partes
+      .filter((parte) => parte.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      .filter((parte) => parte.clientHeight > 1)
+      .map((parte) => parte.textContent),
+  );
+
+const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
+  topo.usos[0],
+  ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
+];
+
+test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
+  await page.goto('/');
+  expect(await apoios(page)).toEqual(apoiosDe(pt));
+  await page.goto('/en/');
+  expect(await apoios(page)).toEqual(apoiosDe(en));
 });
 
 /** O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a mostra. */
