@@ -275,6 +275,12 @@ async function empurraoDaFonte(page: Page, caminho: string, motor: string): Prom
   await page.getByRole('contentinfo').waitFor();
   // O Firefox não carrega a reserva enquanto espera a Figtree: ele usa a Arial, do base.css.
   await esperarFonte(page, 'Figtree reserva', motor !== 'firefox');
+  const jaChegou = await page.evaluate(() =>
+    [...document.fonts].some(
+      ({ family, status }) => family.replaceAll('"', '') === 'Figtree' && status === 'loaded',
+    ),
+  );
+  expect(jaChegou, 'a Figtree chegou antes da primeira medida: a rota não a prendeu').toBe(false);
   const antes = await alturas(page);
   soltar();
   await esperarFonte(page, 'Figtree');
