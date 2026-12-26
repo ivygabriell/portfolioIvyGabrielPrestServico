@@ -1,0 +1,64 @@
+// A página de teste do bot, em /bancada/. Ela não existe no dist/ nem no servidor: o Playwright
+// responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo mesmo Vite do site.
+// https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
+import { createElement, type ComponentType } from 'react';
+import { renderToString } from 'react-dom/server';
+import { build, createServer } from 'vite';
+import { test as base } from './tela';
+
+export { expect } from './tela';
+
+const PAGINA = './tests/tela/apoio/pagina-do-bot.tsx';
+const NAVEGADOR = './tests/tela/apoio/pagina-do-bot.navegador.tsx';
+
+async function gerarBancada() {
+  // Sem porta: ele só converte o TypeScript e o CSS para o Node.
+  const vite = await createServer({
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  });
+  const { PaginaDoBot } = await vite.ssrLoadModule(PAGINA);
+  const html = renderToString(createElement(PaginaDoBot as ComponentType));
+  await vite.close();
+
+  const resultado = await build({
+    logLevel: 'error',
+    build: { write: false, copyPublicDir: false, rolldownOptions: { input: NAVEGADOR } },
+  });
+  const arquivos = 'output' in resultado ? resultado.output : [];
+  const script = arquivos.find((arquivo) => arquivo.type === 'chunk');
+  const estilo = arquivos.find(({ fileName }) => fileName.endsWith('.css'));
+  if (script?.type !== 'chunk' || estilo?.type !== 'asset')
+    throw new Error('o Vite não gerou a bancada.');
+  const marcas =
+    '<link rel="stylesheet" href="/bancada/estilo.css"><script type="module" src="/bancada/script.js"></script>';
+  return {
+    '/bancada/': [
+      'text/html; charset=utf-8',
+      `<!DOCTYPE html>${html.replace('</head>', `${marcas}</head>`)}`,
+    ],
+    '/bancada/estilo.css': ['text/css; charset=utf-8', String(estilo.source)],
+    '/bancada/script.js': ['text/javascript; charset=utf-8', script.code],
+  } as const;
+}
+
+/** Uma vez por processo de teste. */
+let bancada: ReturnType<typeof gerarBancada> | undefined;
+
+export const test = base.extend<{ abrirBancada: () => Promise<void> }>({
+  abrirBancada: async ({ page }, usar) => {
+    bancada ??= gerarBancada();
+    for (const [caminho, [tipo, body]] of Object.entries(await bancada))
+      await page.route(caminho, async (rota) => {
+        const doSite = await rota.fetch({ url: new URL('/', rota.request().url()).href });
+        const headers = Object.entries(doSite.headers())
+          // O corpo é outro, e vai sem comprimir.
+          .filter(([nome]) => nome !== 'content-encoding')
+          .map(([nome, valor]) => [nome, nome === 'content-type' ? tipo : valor]);
+        await rota.fulfill({ headers: Object.fromEntries(headers), body });
+      });
+    await usar(async () => {
+      await page.goto('/bancada/');
+    });
+  },
+});
