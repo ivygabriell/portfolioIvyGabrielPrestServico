@@ -28,7 +28,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         await botao.press('Enter');
         await botao.press('Enter');
         await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
-        await expect(aviso(page)).toBeInViewport({ ratio: 1 });
+        await expect(aviso(page)).toBeVisible();
+        await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
         expect(await rolagem(page)).toBe(antes);
         await expect(botao).toBeFocused();
         await page.clock.runFor(2800);
@@ -37,15 +38,34 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       }
     });
 
-    test('R-05: numa tela baixa, o botão do fim do menu fecha o menu e avisa', async ({ page }) => {
+    test('R-15: a 320 px, a caixa do aviso cabe inteira na tela', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await botoes(page).first().press('Enter');
+      await expect(aviso(page)).toBeVisible();
+      await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
+    });
+
+    test('R-04, R-05: numa tela baixa, a rolagem mostra o botão do fim do menu, que fecha o menu e avisa', async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 568, height: 320 });
       await botaoDoMenu(page).click();
+      await expect(doMenu(page)).not.toBeInViewport({ ratio: 1 });
       await doMenu(page).scrollIntoViewIfNeeded();
+      await expect(doMenu(page)).toBeInViewport({ ratio: 1 });
       const antes = await rolagem(page);
       await doMenu(page).click();
       await expect(doMenu(page)).toBeHidden();
       await expect(aviso(page)).toBeInViewport({ ratio: 1 });
       expect(await rolagem(page)).toBe(antes);
+    });
+
+    test('R-14: pelo teclado, o botão do menu devolve o foco ao botão Menu', async ({ page }) => {
+      await page.setViewportSize({ width: 568, height: 320 });
+      await botaoDoMenu(page).press('Enter');
+      await doMenu(page).press('Enter');
+      await expect(doMenu(page)).toBeHidden();
+      await expect(botaoDoMenu(page)).toBeFocused();
     });
 
     // Pelo teclado, dá para sair do menu sem fechar, e ele cobriria o aviso.
@@ -88,6 +108,19 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(aviso(page)).toHaveCSS('transition-duration', '0s');
       await page.clock.runFor(2800);
       await expect(aviso(page)).toBeHidden();
+    });
+
+    test.describe('no celular, com toque', () => {
+      test.use({ viewport: { width: 360, height: 640 }, hasTouch: true });
+
+      test('R-05: passado o aviso, o botão tocado volta ao laranja', async ({ page }) => {
+        const botao = page.getByRole('main').locator(botoes(page)).first();
+        await botao.tap();
+        await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+        await page.clock.runFor(2800);
+        await expect(page.getByRole('status')).toHaveCSS('opacity', '0');
+        await expect(botao).toHaveCSS('background-color', 'rgb(242, 74, 29)');
+      });
     });
   });
 }
