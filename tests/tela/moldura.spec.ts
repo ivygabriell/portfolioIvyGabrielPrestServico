@@ -227,6 +227,21 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   expect(await sobras(page)).toEqual([]);
 });
 
+test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async ({
+  page,
+  guarda,
+  browserName,
+}) => {
+  // Sem movimento: o bot entra de fora da tela.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await guarda.abrir404(page, '/nao-existe/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+  expect(await sobras(page)).toEqual([]);
+  await guarda.abrir404(page, '/en/nao-existe/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+  expect(await sobras(page)).toEqual([]);
+});
+
 /** Onde cada título, texto e link começa. */
 const alturas = (page: Page) =>
   page

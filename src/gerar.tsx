@@ -27,6 +27,8 @@ interface Versao {
   producao: boolean;
   /** O endereço do site, sem a barra do fim. */
   site?: string | undefined;
+  /** R-16: a página de 404 nunca aparece nos buscadores, nem tem versão em outro idioma. */
+  naoEncontrada?: boolean;
 }
 
 /**
@@ -36,7 +38,8 @@ interface Versao {
  * marcas podem sumir. O tests/tela/marcas.spec.ts confere as duas páginas.
  * https://react.dev/blog/2024/12/05/react-19#compatibility-with-third-party-scripts-and-extensions
  */
-function MarcasDaVersao({ producao, site = '' }: Versao) {
+function MarcasDaVersao({ producao, site = '', naoEncontrada = false }: Versao) {
+  if (naoEncontrada) return <meta name="robots" content="noindex" />;
   return (
     <>
       {!producao && <meta name="robots" content="noindex" />}
@@ -59,12 +62,7 @@ async function gerarHtml(
   const { prelude } = await prerenderToNodeStream(
     <>
       <Pagina textos={textos} />
-      {/* R-16: o endereço errado nunca aparece nos buscadores, nem tem versão em outro idioma. */}
-      {Pagina === NaoEncontrada ? (
-        <meta name="robots" content="noindex" />
-      ) : (
-        <MarcasDaVersao {...versao} />
-      )}
+      <MarcasDaVersao {...versao} />
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
       <link rel="stylesheet" href={estilo} precedence="default" />
@@ -89,10 +87,11 @@ export async function gerarPaginas(
   arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
+  const da404 = { ...versao, naoEncontrada: true };
   return new Map([
     ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, versao)],
     ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, versao)],
-    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, versao)],
-    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, versao)],
+    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, da404)],
+    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, da404)],
   ]);
 }

@@ -1,0 +1,205 @@
+// A página de um endereço errado, nas duas línguas (R-16).
+import type { Page } from '@playwright/test';
+import { DURACAO_DO_AVISO } from '../../src/orcamento';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { abrirMenu, botaoDoMenu } from './apoio/menu';
+import { expect, test } from './apoio/tela';
+
+/** O lado esquerdo e o direito de cada parte do "404", na ordem. */
+const partesDoNumero = (page: Page) =>
+  page.locator('.nao-encontrada-numero > *').evaluateAll((partes) =>
+    partes.map((parte) => {
+      const { left, right } = parte.getBoundingClientRect();
+      return { left, right };
+    }),
+  );
+
+/** O zero está entre os dois quatros e inteiro na tela. */
+async function conferirZeroNoLugar(page: Page) {
+  const [quatro, zero, ultimo] = await partesDoNumero(page);
+  expect(zero?.left).toBeGreaterThanOrEqual(quatro?.right ?? Infinity);
+  expect(zero?.right).toBeLessThanOrEqual(ultimo?.left ?? -Infinity);
+}
+
+/** Espera as animações do estilo acabarem. A espera é no Node, e não trava com nada parado. */
+const esperarEntrada = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() =>
+        document.getAnimations().every(({ playState }) => playState === 'finished'),
+      ),
+    )
+    .toBe(true);
+
+for (const { inicio, outro, textos } of [
+  { inicio: '/', outro: '/en/', textos: pt },
+  { inicio: '/en/', outro: '/', textos: en },
+]) {
+  const ERRADO = `${inicio}um-endereco-qualquer/`;
+  const { frase, apoio, botao } = textos.naoEncontrada;
+  const cabecalho = (page: Page) => page.getByRole('banner');
+  const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true });
+
+  test.describe(`em ${ERRADO}`, () => {
+    test('R-16: responde 404, no idioma certo, com os cabeçalhos do site', async ({
+      page,
+      guarda,
+    }) => {
+      const doInicio = (await page.goto(inicio))?.headers() ?? {};
+      const resposta = await guarda.abrir404(page, ERRADO);
+      const { headers = {} } = { headers: resposta?.headers() };
+      for (const nome of ['content-security-policy', 'x-content-type-options', 'referrer-policy'])
+        expect(headers[nome] ?? 'sem o cabeçalho').toBe(doInicio[nome]);
+      await expect(page).toHaveTitle(textos.naoEncontrada.titulo);
+      await expect(page.locator('html')).toHaveAttribute('lang', textos.lang);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    });
+
+    // O retrato é o que o leitor de tela recebe: sem o número.
+    test('R-16: o leitor de tela lê a frase, o apoio e o link, sem o 404', async ({
+      page,
+      guarda,
+    }) => {
+      await guarda.abrir404(page, ERRADO);
+      await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+        - main:
+          - /children: equal
+          - heading "${frase}" [level=1]
+          - paragraph: ${apoio}
+          - link "${botao}":
+            - /url: ${inicio}
+      `);
+    });
+
+    test('R-16: o endereço errado não aparece na página', async ({ page, guarda }) => {
+      const resposta = await guarda.abrir404(page, ERRADO);
+      expect(await resposta?.text()).not.toContain('um-endereco-qualquer');
+      expect(await page.content()).not.toContain('um-endereco-qualquer');
+    });
+
+    test('R-16: "Voltar ao início" leva à página inicial do idioma', async ({ page, guarda }) => {
+      await guarda.abrir404(page, ERRADO);
+      await link(page, botao).click();
+      await expect(page).toHaveURL(inicio);
+    });
+
+    test('R-16: o menu leva à seção da página inicial', async ({ page, guarda }) => {
+      await guarda.abrir404(page, ERRADO);
+      await abrirMenu(page);
+      await link(page, textos.secoes.duvidas).click();
+      await expect(page).toHaveURL(`${inicio}#duvidas`);
+      await expect(page.locator('#duvidas:target')).toBeInViewport();
+    });
+
+    test('R-16: o logo leva ao início, e o idioma, ao início da outra língua', async ({
+      page,
+      guarda,
+    }) => {
+      await guarda.abrir404(page, ERRADO);
+      await link(page, textos.leitor.logo).click();
+      await expect(page).toHaveURL(inicio);
+      await guarda.abrir404(page, `${ERRADO}#duvidas`);
+      await abrirMenu(page);
+      await cabecalho(page).locator('a[hreflang]:visible').click();
+      await expect(page).toHaveURL(outro);
+    });
+
+    test('R-16: o bot entra uma vez, para no lugar do zero e não empurra nada', async ({
+      page,
+      guarda,
+    }) => {
+      const textosNaTela = page.locator('h1, main p, main a');
+      const lugares = () =>
+        textosNaTela.evaluateAll((partes) =>
+          partes.map((parte) => [parte.getBoundingClientRect().x, parte.getBoundingClientRect().y]),
+        );
+      await guarda.abrir404(page, ERRADO);
+      await page.evaluate(() => document.fonts.ready);
+      // Segura a entrada no começo, com o bot ainda fora da tela.
+      await page.evaluate(() => {
+        for (const animacao of document.getAnimations()) {
+          animacao.pause();
+          animacao.currentTime = 0;
+        }
+      });
+      const [, bot] = await partesDoNumero(page);
+      expect(bot?.left).toBeGreaterThanOrEqual(page.viewportSize()?.width ?? Infinity);
+      const antes = await lugares();
+      await page.evaluate(() => document.getAnimations().forEach((animacao) => animacao.play()));
+      await esperarEntrada(page);
+      await conferirZeroNoLugar(page);
+      expect(await lugares()).toEqual(antes);
+      const vezes = page.locator('.nao-encontrada .bot');
+      await expect(vezes).toHaveCSS('animation-iteration-count', '1');
+    });
+
+    test('R-16: o bot tocado pula menos que nas outras cenas', async ({ page, guarda }) => {
+      await guarda.abrir404(page, ERRADO);
+      await esperarEntrada(page);
+      const bot = page.locator('.nao-encontrada .bot');
+      await bot.click();
+      const maisAlto = await bot.evaluate(async (elemento) => {
+        const alturas: number[] = [];
+        const fim = performance.now() + 700;
+        while (performance.now() < fim) {
+          await new Promise(requestAnimationFrame);
+          alturas.push(Number(elemento.style.getPropertyValue('--altura')));
+        }
+        return Math.max(...alturas);
+      });
+      // O impulso de 330 sobe 32 px; o das outras cenas, 54.
+      expect(maisAlto).toBeGreaterThan(20);
+      expect(maisAlto).toBeLessThan(40);
+    });
+
+    test('R-14, R-16: com movimento reduzido, o bot já está no lugar', async ({ page, guarda }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await guarda.abrir404(page, ERRADO);
+      await conferirZeroNoLugar(page);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+
+    test('R-14, R-16: o axe não acusa nada, nem com o menu ou o aviso', async ({
+      page,
+      guarda,
+    }) => {
+      // Só a contagem do aviso não corre: o axe não anda com o relógio parado.
+      await page.addInitScript((duracao) => {
+        const original = window.setTimeout.bind(window);
+        const semOAviso = (acao: () => void, ms?: number) =>
+          ms === duracao ? 0 : original(acao, ms);
+        Object.assign(window, { setTimeout: semOAviso });
+      }, DURACAO_DO_AVISO);
+      await page.setViewportSize({ width: 360, height: 640 });
+      await guarda.abrir404(page, ERRADO);
+      await esperarEntrada(page);
+      expect(await violacoesDoAxe(page)).toEqual([]);
+      await botaoDoMenu(page).click();
+      await expect(link(page, textos.secoes.duvidas)).toBeVisible();
+      expect(await violacoesDoAxe(page)).toEqual([]);
+      await page
+        .getByRole('navigation')
+        .getByRole('button', { name: textos.pedirOrcamento })
+        .click();
+      await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+      await expect(page.getByText(textos.aviso)).toBeVisible();
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+
+    test.describe('sem JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+
+      test('R-14, R-16: o bot já está no lugar, e os links funcionam', async ({ page, guarda }) => {
+        await guarda.abrir404(page, ERRADO);
+        await conferirZeroNoLugar(page);
+        await cabecalho(page).getByRole('link', { name: textos.secoes.quem }).click();
+        await expect(page).toHaveURL(`${inicio}#quem`);
+        await guarda.abrir404(page, ERRADO);
+        await link(page, botao).click();
+        await expect(page).toHaveURL(inicio);
+      });
+    });
+  });
+}

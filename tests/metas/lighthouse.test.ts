@@ -60,9 +60,14 @@ it('usa a mediana: uma medição ruim em cinco não reprova, três reprovam', ()
   expect(afirmar(boa, boa, ruim, ruim, ruim).codigo).toBe(1);
 });
 
-it('mede as duas páginas, cinco vezes, no perfil de celular, sem enviar o relatório', () => {
+it('mede as quatro páginas, cinco vezes cada, no perfil de celular, sem enviar o relatório', () => {
   const { collect, ...resto } = config.ci;
-  expect(collect.url.map((url) => new URL(url).pathname)).toEqual(['/', '/en/']);
+  expect(collect.url.map((url) => new URL(url).pathname)).toEqual([
+    '/',
+    '/en/',
+    '/404.html',
+    '/en/404.html',
+  ]);
   expect(collect.numberOfRuns).toBe(5);
   // Igual, e não só parecido: um throttling mais leve aqui afrouxaria as metas.
   expect(collect.settings).toEqual({

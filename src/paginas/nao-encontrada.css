@@ -20,6 +20,8 @@
   width: 0.645em;
   height: 0.72em;
   color: var(--cobalto);
+  /* A letra é mais alta que a caixa, e cobriria o toque no botão de baixo. */
+  pointer-events: none;
 }
 .nao-encontrada-numero > .bot + span:not(.bot) {
   color: var(--verde);
