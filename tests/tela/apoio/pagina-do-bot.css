@@ -1,0 +1,18 @@
+/* O chão fica a 200 px do alto da cena, e os bots pisam nele. */
+.bancada-cena {
+  --bd: 100px;
+  position: relative;
+  height: 200px;
+  background: var(--areia);
+}
+.bancada-cena .bot {
+  --x: 80px;
+  --y: 200px;
+}
+.bancada-cena .bot-cobalto {
+  --x: 240px;
+}
+/* Para a cena poder sair da tela. */
+.bancada-longe {
+  height: 3000px;
+}
