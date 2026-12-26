@@ -137,6 +137,40 @@ test('R-04: "Skip to content" é o primeiro do teclado e leva o foco', async ({
   await expect(page.getByRole('main')).toBeFocused();
 });
 
+/** Percorre os links com o Tab e devolve os que recebem o foco sem um contorno à vista. */
+async function semContorno(page: Page, motor: string): Promise<string[]> {
+  const falhas: string[] = [];
+  for (const link of await page.locator('a').all()) {
+    await page.keyboard.press(tab(motor));
+    await expect(link).toBeFocused();
+    const visivel = await link.evaluate((elemento) => {
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(elemento);
+      const transparente = 'rgba(0, 0, 0, 0)';
+      let atras = elemento.parentElement;
+      while (atras && getComputedStyle(atras).backgroundColor === transparente)
+        atras = atras.parentElement;
+      return (
+        elemento.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+        outlineStyle !== 'none' &&
+        parseFloat(outlineWidth) >= 2 &&
+        ![transparente, atras && getComputedStyle(atras).backgroundColor].includes(outlineColor)
+      );
+    });
+    if (!visivel) falhas.push((await link.textContent()) ?? '');
+  }
+  return falhas;
+}
+
+test('R-14: cada link mostra o contorno do foco, em português', async ({ page, browserName }) => {
+  await page.goto('/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+});
+
+test('R-14: cada link mostra o contorno do foco, em inglês', async ({ page, browserName }) => {
+  await page.goto('/en/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+});
+
 /** Os textos de apoio que aparecem na tela, na ordem. */
 const apoios = (page: Page) =>
   page.locator('h1 + p, h2 + p').evaluateAll((partes) =>
