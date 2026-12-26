@@ -5,6 +5,16 @@ import type { Page } from '@playwright/test';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
 
+/** O Firefox devolve a medida com um resto de 0,000004 px. */
+const decimos = (medida: number) => Math.round(medida * 10) / 10;
+
+async function caixa(page: Page, seletor: string) {
+  const medida = await page.locator(seletor).first().boundingBox();
+  if (!medida) throw new Error(`não há ${seletor} na tela`);
+  const { x, y, width, height } = medida;
+  return { x: decimos(x), y: decimos(y), width: decimos(width), height: decimos(height) };
+}
+
 test('R-06: a página de teste não sai no site', async ({ request }) => {
   expect((await request.get('/bancada/')).status()).toBe(404);
   const comBancada = readdirSync('dist', { recursive: true, withFileTypes: true })
@@ -40,11 +50,10 @@ test.describe('sem JavaScript', () => {
 
   test('R-06: o bot aparece parado, com os pés no chão da cena', async ({ page, abrirBancada }) => {
     await abrirBancada();
-    const cena = await page.locator('.bancada-cena').boundingBox();
-    const bot = await page.locator('.bot-laranja svg').boundingBox();
-    expect(bot).toEqual({
-      x: (cena?.x ?? 0) + 30,
-      y: (cena?.y ?? 0) + 100,
+    const cena = await caixa(page, '.bancada-cena');
+    expect(await caixa(page, '.bot-laranja svg')).toEqual({
+      x: decimos(cena.x + 30),
+      y: decimos(cena.y + 100),
       width: 100,
       height: 100,
     });
