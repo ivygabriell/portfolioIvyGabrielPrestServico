@@ -41,6 +41,13 @@ it('R-03: o link de idioma do menu leva a seção do endereço e fecha a lista',
   expect(fechadas).toEqual(['cabecalho-lista']);
 });
 
+// O clique direito dispara os dois, e o do meio só o primeiro: cada um tem de bastar.
+it.each(['pointerdown', 'contextmenu'])('R-03: o %s já põe a seção no link', (evento) => {
+  location.hash = '#duvidas';
+  link('EN').dispatchEvent(new MouseEvent(evento, { bubbles: true }));
+  expect(link('EN').getAttribute('href')).toMatch(/\/en\/#duvidas$/);
+});
+
 it('R-03: o link de idioma do computador, sem seção no endereço, vai sem #', () => {
   location.hash = '';
   link('EN').click();
