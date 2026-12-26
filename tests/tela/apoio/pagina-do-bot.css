@@ -12,3 +12,7 @@
 .bancada-cena .bot-cobalto {
   --x: 240px;
 }
+/* Para a cena poder sair da tela. */
+.bancada-longe {
+  height: 3000px;
+}

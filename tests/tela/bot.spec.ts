@@ -1,6 +1,7 @@
 // O bot no navegador (R-06), numa página de teste que não vai para o visitante.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
 
@@ -51,5 +52,106 @@ test.describe('sem JavaScript', () => {
     await expect(page.locator('.bot-laranja path').first()).toHaveCSS('fill', 'rgb(27, 22, 19)');
     await expect(page.locator('.bot-laranja path')).toHaveCount(2);
     await expect(page.locator('.bot-cobalto path').last()).toHaveCSS('fill', 'rgb(255, 255, 255)');
+  });
+});
+
+/** Quantos quadros a página pede enquanto o relógio dela anda um segundo. */
+async function quadrosEmUmSegundo(page: Page) {
+  await page.evaluate(() => {
+    const original = window.requestAnimationFrame.bind(window);
+    const contagem = { pedidos: 0 };
+    const requestAnimationFrame = (quadro: FrameRequestCallback) => {
+      contagem.pedidos += 1;
+      return original(quadro);
+    };
+    Object.assign(window, { contagem, original, requestAnimationFrame });
+  });
+  await page.clock.runFor(1000);
+  return page.evaluate(() => {
+    const { contagem, original } = window as unknown as {
+      contagem: { pedidos: number };
+      original: typeof requestAnimationFrame;
+    };
+    window.requestAnimationFrame = original;
+    return contagem.pedidos;
+  });
+}
+const caixa = async (page: Page, parte: string) => {
+  const medida = await page.locator(`.bot-laranja ${parte}`).first().boundingBox();
+  if (!medida) throw new Error(`não há ${parte} na tela`);
+  return medida;
+};
+
+test.describe('com o relógio da página parado', () => {
+  test.beforeEach(async ({ page, abrirBancada }) => {
+    await page.clock.install();
+    await abrirBancada();
+    await page.clock.pauseAt(Date.now() + 60_000);
+    // Espera o observador avisar que a cena está na tela, e depois o bot parar.
+    await expect
+      .poll(async () => {
+        await page.keyboard.press('Shift');
+        await page.clock.runFor(50);
+        return page.locator('.bot-laranja').getAttribute('style');
+      })
+      .toContain('--altura');
+    await page.clock.runFor(6000);
+  });
+
+  test('R-06: o bot tocado sobe, cai no mesmo lugar e para', async ({ page }) => {
+    const antes = await caixa(page, 'svg');
+    await page.locator('.bot-laranja').click();
+    await page.clock.runFor(250);
+    const noAlto = await caixa(page, 'svg');
+    expect(antes.y - noAlto.y).toBeGreaterThan(45);
+    await page.clock.runFor(6000);
+    expect(await caixa(page, 'svg')).toEqual(antes);
+    expect(await quadrosEmUmSegundo(page)).toBe(0);
+  });
+
+  test('R-06: os olhos seguem o ponteiro', async ({ page }) => {
+    const parado = await caixa(page, 'path');
+    const { x, y } = await caixa(page, 'svg');
+    await page.mouse.move(x + 270, y + 250);
+    await page.clock.runFor(1500);
+    const olhando = await caixa(page, 'path');
+    expect(olhando.x).toBeGreaterThan(parado.x + 5);
+    expect(olhando.y).toBeGreaterThan(parado.y + 5);
+  });
+
+  test('R-06: com a cena fora da tela, nenhum quadro é pedido', async ({ page }) => {
+    await page.keyboard.press('Shift');
+    expect(await quadrosEmUmSegundo(page)).toBeGreaterThan(30);
+    await page.evaluate(() => scrollTo(0, 2500));
+    await expect(page.locator('.bancada-cena')).not.toBeInViewport();
+    // O aviso do observador vem do navegador, e não do relógio parado.
+    await expect.poll(() => quadrosEmUmSegundo(page)).toBe(0);
+    await page.keyboard.press('Shift');
+    expect(await quadrosEmUmSegundo(page)).toBe(0);
+  });
+
+  test('R-14: com movimento reduzido, também ligado depois, o bot fica parado', async ({
+    page,
+  }) => {
+    const antes = await caixa(page, 'svg');
+    await page.locator('.bot-laranja').click();
+    await page.clock.runFor(250);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => caixa(page, 'svg')).toEqual(antes);
+    await page.locator('.bot-laranja').click();
+    expect(await quadrosEmUmSegundo(page)).toBe(0);
+    expect(await caixa(page, 'svg')).toEqual(antes);
+    await expect(page.locator('.bot-laranja circle')).toHaveCSS('transition-duration', '0s');
+  });
+
+  test.describe('no celular, com toque', () => {
+    test.use({ hasTouch: true });
+
+    test('R-06: o toque também faz pular', async ({ page }) => {
+      const antes = await caixa(page, 'svg');
+      await page.locator('.bot-laranja').tap();
+      await page.clock.runFor(250);
+      expect(antes.y - (await caixa(page, 'svg')).y).toBeGreaterThan(45);
+    });
   });
 });
