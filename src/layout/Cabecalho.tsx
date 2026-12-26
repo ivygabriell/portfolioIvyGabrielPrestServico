@@ -3,10 +3,9 @@ import './cabecalho.css';
 
 // "Pedir orçamento" entra como o terceiro filho: a grade do computador já guarda o lugar dele.
 export function Cabecalho({ textos }: { textos: Textos }) {
+  // O id é o destino dos logos. Sem ele, o #top sobe a página, mas o Tab segue de onde estava.
   return (
-    <header className="cabecalho">
-      {/* #top é o começo do documento, com o cabeçalho: não precisa de um id.
-          https://html.spec.whatwg.org/multipage/browsing-the-web.html#scrolling-to-a-fragment */}
+    <header id="top" className="cabecalho">
       <a className="logo" href="#top" aria-label={textos.leitor.logo}>
         IVY
       </a>

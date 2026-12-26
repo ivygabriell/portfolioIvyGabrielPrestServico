@@ -53,6 +53,10 @@ test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ pa
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
 
+// No Mac, o Safari só leva o Tab aos links com a tecla Option.
+const tab = (motor: string) =>
+  motor === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
 
 /** Vai ao rodapé, clica no logo e espera a página voltar ao começo. */
@@ -82,9 +86,27 @@ test('R-04: o logo do cabeçalho leva ao início, nas duas línguas', async ({ p
   await expect.poll(() => rolagem(page)).toBe(0);
 });
 
-// No Mac, o Safari só leva o Tab aos links com a tecla Option.
-const tab = (motor: string) =>
-  motor === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+/** Aciona o logo do rodapé pelo teclado e dá mais um Tab, que tem de seguir do cabeçalho. */
+async function seguirDoLogo(page: Page, logo: string, motor: string) {
+  await page.getByRole('link', { name: logo }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => rolagem(page)).toBe(0);
+  await page.keyboard.press(tab(motor));
+  await expect(page.getByRole('banner').locator(':focus')).toHaveCount(1);
+}
+
+test('R-14: depois do logo do rodapé, o teclado segue do início', async ({ page, browserName }) => {
+  await page.goto('/');
+  await seguirDoLogo(page, 'Ivy Gabriel, voltar ao início', browserName);
+});
+
+test('R-14: depois do logo do rodapé, o teclado segue do início, em inglês', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/en/');
+  await seguirDoLogo(page, 'Ivy Gabriel, back to top', browserName);
+});
 
 test('R-04: "Ir para o conteúdo" é o primeiro do teclado e leva o foco', async ({
   page,
