@@ -62,15 +62,6 @@ for (const { caminho, outro, lang, textos } of [
       await expect(page).toHaveURL(`${outro}#duvidas`);
     });
 
-    test('R-03: quem escolheu Dúvidas e subiu para trocar abre em Dúvidas', async ({ page }) => {
-      await page.goto(`${caminho}#duvidas`);
-      await page.evaluate(() => scrollTo(0, 0));
-      await abrirMenu(page);
-      await linkDeIdioma(page).click();
-      await expect(page).toHaveURL(`${outro}#duvidas`);
-      await expect(duvidas(page)).toBeInViewport({ ratio: 1 });
-    });
-
     test('R-03: no topo, o link vai para a página sem #', async ({ page }) => {
       await page.goto(`${caminho}#top`);
       await abrirMenu(page);
@@ -88,12 +79,15 @@ for (const { caminho, outro, lang, textos } of [
       await expect(page).toHaveURL(`${caminho}#duvidas`);
     });
 
-    test('R-03: volta e avança seguem funcionando depois da troca', async ({ page }) => {
+    test('R-03: quem escolheu Dúvidas e subiu troca em Dúvidas, e pode voltar e avançar', async ({
+      page,
+    }) => {
       await page.goto(`${caminho}#duvidas`);
       await page.evaluate(() => scrollTo(0, 0));
       await abrirMenu(page);
       await linkDeIdioma(page).click();
       await expect(page).toHaveURL(`${outro}#duvidas`);
+      await expect(duvidas(page)).toBeInViewport({ ratio: 1 });
       await page.goBack();
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await page.goForward();
