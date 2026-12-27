@@ -3,6 +3,12 @@
 
 const limitar = (valor: number, limite: number) => Math.min(limite, Math.max(-limite, valor));
 
+/** Suaviza um avanço de 0 a 1, devagar nas pontas, sem passar dos limites. */
+export function suaviza(avanco: number): number {
+  const t = Math.min(1, Math.max(0, avanco));
+  return t * t * (3 - 2 * t);
+}
+
 /** Para onde o bot olha. Com os dois em 0, para a frente. */
 export interface Olhar {
   giro: number;

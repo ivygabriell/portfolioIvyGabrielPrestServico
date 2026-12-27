@@ -14,16 +14,18 @@ const INTERACOES = ['pointermove', 'pointerdown', 'scroll', 'keydown'];
 /**
  * O laço de uma cena. Ele só pede quadros com a cena na tela, a aba à vista e o movimento
  * permitido, e para 5 s depois da última interação. Quem chama aborta o sinal, que solta os
- * ouvintes, e desliga. O rodar o acorda e diz se conseguiu.
+ * ouvintes, e desliga. O rodar põe o laço para andar e diz se conseguiu; o acordar, se não
+ * conseguiu, manda as partes para o fim.
  */
 export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
-  let naTela = false;
+  // Sem valor até o observador responder pela primeira vez.
+  let naTela: boolean | undefined;
   let pedido = 0;
   let anterior = 0;
   let ultimaInteracao = performance.now();
 
-  const pode = () => naTela && !document.hidden && !reduzido.matches && !signal.aborted;
+  const pode = () => naTela === true && !document.hidden && !reduzido.matches && !signal.aborted;
 
   function quadro(agora: number) {
     // O primeiro quadro pode ter a hora de antes do pedido, e a aba lenta, um salto grande.
@@ -54,17 +56,18 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   }
 
   const conferir = () => {
-    if (!rodar()) parar();
+    if (!rodar() && naTela !== undefined) parar();
   };
   const interagir = () => {
     ultimaInteracao = performance.now();
     rodar();
   };
 
-  const observador = new IntersectionObserver((entradas) => {
-    naTela = entradas.at(-1)?.isIntersecting ?? false;
+  const anotar = (entradas: IntersectionObserverEntry[]) => {
+    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
     conferir();
-  });
+  };
+  const observador = new IntersectionObserver(anotar);
   observador.observe(cena);
   for (const nome of INTERACOES) addEventListener(nome, interagir, { signal, passive: true });
   document.addEventListener('visibilitychange', conferir, { signal });
@@ -72,6 +75,8 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
 
   return {
     rodar,
+    /** O observador da seção pode avisar antes do nosso: vale o que o navegador já mediu. */
+    acordar: () => anotar(observador.takeRecords()),
     desligar() {
       observador.disconnect();
       parar();

@@ -1,6 +1,16 @@
 // As contas do bot (R-06), sem tela, relógio nem acaso de verdade.
 import { expect, it } from 'vitest';
-import { avancarPulo, balancar, bater, escala, mirar, olho, piscar, seguir } from './contas';
+import {
+  avancarPulo,
+  balancar,
+  bater,
+  escala,
+  mirar,
+  olho,
+  piscar,
+  seguir,
+  suaviza,
+} from './contas';
 
 const DE_FRENTE = { giro: 0, inclina: 0 };
 const NO_CHAO = { altura: 0, subida: 0 };
@@ -101,4 +111,21 @@ it('R-06: batidas seguidas não passam da força máxima', () => {
 it('R-06: ele nunca se deforma mais que 18%', () => {
   expect(escala(9)).toEqual({ x: 1 + 0.18 * 0.8, y: 1 - 0.18 });
   expect(escala(-9)).toEqual({ x: 1 - 0.18 * 0.8, y: 1.18 });
+});
+
+it.each([
+  [0, 0],
+  [0.25, 0.15625],
+  [0.5, 0.5],
+  [0.75, 0.84375],
+  [1, 1],
+])('R-06: a curva leva o avanço %s a %s, devagar nas pontas', (avanco, suave) => {
+  expect(suaviza(avanco)).toBe(suave);
+});
+
+it.each([
+  [-0.2, 0],
+  [1.4, 1],
+])('R-06: com o avanço fora dos limites, em %s, a curva fica em %s', (avanco, suave) => {
+  expect(suaviza(avanco)).toBe(suave);
 });

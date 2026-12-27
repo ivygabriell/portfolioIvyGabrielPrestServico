@@ -5,11 +5,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Bot } from '../componentes/Bot';
-import { animarBots } from './bots';
+import { animarBots, type Movimento } from './bots';
 import { mirar, olho } from './contas';
 
 const ABERTO = olho(-1, mirar(0, 0));
 let observadores: ((visivel: boolean) => void)[];
+/** O que o navegador já mediu e ainda não entregou ao observador do laço. */
+let naFila: { isIntersecting: boolean }[];
 let preferencia: EventTarget & { matches: boolean };
 let pedidos: () => number;
 
@@ -18,6 +20,7 @@ beforeEach(() => {
   const pedir = vi.spyOn(window, 'requestAnimationFrame');
   pedidos = () => pedir.mock.calls.length;
   observadores = [];
+  naFila = [];
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -27,6 +30,9 @@ beforeEach(() => {
       }
       observe() {
         observadores.push(this.avisar);
+      }
+      takeRecords() {
+        return naFila.splice(0);
       }
       disconnect() {
         observadores = observadores.filter((avisar) => avisar !== this.avisar);
@@ -346,4 +352,288 @@ it('R-06: ligar de novo depois de desligar volta ao normal, com um laço só', (
   const quadros = quadrosEmUmSegundo();
   expect(quadros).toBeGreaterThan(50);
   expect(quadros).toBeLessThanOrEqual(63);
+});
+
+/** O movimento de uma seção que leva o bot de 0 a 100 px num tempo, como fazem Serviços e Dúvidas. */
+function caminhar(ms: number, aoChegar = () => {}) {
+  let inicio: number | undefined;
+  const por = (x: number) => bot().style.setProperty('--x', `${x}px`);
+  const movimento: Movimento = {
+    avancar(_dt, agora) {
+      if (inicio === undefined) return false;
+      const parte = Math.min(1, (agora - inicio) / ms);
+      por(parte * 100);
+      if (parte < 1) return true;
+      inicio = undefined;
+      aoChegar();
+      return false;
+    },
+    terminar() {
+      inicio = undefined;
+      por(100);
+    },
+  };
+  const partir = () => {
+    inicio = performance.now();
+  };
+  return { movimento, partir };
+}
+const lugar = () => parseFloat(bot().style.getPropertyValue('--x'));
+
+it('R-06: o bot amassa sem sair do chão e volta à forma', () => {
+  const { bots } = ligar();
+  passar(6000);
+  bots[0]?.amassar(5);
+  passar(64);
+  expect(medida('--alto')).toBeLessThan(0.95);
+  expect(altura()).toBe(0);
+  passar(1500);
+  expect(medida('--alto')).toBe(1);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: com força negativa, o bot estica', () => {
+  const { bots } = ligar();
+  bots[0]?.amassar(-3);
+  passar(64);
+  expect(medida('--alto')).toBeGreaterThan(1.05);
+  expect(altura()).toBe(0);
+});
+
+it('R-14: com movimento reduzido, amassar não muda o bot', () => {
+  preferencia.matches = true;
+  const { bots } = ligar();
+  bots[0]?.amassar(5);
+  // A volta da preferência mostraria a força que tivesse ficado guardada.
+  preferirReduzido(false);
+  passar(64);
+  expect(medida('--alto')).toBe(1);
+});
+
+it('R-06: o movimento da seção é chamado uma vez por quadro, com o tempo passado e o relógio', () => {
+  const chamadas: [number, number][] = [];
+  ligar({
+    movimento: {
+      avancar: (dt, agora) => {
+        chamadas.push([dt, agora]);
+        return false;
+      },
+      terminar: () => {},
+    },
+  });
+  const inicio = performance.now();
+  passar(48);
+  expect(chamadas.map(([, agora]) => agora - inicio)).toEqual([16, 32, 48]);
+  expect(chamadas.map(([dt]) => dt)).toEqual([0.016, 0.016, 0.016]);
+});
+
+it('R-06: parado, o laço acorda sem interação, leva o movimento até o fim e para', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar } = ligar({ movimento });
+  passar(6000);
+  partir();
+  acordar();
+  passar(1000);
+  expect(lugar()).toBeGreaterThan(45);
+  expect(lugar()).toBeLessThan(55);
+  passar(1100);
+  expect(lugar()).toBe(100);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: acordar não conta como interação: o bot não volta a piscar', () => {
+  const { movimento, partir } = caminhar(3000);
+  const { acordar } = ligar({ movimento });
+  passar(6000);
+  partir();
+  acordar();
+  const desenhos = Array.from({ length: 30 }, () => {
+    passar(100);
+    return olhoEsquerdo();
+  });
+  expect(new Set(desenhos)).toEqual(new Set([ABERTO]));
+});
+
+it('R-06: o amassado pedido no último quadro do movimento ainda acontece', () => {
+  const { movimento, partir } = caminhar(200, () => bots[0]?.amassar(5));
+  const { bots, acordar } = ligar({ movimento });
+  passar(6000);
+  partir();
+  acordar();
+  passar(260);
+  expect(lugar()).toBe(100);
+  expect(medida('--alto')).toBeLessThan(0.95);
+});
+
+it.each([
+  ['sair da tela', () => porNaTela(false)],
+  ['esconder a aba', () => esconderAba(true)],
+  ['reduzir o movimento', () => preferirReduzido(true)],
+])('R-06, R-14: ao %s no meio do caminho, o movimento vai direto ao fim', (_, parar) => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  passar(500);
+  expect(lugar()).toBeLessThan(50);
+  parar();
+  expect(lugar()).toBe(100);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it.each([
+  ['fora da tela', () => porNaTela(false)],
+  ['com a aba escondida', () => esconderAba(true)],
+  ['com movimento reduzido', () => preferirReduzido(true)],
+])('R-06, R-14: %s, acordar leva o movimento direto ao fim, sem quadro', (_, parar) => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar } = ligar({ movimento });
+  parar();
+  partir();
+  acordar();
+  expect(lugar()).toBe(100);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: a cena que ainda não apareceu não termina o movimento que não começou', () => {
+  const { movimento } = caminhar(2000);
+  ligar({ movimento });
+  porNaTela(false);
+  expect(lugar()).toBeNaN();
+});
+
+it('R-06: o movimento que já acabou não termina de novo quando a cena sai da tela', () => {
+  const { movimento, partir } = caminhar(200);
+  const { acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  passar(300);
+  bot().style.setProperty('--x', '7px');
+  porNaTela(false);
+  expect(lugar()).toBe(7);
+});
+
+it('R-06: o movimento interrompido termina uma vez só, mesmo com outra parada depois', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  passar(500);
+  porNaTela(false);
+  bot().style.setProperty('--x', '7px');
+  esconderAba(true);
+  expect(lugar()).toBe(7);
+});
+
+it('R-06: acordado antes de saber se a cena está na tela, o movimento espera e acontece', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = animarBots(document.body, { movimento });
+  partir();
+  acordar();
+  expect(lugar()).toBeNaN();
+  porNaTela(true);
+  passar(500);
+  expect(lugar()).toBeGreaterThan(40);
+  expect(lugar()).toBeLessThan(60);
+});
+
+it('R-06: acordado pelo observador da seção, antes do aviso ao laço, o movimento acontece', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = ligar({ movimento });
+  porNaTela(false);
+  naFila = [{ isIntersecting: true }];
+  partir();
+  acordar();
+  expect(lugar()).toBeNaN();
+  passar(500);
+  expect(lugar()).toBeGreaterThan(40);
+  expect(lugar()).toBeLessThan(60);
+});
+
+it('R-06: acordado quando a cena acaba de sair, antes do aviso ao laço, vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = ligar({ movimento });
+  naFila = [{ isIntersecting: false }];
+  partir();
+  acordar();
+  expect(lugar()).toBe(100);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: o bot pula enquanto a seção o move', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { bots, acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  bots[0]?.pular();
+  passar(250);
+  expect(lugar()).toBeLessThan(50);
+  expect(altura()).toBeGreaterThan(45);
+});
+
+it('R-06: acordado antes da primeira resposta, que é fora da tela, o movimento vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = animarBots(document.body, { movimento });
+  partir();
+  acordar();
+  porNaTela(false);
+  expect(lugar()).toBe(100);
+});
+
+it('R-06: desligado antes da primeira resposta do observador, o movimento vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar, desligar } = animarBots(document.body, { movimento });
+  partir();
+  acordar();
+  desligar();
+  expect(lugar()).toBe(100);
+});
+
+it('R-06: o movimento que começou sem acordar, com o laço rodando, também vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(2000);
+  ligar({ movimento });
+  passar(100);
+  partir();
+  passar(500);
+  expect(lugar()).toBeLessThan(50);
+  porNaTela(false);
+  expect(lugar()).toBe(100);
+});
+
+it.each([
+  ['com acordar', true],
+  ['sem acordar', false],
+])(
+  'R-06: começado %s e desligado no próprio passo, o movimento termina uma vez só',
+  (_, acorda) => {
+    let terminos = 0;
+    const ligados = ligar({
+      movimento: {
+        avancar() {
+          ligados.desligar();
+          return true;
+        },
+        terminar() {
+          terminos += 1;
+        },
+      },
+    });
+    if (acorda) ligados.acordar();
+    passar(100);
+    expect(terminos).toBe(1);
+  },
+);
+
+it('R-06: desligar no meio do caminho leva o movimento ao fim, e acordar não faz mais nada', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar, desligar } = ligar({ movimento });
+  partir();
+  acordar();
+  passar(500);
+  desligar();
+  expect(lugar()).toBe(100);
+  bot().style.setProperty('--x', '7px');
+  acordar();
+  expect(lugar()).toBe(7);
+  expect(quadrosEmUmSegundo()).toBe(0);
 });
