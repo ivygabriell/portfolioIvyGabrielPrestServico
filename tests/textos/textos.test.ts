@@ -42,8 +42,17 @@ const aprovados = () =>
 const folhas = (textos: unknown): string[] =>
   typeof textos === 'string' ? separar(textos) : Object.values(textos as object).flatMap(folhas);
 
+/** Em processo/textos.md, as cenas de Serviços vêm juntas, depois da marca. */
+const naOrdemDeLa = ({ apoio, itens, marca }: Textos['servicos']) => ({
+  apoio,
+  itens: itens.map(({ frase, resumo, exemplos }) => [frase, resumo, exemplos]),
+  marca,
+  cenas: itens.map(({ cena }) => cena),
+});
+
 /** Os textos do site, com os que não estão em processo/textos.md primeiro. */
-const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor, aprovados]);
+const doSite = ({ lang, leitor, ...aprovados }: Textos) =>
+  folhas([lang, leitor, { ...aprovados, servicos: naOrdemDeLa(aprovados.servicos) }]);
 
 // Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
