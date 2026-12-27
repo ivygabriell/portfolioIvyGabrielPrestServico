@@ -66,13 +66,20 @@ it.each([1000, 2000])('R-09: em volta dos %s px, a etapa fica parada para a leit
   expect(em(rolado + 130).etapa).toBe(pronta.etapa + 1);
 });
 
-it('R-09: o texto da próxima etapa vem antes da figura dela', () => {
-  const [texto, figura] = (['textos', 'figuras'] as const).map((parte) =>
-    Array.from({ length: 1000 }, (_, rolado) => rolado).find((rolado) => em(rolado)[parte] === 2),
-  );
-  expect(texto).toBeGreaterThan(120);
-  expect(figura).toBeGreaterThan(texto ?? Infinity);
-  expect(figura).toBeLessThan(880);
+it('R-09: a passagem começa e acaba devagar', () => {
+  // A um quarto e a três quartos da passagem, que vai de 120 a 880 px.
+  expect(em(310).avanco).toBeCloseTo(0.15625);
+  expect(em(690).avanco).toBeCloseTo(0.84375);
+});
+
+it('R-09: o texto do Orçamento acende quando a linha chega à folha', () => {
+  expect(em(310).textos).toBe(1);
+  expect(em(313).textos).toBe(2);
+});
+
+it('R-09: a folha do Orçamento se enche antes de a linha a fechar', () => {
+  expect(em(683).figuras).toBe(1);
+  expect(em(687).figuras).toBe(2);
 });
 
 it('R-09: rolando do começo ao fim, a linha só cresce, sem pular', () => {
