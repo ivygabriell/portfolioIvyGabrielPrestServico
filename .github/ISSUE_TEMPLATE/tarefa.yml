@@ -41,6 +41,19 @@ body:
     id: arquivos_permitidos
     attributes:
       label: Arquivos que a tarefa PODE tocar
+      description: Um caminho ou glob por linha (src/auth/**, test/auth/login.test.js). A Lead confere que o PR fica dentro desta lista.
+      placeholder: "- src/auth/**\n- test/auth/**"
+    validations:
+      required: true
+  - type: dropdown
+    id: efeito
+    attributes:
+      label: O merge publica ou faz algo sem volta?
+      description: Descreva a ação no objetivo. Publicar espera sempre um ok próprio da pessoa.
+      options:
+        - Não
+        - Publica em produção
+        - Faz algo sem volta (descrito no objetivo)
     validations:
       required: true
   - type: textarea
