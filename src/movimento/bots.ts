@@ -7,18 +7,26 @@ interface Ponto {
   y: number;
 }
 
-/** O movimento próprio de uma seção, no laço dos bots dela. */
+/**
+ * O movimento próprio de uma seção, no laço dos bots dela. O lugar parado (--x e --y) é da seção:
+ * ela o põe ao montar e ao mudar a largura.
+ */
 export interface Movimento {
   /**
    * Um passo por quadro, antes de os bots lerem a tela: leia o que precisar e só depois escreva.
    * Diz se ainda se move, e o laço não para enquanto disser que sim. Sem nada a mover, devolva
-   * false. O dt vem em segundos, até 0,033. O agora vem em milissegundos, e no primeiro quadro pode
-   * ser um pouco menor que a hora em que você chamou o acordar.
+   * false; se o lugar depende de uma transição do CSS, reponha-o também aí, porque o terminar pode
+   * ter medido a tela no meio dela.
+   *
+   * O dt vem em segundos, até 0,033. O agora vem em milissegundos, e no primeiro quadro pode ser um
+   * pouco menor que a hora em que você chamou o acordar.
    */
   avancar(dt: number, agora: number): boolean;
   /**
    * Vá direto ao estado final: a cena saiu da tela, a aba se escondeu, o movimento foi reduzido ou
-   * a seção desligou. Só é chamado com um movimento em curso.
+   * a seção desligou. Só é chamado com um movimento em curso: começado com o acordar, ou que
+   * devolveu true. Quem só segue a rolagem e devolve false nunca o recebe, e cuida do movimento
+   * reduzido por conta própria, no CSS ou com matchMedia, também quando a preferência muda.
    */
   terminar(): void;
 }
@@ -110,7 +118,10 @@ function criarParteDaSecao(movimento: Movimento) {
       emCurso = true;
     },
     avancar(dt: number, agora: number) {
-      emCurso = movimento.avancar(dt, agora);
+      const antes = emCurso;
+      const segue = movimento.avancar(dt, agora);
+      // Se a seção desligou neste passo, o movimento já terminou, e não volta a estar em curso.
+      emCurso = segue && (emCurso || !antes);
       return emCurso;
     },
     pintar() {},
@@ -156,12 +167,15 @@ export function animarBots(
     bots: bots.map(({ pular, amassar }) => ({ pular, amassar })),
     /**
      * Começa o movimento da seção, sem contar como interação. Ou ele acontece, ou, se nada pode se
-     * mover agora, o terminar é chamado na hora: a seção não precisa conferir.
+     * mover agora, o terminar é chamado aqui dentro, na hora. Por isso, chame depois de a tela
+     * mudar, num efeito que depende da escolha: no clique, o React ainda não abriu o item, e o
+     * terminar mediria o lugar antigo. O movimento começado assim não precisa conferir a tela, a
+     * aba nem o movimento reduzido.
      */
     acordar() {
       if (signal.aborted) return;
       daSecao.comecar();
-      laco.conferir();
+      laco.acordar();
     },
     desligar() {
       fim.abort();

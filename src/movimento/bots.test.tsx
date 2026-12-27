@@ -10,6 +10,8 @@ import { mirar, olho } from './contas';
 
 const ABERTO = olho(-1, mirar(0, 0));
 let observadores: ((visivel: boolean) => void)[];
+/** O que o navegador já mediu e ainda não entregou ao observador do laço. */
+let naFila: { isIntersecting: boolean }[];
 let preferencia: EventTarget & { matches: boolean };
 let pedidos: () => number;
 
@@ -18,6 +20,7 @@ beforeEach(() => {
   const pedir = vi.spyOn(window, 'requestAnimationFrame');
   pedidos = () => pedir.mock.calls.length;
   observadores = [];
+  naFila = [];
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -27,6 +30,9 @@ beforeEach(() => {
       }
       observe() {
         observadores.push(this.avisar);
+      }
+      takeRecords() {
+        return naFila.splice(0);
       }
       disconnect() {
         observadores = observadores.filter((avisar) => avisar !== this.avisar);
@@ -530,6 +536,93 @@ it('R-06: acordado antes de saber se a cena está na tela, o movimento espera e 
   expect(lugar()).toBeGreaterThan(40);
   expect(lugar()).toBeLessThan(60);
 });
+
+it('R-06: acordado pelo observador da seção, antes do aviso ao laço, o movimento acontece', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = ligar({ movimento });
+  porNaTela(false);
+  naFila = [{ isIntersecting: true }];
+  partir();
+  acordar();
+  expect(lugar()).toBeNaN();
+  passar(500);
+  expect(lugar()).toBeGreaterThan(40);
+  expect(lugar()).toBeLessThan(60);
+});
+
+it('R-06: acordado quando a cena acaba de sair, antes do aviso ao laço, vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = ligar({ movimento });
+  naFila = [{ isIntersecting: false }];
+  partir();
+  acordar();
+  expect(lugar()).toBe(100);
+  expect(quadrosEmUmSegundo()).toBe(0);
+});
+
+it('R-06: o bot pula enquanto a seção o move', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { bots, acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  bots[0]?.pular();
+  passar(250);
+  expect(lugar()).toBeLessThan(50);
+  expect(altura()).toBeGreaterThan(45);
+});
+
+it('R-06: acordado antes da primeira resposta, que é fora da tela, o movimento vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar } = animarBots(document.body, { movimento });
+  partir();
+  acordar();
+  porNaTela(false);
+  expect(lugar()).toBe(100);
+});
+
+it('R-06: desligado antes da primeira resposta do observador, o movimento vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(1000);
+  const { acordar, desligar } = animarBots(document.body, { movimento });
+  partir();
+  acordar();
+  desligar();
+  expect(lugar()).toBe(100);
+});
+
+it('R-06: o movimento que começou sem acordar, com o laço rodando, também vai direto ao fim', () => {
+  const { movimento, partir } = caminhar(2000);
+  ligar({ movimento });
+  passar(100);
+  partir();
+  passar(500);
+  expect(lugar()).toBeLessThan(50);
+  porNaTela(false);
+  expect(lugar()).toBe(100);
+});
+
+it.each([
+  ['com acordar', true],
+  ['sem acordar', false],
+])(
+  'R-06: começado %s e desligado no próprio passo, o movimento termina uma vez só',
+  (_, acorda) => {
+    let terminos = 0;
+    const ligados = ligar({
+      movimento: {
+        avancar() {
+          ligados.desligar();
+          return true;
+        },
+        terminar() {
+          terminos += 1;
+        },
+      },
+    });
+    if (acorda) ligados.acordar();
+    passar(100);
+    expect(terminos).toBe(1);
+  },
+);
 
 it('R-06: desligar no meio do caminho leva o movimento ao fim, e acordar não faz mais nada', () => {
   const { movimento, partir } = caminhar(2000);

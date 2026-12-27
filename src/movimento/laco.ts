@@ -14,8 +14,8 @@ const INTERACOES = ['pointermove', 'pointerdown', 'scroll', 'keydown'];
 /**
  * O laço de uma cena. Ele só pede quadros com a cena na tela, a aba à vista e o movimento
  * permitido, e para 5 s depois da última interação. Quem chama aborta o sinal, que solta os
- * ouvintes, e desliga. O rodar o acorda e diz se conseguiu; o conferir, se não conseguiu, manda as
- * partes para o fim.
+ * ouvintes, e desliga. O rodar põe o laço para andar e diz se conseguiu; o acordar, se não
+ * conseguiu, manda as partes para o fim.
  */
 export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,10 +63,11 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
     rodar();
   };
 
-  const observador = new IntersectionObserver((entradas) => {
-    naTela = entradas.at(-1)?.isIntersecting ?? false;
+  const anotar = (entradas: IntersectionObserverEntry[]) => {
+    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
     conferir();
-  });
+  };
+  const observador = new IntersectionObserver(anotar);
   observador.observe(cena);
   for (const nome of INTERACOES) addEventListener(nome, interagir, { signal, passive: true });
   document.addEventListener('visibilitychange', conferir, { signal });
@@ -74,7 +75,8 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
 
   return {
     rodar,
-    conferir,
+    /** O observador da seção pode avisar antes do nosso: vale o que o navegador já mediu. */
+    acordar: () => anotar(observador.takeRecords()),
     desligar() {
       observador.disconnect();
       parar();
