@@ -154,6 +154,11 @@ it('recusa uma regra de rewrite que leva a outro site', () => {
   expect(() => criar({ trailingSlash: true, rewrites: [regra] })).toThrow('https://example.com/');
 });
 
+it('recusa uma regra de rewrite que leva a outro site sem dizer o protocolo', () => {
+  const regra = { source: '/en/(.*)', destination: '//example.com/' };
+  expect(() => criar({ trailingSlash: true, rewrites: [regra] })).toThrow('//example.com/');
+});
+
 it('não entrega arquivo de fora do dist/', async () => {
   const pedir = await servir();
   expect((await pedir('/..%2fsegredo.txt')).status).toBe(404);

@@ -96,6 +96,11 @@ test('R-16: não acusa o endereço errado aberto de propósito', async ({ page, 
   expect(await guarda.recolher()).toEqual([]);
 });
 
+test('R-16: não acusa o endereço errado aberto com uma seção', async ({ page, guarda }) => {
+  await guarda.abrir404(page, '/nao-existe/#duvidas');
+  expect(await guarda.recolher()).toEqual([]);
+});
+
 test('R-16: na 404 aberta de propósito, acusa um arquivo quebrado', async ({ page, guarda }) => {
   await guarda.abrir404(page, '/nao-existe/');
   await page.evaluate(() => {

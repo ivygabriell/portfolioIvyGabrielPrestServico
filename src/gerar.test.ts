@@ -191,8 +191,7 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
   const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
   const aprovados = new Set([...folhas(textos), ...montados]);
-  // O "404" é só desenho: o leitor de tela não o lê.
-  return [...pagina.body.querySelectorAll('*:not([aria-hidden="true"], [aria-hidden="true"] *)')]
+  return [...pagina.body.querySelectorAll('*')]
     .flatMap((elemento) => [
       ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
       ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
@@ -220,7 +219,8 @@ for (const { arquivo, textos, inicio, outro } of [
     expect(pagina.title).toBe(titulo);
     expect(pagina.querySelector('h1')?.textContent).toBe(frase);
     expect(pagina.querySelector('h1 + p')?.textContent).toBe(apoio);
-    expect(semAprovacao(pagina, textos)).toEqual([]);
+    // Fora dos aprovados, só os dois quatros do desenho: o zero é o bot.
+    expect(semAprovacao(pagina, textos)).toEqual(['4', '4']);
   });
 
   it(`R-16: em ${arquivo}, o cabeçalho leva ao início e às seções dele`, async () => {

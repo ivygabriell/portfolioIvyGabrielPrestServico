@@ -1,6 +1,7 @@
 // Gera o HTML de cada página no build. Quem chama é o scripts/build.mjs, que grava em dist/.
 // https://react.dev/reference/react-dom/static/prerenderToNodeStream
 import { text } from 'node:stream/consumers';
+import type { ReactNode } from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
@@ -27,8 +28,6 @@ interface Versao {
   producao: boolean;
   /** O endereço do site, sem a barra do fim. */
   site?: string | undefined;
-  /** R-16: a página de 404 nunca aparece nos buscadores, nem tem versão em outro idioma. */
-  naoEncontrada?: boolean;
 }
 
 /**
@@ -38,8 +37,7 @@ interface Versao {
  * marcas podem sumir. O tests/tela/marcas.spec.ts confere as duas páginas.
  * https://react.dev/blog/2024/12/05/react-19#compatibility-with-third-party-scripts-and-extensions
  */
-function MarcasDaVersao({ producao, site = '', naoEncontrada = false }: Versao) {
-  if (naoEncontrada) return <meta name="robots" content="noindex" />;
+function MarcasDaVersao({ producao, site = '' }: Versao) {
   return (
     <>
       {!producao && <meta name="robots" content="noindex" />}
@@ -49,12 +47,15 @@ function MarcasDaVersao({ producao, site = '', naoEncontrada = false }: Versao) 
   );
 }
 
+/** R-16: a página de 404 nunca aparece nos buscadores, nem tem versão em outro idioma. */
+const MARCAS_DA_404 = <meta name="robots" content="noindex" />;
+
 async function gerarHtml(
   Pagina: typeof Inicio,
   textos: Textos,
   script: string,
   { comuns = [], estilo }: Arquivos,
-  versao: Versao,
+  marcas: ReactNode,
 ): Promise<string> {
   // Um erro dentro de um <Suspense> não derruba a geração: o React só avisa aqui e deixa o
   // substituto no lugar. O build tem de falhar.
@@ -62,7 +63,7 @@ async function gerarHtml(
   const { prelude } = await prerenderToNodeStream(
     <>
       <Pagina textos={textos} />
-      <MarcasDaVersao {...versao} />
+      {marcas}
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
       <link rel="stylesheet" href={estilo} precedence="default" />
@@ -87,11 +88,11 @@ export async function gerarPaginas(
   arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
-  const da404 = { ...versao, naoEncontrada: true };
+  const marcas = <MarcasDaVersao {...versao} />;
   return new Map([
-    ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, versao)],
-    ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, versao)],
-    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, da404)],
-    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, da404)],
+    ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, marcas)],
+    ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, marcas)],
+    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, MARCAS_DA_404)],
+    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, MARCAS_DA_404)],
   ]);
 }

@@ -50,6 +50,9 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
   return guardados;
 }
 
+/** O endereço sem a parte do #, que não vai ao servidor nem volta na resposta. */
+const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
+
 export const test = base.extend<{ guarda: Guarda }>({
   guarda: [
     async ({ context, baseURL, javaScriptEnabled }, usar) => {
@@ -59,7 +62,7 @@ export const test = base.extend<{ guarda: Guarda }>({
 
       context.on('console', (mensagem) => {
         const esperado =
-          errados.has(mensagem.location().url) && /status of 404/.test(mensagem.text());
+          errados.has(semSecao(mensagem.location().url)) && /status of 404/.test(mensagem.text());
         if (mensagem.type() === 'error' && !esperado) avisos.push(`console: ${mensagem.text()}`);
       });
       // O Firefox não escreve no console o arquivo que faltou: a resposta é o sinal comum aos três.
@@ -100,7 +103,7 @@ export const test = base.extend<{ guarda: Guarda }>({
       };
 
       const abrir404 = async (page: Page, caminho: string) => {
-        errados.add(new URL(caminho, site).href);
+        errados.add(semSecao(new URL(caminho, site).href));
         const resposta = await page.goto(caminho);
         expect(resposta?.status()).toBe(404);
         return resposta;

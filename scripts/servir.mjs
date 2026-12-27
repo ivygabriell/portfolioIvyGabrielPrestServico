@@ -50,7 +50,7 @@ function lerRewrites(rewrites) {
   return rewrites.map((regra) => {
     const { source, destination, statusCode = 200 } = regra;
     recusarOutrasChaves(regra, ['source', 'destination', 'statusCode'], `rewrites (${source})`);
-    if (!/^\/[\w\-./]*$/.test(destination))
+    if (!/^\/(?!\/)[\w\-./]*$/.test(destination))
       throw new Error(`scripts/servir.mjs não entende o destination ${destination}.`);
     return { padrao: padrao(source), destination, codigo: statusCode };
   });
