@@ -109,6 +109,56 @@ it('responde 404 num arquivo que não existe', async () => {
   expect((await pedir('/nao-existe.js')).status).toBe(404);
 });
 
+const NAO_ENCONTRADAS = [
+  { source: '/en/(.*)', destination: '/en/404.html', statusCode: 404 },
+  { source: '/loja/(.*)', destination: '/en/404.html' },
+];
+
+/** O código, o corpo e o cabeçalho da regra em cada caminho, com as duas páginas de 404. */
+async function pedir404(caminho: string) {
+  writeFileSync(join(pasta, 'dist/404.html'), 'não existe');
+  writeFileSync(join(pasta, 'dist/en/404.html'), 'not found');
+  const pedir = await servir({ trailingSlash: true, headers: [REGRA], rewrites: NAO_ENCONTRADAS });
+  const resposta = await pedir(caminho);
+  return [resposta.status, await resposta.text(), resposta.headers.get('x-teste')];
+}
+
+// https://vercel.com/docs/routing/custom-404-pages#add-a-404.html-file-to-a-static-site
+it('R-16: fora de uma regra, o 404.html da raiz responde com 404 e os cabeçalhos', async () => {
+  expect(await pedir404('/nao-existe/')).toEqual([404, 'não existe', 'um']);
+});
+
+it('R-16: a regra de rewrite responde com a página e o código dela, e os cabeçalhos', async () => {
+  expect(await pedir404('/en/nao-existe/')).toEqual([404, 'not found', 'um']);
+});
+
+it('R-16: sem statusCode, a regra de rewrite responde 200', async () => {
+  expect(await pedir404('/loja/nao-existe/')).toEqual([200, 'not found', 'um']);
+});
+
+it('R-16: o arquivo que existe vale mais que a regra de rewrite', async () => {
+  expect(await pedir404('/en/')).toEqual([200, 'home', 'um']);
+});
+
+it('R-16: /en/nao-existe ganha a barra antes da regra de rewrite', async () => {
+  expect((await pedir404('/en/nao-existe'))[0]).toBe(308);
+});
+
+it('recusa uma regra de rewrite com condição', () => {
+  const regra = { source: '/en/(.*)', destination: '/en/404.html', has: [] };
+  expect(() => criar({ trailingSlash: true, rewrites: [regra] })).toThrow('has');
+});
+
+it('recusa uma regra de rewrite que leva a outro site', () => {
+  const regra = { source: '/en/(.*)', destination: 'https://example.com/' };
+  expect(() => criar({ trailingSlash: true, rewrites: [regra] })).toThrow('https://example.com/');
+});
+
+it('recusa uma regra de rewrite que leva a outro site sem dizer o protocolo', () => {
+  const regra = { source: '/en/(.*)', destination: '//example.com/' };
+  expect(() => criar({ trailingSlash: true, rewrites: [regra] })).toThrow('//example.com/');
+});
+
 it('não entrega arquivo de fora do dist/', async () => {
   const pedir = await servir();
   expect((await pedir('/..%2fsegredo.txt')).status).toBe(404);
@@ -124,7 +174,7 @@ it('aceita a chave git, que não muda a resposta', () => {
 });
 
 it('recusa um recurso do vercel.json que não entende', () => {
-  expect(() => criar({ trailingSlash: true, rewrites: [] })).toThrow('rewrites');
+  expect(() => criar({ trailingSlash: true, redirects: [] })).toThrow('redirects');
 });
 
 it('recusa um vercel.json sem trailingSlash: true', () => {
@@ -166,4 +216,9 @@ it('R-15: o vercel.json do site manda a CSP e os dois cabeçalhos em todo caminh
       ],
     },
   ]);
+});
+
+it('R-16: o vercel.json do site só troca a página de 404 dentro de /en/', () => {
+  const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  expect(rewrites).toEqual([{ source: '/en/(.*)', destination: '/en/404.html', statusCode: 404 }]);
 });

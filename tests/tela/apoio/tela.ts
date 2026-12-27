@@ -1,11 +1,18 @@
 // O test de todo teste de tela. A guarda roda sozinha e faz o teste falhar com violação da CSP,
-// erro no console, erro da página, cookie, armazenamento ou requisição a outro domínio.
+// erro no console, erro da página, arquivo quebrado, cookie, armazenamento ou requisição a outro
+// domínio.
 // https://playwright.dev/docs/test-fixtures#automatic-fixtures
 //
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
 // guarda acusa style-src-elem. Não ignore style-src aqui. Deixe as capturas num describe só delas,
 // com test.use({ bypassCSP: true }): os outros testes continuam com a CSP ligada.
-import { test as base, expect, type BrowserContext } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type Page,
+  type Response,
+} from '@playwright/test';
 
 export { expect };
 
@@ -15,6 +22,8 @@ interface Guarda {
    * armazenamento continuam lá: um teste que os cria de propósito precisa apagar.
    */
   recolher: () => Promise<string[]>;
+  /** Abre um endereço errado de propósito. Só o 404 desse documento deixa de ser um aviso. */
+  abrir404: (page: Page, caminho: string) => Promise<Response | null>;
 }
 
 /** localStorage e IndexedDB de todo o contexto; sessionStorage e Cache Storage das páginas abertas. */
@@ -41,14 +50,26 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
   return guardados;
 }
 
+/** O endereço sem a parte do #, que não vai ao servidor nem volta na resposta. */
+const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
+
 export const test = base.extend<{ guarda: Guarda }>({
   guarda: [
     async ({ context, baseURL, javaScriptEnabled }, usar) => {
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
+      const errados = new Set<string>();
 
       context.on('console', (mensagem) => {
-        if (mensagem.type() === 'error') avisos.push(`console: ${mensagem.text()}`);
+        const esperado =
+          errados.has(semSecao(mensagem.location().url)) && /status of 404/.test(mensagem.text());
+        if (mensagem.type() === 'error' && !esperado) avisos.push(`console: ${mensagem.text()}`);
+      });
+      // O Firefox não escreve no console o arquivo que faltou: a resposta é o sinal comum aos três.
+      context.on('response', (resposta) => {
+        const esperado = errados.has(resposta.url()) && resposta.request().isNavigationRequest();
+        if (resposta.status() >= 400 && !esperado)
+          avisos.push(`quebrado: ${resposta.status()} em ${resposta.url()}`);
       });
       context.on('weberror', (erro) => avisos.push(`erro da página: ${erro.error().message}`));
       context.on('request', (pedido) => {
@@ -81,7 +102,14 @@ export const test = base.extend<{ guarda: Guarda }>({
         return [...avisos.splice(0), ...cookies.map(({ name }) => `cookie: ${name}`), ...guardados];
       };
 
-      await usar({ recolher });
+      const abrir404 = async (page: Page, caminho: string) => {
+        errados.add(semSecao(new URL(caminho, site).href));
+        const resposta = await page.goto(caminho);
+        expect(resposta?.status()).toBe(404);
+        return resposta;
+      };
+
+      await usar({ recolher, abrir404 });
       expect(await recolher(), 'a guarda da tela não aceita nenhum destes avisos').toEqual([]);
     },
     { auto: true },

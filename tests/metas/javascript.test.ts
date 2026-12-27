@@ -29,8 +29,8 @@ it('conta o modulepreload, e só o inglês passa do limite', () => {
   escrever(pasta, 'public/pesado.js', `// ${randomBytes(60_000).toString('base64')}`);
   trocar(
     'src/gerar.tsx',
-    '      <MarcasDaVersao {...versao} />',
-    '      <MarcasDaVersao {...versao} />\n      {textos.lang === \'en\' && <link rel="modulepreload" href="/pesado.js" />}',
+    '      <Pagina textos={textos} />',
+    '      <Pagina textos={textos} />\n      {textos.lang === \'en\' && <link rel="modulepreload" href="/pesado.js" />}',
   );
   const { passou, saida } = construir();
   expect(saida).toMatch(/en\/index\.html carrega \d+ bytes/);

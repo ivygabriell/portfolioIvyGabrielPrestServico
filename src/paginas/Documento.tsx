@@ -7,13 +7,20 @@ import '../estilos/tokens.css';
 import '../estilos/base.css';
 import type { Textos } from '../textos/tipos';
 
-export function Documento({ textos, children }: { textos: Textos; children: ReactNode }) {
+interface Props {
+  textos: Textos;
+  /** O título da aba. Sem ele, o da página inicial. */
+  titulo?: string;
+  children: ReactNode;
+}
+
+export function Documento({ textos, titulo = textos.titulo, children }: Props) {
   return (
     <html lang={textos.lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{textos.titulo}</title>
+        <title>{titulo}</title>
         <meta name="description" content={textos.descricao} />
         {/* A fonte está no CSS: sem isto, o navegador só a pediria depois de ler o estilo. */}
         <link rel="preload" href="/figtree.woff2" as="font" type="font/woff2" crossOrigin="" />

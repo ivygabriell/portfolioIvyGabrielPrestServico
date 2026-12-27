@@ -30,12 +30,17 @@ const robots = () =>
     }),
   );
 
-it('R-02: a produção com o chat, a foto e o endereço sai sem noindex', () => {
+it('R-02, R-16: a produção completa sai, e só as páginas de 404 pedem para não aparecer', () => {
   ligarChat(pasta);
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou, saida).toBe(true);
-  expect(robots()).toEqual({ 'index.html': undefined, 'en/index.html': undefined });
+  expect(robots()).toEqual({
+    'index.html': undefined,
+    'en/index.html': undefined,
+    '404.html': 'noindex',
+    'en/404.html': 'noindex',
+  });
 });
 
 it('R-03: o endereço do site chega às versões de idioma gravadas', () => {
@@ -46,10 +51,15 @@ it('R-03: o endereço do site chega às versões de idioma gravadas', () => {
   );
 });
 
-it('R-02: a prévia com o endereço do site continua com noindex nas duas páginas', () => {
+it('R-02: a prévia com o endereço do site continua com noindex em todas as páginas', () => {
   const { passou, saida } = rodar(pasta, BUILD, { SITE_URL: 'https://example.com' });
   expect(passou, saida).toBe(true);
-  expect(robots()).toEqual({ 'index.html': 'noindex', 'en/index.html': 'noindex' });
+  expect(robots()).toEqual({
+    'index.html': 'noindex',
+    'en/index.html': 'noindex',
+    '404.html': 'noindex',
+    'en/404.html': 'noindex',
+  });
 });
 
 it('R-02: a produção para sem o chat e não deixa dist/', () => {

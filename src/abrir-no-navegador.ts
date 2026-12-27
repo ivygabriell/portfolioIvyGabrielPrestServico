@@ -16,6 +16,15 @@ export async function abrirNoNavegador(arquivo: string, rodarScript: () => Promi
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
 
   await builtinEnvironments.jsdom.setup(globalThis, { jsdom: { html } });
+  // O jsdom não tem os dois, e o laço do bot os usa. A cena nunca entra na tela: ele não anda.
+  vi.stubGlobal('matchMedia', () => new EventTarget());
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   // O script importa os componentes de novo, já com window: um módulo que o lê ao ser importado
   // também acusa a diferença.
   vi.resetModules();

@@ -1,8 +1,10 @@
 // Gera o HTML de cada página no build. Quem chama é o scripts/build.mjs, que grava em dist/.
 // https://react.dev/reference/react-dom/static/prerenderToNodeStream
 import { text } from 'node:stream/consumers';
+import type { ReactNode } from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { Inicio } from './paginas/Inicio';
+import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
@@ -45,19 +47,23 @@ function MarcasDaVersao({ producao, site = '' }: Versao) {
   );
 }
 
+/** R-16: a página de 404 nunca aparece nos buscadores, nem tem versão em outro idioma. */
+const MARCAS_DA_404 = <meta name="robots" content="noindex" />;
+
 async function gerarHtml(
+  Pagina: typeof Inicio,
   textos: Textos,
   script: string,
   { comuns = [], estilo }: Arquivos,
-  versao: Versao,
+  marcas: ReactNode,
 ): Promise<string> {
   // Um erro dentro de um <Suspense> não derruba a geração: o React só avisa aqui e deixa o
   // substituto no lugar. O build tem de falhar.
   const erros: unknown[] = [];
   const { prelude } = await prerenderToNodeStream(
     <>
-      <Inicio textos={textos} />
-      <MarcasDaVersao {...versao} />
+      <Pagina textos={textos} />
+      {marcas}
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
       <link rel="stylesheet" href={estilo} precedence="default" />
@@ -82,8 +88,11 @@ export async function gerarPaginas(
   arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
+  const marcas = <MarcasDaVersao {...versao} />;
   return new Map([
-    ['index.html', await gerarHtml(pt, arquivos.pt, arquivos, versao)],
-    ['en/index.html', await gerarHtml(en, arquivos.en, arquivos, versao)],
+    ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, marcas)],
+    ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, marcas)],
+    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, MARCAS_DA_404)],
+    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, MARCAS_DA_404)],
   ]);
 }

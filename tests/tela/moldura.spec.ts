@@ -135,6 +135,34 @@ test('R-04: "Skip to content" é o primeiro do teclado e leva o foco', async ({
   await expect(page.getByRole('main')).toBeFocused();
 });
 
+test('R-04, R-16: na 404, "Ir para o conteúdo" leva o foco ao conteúdo, e o Tab, ao botão', async ({
+  page,
+  guarda,
+  browserName,
+}) => {
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.keyboard.press(tab(browserName));
+  await expect(page.getByRole('link', { name: 'Ir para o conteúdo' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.keyboard.press(tab(browserName));
+  await expect(page.getByRole('link', { name: 'Voltar ao início' })).toBeFocused();
+});
+
+test('R-04, R-16: na 404, "Skip to content" leva o foco ao conteúdo, e o Tab, ao botão', async ({
+  page,
+  guarda,
+  browserName,
+}) => {
+  await guarda.abrir404(page, '/en/nao-existe/');
+  await page.keyboard.press(tab(browserName));
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.keyboard.press(tab(browserName));
+  await expect(page.getByRole('link', { name: 'Back to home' })).toBeFocused();
+});
+
 /** Percorre os controles com o Tab e devolve os que recebem o foco sem um contorno à vista. */
 async function semContorno(page: Page, motor: string): Promise<string[]> {
   const falhas: string[] = [];
@@ -224,6 +252,21 @@ test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page 
 
 test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) => {
   await page.goto('/en/');
+  expect(await sobras(page)).toEqual([]);
+});
+
+test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async ({
+  page,
+  guarda,
+  browserName,
+}) => {
+  // Sem movimento: o bot entra de fora da tela.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await guarda.abrir404(page, '/nao-existe/');
+  expect(await semContorno(page, browserName)).toEqual([]);
+  expect(await sobras(page)).toEqual([]);
+  await guarda.abrir404(page, '/en/nao-existe/');
+  expect(await semContorno(page, browserName)).toEqual([]);
   expect(await sobras(page)).toEqual([]);
 });
 

@@ -91,6 +91,46 @@ test('acusa uma requisição a outro domínio', async ({ page, guarda }) => {
   expect(await guarda.recolher()).toContain('outro domínio: http://outro-dominio.test/');
 });
 
+test('R-16: não acusa o endereço errado aberto de propósito', async ({ page, guarda }) => {
+  await guarda.abrir404(page, '/nao-existe/');
+  expect(await guarda.recolher()).toEqual([]);
+});
+
+test('R-16: não acusa o endereço errado aberto com uma seção', async ({ page, guarda }) => {
+  await guarda.abrir404(page, '/nao-existe/#duvidas');
+  expect(await guarda.recolher()).toEqual([]);
+});
+
+test('R-16: na 404 aberta de propósito, acusa um arquivo quebrado', async ({ page, guarda }) => {
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.evaluate(() => {
+    const imagem = new Image();
+    imagem.src = '/quebrada.png';
+    return imagem.decode().catch(() => {});
+  });
+  expect(await guarda.recolher()).toContainEqual(
+    expect.stringMatching(/^quebrado: 404 em .*\/quebrada\.png$/),
+  );
+});
+
+test('R-16: na 404 aberta de propósito, acusa o script que pede o endereço errado de novo', async ({
+  page,
+  guarda,
+}) => {
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.evaluate(() => fetch(location.href).then((resposta) => resposta.text()));
+  expect(await guarda.recolher()).toContainEqual(
+    expect.stringMatching(/^quebrado: 404 em .*\/nao-existe\/$/),
+  );
+});
+
+test('R-16: acusa a página que caiu num endereço errado sem querer', async ({ page, guarda }) => {
+  await page.goto('/link-quebrado/');
+  expect(await guarda.recolher()).toContainEqual(
+    expect.stringMatching(/^quebrado: 404 em .*\/link-quebrado\/$/),
+  );
+});
+
 // Só passa se a guarda falhar sozinha: o teste não a pede nem chama o recolher().
 test('falha o teste que não a chama', async ({ page }) => {
   test.fail();
