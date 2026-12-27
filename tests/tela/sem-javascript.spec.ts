@@ -2,6 +2,7 @@
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { botaoDoMenu } from './apoio/menu';
+import { cobertosPeloBot } from './apoio/servicos';
 import { expect, test } from './apoio/tela';
 
 test.use({ javaScriptEnabled: false });
@@ -21,6 +22,7 @@ for (const { caminho, outro, textos } of [
         topo.usos[0] ?? '',
         secoes.servicos,
         servicos.apoio,
+        ...servicos.itens.flatMap(({ resumo }, i) => [topo.nomes[i] ?? '', resumo]),
         secoes.como,
         secoes.medida,
         secoes.quem,
@@ -30,6 +32,19 @@ for (const { caminho, outro, textos } of [
         orcamento.titulo,
         orcamento.apoio,
       ]);
+    });
+
+    test('R-08: as cinco frases aparecem abertas, com os exemplos à vista', async ({ page }) => {
+      await page.goto(caminho);
+      const lista = page.locator('.servicos-lista');
+      await expect(lista.locator('h3:visible')).toHaveText(
+        servicos.itens.map(({ frase }) => frase),
+      );
+      const exemplos = servicos.itens.flatMap((item) => [...item.exemplos]);
+      await expect(lista.locator('li:visible')).toHaveText(exemplos);
+      for (const exemplo of await lista.locator('li').all())
+        expect((await exemplo.boundingBox())?.height).toBeGreaterThan(15);
+      expect(await cobertosPeloBot(page)).toEqual([]);
     });
 
     test('R-04: os links ficam à vista, sem o botão Menu, e levam à seção', async ({ page }) => {
@@ -45,7 +60,7 @@ for (const { caminho, outro, textos } of [
     test('R-05: "Pedir orçamento", que não faria nada, não aparece', async ({ page }) => {
       await page.goto(caminho);
       const botoes = page.locator('button', { hasText: textos.pedirOrcamento });
-      await expect(botoes).toHaveCount(4);
+      await expect(botoes).toHaveCount(9);
       await expect(botoes.filter({ visible: true })).toHaveCount(0);
       // Nem deixa um item vazio na lista do menu. O papel só acha o item à vista.
       const itens = page.getByRole('banner').getByRole('listitem');

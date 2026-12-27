@@ -6,6 +6,7 @@ import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { Rodape } from '../layout/Rodape';
 import { Secao } from '../secoes/Secao';
+import { Servicos } from '../secoes/servicos/Servicos';
 import { Topo } from '../secoes/topo/Topo';
 
 export function Inicio({ textos }: { textos: Textos }) {
@@ -19,7 +20,9 @@ export function Inicio({ textos }: { textos: Textos }) {
       {/* Sem o tabIndex, o "Ir para o conteúdo" rola a página, mas não leva o foco. */}
       <main id="conteudo" tabIndex={-1}>
         <Topo textos={textos.topo} pedir={pedirOrcamento} />
-        <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio} />
+        <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio}>
+          <Servicos textos={textos.servicos} nomes={textos.topo.nomes} pedir={pedirOrcamento} />
+        </Secao>
         <Secao id="como" titulo={secoes.como} />
         <Secao id="medida" titulo={secoes.medida} />
         <Secao id="quem" titulo={secoes.quem} apoio={textos.quem.apoio} />

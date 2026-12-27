@@ -1,0 +1,313 @@
+/* A lista é uma grade: cada frase tem a sua linha, e cada serviço, a linha embaixo dela. Os
+   serviços fechados esperam, invisíveis, na linha do aberto. Assim ela tem sempre a altura do
+   maior, sem medir nada no navegador, e a página não muda de altura ao trocar. */
+.servicos-lista {
+  --lado-do-item: 20px;
+  --espaco-do-bot: 62px;
+  --bd: 44px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    auto var(--l1, 0fr) auto var(--l2, 0fr) auto var(--l3, 0fr) auto var(--l4, 0fr)
+    auto var(--l5, 0fr);
+  /* O lugar da marca das cenas. */
+  margin-bottom: 35px;
+  transition: grid-template-rows 0.5s var(--saida);
+}
+[data-aberta='1'] {
+  --aberta: 1;
+  --l1: 1fr;
+}
+[data-aberta='2'] {
+  --aberta: 3;
+  --l2: 1fr;
+}
+[data-aberta='3'] {
+  --aberta: 5;
+  --l3: 1fr;
+}
+[data-aberta='4'] {
+  --aberta: 7;
+  --l4: 1fr;
+}
+[data-aberta='5'] {
+  --aberta: 9;
+  --l5: 1fr;
+}
+
+.servicos-cobalto {
+  --linha: 1;
+  --fundo: var(--cobalto);
+  --frente: #fff;
+}
+.servicos-mostarda {
+  --linha: 3;
+  --fundo: var(--mostarda);
+  --frente: var(--tinta);
+}
+.servicos-laranja {
+  --linha: 5;
+  --fundo: var(--laranja);
+  --frente: var(--tinta);
+}
+.servicos-verde {
+  --linha: 7;
+  --fundo: var(--verde);
+  --frente: #fff;
+}
+.servicos-tinta {
+  --linha: 9;
+  --fundo: var(--tinta);
+  --frente: var(--papel);
+}
+
+.servicos-item {
+  display: contents;
+}
+/* O cartão, atrás da frase e do serviço. */
+.servicos-item::before {
+  content: '';
+  grid-area: var(--linha) / 1 / span 2;
+  margin: 1px 0 6px;
+  border-radius: 30px;
+  background: var(--fundo);
+  clip-path: inset(0 0 100% 0 round 30px);
+  opacity: 0;
+  transition:
+    clip-path 0.5s var(--saida),
+    opacity 0.2s 0.15s;
+}
+.servicos-aberto::before {
+  clip-path: inset(0 0 0 0 round 30px);
+  opacity: 1;
+  transition:
+    clip-path 0.5s var(--saida),
+    opacity 0.1s;
+}
+/* O risco entre duas frases fechadas. */
+.servicos-item::after {
+  content: '';
+  grid-area: var(--linha) / 1;
+  align-self: end;
+  height: 1px;
+  background: #dccfbf;
+}
+.servicos-aberto::after,
+.servicos-item:has(+ .servicos-aberto)::after,
+.servicos-tinta::after {
+  display: none;
+}
+
+/* A largura do texto é a mesma aberta e fechada, para a frase não mudar de linha. Fechada, o botão
+   acaba antes do bot, que pisa na frase de baixo. */
+.servicos-item h3 {
+  position: relative;
+  grid-area: var(--linha) / 1;
+  margin-top: 1px;
+  padding-right: var(--espaco-do-bot);
+  font-weight: 800;
+  font-size: min(7.6vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  transition:
+    padding 0.5s var(--saida),
+    color 0.25s;
+}
+.servicos-aberto h3 {
+  /* Em cima, os pés do bot. */
+  padding: 2px calc(var(--espaco-do-bot) - var(--lado-do-item)) 0 var(--lado-do-item);
+  color: var(--frente);
+}
+.servicos-item h3 button {
+  display: block;
+  width: 100%;
+  padding: 0.5em 0 0.55em;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-wrap: balance;
+  transition:
+    transform 0.3s var(--saida),
+    padding 0.5s var(--saida);
+}
+.servicos-aberto h3 button {
+  padding-top: calc(0.6em - 2px);
+  cursor: default;
+}
+/* Só aparece no alto contraste. */
+.servicos-item h3 button:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+.servicos-aberto :focus-visible {
+  outline-color: var(--frente);
+}
+@media (hover: hover) {
+  .servicos-item:not(.servicos-aberto) h3 button:hover {
+    transform: translateX(16px);
+  }
+}
+
+.servicos-painel {
+  position: relative;
+  grid-area: calc(var(--aberta) + 1) / 1;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 0;
+  margin-bottom: 6px;
+  padding: 0 var(--lado-do-item) 22px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+.servicos-aberto .servicos-painel {
+  color: var(--frente);
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s 0.15s;
+}
+.servicos-nome {
+  width: fit-content;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: var(--frente);
+  color: var(--fundo);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+.servicos-resumo {
+  max-width: 22em;
+  margin: 12px 0 10px;
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.servicos-texto ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-bottom: 18px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.servicos-texto li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.servicos-texto li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.servicos-texto .botao {
+  background: var(--papel);
+  color: var(--tinta);
+}
+@media (hover: hover) {
+  .servicos-texto .botao:hover {
+    background: #fff;
+  }
+}
+/* O lugar da cena, medido em em: 44 por 24. */
+.servicos-cena {
+  order: -1;
+  justify-self: center;
+  width: 44em;
+  height: 24em;
+  font-size: min(calc((100vw - 80px) / 44), 10px);
+}
+
+/* O bot pisa no canto da frase aberta. O --y é a distância que falta, durante a troca. */
+.servicos-lista .bot {
+  top: 3px;
+  left: calc(100% - 38px);
+  z-index: 3;
+  grid-area: var(--aberta) / 1;
+}
+#servicos > .secao-cabeca {
+  margin-bottom: 52px;
+}
+
+@media (min-width: 900px) {
+  .servicos-lista {
+    --lado-do-item: 32px;
+    --espaco-do-bot: 160px;
+    --bd: 60px;
+  }
+  .servicos-item h3 {
+    font-size: min(3.8vw, 58px);
+  }
+  .servicos-item h3 button {
+    padding: 0.22em 0 0.28em;
+    text-wrap: wrap;
+  }
+  .servicos-aberto h3 button {
+    padding-top: calc(0.42em - 2px);
+  }
+  .servicos-painel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-content: stretch;
+    align-items: end;
+    padding: 10px var(--lado-do-item) 28px;
+  }
+  .servicos-nome {
+    padding: 0 18px;
+    font-size: 22px;
+    line-height: 40px;
+  }
+  .servicos-resumo {
+    margin-top: 14px;
+    font-size: clamp(20px, 1.8vw, 25px);
+  }
+  .servicos-texto ul {
+    gap: 4px 22px;
+    margin-bottom: 22px;
+    font-size: 16px;
+  }
+  .servicos-cena {
+    order: 0;
+    align-self: center;
+    font-size: min(10.5px, 0.74vw);
+  }
+  .servicos-lista .bot {
+    left: calc(100% - 110px);
+  }
+  #servicos > .secao-cabeca {
+    margin-bottom: 28px;
+    padding-right: 150px;
+  }
+}
+
+/* Sem JavaScript, os cinco serviços ficam abertos, cada um na sua linha. */
+@media (scripting: none) {
+  .servicos-lista {
+    grid-template-rows: none;
+  }
+  .servicos-item::before {
+    clip-path: none;
+    opacity: 1;
+  }
+  .servicos-item::after {
+    display: none;
+  }
+  .servicos-item h3 {
+    padding-right: calc(var(--espaco-do-bot) - var(--lado-do-item));
+    padding-left: var(--lado-do-item);
+    color: var(--frente);
+  }
+  .servicos-painel {
+    grid-row: calc(var(--linha) + 1);
+    color: var(--frente);
+    visibility: visible;
+    opacity: 1;
+  }
+}
