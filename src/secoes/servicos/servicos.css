@@ -135,6 +135,18 @@
 .servicos-aberto h3 button {
   padding-top: calc(0.6em - 2px);
   cursor: default;
+  transition:
+    padding 0.5s var(--saida),
+    background-color 0s 0.5s;
+}
+/* A cor do cartão também atrás do texto, assim que ele termina de abrir: o cartão não é pai do
+   texto, e sem ela as ferramentas não medem o contraste. */
+.servicos-aberto h3 button,
+.servicos-aberto .servicos-texto {
+  background-color: var(--fundo);
+}
+.servicos-aberto .servicos-texto {
+  transition: background-color 0s 0.5s;
 }
 /* Só aparece no alto contraste. */
 .servicos-item h3 button:not(:focus-visible) {
@@ -303,6 +315,10 @@
     padding-right: calc(var(--espaco-do-bot) - var(--lado-do-item));
     padding-left: var(--lado-do-item);
     color: var(--frente);
+  }
+  .servicos-item h3 button,
+  .servicos-texto {
+    background-color: var(--fundo);
   }
   .servicos-painel {
     grid-row: calc(var(--linha) + 1);
