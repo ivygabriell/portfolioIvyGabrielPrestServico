@@ -113,6 +113,17 @@ test('R-16: na 404 aberta de propósito, acusa um arquivo quebrado', async ({ pa
   );
 });
 
+test('R-16: na 404 aberta de propósito, acusa o script que pede o endereço errado de novo', async ({
+  page,
+  guarda,
+}) => {
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.evaluate(() => fetch(location.href).then((resposta) => resposta.text()));
+  expect(await guarda.recolher()).toContainEqual(
+    expect.stringMatching(/^quebrado: 404 em .*\/nao-existe\/$/),
+  );
+});
+
 test('R-16: acusa a página que caiu num endereço errado sem querer', async ({ page, guarda }) => {
   await page.goto('/link-quebrado/');
   expect(await guarda.recolher()).toContainEqual(

@@ -1,5 +1,6 @@
 // A página de um endereço errado, nas duas línguas (R-16).
 import type { Page, Response } from '@playwright/test';
+import { mirar, olho } from '../../src/movimento/contas';
 import { DURACAO_DO_AVISO } from '../../src/orcamento';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
@@ -26,6 +27,23 @@ async function conferirZeroNoLugar(page: Page) {
   const [quatro, zero, ultimo] = await partesDoNumero(page);
   expect(zero?.left).toBeGreaterThanOrEqual(quatro?.right ?? Infinity);
   expect(zero?.right).toBeLessThanOrEqual(ultimo?.left ?? -Infinity);
+}
+
+/** Onde começa o desenho do olho esquerdo: muda com o olhar, e não com o piscar. */
+const pontoDoOlho = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number);
+
+/** O ponto do olho esquerdo agora, e o de quem olha para o botão de voltar. */
+async function olhares(page: Page) {
+  const bot = page.locator('.bot');
+  const doBot = await bot.boundingBox();
+  const doBotao = await page.locator('main a').boundingBox();
+  if (!doBot || !doBotao) throw new Error('falta o bot ou o botão');
+  const x = doBotao.x + doBotao.width / 2 - doBot.x - doBot.width / 2;
+  const y = doBotao.y + doBotao.height / 2 - doBot.y - doBot.height / 2;
+  return {
+    agora: pontoDoOlho(await bot.locator('path').first().getAttribute('d')),
+    noBotao: pontoDoOlho(olho(-1, mirar(x, y))),
+  };
 }
 
 /** Espera as animações do estilo acabarem. A espera é no Node, e não trava com nada parado. */
@@ -141,6 +159,18 @@ for (const { inicio, outro, textos } of [
       await conferirZeroNoLugar(page);
       expect(await lugares()).toEqual(antes);
       await expect(page.locator('.bot')).toHaveCSS('animation-iteration-count', '1');
+    });
+
+    test('R-16: depois de entrar, o bot olha para o botão de voltar', async ({ page, guarda }) => {
+      await guarda.abrir404(page, ERRADO);
+      await esperarEntrada(page);
+      await expect(async () => {
+        // Uma tecla conta como interação: o laço não para antes de o olhar chegar.
+        await page.keyboard.press('Shift');
+        const { agora, noBotao } = await olhares(page);
+        expect(agora?.[0]).toBeCloseTo(noBotao?.[0] ?? NaN, 0);
+        expect(agora?.[1]).toBeCloseTo(noBotao?.[1] ?? NaN, 0);
+      }).toPass({ timeout: 10_000 });
     });
 
     test('R-16: o bot tocado pula menos que nas outras cenas', async ({ page, guarda }) => {
