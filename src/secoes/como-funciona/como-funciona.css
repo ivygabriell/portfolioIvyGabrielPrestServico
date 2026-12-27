@@ -1,0 +1,82 @@
+#como {
+  padding-bottom: 100px;
+}
+.como-etapas {
+  display: grid;
+  gap: 40px 32px;
+  margin-top: 36px;
+  /* Vazio, e não none: com none, o VoiceOver do Safari deixa de anunciar a lista. */
+  list-style: '';
+}
+.como-etapas + .botao {
+  margin-top: 36px;
+}
+.como-etapas svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.como-etapas h3 {
+  font-weight: 800;
+  font-size: clamp(30px, 3vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.como-etapas p {
+  max-width: 19em;
+  margin-top: 8px;
+  color: var(--cinza);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.35;
+}
+
+.como-linha {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 10;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.como-conversa {
+  fill: #fff;
+}
+.como-conversa .como-figura {
+  fill: var(--cobalto);
+}
+.como-orcamento,
+.como-construcao {
+  fill: var(--tinta);
+}
+.como-orcamento .como-figura {
+  fill: var(--mostarda);
+}
+.como-construcao .como-figura {
+  fill: var(--laranja);
+}
+.como-entrega .como-figura {
+  fill: var(--verde);
+}
+.como-visto {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 52;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (min-width: 900px) {
+  .como-etapas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .como-etapas svg {
+    max-width: none;
+  }
+}
+/* A 360 px, este texto caberia numa linha só até a Figtree chegar, e a troca empurraria a página. */
+@media (max-width: 361px) {
+  .como-etapas li:last-child p {
+    max-width: 17.5em;
+  }
+}

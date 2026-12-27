@@ -28,8 +28,8 @@ it.each([pt, en])(
         botao.click();
         return outraAcao.mock.calls.length;
       });
-    // Fim do menu, cabeçalho, topo e chamada final.
-    expect(chamadas).toEqual([1, 1, 1, 1]);
+    // Fim do menu, cabeçalho, topo, Como funciona e chamada final.
+    expect(chamadas).toEqual([1, 1, 1, 1, 1]);
     await act(async () => raiz.unmount());
   },
 );

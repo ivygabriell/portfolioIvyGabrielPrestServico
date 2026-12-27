@@ -22,7 +22,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     });
 
     test('R-05: cada botão mostra o aviso, sem mexer na rolagem nem no foco', async ({ page }) => {
-      await expect(botoes(page)).toHaveCount((await botaoDoMenu(page).isVisible()) ? 2 : 3);
+      await expect(botoes(page)).toHaveCount((await botaoDoMenu(page).isVisible()) ? 3 : 4);
       for (const botao of await botoes(page).all()) {
         await botao.focus();
         const antes = await rolagem(page);

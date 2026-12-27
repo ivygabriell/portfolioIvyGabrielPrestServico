@@ -6,6 +6,7 @@ import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { Rodape } from '../layout/Rodape';
 import { Secao } from '../secoes/Secao';
+import { ComoFunciona } from '../secoes/como-funciona/ComoFunciona';
 import { Topo } from '../secoes/topo/Topo';
 
 export function Inicio({ textos }: { textos: Textos }) {
@@ -20,7 +21,7 @@ export function Inicio({ textos }: { textos: Textos }) {
       <main id="conteudo" tabIndex={-1}>
         <Topo textos={textos.topo} pedir={pedirOrcamento} />
         <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio} />
-        <Secao id="como" titulo={secoes.como} />
+        <ComoFunciona titulo={secoes.como} etapas={textos.como} pedir={pedirOrcamento} />
         <Secao id="medida" titulo={secoes.medida} />
         <Secao id="quem" titulo={secoes.quem} apoio={textos.quem.apoio} />
         <Secao id="duvidas" titulo={secoes.duvidas} apoio={textos.duvidas.apoio} />
