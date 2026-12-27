@@ -6,6 +6,7 @@ import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { Rodape } from '../layout/Rodape';
 import { Secao } from '../secoes/Secao';
+import { QuemFaz } from '../secoes/quem-faz/QuemFaz';
 import { Topo } from '../secoes/topo/Topo';
 
 export function Inicio({ textos }: { textos: Textos }) {
@@ -22,7 +23,7 @@ export function Inicio({ textos }: { textos: Textos }) {
         <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio} />
         <Secao id="como" titulo={secoes.como} />
         <Secao id="medida" titulo={secoes.medida} />
-        <Secao id="quem" titulo={secoes.quem} apoio={textos.quem.apoio} />
+        <QuemFaz titulo={secoes.quem} textos={textos.quem} pedir={pedirOrcamento} />
         <Secao id="duvidas" titulo={secoes.duvidas} apoio={textos.duvidas.apoio} />
         <Secao id="orcamento" titulo={orcamento.titulo} apoio={orcamento.apoio}>
           <BotaoOrcamento texto={pedirOrcamento} />

@@ -25,6 +25,8 @@ for (const { caminho, outro, textos } of [
         secoes.medida,
         secoes.quem,
         quem.apoio,
+        'Ivy Gabriel',
+        ...quem.passos.map(({ texto }) => texto),
         secoes.duvidas,
         duvidas.apoio,
         orcamento.titulo,
@@ -45,7 +47,7 @@ for (const { caminho, outro, textos } of [
     test('R-05: "Pedir orçamento", que não faria nada, não aparece', async ({ page }) => {
       await page.goto(caminho);
       const botoes = page.locator('button', { hasText: textos.pedirOrcamento });
-      await expect(botoes).toHaveCount(4);
+      await expect(botoes).toHaveCount(5);
       await expect(botoes.filter({ visible: true })).toHaveCount(0);
       // Nem deixa um item vazio na lista do menu. O papel só acha o item à vista.
       const itens = page.getByRole('banner').getByRole('listitem');

@@ -18,6 +18,15 @@ it.each([pt, en])(
   'R-05: trocar a ação num ponto só muda todos os botões, em $lang',
   async (textos) => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    // O jsdom não tem os dois, e o laço dos bots os usa.
+    vi.stubGlobal('matchMedia', () => new EventTarget());
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
     const raiz = createRoot(document);
     await act(async () => raiz.render(<Inicio textos={textos} />));
 
@@ -28,8 +37,8 @@ it.each([pt, en])(
         botao.click();
         return outraAcao.mock.calls.length;
       });
-    // Fim do menu, cabeçalho, topo e chamada final.
-    expect(chamadas).toEqual([1, 1, 1, 1]);
+    // Fim do menu, cabeçalho, topo, Quem faz e chamada final.
+    expect(chamadas).toEqual([1, 1, 1, 1, 1]);
     await act(async () => raiz.unmount());
   },
 );
