@@ -176,11 +176,13 @@
     font-size: min(5.7vw, 87px);
   }
   .topo-uso {
+    grid-row: 3;
     min-height: 1.35em;
     margin-top: 26px;
     font-size: clamp(19px, 1.75vw, 24px);
   }
   .topo .botao {
+    grid-row: 4;
     margin-top: 28px;
   }
   .topo-escolha {

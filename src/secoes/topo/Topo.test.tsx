@@ -118,3 +118,13 @@ it.each([pt, en])(
 it.each([pt, en])('R-07: a palavra da frase em $lang é a do primeiro serviço', ({ topo }) => {
   expect(topo.frase[1]).toBe(topo.servicos.aplicativo.palavra);
 });
+
+it('R-07: escolher o serviço que já está à vista não troca nada', () => {
+  montar(pt);
+  escolher('Aplicativo');
+  expect(document.querySelector('.topo-sai')).toBeNull();
+  escolher('Site');
+  expect(texto('.topo-sai')).toBe('o aplicativo');
+  escolher('Site');
+  expect(texto('.topo-sai')).toBe('o aplicativo');
+});

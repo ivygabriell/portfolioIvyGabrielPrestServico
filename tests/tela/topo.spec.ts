@@ -134,6 +134,21 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       }
     });
 
+    test('R-07: a frase, o apoio, "Pedir orçamento" e os botões descem nessa ordem', async ({
+      page,
+    }) => {
+      await page.goto(caminho);
+      const partes = page.locator('.topo h1, .topo-uso, .topo > .botao, .topo-escolha');
+      const saltos = await partes.evaluateAll((lista) =>
+        lista.slice(1).map((parte, i) => {
+          const deCima = lista[i]?.getBoundingClientRect().bottom ?? Infinity;
+          return parte.getBoundingClientRect().top - deCima;
+        }),
+      );
+      expect(saltos).toHaveLength(3);
+      expect(Math.min(...saltos)).toBeGreaterThan(10);
+    });
+
     for (const width of LARGURAS)
       test(`R-06, R-15: a ${width} px, o bot e o disco não cobrem nada, em toda escolha`, async ({
         page,
