@@ -17,8 +17,8 @@ for (const { caminho, outro, textos } of [
       await page.goto(caminho);
       const textosDaPagina = page.getByRole('main').locator(':is(h1, h2, p):visible');
       await expect(textosDaPagina).toHaveText([
-        topo.frase.join(' '),
-        topo.usos[0] ?? '',
+        `${textos.descricao} ${topo.frase.join(' ')}`,
+        topo.servicos.aplicativo.uso,
         secoes.servicos,
         servicos.apoio,
         secoes.como,

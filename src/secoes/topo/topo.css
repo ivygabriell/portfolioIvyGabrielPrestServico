@@ -1,24 +1,207 @@
 .topo {
-  padding: 56px var(--lado) 84px;
+  --disco: min(78vw, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px var(--lado) 84px;
 }
+/* A cor do serviço escolhido e a da letra em cima dela. */
+.topo-cobalto {
+  --fundo: var(--cobalto);
+  --letra: #fff;
+}
+.topo-mostarda {
+  --fundo: var(--mostarda);
+  --letra: var(--tinta);
+}
+.topo-laranja {
+  --fundo: var(--laranja);
+  --letra: var(--tinta);
+}
+.topo-verde {
+  --fundo: var(--verde);
+  --letra: #fff;
+}
+.topo-tinta {
+  --fundo: var(--tinta);
+  --letra: var(--papel);
+}
+
 .topo h1 {
+  position: relative;
   font-size: min(13vw, 92px);
+  white-space: nowrap;
 }
+/* A última linha em inglês é um terço mais comprida: menor, a frase continua em três linhas. */
+.topo:lang(en) h1 {
+  font-size: min(9.7vw, 92px);
+}
+/* A frase completa é comprida: quebrada na largura do título, ela não passa da borda da tela. */
+.topo .so-leitor {
+  width: 100%;
+  white-space: normal;
+}
+.topo-linha {
+  display: block;
+}
+/* A altura não depende da palavra. Sem o ajuste entre pares de letras, a palavra inteira tem a mesma
+   largura que em letras soltas, e a primeira troca não dá um salto. */
+.topo-palavra {
+  position: relative;
+  display: block;
+  width: max-content;
+  height: 1.16em;
+  margin: 0.07em 0 0.1em -0.06em;
+  padding: 0 0.3em;
+  border-radius: 0.58em;
+  background: var(--fundo);
+  color: var(--letra);
+  font-kerning: none;
+  overflow: hidden;
+  transition:
+    background 0.35s,
+    color 0.2s;
+}
+.topo-palavra > span {
+  display: block;
+  line-height: 1.08em;
+}
+.topo-palavra i {
+  display: inline-block;
+  font-style: normal;
+  white-space: pre;
+}
+/* Só aparece durante a troca, pela animação das letras. */
+.topo-palavra > .topo-sai {
+  position: absolute;
+  top: 0;
+  left: 0.3em;
+  visibility: hidden;
+}
+
+/* Duas linhas reservadas: o texto de apoio mais comprido não empurra os botões. */
 .topo-uso {
-  margin-top: 26px;
+  min-height: 2.7em;
+  margin-top: 16px;
   color: var(--cinza);
-  font-size: clamp(19px, 1.75vw, 24px);
+  font-size: 18px;
   line-height: 1.35;
 }
 .topo .botao {
   margin-top: 16px;
 }
 
+.topo-escolha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 26px;
+}
+.topo-escolha button {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1.5px #a3968a;
+  font-weight: 600;
+  font-size: 15px;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+@media (hover: hover) {
+  .topo-escolha button:hover {
+    box-shadow: inset 0 0 0 2px var(--tinta);
+  }
+}
+.topo-escolha [aria-pressed='true'],
+.topo-escolha [aria-pressed='true']:hover {
+  background: var(--fundo);
+  box-shadow: none;
+  color: var(--letra);
+}
+/* Só aparecem no alto contraste, que tira o fundo e a sombra: o escolhido tem a borda mais grossa. */
+.topo-escolha button:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+.topo-escolha [aria-pressed='true']:not(:focus-visible) {
+  outline-width: 4px;
+}
+/* Sem JavaScript, eles não fariam nada. */
+@media (scripting: none) {
+  .topo-escolha {
+    display: none;
+  }
+}
+
+.topo-palco {
+  --bd: calc(var(--disco) * 0.14);
+  position: relative;
+  align-self: center;
+  width: var(--disco);
+  margin-top: calc(var(--bd) + 22px);
+}
+.topo-disco {
+  height: var(--disco);
+  border-radius: 50%;
+  background: var(--fundo);
+  transition: background 0.35s;
+}
+/* No alto do disco, 2 px para dentro. */
+.topo .bot {
+  --x: calc(var(--disco) / 2);
+  --y: 2px;
+}
+
 @media (min-width: 900px) {
+  .topo {
+    --disco: min(39vw, 600px, calc(100svh - 230px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 3vw;
+    justify-items: start;
+    /* O cabeçalho tem 80 px. */
+    min-height: calc(100svh - 80px);
+    padding-top: 0;
+  }
+  .topo > * {
+    grid-column: 1;
+  }
   .topo h1 {
+    grid-row: 2;
     font-size: min(6.75vw, 102px);
+  }
+  .topo:lang(en) h1 {
+    font-size: min(5.7vw, 87px);
+  }
+  .topo-uso {
+    min-height: 1.35em;
+    margin-top: 26px;
+    font-size: clamp(19px, 1.75vw, 24px);
   }
   .topo .botao {
     margin-top: 28px;
+  }
+  .topo-escolha {
+    grid-row: 5;
+    align-self: end;
+    gap: 8px;
+    margin-top: 36px;
+  }
+  .topo-escolha button {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+  .topo-palco {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    margin-top: calc(var(--bd) * 0.9);
+  }
+}
+/* Aqui, um dos textos de apoio em inglês ainda ocupa duas linhas. */
+@media (min-width: 900px) and (max-width: 999px) {
+  .topo:lang(en) .topo-uso {
+    min-height: 2.7em;
   }
 }

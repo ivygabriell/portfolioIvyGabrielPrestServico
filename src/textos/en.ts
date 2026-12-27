@@ -21,30 +21,47 @@ export const en: Textos = {
     menu: 'Sections',
     logoDoRodape: 'Ivy Gabriel, back to top',
     menuDoRodape: 'Site sections',
+    escolha: 'Choose the service',
   },
   topo: {
     frase: ['I build', 'the app', 'your company needs.'],
-    palavras: ['the app', 'the system', 'the website', 'the automation', 'the AI'],
-    nomes: ['App', 'System', 'Website', 'Automation', 'AI'],
-    usos: [
-      'For your team or your customers to use on their phones.',
-      'To bring orders, records and processes together.',
-      'To present your company and receive inquiries.',
-      'So repetitive work runs on its own.',
-      "To find answers in your company's documents.",
-    ],
-    marca: 'Sample screens',
-    telas: {
-      aplicativo: ['Today', 'Visit', 'Delivery', 'Meeting', 'Schedule'],
-      sistema: ['Orders', 'Order 101', 'Approved', 'In review'],
-      site: ['your company', 'Your company online.', 'Get in touch'],
-      automacao: ['Order comes in', 'Stock is checked', 'Customer is told'],
-      ia: [
-        'Which contracts expire this month?',
-        'Two. The first expires on the 12th.',
-        'contracts.pdf',
-      ],
+    servicos: {
+      aplicativo: {
+        palavra: 'the app',
+        nome: 'App',
+        uso: 'For your team or your customers to use on their phones.',
+        telas: ['Today', 'Visit', 'Delivery', 'Meeting', 'Schedule'],
+      },
+      sistema: {
+        palavra: 'the system',
+        nome: 'System',
+        uso: 'To bring orders, records and processes together.',
+        telas: ['Orders', 'Order 101', 'Approved', 'In review'],
+      },
+      site: {
+        palavra: 'the website',
+        nome: 'Website',
+        uso: 'To present your company and receive inquiries.',
+        telas: ['your company', 'Your company online.', 'Get in touch'],
+      },
+      automacao: {
+        palavra: 'the automation',
+        nome: 'Automation',
+        uso: 'So repetitive work runs on its own.',
+        telas: ['Order comes in', 'Stock is checked', 'Customer is told'],
+      },
+      ia: {
+        palavra: 'the AI',
+        nome: 'AI',
+        uso: "To find answers in your company's documents.",
+        telas: [
+          'Which contracts expire this month?',
+          'Two. The first expires on the 12th.',
+          'contracts.pdf',
+        ],
+      },
     },
+    marca: 'Sample screens',
   },
   servicos: {
     apoio: 'Which of these do you hear at your company?',

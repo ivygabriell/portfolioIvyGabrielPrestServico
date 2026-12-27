@@ -13,6 +13,7 @@ const SO_NO_SITE = [
   'Seções | Sections',
   'Ivy Gabriel, voltar ao início | Ivy Gabriel, back to top',
   'Seções do site | Site sections',
+  'Escolher o serviço | Choose the service',
 ];
 
 /** Uma célula junta vários textos: "**Conversa** · Você conta", "Contas → Clientes". */
@@ -42,8 +43,16 @@ const aprovados = () =>
 const folhas = (textos: unknown): string[] =>
   typeof textos === 'string' ? separar(textos) : Object.values(textos as object).flatMap(folhas);
 
+/** No site, os textos do topo ficam juntos por serviço; em processo/textos.md, por tipo. */
+function topoNaOrdemDeLa({ frase, servicos, marca }: Textos['topo']) {
+  const lista = Object.values(servicos);
+  const deCada = (tipo: 'palavra' | 'nome' | 'uso' | 'telas') => lista.map((item) => item[tipo]);
+  return [frase, deCada('palavra'), deCada('nome'), deCada('uso'), marca, deCada('telas')];
+}
+
 /** Os textos do site, com os que não estão em processo/textos.md primeiro. */
-const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor, aprovados]);
+const doSite = ({ lang, leitor, ...aprovados }: Textos) =>
+  folhas([lang, leitor, { ...aprovados, topo: topoNaOrdemDeLa(aprovados.topo) }]);
 
 // Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {

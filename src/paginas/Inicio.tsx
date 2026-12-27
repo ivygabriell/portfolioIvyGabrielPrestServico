@@ -18,7 +18,12 @@ export function Inicio({ textos }: { textos: Textos }) {
       <Cabecalho textos={textos} />
       {/* Sem o tabIndex, o "Ir para o conteúdo" rola a página, mas não leva o foco. */}
       <main id="conteudo" tabIndex={-1}>
-        <Topo textos={textos.topo} pedir={pedirOrcamento} />
+        <Topo
+          textos={textos.topo}
+          completa={textos.descricao}
+          escolha={textos.leitor.escolha}
+          pedir={pedirOrcamento}
+        />
         <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio} />
         <Secao id="como" titulo={secoes.como} />
         <Secao id="medida" titulo={secoes.medida} />

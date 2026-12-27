@@ -22,31 +22,48 @@ export const pt = {
     menu: 'Seções',
     logoDoRodape: 'Ivy Gabriel, voltar ao início',
     menuDoRodape: 'Seções do site',
+    escolha: 'Escolher o serviço',
   },
   topo: {
-    // O meio troca pelas palavras.
+    // O meio troca pela palavra de cada serviço.
     frase: ['Construo', 'o aplicativo', 'da sua empresa.'],
-    palavras: ['o aplicativo', 'o sistema', 'o site', 'a automação', 'a IA'],
-    nomes: ['Aplicativo', 'Sistema', 'Site', 'Automação', 'IA'],
-    usos: [
-      'Para a equipe ou os clientes usarem no celular.',
-      'Para reunir pedidos, cadastros e processos.',
-      'Para apresentar a empresa e receber contatos.',
-      'Para o trabalho repetido andar por conta própria.',
-      'Para achar respostas nos documentos da empresa.',
-    ],
-    marca: 'Telas de exemplo',
-    telas: {
-      aplicativo: ['Hoje', 'Visita', 'Entrega', 'Reunião', 'Agendar'],
-      sistema: ['Pedidos', 'Pedido 101', 'Aprovado', 'Em análise'],
-      site: ['sua empresa', 'Sua empresa na internet.', 'Fale com a gente'],
-      automacao: ['Pedido chega', 'Estoque confere', 'Cliente é avisado'],
-      ia: [
-        'Quais contratos vencem este mês?',
-        'Dois. O primeiro vence no dia 12.',
-        'contratos.pdf',
-      ],
+    servicos: {
+      aplicativo: {
+        palavra: 'o aplicativo',
+        nome: 'Aplicativo',
+        uso: 'Para a equipe ou os clientes usarem no celular.',
+        telas: ['Hoje', 'Visita', 'Entrega', 'Reunião', 'Agendar'],
+      },
+      sistema: {
+        palavra: 'o sistema',
+        nome: 'Sistema',
+        uso: 'Para reunir pedidos, cadastros e processos.',
+        telas: ['Pedidos', 'Pedido 101', 'Aprovado', 'Em análise'],
+      },
+      site: {
+        palavra: 'o site',
+        nome: 'Site',
+        uso: 'Para apresentar a empresa e receber contatos.',
+        telas: ['sua empresa', 'Sua empresa na internet.', 'Fale com a gente'],
+      },
+      automacao: {
+        palavra: 'a automação',
+        nome: 'Automação',
+        uso: 'Para o trabalho repetido andar por conta própria.',
+        telas: ['Pedido chega', 'Estoque confere', 'Cliente é avisado'],
+      },
+      ia: {
+        palavra: 'a IA',
+        nome: 'IA',
+        uso: 'Para achar respostas nos documentos da empresa.',
+        telas: [
+          'Quais contratos vencem este mês?',
+          'Dois. O primeiro vence no dia 12.',
+          'contratos.pdf',
+        ],
+      },
     },
+    marca: 'Telas de exemplo',
   },
   servicos: {
     apoio: 'Qual destas frases se ouve na sua empresa?',

@@ -18,6 +18,15 @@ it.each([pt, en])(
   'R-05: trocar a ação num ponto só muda todos os botões, em $lang',
   async (textos) => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    // O jsdom não tem o observador nem a preferência de movimento que os bots das seções usam.
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
     const raiz = createRoot(document);
     await act(async () => raiz.render(<Inicio textos={textos} />));
 

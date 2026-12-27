@@ -87,7 +87,7 @@ test('R-14: uma transição e uma animação postas de propósito são acusadas'
     document.querySelector('h1')?.animate({ opacity: [0, 1] }, 60_000);
   });
   expect(await movimentos(page)).toEqual([
-    'estilo: SECTION.topo::after',
+    'estilo: SECTION.topo topo-cobalto::after',
     'correndo: running',
     'script: H1',
   ]);

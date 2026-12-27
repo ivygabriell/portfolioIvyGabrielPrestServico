@@ -207,7 +207,7 @@ const apoios = (page: Page) =>
   );
 
 const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
-  topo.usos[0],
+  topo.servicos.aplicativo.uso,
   ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
 ];
 

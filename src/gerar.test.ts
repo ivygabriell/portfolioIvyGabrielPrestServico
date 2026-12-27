@@ -50,7 +50,9 @@ it('R-03: título, descrição e frase de / estão em português', async () => {
   expect(descricao(pagina)).toBe(
     'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe('Construo o aplicativo da sua empresa.');
+  expect(pagina.querySelector('h1')?.textContent).toBe(
+    'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. Construo o aplicativo da sua empresa.',
+  );
 });
 
 it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
@@ -61,7 +63,9 @@ it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
   expect(descricao(pagina)).toBe(
     'I build apps, systems, websites, automation and AI for your company.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe('I build the app your company needs.');
+  expect(pagina.querySelector('h1')?.textContent).toBe(
+    'I build apps, systems, websites, automation and AI for your company. I build the app your company needs.',
+  );
 });
 
 it('a página em português não traz nada em linha', async () => {
@@ -162,7 +166,7 @@ const secoes = (pagina: Document) =>
 
 it('R-03: a página em português tem as sete seções, na ordem aprovada', async () => {
   expect(secoes(await lerPagina('index.html'))).toEqual([
-    ': Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
+    ': Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
     'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
     'como: Como funciona',
     'medida: Sob medida',
@@ -174,7 +178,7 @@ it('R-03: a página em português tem as sete seções, na ordem aprovada', asyn
 
 it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async () => {
   expect(secoes(await lerPagina('en/index.html'))).toEqual([
-    ': I build the app your company needs. | For your team or your customers to use on their phones.',
+    ': I build apps, systems, websites, automation and AI for your company. I build the app your company needs. | For your team or your customers to use on their phones.',
     'servicos: Services | Which of these do you hear at your company?',
     'como: How it works',
     'medida: Custom built',
@@ -189,7 +193,7 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
   const folhas = (parte: unknown): unknown[] =>
     typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
   const { curto, nome } = textos.outroIdioma;
-  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  const montados = [' ', `${curto}, ${nome}`, 'IVY'];
   const aprovados = new Set([...folhas(textos), ...montados]);
   return [...pagina.body.querySelectorAll('*')]
     .flatMap((elemento) => [
