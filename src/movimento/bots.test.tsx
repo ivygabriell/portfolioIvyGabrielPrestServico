@@ -507,6 +507,18 @@ it('R-06: o movimento que já acabou não termina de novo quando a cena sai da t
   expect(lugar()).toBe(7);
 });
 
+it('R-06: o movimento interrompido termina uma vez só, mesmo com outra parada depois', () => {
+  const { movimento, partir } = caminhar(2000);
+  const { acordar } = ligar({ movimento });
+  partir();
+  acordar();
+  passar(500);
+  porNaTela(false);
+  bot().style.setProperty('--x', '7px');
+  esconderAba(true);
+  expect(lugar()).toBe(7);
+});
+
 it('R-06: acordado antes de saber se a cena está na tela, o movimento espera e acontece', () => {
   const { movimento, partir } = caminhar(1000);
   const { acordar } = animarBots(document.body, { movimento });
