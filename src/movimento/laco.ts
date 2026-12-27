@@ -14,16 +14,18 @@ const INTERACOES = ['pointermove', 'pointerdown', 'scroll', 'keydown'];
 /**
  * O laço de uma cena. Ele só pede quadros com a cena na tela, a aba à vista e o movimento
  * permitido, e para 5 s depois da última interação. Quem chama aborta o sinal, que solta os
- * ouvintes, e desliga. O rodar o acorda e diz se conseguiu.
+ * ouvintes, e desliga. O rodar o acorda e diz se conseguiu; o conferir, se não conseguiu, manda as
+ * partes para o fim.
  */
 export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
-  let naTela = false;
+  // Sem valor até o observador responder pela primeira vez.
+  let naTela: boolean | undefined;
   let pedido = 0;
   let anterior = 0;
   let ultimaInteracao = performance.now();
 
-  const pode = () => naTela && !document.hidden && !reduzido.matches && !signal.aborted;
+  const pode = () => naTela === true && !document.hidden && !reduzido.matches && !signal.aborted;
 
   function quadro(agora: number) {
     // O primeiro quadro pode ter a hora de antes do pedido, e a aba lenta, um salto grande.
@@ -54,7 +56,7 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
   }
 
   const conferir = () => {
-    if (!rodar()) parar();
+    if (!rodar() && naTela !== undefined) parar();
   };
   const interagir = () => {
     ultimaInteracao = performance.now();
@@ -72,6 +74,7 @@ export function criarLaco(cena: Element, partes: Parte[], signal: AbortSignal) {
 
   return {
     rodar,
+    conferir,
     desligar() {
       observador.disconnect();
       parar();

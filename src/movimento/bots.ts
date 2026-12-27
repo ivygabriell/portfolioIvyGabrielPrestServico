@@ -7,11 +7,28 @@ interface Ponto {
   y: number;
 }
 
+/** O movimento próprio de uma seção, no laço dos bots dela. */
+export interface Movimento {
+  /**
+   * Um passo por quadro, antes de os bots lerem a tela: leia o que precisar e só depois escreva.
+   * Diz se ainda se move, e o laço não para enquanto disser que sim. Sem nada a mover, devolva
+   * false. O dt vem em segundos, até 0,033. O agora vem em milissegundos, e no primeiro quadro pode
+   * ser um pouco menor que a hora em que você chamou o acordar.
+   */
+  avancar(dt: number, agora: number): boolean;
+  /**
+   * Vá direto ao estado final: a cena saiu da tela, a aba se escondeu, o movimento foi reduzido ou
+   * a seção desligou. Só é chamado com um movimento em curso.
+   */
+  terminar(): void;
+}
+
 interface Opcoes {
   /** Para onde os bots olham quando o ponteiro está parado. Sem ela, para a frente. */
   olha?: () => Ponto;
   /** O impulso do pulo no toque. Sem ela, o normal. */
   salto?: () => number;
+  movimento?: Movimento;
   acaso?: () => number;
 }
 
@@ -21,6 +38,11 @@ interface BotVivo extends Parte {
    * O impulso é em pixels por segundo: 430 sobe 54 px.
    */
   pular(subida?: number): void;
+  /**
+   * Achata, com força positiva, ou estica, com negativa, sem sair do chão. Acorda o laço como o
+   * pular. A força vai até 6: o pulo usa -3 ao sair.
+   */
+  amassar(forca: number): void;
 }
 
 function criarBot(
@@ -74,13 +96,41 @@ function criarBot(
       pulo = { altura: 0, subida };
       mola = bater(mola, -3);
     },
+    amassar(forca) {
+      if (rodar()) mola = bater(mola, forca);
+    },
   };
 }
+
+/** Põe o movimento da seção no laço e lembra se ele está em curso, para só então o terminar. */
+function criarParteDaSecao(movimento: Movimento) {
+  let emCurso = false;
+  return {
+    comecar() {
+      emCurso = true;
+    },
+    avancar(dt: number, agora: number) {
+      emCurso = movimento.avancar(dt, agora);
+      return emCurso;
+    },
+    pintar() {},
+    repousar() {
+      if (!emCurso) return;
+      emCurso = false;
+      movimento.terminar();
+    },
+  };
+}
+
+const SEM_MOVIMENTO: Movimento = { avancar: () => false, terminar: () => {} };
 
 /**
  * Dá vida aos bots que já estão na cena, com um laço só. Chame num efeito, e desligue ao desmontar.
  */
-export function animarBots(cena: HTMLElement, { olha, salto, acaso = Math.random }: Opcoes = {}) {
+export function animarBots(
+  cena: HTMLElement,
+  { olha, salto, movimento = SEM_MOVIMENTO, acaso = Math.random }: Opcoes = {},
+) {
   const fim = new AbortController();
   const { signal } = fim;
   const ponteiro = { x: 0, y: 0, quando: -Infinity };
@@ -92,7 +142,9 @@ export function animarBots(cena: HTMLElement, { olha, salto, acaso = Math.random
     elemento.addEventListener('click', () => bot.pular(salto?.()), { signal });
     return bot;
   });
-  const laco = criarLaco(cena, bots, signal);
+  const daSecao = criarParteDaSecao(movimento);
+  // A seção vem antes: o pulo ou o amassado que ela pede no último passo já conta neste quadro.
+  const laco = criarLaco(cena, [daSecao, ...bots], signal);
   addEventListener(
     'pointermove',
     ({ clientX, clientY }) => {
@@ -101,7 +153,16 @@ export function animarBots(cena: HTMLElement, { olha, salto, acaso = Math.random
     { signal, passive: true },
   );
   return {
-    bots: bots.map(({ pular }) => ({ pular })),
+    bots: bots.map(({ pular, amassar }) => ({ pular, amassar })),
+    /**
+     * Começa o movimento da seção, sem contar como interação. Ou ele acontece, ou, se nada pode se
+     * mover agora, o terminar é chamado na hora: a seção não precisa conferir.
+     */
+    acordar() {
+      if (signal.aborted) return;
+      daSecao.comecar();
+      laco.conferir();
+    },
     desligar() {
       fim.abort();
       laco.desligar();
