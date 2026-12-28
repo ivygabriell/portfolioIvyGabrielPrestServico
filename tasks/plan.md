@@ -86,8 +86,8 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25 |
 | T19 · Dúvidas: nove perguntas | Padrão | S | R-12 | T24, T25 |
 | T20 · Chamada final | Padrão | M | R-13 | T24, T25 |
-| T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T26 e a volta da pessoa à seção |
-| T27 · Trabalhos | Padrão | M | R-17 | T26 e os textos aprovados |
+| T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T24, T25, T26 |
+| T27 · Trabalhos | Padrão | M | R-17 | T26 e a escolha da pessoa |
 | T21 · Conferir a página inteira | Padrão | M | R-14, R-15 | todas as seções |
 | T22 · README e documentação | Básico | M | sem R-xx aplicável | T21 |
 
@@ -108,4 +108,4 @@ T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm ju
 
 ## Open Questions
 
-Travam só a própria tarefa: Serviços, os textos de Trabalhos e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
+Travam só a própria tarefa: Trabalhos e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.

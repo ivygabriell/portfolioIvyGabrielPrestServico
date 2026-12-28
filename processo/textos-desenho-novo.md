@@ -6,7 +6,7 @@ Situação em 2026-12-28:
 
 - **Português:** aprovado pela pessoa na conversa, junto com o desenho novo, menos o que está em aberto abaixo.
 - **Inglês:** proposta da Lead para os textos novos. **Espera a aprovação da pessoa.**
-- **Em aberto:** Serviços, à qual a pessoa volta depois, e os textos de Trabalhos, que são rascunho da Lead.
+- **Em aberto:** os textos de Trabalhos, que são rascunho da Lead.
 
 A página não encontrada continua com os textos aprovados em 2026-12-24.
 
@@ -37,7 +37,7 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Apoio | Me deixe agregar na sua operação. | Let me add value to your operation. |
 | Marca | Telas de exemplo | Sample screens |
 
-## Serviços (em revisão pela pessoa)
+## Serviços
 
 Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you hear at your company?". Marca: "Cenas de exemplo" · "Sample scenes".
 

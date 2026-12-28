@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: a seção Serviços (R-08), à qual ela disse que volta depois; os textos de Trabalhos (R-17), que são rascunho; e o inglês dos textos novos.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: a forma e os textos de Trabalhos (R-17) e o inglês dos textos novos.
 
 ## Entendimento
 
@@ -39,7 +39,8 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
 | IA | Seção nova logo depois de Serviços, com título e texto da pessoa. Cena 1: o bot entra no lugar vago entre os blocos da operação e liga os vizinhos. |
-| Serviços | A pessoa gosta da seção. Cada serviço vai levar a um site que fala dele. O jeito de mostrar está em escolha, entre três. |
+| Serviços | Fica como está no protótipo, com as onze frases |
+| Trabalhos | Cada projeto leva a um site que fala dele. O jeito de mostrar está em escolha, entre três. |
 | Etapas | Conversa, proposta, construção e entrega, com escopo, prazo e preço fechado na proposta |
 | Condições | Metade na entrada e metade na entrega; 2 rodadas de ajustes; 30 dias de correção; projetos pequenos costumam levar de 1 a 3 semanas |
 | Contato | WhatsApp e cidade no rodapé. O número fica fora do repositório. |
@@ -208,7 +209,6 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** quem visita conhece o problema, não o nome da solução. Hipótese que sustenta o desenho aprovado.
 - **História:** como gestor, quero achar a frase que ouço na empresa, para descobrir qual serviço resolve.
 - **Regras de negócio:**
-  - **Em revisão pela pessoa desde 2026-12-28:** cada serviço vai levar a um site próprio, e falta escolher o jeito e onde os sites ficam. Não construir até lá. O que segue é o desenho de hoje.
   - Onze frases, uma aberta por vez. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
   - Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
   - As cenas são marcadas como exemplo.
@@ -308,7 +308,8 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Cada projeto é uma pasta, uma aberta por vez, com problema, solução, resultado e a tela dentro de um aparelho.
   - Projeto de exemplo leva o selo "Projeto demonstrativo". Nenhum cliente, número ou depoimento inventado.
-  - Dois projetos: Sistema da oficina e Atendimento no WhatsApp. O terceiro só entra quando a pessoa trouxer um. **Os textos dos dois são rascunho da Lead e esperam a aprovação dela.**
+  - Cada projeto leva a um site que fala dele. O link só aparece quando o site existir.
+  - **Em escolha pela pessoa:** o jeito de mostrar, entre três, onde os sites ficam e quais projetos entram. No protótipo são Sistema da oficina, Atendimento no WhatsApp e Site da loja de móveis; nomes e textos são rascunho da Lead. Não construir até lá.
 - **Casos de erro:** sem JavaScript, as pastas aparecem abertas.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Abrir uma pasta fecha a anterior, por clique e por teclado, com o estado anunciado, e a escolhida continua na tela.
