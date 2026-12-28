@@ -1,31 +1,38 @@
 # Memória do site de serviços
 
-Estado (2026-12-25): fundação pronta, T01 a T05 (#3 a #7) integradas. O CI cobra testes, tipos, dados privados, vulnerabilidades, carregamento e telas em Chrome, Firefox e Safari. A página ainda não tem o desenho: ele começa na T06 (#8). Nada publicado.
+Estado (2026-12-27): T01 a T10 (#3 a #12) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, cabeçalho, menu, idioma, aviso de "Pedir orçamento", bots e página não encontrada. As seções começam na T11. Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
-- Todas as sessões usam `claude-opus-5-6`. Uma sessão de construção por vez, para não pesar o computador dela.
+- Todas as sessões usam `claude-opus-5-6`. Em 2026-12-27 ela pediu para iniciar todas as tarefas: neste plano, até quatro Builders correm juntas, e os comandos pesados entram numa fila (`lockf`), um por vez, para não pesar o computador dela.
 - Sem proteção da `main` nem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
 - React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
 - Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`, que o Git ignora. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
 - Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
-- Paradas para mostrar o resultado a ela: depois da T05, da T10, da T16 e da T22.
+- Sem paradas até o fim do plano (2026-12-27). Só a publicação, o desvio do plano e o que a seção Este projeto lista esperam o ok dela.
 
 Pendências:
-- Decisão da pessoa: acrescentar os cabeçalhos `X-Content-Type-Options` e `Referrer-Policy`, que não estão na spec.
+- Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
 - Antes de publicar: chat pronto, foto real, domínio e plano da hospedagem, todos da pessoa.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
+- Na primeira prévia hospedada, conferir com `curl -I`: `/en/nao-existe/` responde 404 em inglês; a CSP, o `nosniff` e o `Referrer-Policy` chegam às duas 404; `/en/nao-existe` vai para a barra final e depois 404; o que `/api/x/` e `//example.com/a` devolvem. Aceito: um endereço que começa com `/api` recebe a 404 da Vercel.
 
 Aprendizados:
 - O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
 - CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
 - Teste que gera o site roda numa cópia (`copiarProjeto()`). Na raiz, dois builds disputam a `dist-ssr/` e falham ao acaso.
 - Um check só está pronto quando um teste prova que ele bloqueia. Na T05, a revisão achou isso trocando o código de saída.
+- Antes de abrir seções em paralelo, feche o que elas dividem. O contrato dos bots (#42) nasceu disso, e a revisão achou nos exemplos dele erros que as seções copiariam.
+- Revisor que faz mutação trabalha numa cópia. Mesmo assim, confira a pasta principal com `git status` depois: em 2026-12-27 um script escreveu nela por engano, e foi desfeito.
 
 Tarefas (issue · trilha · sessão · passagens · retrabalho):
 - #5 (T03) · Profundo · Builder · sessão fechada no meio e retomada em outra, na mesma branch · ajuste depois da revisão
 - #6 (T04) · Profundo · Builder · idem · um teste acrescentado depois da revisão
 - #7 (T05) · Profundo · Builder · nenhuma · dividida em dois PRs (#30 e #31), cada um com um ajuste depois da revisão
+- #8 a #10 (T06 a T08) · Padrão · Builder · nenhuma · sem registro
+- #11 (T09) · Padrão · Builder · nenhuma · dividida em dois PRs (#38 e #39)
+- #12 (T10) · Padrão, com segurança · Builder · o computador reiniciou; retomada na mesma branch · ajuste depois da revisão: um teste antigo tinha ficado mais fraco
+- #42 (movimento dos bots) · Padrão · Builder · nenhuma · ajuste depois da revisão, no contrato escrito e em testes
 
 ---
 
