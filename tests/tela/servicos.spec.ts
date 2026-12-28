@@ -61,6 +61,7 @@ for (const { caminho, textos } of [
           await page.setViewportSize({ width, height: 800 });
           const alturas: number[] = [];
           for (const frase of await frases(page).all()) {
+            await frase.scrollIntoViewIfNeeded();
             // Direto no elemento: o clique de verdade espera dois quadros a cada vez.
             await frase.evaluate((botao: HTMLButtonElement) => botao.click());
             await expect(frase).toHaveAttribute('aria-expanded', 'true');
