@@ -16,7 +16,8 @@ interface Props {
 
 /** As frases que se ouvem na empresa: a aberta mostra o serviço que resolve. */
 export function Servicos({ textos, nomes, pedir }: Props) {
-  const [aberta, setAberta] = useState(0);
+  const [escolhida, setEscolhida] = useState<number>();
+  const aberta = escolhida ?? 0;
   const lista = useRef<HTMLDivElement>(null);
   const movimento = useRef<ReturnType<typeof ligarServicos>>(null);
 
@@ -30,11 +31,15 @@ export function Servicos({ textos, nomes, pedir }: Props) {
   function abrir(i: number) {
     if (i === aberta) return;
     movimento.current?.sair();
-    setAberta(i);
+    setEscolhida(i);
   }
 
   return (
-    <div className="servicos-lista" data-aberta={aberta + 1} ref={lista}>
+    <div
+      className={`servicos-lista${escolhida === undefined ? '' : ' servicos-em-uso'}`}
+      data-aberta={aberta + 1}
+      ref={lista}
+    >
       {textos.itens.map(({ frase, resumo, exemplos }, i) => (
         <div
           key={frase}

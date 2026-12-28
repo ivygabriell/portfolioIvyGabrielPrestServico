@@ -5,6 +5,9 @@
   --lado-do-item: 20px;
   --espaco-do-bot: 62px;
   --bd: 44px;
+  /* Só anima depois da primeira escolha: o Safari animaria as medidas também quando o estilo
+     chega, e empurraria a página na abertura. */
+  --troca: 0s;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -13,7 +16,10 @@
     auto var(--l5, 0fr);
   /* O lugar da marca das cenas. */
   margin-bottom: 35px;
-  transition: grid-template-rows 0.5s var(--saida);
+  transition: grid-template-rows var(--troca) var(--saida);
+}
+.servicos-em-uso {
+  --troca: 0.5s;
 }
 [data-aberta='1'] {
   --aberta: 1;
@@ -75,14 +81,14 @@
   clip-path: inset(0 0 100% 0 round 30px);
   opacity: 0;
   transition:
-    clip-path 0.5s var(--saida),
+    clip-path var(--troca) var(--saida),
     opacity 0.2s 0.15s;
 }
 .servicos-aberto::before {
   clip-path: inset(0 0 0 0 round 30px);
   opacity: 1;
   transition:
-    clip-path 0.5s var(--saida),
+    clip-path var(--troca) var(--saida),
     opacity 0.1s;
 }
 /* O risco entre duas frases fechadas. */
@@ -111,7 +117,7 @@
   line-height: 1.05;
   letter-spacing: -0.045em;
   transition:
-    padding 0.5s var(--saida),
+    padding var(--troca) var(--saida),
     color 0.25s;
 }
 .servicos-aberto h3 {
@@ -130,14 +136,14 @@
   text-wrap: balance;
   transition:
     transform 0.3s var(--saida),
-    padding 0.5s var(--saida);
+    padding var(--troca) var(--saida);
 }
 .servicos-aberto h3 button {
   padding-top: calc(0.6em - 2px);
   cursor: default;
   transition:
-    padding 0.5s var(--saida),
-    background-color 0s 0.5s;
+    padding var(--troca) var(--saida),
+    background-color 0s var(--troca);
 }
 /* A cor do cartão também atrás do texto, assim que ele termina de abrir: o cartão não é pai do
    texto, e sem ela as ferramentas não medem o contraste. */
@@ -146,7 +152,7 @@
   background-color: var(--fundo);
 }
 .servicos-aberto .servicos-texto {
-  transition: background-color 0s 0.5s;
+  transition: background-color 0s var(--troca);
 }
 /* Só aparece no alto contraste. */
 .servicos-item h3 button:not(:focus-visible) {

@@ -42,6 +42,11 @@ for (const { caminho, outro, textos } of [
       );
       const exemplos = servicos.itens.flatMap((item) => [...item.exemplos]);
       await expect(lista.locator('li:visible')).toHaveText(exemplos);
+      // Cada serviço embaixo da sua frase, e não um em cima do outro.
+      const alturas = await lista
+        .locator('h3, .servicos-resumo')
+        .evaluateAll((partes) => partes.map((parte) => parte.getBoundingClientRect().top));
+      expect(alturas).toEqual([...new Set(alturas)].sort((a, b) => a - b));
       for (const exemplo of await lista.locator('li').all())
         expect((await exemplo.boundingBox())?.height).toBeGreaterThan(15);
       expect(await cobertosPeloBot(page)).toEqual([]);

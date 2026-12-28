@@ -50,6 +50,37 @@ for (const { caminho, textos } of [
       expect((await ultima.boundingBox())?.y).toBeGreaterThanOrEqual(60);
     });
 
+    test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos', async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        const medidas: string[] = [];
+        Object.assign(window, { medidas });
+        addEventListener('transitionrun', ({ propertyName }) => {
+          if (/padding|grid|clip/.test(propertyName)) medidas.push(propertyName);
+        });
+      });
+      const medidas = () =>
+        page.evaluate(() => (window as unknown as { medidas: string[] }).medidas);
+      // O navegador calcula a página sem estilo antes de ele chegar.
+      let soltar = () => {};
+      const preso = new Promise<void>((pronto) => (soltar = pronto));
+      await page.route('**/*.css', async (rota) => {
+        await preso;
+        await rota.continue();
+      });
+      await page.goto(caminho, { waitUntil: 'commit' });
+      await page.locator('#servicos').waitFor({ state: 'attached' });
+      await alturaDaSecao(page);
+      soltar();
+      await expect(page.locator('.servicos-lista')).toHaveCSS('display', 'grid');
+      await page.waitForLoadState();
+      expect(await medidas()).toEqual([]);
+      // E a escolha, sim, abre aos poucos.
+      await frases(page).nth(1).click();
+      await expect.poll(medidas).toContain('grid-template-rows');
+    });
+
     test.describe('com movimento reduzido', () => {
       test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
