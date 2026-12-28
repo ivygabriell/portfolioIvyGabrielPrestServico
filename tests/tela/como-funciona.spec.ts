@@ -10,11 +10,13 @@ const PAGINAS = [
   { caminho: '/en/', textos: en },
 ];
 
+/** A caixa de cada elemento, com o texto que passa dela para o lado. */
 const medidas = (page: Page, seletor: string) =>
   page.locator(seletor).evaluateAll((elementos) =>
     elementos.map((elemento) => {
       const { left, right, top, bottom } = elemento.getBoundingClientRect();
-      return { left, right, top, bottom };
+      const texto = elemento instanceof HTMLElement ? elemento.scrollWidth : 0;
+      return { left, right: Math.max(right, left + texto), top, bottom };
     }),
   );
 
@@ -42,21 +44,45 @@ const tracosInteiros = (page: Page) =>
   );
 
 /**
- * Os textos das etapas mais altos que a própria caixa. A folga é de 0,15em: com a entrelinha 1 dos
+ * Os textos da seção que a própria caixa corta: mais altos que ela, ou mais largos sem poder passar
+ * para o vão ao lado, que `cobertas` confere. A folga é de 0,15em: com a entrelinha 1 dos
  * títulos, o Chromium conta 0,1em da letra fora da caixa, sem nada cortado.
  */
 const cortados = (page: Page) =>
-  page.locator('.como-etapas h3, .como-etapas p').evaluateAll((textos) =>
+  page.locator('#como h2, #como h3, #como p, #como .botao').evaluateAll((textos) =>
     textos
       .filter((texto) => {
-        const folga = parseFloat(getComputedStyle(texto).fontSize) * 0.15;
-        return texto.scrollHeight - texto.clientHeight > folga;
+        const { fontSize, overflowX } = getComputedStyle(texto);
+        const folga = parseFloat(fontSize) * 0.15;
+        return (
+          texto.scrollHeight - texto.clientHeight > folga ||
+          (overflowX !== 'visible' && texto.scrollWidth - texto.clientWidth > folga)
+        );
       })
       .map(
-        ({ textContent, scrollHeight, clientHeight }) =>
-          `${textContent}: ${scrollHeight} em ${clientHeight}`,
+        ({ textContent, scrollWidth, scrollHeight, clientWidth, clientHeight }) =>
+          `${textContent}: ${scrollWidth}x${scrollHeight} em ${clientWidth}x${clientHeight}`,
       ),
   );
+
+/** Os pares de desenho, texto e botão que se cobrem. */
+async function cobertas(page: Page) {
+  const partes = await medidas(
+    page,
+    '.como-etapas svg, .como-etapas h3, .como-etapas p, #como .botao',
+  );
+  expect(partes).toHaveLength(13);
+  return partes.flatMap((a, i) =>
+    partes
+      .slice(i + 1)
+      .filter(
+        (b) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5,
+      )
+      .map((b) => ({ a, b })),
+  );
+}
 
 for (const { caminho, textos } of PAGINAS) {
   test(`R-09, R-14: em ${caminho}, o leitor de tela encontra quatro etapas em ordem`, async ({
@@ -81,22 +107,28 @@ for (const { caminho, textos } of PAGINAS) {
     await page.goto(caminho);
     for (const width of [320, 360, 768, 899, 900, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      const partes = await medidas(page, '.como-etapas svg, .como-etapas h3, .como-etapas p');
-      const [botao] = await medidas(page, '#como .botao');
-      const todas = [...partes, ...(botao ? [botao] : [])];
-      expect(todas).toHaveLength(13);
-      const cobertas = todas.flatMap((a, i) =>
-        todas
-          .slice(i + 1)
-          .filter(
-            (b) =>
-              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
-              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5,
-          )
-          .map((b) => ({ width, a, b })),
-      );
-      expect(cobertas).toEqual([]);
+      expect(await cobertas(page), `cobertas a ${width} px`).toEqual([]);
       expect(await cortados(page), `cortados a ${width} px`).toEqual([]);
+    }
+  });
+
+  test(`R-14: em ${caminho}, o texto mais espaçado cabe inteiro (WCAG 1.4.12)`, async ({
+    page,
+  }) => {
+    await page.goto(caminho);
+    await page.evaluate(() =>
+      document.styleSheets[0]?.insertRule(
+        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+      ),
+    );
+    await expect(page.locator('.como-etapas h3').first()).toHaveCSS('word-spacing', /^[1-9]/);
+    // Em 900 px, as colunas são as mais estreitas.
+    for (const width of [320, 900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await cobertas(page), `cobertas a ${width} px`).toEqual([]);
+      expect(await cortados(page), `cortados a ${width} px`).toEqual([]);
+      const direitas = (await medidas(page, '#como h3, #como p, #como .botao')).map((m) => m.right);
+      expect(Math.max(...direitas)).toBeLessThanOrEqual(width);
     }
   });
 
