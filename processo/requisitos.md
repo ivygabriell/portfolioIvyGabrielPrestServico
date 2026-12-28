@@ -2,11 +2,11 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos) e R-18 (tema claro e escuro). Continuam em aberto: a seção Serviços (R-08), à qual ela disse que volta depois; os textos de Trabalhos (R-17), que são rascunho; e o inglês dos textos novos.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: a seção Serviços (R-08), à qual ela disse que volta depois; os textos de Trabalhos (R-17), que são rascunho; e o inglês dos textos novos.
 
 ## Entendimento
 
-- **Resultado:** uma landing page em nome de Ivy Gabriel que leva quem visita a clicar em "Marcar uma conversa", que abre o WhatsApp.
+- **Resultado:** uma landing page em nome de Ivy Gabriel que leva quem visita a clicar em "Vamos começar", que abre o WhatsApp.
 - **Quem usa:** dono ou gestor de empresa, de qualquer setor, que tem um problema no dia a dia e não precisa entender de tecnologia.
 - **Por que agora:** o desenho está aprovado inteiro, e a pessoa pediu a construção.
 - **Sucesso desta entrega:** a página aprovada, reconstruída nas duas línguas, passa em todos os critérios abaixo. As conversas só se medem depois da publicação.
@@ -35,7 +35,10 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | Assunto | Decisão |
 |---|---|
 | Desenho | O protótipo `sobre/`, versão 1: topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos em pastas e Sobre mim com a faixa de promessas |
-| Ação principal | "Marcar uma conversa", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
+| Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
+| Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
+| Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
+| IA | Seção nova logo depois de Serviços, com título e texto da pessoa. A cena está em escolha, entre três. |
 | Etapas | Conversa, proposta, construção e entrega, com escopo, prazo e preço fechado na proposta |
 | Condições | Metade na entrada e metade na entrega; 2 rodadas de ajustes; 30 dias de correção; projetos pequenos costumam levar de 1 a 3 semanas |
 | Contato | WhatsApp e cidade no rodapé. O número fica fora do repositório. |
@@ -51,7 +54,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | R-02 | Manter o site fechado até a publicação | alto | P | médio | 2 |
 | R-03 | Ler o site em português ou em inglês | alto | M | médio | 3 |
 | R-04 | Navegar pela página | alto | P | baixo | 4 |
-| R-05 | Marcar uma conversa | alto | P | baixo | 5 |
+| R-05 | Vamos começar: marcar uma conversa | alto | P | baixo | 5 |
 | R-06 | Ver bots que acompanham sem atrapalhar | médio | M | médio | 6 |
 | R-07 | Entender no topo o que é oferecido | alto | M | médio | 7 |
 | R-08 | Reconhecer o próprio problema em Serviços | alto | M | baixo | 8 |
@@ -62,6 +65,8 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | R-13 | Receber a chamada final | médio | M | médio | 13 |
 | R-17 | Ver exemplos de trabalho | alto | M | médio | 14 |
 | R-18 | Escolher o tema claro ou escuro | médio | M | médio | antes das seções |
+| R-19 | Ver a abertura com o nome | médio | P | médio | depois do topo |
+| R-20 | Descobrir onde a IA ajuda | alto | M | baixo | depois de Serviços |
 | R-16 | Voltar ao site depois de um endereço errado | médio | P | baixo | 15 |
 | R-14 | Usar a página com teclado, leitor de tela ou movimento reduzido | alto | M | médio | em todas |
 | R-15 | Usar a página em qualquer tela e navegador, sem espera | alto | M | médio | em todas |
@@ -133,7 +138,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como visitante, quero ir direto a uma seção, para não rolar a página toda.
 - **Regras de negócio:**
   - O menu tem Serviços, Como funciona, Sob medida, Trabalhos, Sobre mim e Dúvidas. O rodapé repete os seis.
-  - No celular, o menu abre por um botão, inclui "Marcar uma conversa" e fecha ao escolher uma seção, ao tocar fora ou com Esc.
+  - No celular, o menu abre por um botão, inclui "Vamos começar" e fecha ao escolher uma seção, ao tocar fora ou com Esc.
   - O logo volta ao início.
 - **Casos de erro:** sem JavaScript, os links do menu continuam visíveis e funcionando.
 - **Critérios de sucesso:**
@@ -149,12 +154,13 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero marcar uma conversa de qualquer parte da página, para agir na hora em que decido.
 - **Regras de negócio:**
   - É a única ação principal. Aparece no cabeçalho, no topo, em cada serviço, no fim de cada seção e na chamada final. O "WhatsApp" do rodapé faz o mesmo.
+  - O texto é o mesmo em todo lugar: "Vamos começar". Só no topo e na chamada final há uma linha embaixo, com a duração e o canal da conversa.
   - Abre o WhatsApp com a mensagem pronta, na língua da página e igual em todos os botões. Nada é enviado sem a pessoa tocar em enviar.
   - O número não fica no repositório. Sem ele, na prévia, o botão só mostra um aviso.
   - Todos os botões usam o mesmo ponto do código.
 - **Casos de erro:** tocar várias vezes sem o número mostra um aviso só, que recomeça a contagem.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` Com um número falso, todo "Marcar uma conversa" aponta para o WhatsApp com a mensagem certa, também sem JavaScript.
+  - [ ] `[auto]` Com um número falso, todo "Vamos começar" aponta para o WhatsApp com a mensagem certa, também sem JavaScript.
   - [ ] `[auto]` Sem o número, todo botão mostra o aviso, na língua da página, sem mudar a posição da rolagem; o leitor de tela o anuncia, e ele some sozinho.
   - [ ] `[auto]` Trocar o número ou a mensagem num ponto só muda todos os botões.
 - **Dependências:** R-01, R-02, R-03. **Telas:** botão, com o ícone de conversa, e aviso do protótipo.
@@ -326,6 +332,40 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Dependências:** R-04, R-14. **Telas:** todas, inclusive a página não encontrada.
 - **Peso:** valor médio, esforço M, risco médio, porque toca todas as seções.
 
+## R-19 · Ver a abertura com o nome
+
+- **Necessidade:** a pessoa quer que o nome dela seja a primeira coisa vista. Pedido e escolha dela em 2026-12-28.
+- **História:** como visitante, quero saber de quem é a página já na entrada, sem esperar para ler.
+- **Regras de negócio:**
+  - "IVY GABRIEL" sobe letra por letra em tela cheia, na cor do disco do topo. A cor fecha num círculo até virar o disco. Dura cerca de 2 segundos.
+  - Toque, tecla ou rolagem encerra a abertura na hora.
+  - Não aparece em link direto para uma seção, com movimento reduzido nem sem JavaScript.
+  - Repete a cada visita, porque o site não guarda nada no aparelho.
+  - A troca de frases do topo só começa depois dela.
+- **Casos de erro:** se a fonte ou o script falhar, a página aparece sem a abertura.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` A abertura termina em até 2,5 segundos e a página fica livre para clique e leitura.
+  - [ ] `[auto]` Toque, tecla e rolagem encerram; o foco vai para o lugar normal.
+  - [ ] `[auto]` Não aparece nos três casos acima; o leitor de tela não a anuncia.
+  - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ela.
+- **Dependências:** R-07. **Telas:** protótipo `ia/`; a captura entra com a escolha da cena de R-20.
+- **Peso:** valor médio, esforço P, risco médio, por causa do carregamento.
+
+## R-20 · Descobrir onde a IA ajuda
+
+- **Necessidade:** muitas empresas não sabem como aproveitar a IA. Texto da pessoa em 2026-12-28.
+- **História:** como gestor, quero que alguém me diga onde a IA faz sentido na minha operação, para não gastar à toa.
+- **Regras de negócio:**
+  - Fica logo depois de Serviços, com o título e o texto da pessoa e o botão de sempre.
+  - O bot procura o lugar certo e se encaixa como a peça que faltava. **A cena está em escolha pela pessoa, entre três.**
+  - Não cita ferramenta nem fornecedor de IA e não promete resultado.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, o bot aparece encaixado.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` O bot termina no encaixe, em 320, 360, 900, 1280 e 1920 px.
+  - [ ] `[auto]` Com movimento reduzido, a cena aparece pronta. O leitor de tela lê o título e o texto e ignora a cena.
+- **Dependências:** R-05, R-06. **Telas:** IA na sua operação.
+- **Peso:** valor alto, esforço M, risco baixo.
+
 ## R-16 · Voltar ao site depois de um endereço errado
 
 - **Necessidade:** quem chega por um link quebrado precisa achar o site, não um erro da hospedagem. Pedido da pessoa em 2026-12-24.
@@ -357,7 +397,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Zero violações do axe em cada seção e estado, nas duas línguas.
   - [ ] `[auto]` Todo controle é alcançado e acionado só com o teclado, com foco visível.
   - [ ] `[auto]` Com movimento reduzido, nada se move sozinho e nenhum texto fica escondido.
-  - [ ] `[auto]` Sem JavaScript, todo o texto das oito seções está visível.
+  - [ ] `[auto]` Sem JavaScript, todo o texto das nove seções está visível.
   - [ ] `[manual]` A Lead percorre a página com o VoiceOver antes de propor a publicação.
 - **Dependências:** vale para R-03 a R-13 e R-16. **Telas:** todas.
 - **Peso:** valor alto, esforço M, risco médio.
@@ -383,7 +423,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 
 Todas aprovadas pela pessoa em 2026-12-24:
 
-1. **Seletor de idioma.** Um link pequeno, "EN" ou "PT", ao lado de "Marcar uma conversa"; no celular, o nome do idioma dentro do menu.
+1. **Seletor de idioma.** Um link pequeno, "EN" ou "PT", ao lado de "Vamos começar"; no celular, o nome do idioma dentro do menu.
 2. **Piscar dos bots.** Sem interação, eles param em até 5 s. Atende a WCAG 2.2.2 sem botão de pausar.
 3. **Página não encontrada.** Entra nesta entrega (R-16): o "404" em que o zero é o bot.
 

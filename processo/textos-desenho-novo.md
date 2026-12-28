@@ -20,7 +20,9 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Botão do menu | Menu | Menu |
 | Menu | Serviços · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · How it works · Custom built · Work · About me · Questions |
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
-| Ação principal | Marcar uma conversa | Book a conversation |
+| Ação principal, em todo lugar | Vamos começar | Let's get started |
+| Linha embaixo, só no topo e na chamada final | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
+| Abertura | IVY GABRIEL | IVY GABRIEL |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
 | Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
@@ -52,6 +54,14 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | “Quando dá problema, ninguém atende.” **Manutenção e suporte mensal** · O projeto bem cuidado depois da entrega. | “When something breaks, no one answers.” **Monthly maintenance and support** · Your project looked after once it's delivered. |
 | “Comecei um sistema e ele parou no meio.” **Continuação de projeto** · Entendo o que já existe, ajudo a definir o que falta e levo até a entrega. | “I started a system and it stopped halfway.” **Project continuation** · I understand what exists, help define what's missing and take it to delivery. |
 | “O sistema funciona, mas podia ser bem melhor.” **Refatoração e melhoria** · Organizo o código e melhoro telas, velocidade e funções do que você já usa, sem começar do zero. | “The system works, but it could be much better.” **Refactoring and improvement** · I organize the code and improve the screens, speed and features of what you already use, without starting over. |
+
+## IA na sua operação
+
+| Onde | Português | Inglês |
+|---|---|---|
+| Rótulo | IA na sua operação | AI in your operation |
+| Título | Sua empresa pode usar IA. Eu te ajudo a descobrir como. | Your company can use AI. I'll help you find out how. |
+| Texto | Muitas empresas ainda não sabem como aproveitar a IA da melhor maneira. Analiso sua operação e mostro onde ela faz sentido. | Many companies still don't know how to make the most of AI. I look at your operation and show you where it makes sense. |
 
 ## Como funciona
 

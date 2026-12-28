@@ -4,7 +4,7 @@ Source spec: SPEC.md e SPEC-desenho-novo.md
 
 Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues do GitHub; esta lista é o índice, na ordem de construção. O estado de cada tarefa é o da issue.
 
-**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T27, e as seções passam a seguir o desenho novo. A ordem que vale é a da seção "Ordem depois do desenho novo".
+**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T29, e as seções passam a seguir o desenho novo. A ordem que vale é a da seção "Ordem depois do desenho novo".
 
 ## Overview
 
@@ -75,10 +75,12 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | Tarefa | Trilha | Tamanho | Requisitos | Depende de |
 |---|---|---|---|---|
 | T23 · Moldura: textos comuns, menu com seis seções e rodapé | Padrão | S | R-03, R-04, R-13 | T10 |
-| T24 · Marcar uma conversa: WhatsApp e trava da produção | Profundo | M | R-05, R-02, R-01 | T23 |
+| T24 · Vamos começar: WhatsApp e trava da produção | Profundo | M | R-05, R-02, R-01 | T23 |
 | T25 · Tema claro e escuro | Padrão | M | R-18, R-14 | T23 |
 | T26 · Aparelhos e telas de exemplo: medir, escolher e fazer a base | Padrão | M | R-07, R-15 | T23 |
 | T11 e T12 · Topo, na branch do PR #47 | Padrão | M | R-07 | T24, T25, T26 |
+| T28 · Abertura com o nome | Padrão | S | R-19, R-15 | T11 e T12 |
+| T29 · IA na sua operação | Padrão | M | R-20 | T24, T25 e a escolha da cena |
 | T15 e T16 · Como funciona, na branch do PR #46 | Padrão | M | R-09 | T24, T25 |
 | T17 · Sob medida | Padrão | M | R-10 | T24, T25 |
 | T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25 |
