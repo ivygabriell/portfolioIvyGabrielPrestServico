@@ -76,19 +76,30 @@ export function QuemFaz({ titulo, textos, pedir }: Props) {
   useEffect(() => {
     if (!painel.current) return;
     cena.current = animarPainel(painel.current, setAtivo);
-    return cena.current.desligar;
+    const { desligar } = cena.current;
+    return () => {
+      clearTimeout(espera.current);
+      desligar();
+    };
   }, []);
 
   // Ao abrir a página ele não pula: o laço ainda não sabe se o painel está na tela.
   useEffect(() => cena.current?.pular(), [ativo]);
 
   function escolher(verbo: number) {
+    clearTimeout(espera.current);
     cena.current?.pararPassagem();
     setAtivo(verbo);
   }
-  function aoEntrar({ pointerType }: PointerEvent, verbo: number) {
-    if (pointerType === 'mouse')
-      espera.current = window.setTimeout(() => escolher(verbo), ESPERA_DO_MOUSE);
+  function aoMover({ pointerType, movementX, movementY }: PointerEvent, verbo: number) {
+    // O verbo ativo desliza e a página rola: sem se mover, o mouse parado embaixo não escolhe.
+    const levado = pointerType === 'mouse' && (movementX !== 0 || movementY !== 0);
+    // Uma espera por visita: só sair do verbo deixa o mouse escolher de novo.
+    if (levado) espera.current ??= window.setTimeout(() => escolher(verbo), ESPERA_DO_MOUSE);
+  }
+  function aoSair() {
+    clearTimeout(espera.current);
+    espera.current = undefined;
   }
 
   return (
@@ -125,8 +136,8 @@ export function QuemFaz({ titulo, textos, pedir }: Props) {
               type="button"
               aria-pressed={i === ativo}
               onClick={() => escolher(i)}
-              onPointerEnter={(evento) => aoEntrar(evento, i)}
-              onPointerLeave={() => clearTimeout(espera.current)}
+              onPointerMove={(evento) => aoMover(evento, i)}
+              onPointerLeave={aoSair}
               onFocus={({ currentTarget }) => {
                 // Quem chega pelo teclado lê com calma, sem o verbo trocar sozinho.
                 if (currentTarget.matches(':focus-visible')) cena.current?.pararPassagem();

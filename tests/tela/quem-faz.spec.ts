@@ -12,6 +12,21 @@ const verbo = (page: Page, name: string) => secao(page).getByRole('button', { na
 const frases = (page: Page) => page.locator('.quem-verbos p:visible');
 const ativo = (page: Page) => page.locator('.quem-verbos [aria-pressed="true"]');
 
+/**
+ * Adianta o relógio parado, aos poucos, até a passagem chegar ao verbo. O aviso de que o painel está
+ * na tela vem do navegador, no tempo de verdade.
+ */
+const passarAte = (page: Page, nome: string) =>
+  expect
+    .poll(
+      async () => {
+        await page.clock.runFor(100);
+        return ativo(page).textContent();
+      },
+      { intervals: [50], timeout: 15_000 },
+    )
+    .toBe(nome);
+
 /** Onde está cada parte da seção, em décimos de pixel. */
 const lugares = (page: Page, partes = '#quem, #quem *') =>
   page.locator(partes).evaluateAll((elementos) =>
@@ -145,16 +160,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.goto(caminho);
       await page.clock.pauseAt(Date.now() + 60_000);
       await page.locator('.quem-painel').scrollIntoViewIfNeeded();
-      // O aviso de que o painel está na tela vem do navegador, e não do relógio parado.
-      await expect
-        .poll(
-          async () => {
-            await page.clock.runFor(100);
-            return ativo(page).textContent();
-          },
-          { intervals: [50], timeout: 15_000 },
-        )
-        .toBe(passos[1].nome);
+      await passarAte(page, passos[1].nome);
       await page.clock.runFor(1900);
       await expect(ativo(page)).toHaveText([passos[2].nome]);
       await page.clock.runFor(1900);
@@ -171,6 +177,30 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.clock.runFor(2000);
       // O objeto chega com uma transição do estilo, que não segue o relógio parado.
       await expect.poll(() => errosDoBot(page)).toEqual([]);
+    });
+
+    test('R-11: o verbo que desliza até o mouse parado não corta a passagem', async ({ page }) => {
+      await page.clock.install();
+      await page.goto(caminho);
+      await page.clock.pauseAt(Date.now() + 60_000);
+      const segundo = verbo(page, passos[1].nome);
+      await segundo.scrollIntoViewIfNeeded();
+      const caixa = await segundo.boundingBox();
+      if (!caixa) throw new Error('o segundo verbo não está na tela');
+      const x = caixa.x + caixa.width + 10;
+      const y = caixa.y + caixa.height / 2;
+      await page.mouse.move(x, y);
+      await passarAte(page, passos[1].nome);
+      // O deslize é uma transição do estilo, no relógio de verdade.
+      await expect
+        .poll(() =>
+          page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.textContent, [
+            x,
+            y,
+          ] as const),
+        )
+        .toBe(passos[1].nome);
+      await passarAte(page, passos[2].nome);
     });
 
     test.describe('sem JavaScript', () => {

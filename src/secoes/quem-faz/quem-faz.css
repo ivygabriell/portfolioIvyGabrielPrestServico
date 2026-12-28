@@ -110,7 +110,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
-  border-radius: 0;
 }
 .quem-blocos i {
   border-radius: 10px;
@@ -250,7 +249,6 @@
   }
   .quem-blocos {
     gap: 7px;
-    border-radius: 0;
   }
   .quem-blocos i {
     border-radius: 16px;

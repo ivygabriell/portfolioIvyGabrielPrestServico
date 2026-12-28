@@ -24,8 +24,14 @@ beforeEach(async () => {
     'IntersectionObserver',
     class {
       avisar: Avisar;
-      constructor(aoMudar: (entradas: object[]) => void) {
-        this.avisar = (parte) => aoMudar([{ isIntersecting: parte > 0, intersectionRatio: parte }]);
+      constructor(aoMudar: (entradas: object[]) => void, { threshold = 0 } = {}) {
+        let antes = '';
+        // Como o navegador, só avisa quando a cena entra, sai ou cruza o limite pedido.
+        this.avisar = (parte) => {
+          const agora = `${parte > 0} ${parte >= threshold}`;
+          if (agora !== antes) aoMudar([{ isIntersecting: parte > 0, intersectionRatio: parte }]);
+          antes = agora;
+        };
       }
       observe() {
         observadores.push(this.avisar);
@@ -57,11 +63,13 @@ const passar = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 const porNaTela = (parte: number) =>
   act(async () => [...observadores].forEach((avisar) => avisar(parte)));
 const clicar = (i: number) => act(async () => verbos()[i]?.click());
-const passarOPonteiro = (tipo: string, i: number, pointerType: string) =>
+const passarOPonteiro = (tipo: string, i: number, pointerType: string, movementX = 0) =>
   act(async () => {
-    const evento = new MouseEvent(tipo, { bubbles: true });
+    const evento = new MouseEvent(tipo, { bubbles: true, movementX });
     verbos()[i]?.dispatchEvent(Object.assign(evento, { pointerType }));
   });
+const mover = (i: number, pointerType = 'mouse') =>
+  passarOPonteiro('pointermove', i, pointerType, 3);
 
 /** O que está à vista: o verbo, a frase, a cor do painel, o objeto e o bot. */
 const aVista = () => ({
@@ -207,24 +215,55 @@ it('R-14: o foco do teclado num verbo para a passagem', async () => {
   expect(verbo()).toBe('Desenha');
 });
 
-it('R-11: o mouse parado num verbo o escolhe em 140 ms', async () => {
-  await passarOPonteiro('pointerover', 2, 'mouse');
-  await passar(139);
+it('R-11: o mouse levado até um verbo o escolhe em 140 ms', async () => {
+  await mover(2);
+  await passar(100);
+  await mover(2);
+  await passar(39);
   expect(verbo()).toBe('Conversa');
   await passar(1);
   expect(verbo()).toBe('Constrói');
 });
 
 it('R-11: o mouse que só atravessa um verbo não o escolhe', async () => {
-  await passarOPonteiro('pointerover', 2, 'mouse');
+  await mover(2);
   await passar(100);
   await passarOPonteiro('pointerout', 2, 'mouse');
   await passar(1000);
   expect(verbo()).toBe('Conversa');
 });
 
+it('R-11: o mouse que volta a um verbo o escolhe de novo', async () => {
+  await mover(2);
+  await passar(140);
+  await passarOPonteiro('pointerout', 2, 'mouse');
+  await clicar(0);
+  await mover(2);
+  await passar(140);
+  expect(verbo()).toBe('Constrói');
+});
+
+it('R-11: o verbo que desliza até o mouse parado não corta a passagem', async () => {
+  await porNaTela(1);
+  await passar(2000);
+  await passarOPonteiro('pointerover', 1, 'mouse');
+  await passarOPonteiro('pointermove', 1, 'mouse');
+  await passar(1900);
+  expect(verbo()).toBe('Constrói');
+});
+
+it('R-11: a escolha do teclado vale mais que o mouse que acabou de chegar a outro verbo', async () => {
+  await mover(2);
+  await passar(100);
+  await clicar(3);
+  await passar(1000);
+  await mover(2);
+  await passar(1000);
+  expect(verbo()).toBe('Entrega');
+});
+
 it('R-11: o dedo que passa por um verbo não o escolhe', async () => {
-  await passarOPonteiro('pointerover', 2, 'touch');
+  await mover(2, 'touch');
   await passar(1000);
   expect(verbo()).toBe('Conversa');
 });
@@ -238,6 +277,39 @@ it('R-06: ao trocar de verbo, o bot pula', async () => {
   await clicar(1);
   await passar(200);
   expect(altura()).toBeGreaterThan(40);
+});
+
+it('R-06: um toque no bot faz ele pular mais baixo que na troca de verbo', async () => {
+  const altura = () =>
+    Number(document.querySelector<HTMLElement>('.bot')?.style.getPropertyValue('--altura'));
+  await porNaTela(0.3);
+  await act(async () => document.querySelector<HTMLElement>('.bot')?.click());
+  await passar(170);
+  expect(altura()).toBeGreaterThan(15);
+  expect(altura()).toBeLessThan(25);
+});
+
+it('R-06: com o ponteiro longe, o bot olha para a imagem', async () => {
+  const olhos = () => document.querySelector('.bot path')?.getAttribute('d');
+  const painel = document.querySelector('.quem-painel');
+  await porNaTela(0.3);
+  await passar(1500);
+  const deFrente = olhos();
+  // O jsdom não mede nada: o painel passa a ter tamanho, e o bot fica no canto dele.
+  vi.spyOn(painel ?? document.body, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 600, 600),
+  );
+  await passar(1500);
+  expect(olhos()).not.toBe(deFrente);
+});
+
+it('R-06, R-11: ao sair da página, nada fica observando, esperando nem pedindo quadros', async () => {
+  await porNaTela(1);
+  await passar(2500);
+  await mover(2);
+  await act(async () => raiz.render(null));
+  expect(observadores).toEqual([]);
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 it.each([pt, en])('R-11: a imagem tem descrição, largura e altura, em $lang', ({ quem }) => {
