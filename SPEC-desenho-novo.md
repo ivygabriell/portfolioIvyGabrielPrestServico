@@ -35,7 +35,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Em aberto, com a pessoa
 
-- Trabalhos (R-17): cada projeto vai levar a um site próprio. O jeito, em escolha no protótipo `projetos/`, o lugar dos sites, os projetos e os textos. A T27 espera.
+- Trabalhos (R-17): quais trabalhos entram, os textos e onde os sites deles ficam. A forma está escolhida, no protótipo `categorias/`; a T27 pode construir a janela com a lista de exemplo, e publicar espera os sites.
 - Inglês dos textos novos.
 
 ## Pronto quando

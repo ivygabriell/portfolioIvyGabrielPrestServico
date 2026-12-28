@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: a forma e os textos de Trabalhos (R-17) e o inglês dos textos novos.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: os trabalhos e os textos de Trabalhos (R-17) e o inglês dos textos novos.
 
 ## Entendimento
 
@@ -34,17 +34,17 @@ Onde uma linha contraria a tabela de cima, vale esta.
 
 | Assunto | Decisão |
 |---|---|
-| Desenho | O protótipo `sobre/`, versão 1: topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos em pastas e Sobre mim com a faixa de promessas |
+| Desenho | O protótipo `sobre/`, versão 1: topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
 | IA | Seção nova logo depois de Serviços, com título e texto da pessoa. Cena 1: o bot entra no lugar vago entre os blocos da operação e liga os vizinhos. |
 | Serviços | Fica como está no protótipo, com as onze frases |
-| Trabalhos | Cada projeto leva a um site que fala dele. O jeito de mostrar está em escolha, entre três. |
+| Trabalhos | Uma janela de navegador com uma aba por categoria e vários trabalhos em cada uma. Cada trabalho leva ao site dele. |
 | Etapas | Conversa, proposta, construção e entrega, com escopo, prazo e preço fechado na proposta |
 | Condições | Metade na entrada e metade na entrega; 2 rodadas de ajustes; 30 dias de correção; projetos pequenos costumam levar de 1 a 3 semanas |
 | Contato | WhatsApp e cidade no rodapé. O número fica fora do repositório. |
-| Trabalhos | A seção entra, com projetos de exemplo marcados "Projeto demonstrativo" |
+| Projetos de exemplo | Entram em Trabalhos, marcados "Projeto demonstrativo" |
 | Tema | Claro e escuro |
 | Quem faz | Vira "Sobre mim" e passa a dizer "Engenheiro de Software" |
 
@@ -304,17 +304,20 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 ## R-17 · Ver exemplos de trabalho
 
 - **Necessidade:** quem contrata quer ver o que já foi resolvido, e ainda não há trabalho de cliente autorizado. Pedido da pessoa em 2026-12-28.
-- **História:** como gestor, quero ver um problema parecido com o meu e o que mudou, para imaginar o resultado na minha empresa.
+- **História:** como gestor, quero escolher o tipo de trabalho que me interessa e abrir o site de cada um, para imaginar o resultado na minha empresa.
 - **Regras de negócio:**
-  - Cada projeto é uma pasta, uma aberta por vez, com problema, solução, resultado e a tela dentro de um aparelho.
+  - Uma janela de navegador com uma aba por categoria: Sistemas, Aplicativos, Sites, Painéis e Atendimento, as mesmas do topo.
+  - Cada categoria mostra um ou mais trabalhos. A janela se ajeita à quantidade: um grande; dois lado a lado; um grande e dois menores; de quatro em diante, de dois em dois.
+  - Cada trabalho é um cartão todo clicável, que leva ao site dele. O cartão só entra quando o site existir, e a categoria sem trabalho não aparece.
+  - Acrescentar um trabalho é acrescentar uma linha a uma lista, sem mexer no desenho.
   - Projeto de exemplo leva o selo "Projeto demonstrativo". Nenhum cliente, número ou depoimento inventado.
-  - Cada projeto leva a um site que fala dele. O link só aparece quando o site existir.
-  - **Em escolha pela pessoa:** o jeito de mostrar, entre três, onde os sites ficam e quais projetos entram. No protótipo são Sistema da oficina, Atendimento no WhatsApp e Site da loja de móveis; nomes e textos são rascunho da Lead. Não construir até lá.
-- **Casos de erro:** sem JavaScript, as pastas aparecem abertas.
+  - **Em aberto com a pessoa:** quais trabalhos entram, os textos e onde os sites ficam. Os doze do protótipo são exemplos da Lead.
+- **Casos de erro:** sem JavaScript, todas as categorias aparecem, uma embaixo da outra, com os links funcionando.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` Abrir uma pasta fecha a anterior, por clique e por teclado, com o estado anunciado, e a escolhida continua na tela.
+  - [ ] `[auto]` Escolher uma categoria mostra só os trabalhos dela, por clique e por teclado, com o estado anunciado; no celular, a aba escolhida fica à vista.
+  - [ ] `[auto]` Todo cartão leva ao endereço do seu trabalho.
+  - [ ] `[auto]` Com 1, 2, 3, 4, 5 e 6 trabalhos, nada é cortado nem se sobrepõe em 320, 360, 900, 1280 e 1920 px.
   - [ ] `[auto]` Todo projeto de exemplo mostra o selo, nas duas línguas.
-  - [ ] `[auto]` Nenhuma página gerada contém "A definir" nem "Espaço reservado".
 - **Dependências:** R-05, R-06. **Telas:** Trabalhos.
 - **Peso:** valor alto, esforço M, risco médio.
 

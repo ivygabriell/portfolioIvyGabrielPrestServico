@@ -93,11 +93,22 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Apoio | O problema, a solução e o resultado. | The problem, the solution and the result. |
-| Rótulos | Problema · Solução · Resultado | Problem · Solution · Result |
+| Apoio | Escolha o tipo e abra o site de cada trabalho. | Pick a type and open each project's site. |
+| Categorias | Sistemas · Aplicativos · Sites · Painéis · Atendimento | Systems · Apps · Websites · Dashboards · Customer service |
+| Endereço e contagem | Trabalhos / Sistemas · 1 trabalho · 3 trabalhos | Work / Systems · 1 project · 3 projects |
 | Selo | Projeto demonstrativo | Demo project |
-| Sistema da oficina | **Sistema da oficina** · Pedido no papel, peça em falta e ninguém sabe qual carro sai hoje. · Um sistema com os carros no pátio, as entregas do dia e as peças em falta. · Quem atende vê tudo em uma tela. | **Auto shop system** · Orders on paper, missing parts and no one knows which car leaves today. · A system with the cars in the lot, the day's deliveries and the missing parts. · Whoever is at the counter sees it all on one screen. |
-| Atendimento no WhatsApp | **Atendimento no WhatsApp** · O cliente pergunta o horário e espera horas pela resposta. · Um atendimento que responde as perguntas de sempre e chama a equipe no resto. · A resposta sai na hora, e a equipe cuida do que precisa dela. | **Service on WhatsApp** · Customers ask about opening hours and wait hours for an answer. · A service that answers the usual questions and calls the team for the rest. · The answer comes right away, and the team handles what needs them. |
+| Sistemas | **Sistema da oficina** · Os carros no pátio, as entregas do dia e as peças em falta. | **Auto shop system** · The cars in the lot, the day's deliveries and the missing parts. |
+| Sistemas | **Pedidos da loja** · Cada pedido, do orçado ao entregue. | **Store orders** · Every order, from quote to delivery. |
+| Sistemas | **Venda e financeiro juntos** · A venda no celular já aparece no financeiro. | **Sales and finance together** · A sale on the phone shows up in finance right away. |
+| Aplicativos | **Visitas da equipe** · O registro com foto e assinatura, na hora. | **Team visits** · Records with photo and signature, on the spot. |
+| Aplicativos | **Abertura da loja** · A lista do dia, conferida no celular. | **Store opening** · The day's checklist, done on the phone. |
+| Sites | **Loja de móveis** · O catálogo com preços e um botão para falar com a loja. | **Furniture store** · The catalog with prices and a button to talk to the store. |
+| Sites | **Pousada na serra** · As datas, os quartos e o contato. | **Mountain inn** · Dates, rooms and contact. |
+| Sites | **Cafeteria** · O cardápio e o pedido em uma página. | **Coffee shop** · The menu and the order on one page. |
+| Painéis | **Vendas da semana** · Quanto vendeu, em que dia e por onde. | **This week's sales** · How much was sold, on which day and through which channel. |
+| Painéis | **Produção do dia** · O que saiu e quanto falta para a meta. | **Today's production** · What came out and how far it is from the target. |
+| Atendimento | **Horário marcado** · O cliente pergunta, escolhe a hora e pronto. | **Booked appointment** · Customers ask, pick a time and that's it. |
+| Atendimento | **Pedido da pizzaria** · O pedido anotado e confirmado na conversa. | **Pizza order** · The order taken and confirmed in the chat. |
 
 ## Sobre mim
 

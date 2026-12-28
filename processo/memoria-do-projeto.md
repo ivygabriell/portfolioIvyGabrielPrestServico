@@ -15,7 +15,7 @@ Decisões da pessoa:
 
 Pendências:
 - Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
-- Da pessoa, sobre o desenho: aprovar o inglês novo; em Trabalhos, escolher como cada projeto leva ao site dele, entre três, onde os sites ficam, quais projetos entram e os textos, no protótipo `site-servicos/projetos/`, que já traz a abertura 3 e o botão "Vamos começar".
+- Da pessoa, sobre o desenho: aprovar o inglês novo; aprovar a janela de Trabalhos com categorias; dizer quais trabalhos entram, os textos e onde os sites deles ficam, no protótipo `site-servicos/categorias/`, que já traz a abertura 3 e o botão "Vamos começar".
 - Antes de publicar: número do WhatsApp, foto real, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
 - Na primeira prévia hospedada, conferir com `curl -I`: `/en/nao-existe/` responde 404 em inglês; a CSP, o `nosniff` e o `Referrer-Policy` chegam às duas 404; `/en/nao-existe` vai para a barra final e depois 404; o que `/api/x/` e `//example.com/a` devolvem. Aceito: um endereço que começa com `/api` recebe a 404 da Vercel.

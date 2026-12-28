@@ -87,7 +87,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T19 · Dúvidas: nove perguntas | Padrão | S | R-12 | T24, T25 |
 | T20 · Chamada final | Padrão | M | R-13 | T24, T25 |
 | T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T24, T25, T26 |
-| T27 · Trabalhos | Padrão | M | R-17 | T26 e a escolha da pessoa |
+| T27 · Trabalhos | Padrão | M | R-17 | T24, T25, T26 |
 | T21 · Conferir a página inteira | Padrão | M | R-14, R-15 | todas as seções |
 | T22 · README e documentação | Básico | M | sem R-xx aplicável | T21 |
 
@@ -108,4 +108,4 @@ T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm ju
 
 ## Open Questions
 
-Travam só a própria tarefa: Trabalhos e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
+Travam só a publicação ou a própria tarefa: os trabalhos que entram, os sites deles e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
