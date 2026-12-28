@@ -111,7 +111,8 @@ interface Rolagem {
 
 /** A linha num ponto da rolagem. Só depende dela: rolar de volta desfaz o mesmo caminho. */
 export function linhaNaRolagem({ topo, altura, percurso }: Rolagem) {
-  const rolado = 3 * entre0e1(-topo / percurso);
+  // Sem percurso, o piso de 1 px evita dividir por zero.
+  const rolado = 3 * entre0e1(-topo / Math.max(1, percurso));
   const pronta = Math.floor(rolado);
   // Antes e depois de cada passagem, a etapa fica parada para a leitura.
   const passagem = suaviza((rolado - pronta - 0.12) / 0.76);

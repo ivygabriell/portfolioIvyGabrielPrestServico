@@ -82,6 +82,19 @@ it('R-09: a folha do Orçamento se enche antes de a linha a fechar', () => {
   expect(em(687).figuras).toBe(2);
 });
 
+it.each([
+  { nome: 'Construção', texto: 1317, figura: 1680, antes: 2 },
+  { nome: 'Entrega', texto: 2287, figura: 2711, antes: 3 },
+])(
+  'R-09: em $nome, o texto acende aos $texto px e a figura, aos $figura px',
+  ({ texto, figura, antes }) => {
+    expect(em(texto - 2).textos).toBe(antes);
+    expect(em(texto + 2).textos).toBe(antes + 1);
+    expect(em(figura - 2).figuras).toBe(antes);
+    expect(em(figura + 2).figuras).toBe(antes + 1);
+  },
+);
+
 it('R-09: rolando do começo ao fim, a linha só cresce, sem pular', () => {
   const totais = Array.from({ length: 4121 }, (_, i) => {
     const { desenhado } = em(i - 1120);
@@ -96,4 +109,30 @@ it('R-09: rolando do começo ao fim, a linha só cresce, sem pular', () => {
 it('R-09: fora dos limites, fica no começo ou no fim', () => {
   expect(em(-9000)).toEqual(em(-1120));
   expect(em(9000)).toEqual(em(3000));
+});
+
+// Uma tela de 640 px em que o percurso não é o triplo da altura.
+const naTelaBaixa = (topo: number) => linhaNaRolagem({ topo, altura: 640, percurso: 2500 });
+
+it('R-09: em outra tela, a parada do Orçamento segue o percurso', () => {
+  const { desenhado, avanco } = naTelaBaixa(-800);
+  expect(desenhado).toEqual([1, 1, 0, 0]);
+  expect(avanco).toBe(1);
+});
+
+it('R-09: em outra tela, o meio do percurso é o meio da passagem para a Construção', () => {
+  const { desenhado, bot } = naTelaBaixa(-1250);
+  expect(desenhado).toEqual([1, 1, expect.closeTo(0.5), 0]);
+  // No alto da tela desenhada, 70 à esquerda do centro: o chão tem 250 antes dela e 110 depois.
+  expect(bot).toEqual({ x: expect.closeTo(2430), y: expect.closeTo(120) });
+});
+
+it('R-09: em outra tela, a chegada segue a altura dela', () => {
+  // A seção no meio da tela: a raiz de 1,12 menos 0,5.
+  expect(naTelaBaixa(320).desenhado).toEqual([expect.closeTo(0.787, 3), 0, 0, 0]);
+});
+
+it('R-09: sem percurso para rolar, a linha fica na primeira etapa', () => {
+  const semPercurso = linhaNaRolagem({ topo: 0, altura: 1000, percurso: 0 });
+  expect(semPercurso).toEqual(em(0));
 });
