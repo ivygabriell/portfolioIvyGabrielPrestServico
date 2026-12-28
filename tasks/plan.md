@@ -1,8 +1,10 @@
 # Implementation Plan: site de serviços — V1
 
-Source spec: SPEC.md
+Source spec: SPEC.md e SPEC-desenho-novo.md
 
 Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues do GitHub; esta lista é o índice, na ordem de construção. O estado de cada tarefa é o da issue.
+
+**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T27, e as seções passam a seguir o desenho novo. A ordem que vale é a da seção "Ordem depois do desenho novo".
 
 ## Overview
 
@@ -66,7 +68,30 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T21 · Conferir a página inteira | #23 | Padrão | M | R-14, R-15 | T12, T14, T16, T17, T18, T19, T20 |
 | T22 · README e documentação | #24 | Básico | M | sem R-xx aplicável | T21 |
 
-**Parada:** a pessoa aprova o site inteiro. Depois vêm o chat dela e, com outra aprovação, a publicação.
+**Parada:** a pessoa aprova o site inteiro. Depois, com outra aprovação, vem a publicação.
+
+### Ordem depois do desenho novo
+
+| Tarefa | Trilha | Tamanho | Requisitos | Depende de |
+|---|---|---|---|---|
+| T23 · Moldura: textos comuns, menu com seis seções e rodapé | Padrão | S | R-03, R-04, R-13 | T10 |
+| T24 · Marcar uma conversa: WhatsApp e trava da produção | Profundo | M | R-05, R-02, R-01 | T23 |
+| T25 · Tema claro e escuro | Padrão | M | R-18, R-14 | T23 |
+| T26 · Aparelhos e telas de exemplo: medir, escolher e fazer a base | Padrão | M | R-07, R-15 | T23 |
+| T11 e T12 · Topo, na branch do PR #47 | Padrão | M | R-07 | T24, T25, T26 |
+| T15 e T16 · Como funciona, na branch do PR #46 | Padrão | M | R-09 | T24, T25 |
+| T17 · Sob medida | Padrão | M | R-10 | T24, T25 |
+| T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25 |
+| T19 · Dúvidas: nove perguntas | Padrão | S | R-12 | T24, T25 |
+| T20 · Chamada final | Padrão | M | R-13 | T24, T25 |
+| T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T26 e a volta da pessoa à seção |
+| T27 · Trabalhos | Padrão | M | R-17 | T26 e os textos aprovados |
+| T21 · Conferir a página inteira | Padrão | M | R-14, R-15 | todas as seções |
+| T22 · README e documentação | Básico | M | sem R-xx aplicável | T21 |
+
+T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
+
+**Paradas:** depois da T26, a pessoa vê a moldura, os dois temas e um aparelho pronto. No fim, aprova o site inteiro. A publicação pede outra aprovação.
 
 ## Risks and Mitigations
 
@@ -81,4 +106,4 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 
 ## Open Questions
 
-Nenhuma trava a construção. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o chat pronto.
+Travam só a própria tarefa: Serviços, os textos de Trabalhos e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.

@@ -4,15 +4,17 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 
 | Tela | Requisitos | Estados | Aprovada em | Onde está o original |
 |---|---|---|---|---|
-| Página inteira, sete seções (`capturas/pagina-360.png`, `capturas/pagina-1280.png`) | R-04 a R-13 | movimento reduzido | 2026-12-24 | protótipo em HTML, no computador da pessoa |
-| Como funciona (`capturas/R-09-como-funciona-rolando-*.png`) | R-09 | no meio da rolagem | 2026-12-24 | idem |
+| Página inteira, oito seções, claro e escuro (`capturas/pagina-{claro,escuro}-{360,1280}.png`) | R-04 a R-13, R-17, R-18 | movimento reduzido | 2026-12-28 | protótipo em HTML, no computador da pessoa: `site-servicos/sobre/`, versão 1 |
+| Topo com cada serviço (`capturas/R-07-topo-*.png`) | R-07 | aplicativo, site, painel e atendimento; o do sistema está na página inteira | 2026-12-28 | idem |
+| Como funciona (`capturas/R-09-como-funciona-rolando-*.png`) | R-09 | no meio da rolagem | 2026-12-28 | idem |
 | Página não encontrada (`capturas/R-16-nao-encontrada-*.png`) | R-16, R-03 | parada, pt e en | 2026-12-24 | `nao-encontrada/index.html` e `nao-encontrada/en.html` |
 
 - **O protótipo da página fica fora do repositório**, que é público, porque traz a foto da pessoa. As capturas mostram o lugar da foto vazio.
-- **Seletor de idioma:** as capturas da página são anteriores a ele. O lugar aprovado está no cabeçalho da página não encontrada.
-- **"Quanto tempo leva?":** a resposta aprovada está em `processo/textos.md`.
+- **Em aberto:** a pessoa volta a Serviços depois; os textos de Trabalhos são rascunho, e o terceiro projeto das capturas não vai para o site. Não construa essas duas partes pelas capturas.
+- **Aparelhos:** as telas de exemplo ficam dentro de notebook, celular ou tablet, com moldura fina, sombra suave e poucas informações por tela. Sem logotipo nem marca de fabricante. As telas ficam claras nos dois temas.
+- **Seletor de idioma:** as capturas da página não o mostram. O lugar aprovado está no cabeçalho da página não encontrada.
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
-- **Topo em inglês:** a letra do título é menor que na captura, só nessa língua: 5,7vw no computador e 9,7vw no celular, no lugar de 6,75vw e 13vw. "your company needs." é mais comprida e cobria o disco. O português segue a captura. Ajuste aprovado pela Lead em 2026-12-27.
-- **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. As outras quatro cores passam e não mudam. Ajuste aprovado pela Lead em 2026-12-27.
+- **Topo em inglês:** a letra do título pode ser menor que na captura, só nessa língua, se a frase não couber. A construção mede e registra aqui.
+- **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).
