@@ -63,6 +63,36 @@ const errosDoBot = (page: Page) =>
     ].map((erro) => `${innerWidth} px: ${erro}`);
   });
 
+/** Os textos à vista na seção que saem da tela ou da própria caixa, ou que cobrem outra parte. */
+const textosSemEspaco = (page: Page) =>
+  page.evaluate(() => {
+    const partes = [...document.querySelectorAll('#quem :is(h2, p, button)')]
+      .filter((parte) => parte.checkVisibility({ visibilityProperty: true }))
+      .map((parte) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(parte);
+        return {
+          nome: parte.textContent,
+          caixa: parte.getBoundingClientRect(),
+          texto: texto.getBoundingClientRect(),
+          foraDoPainel: !parte.closest('.quem-painel'),
+        };
+      });
+    const painel = document.querySelector('.quem-painel')?.getBoundingClientRect();
+    const cobre = (a: DOMRect, b: DOMRect) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    return partes.flatMap(({ nome, caixa, texto, foraDoPainel }) => {
+      const cabe = texto.left >= caixa.left - 1 && texto.right <= caixa.right + 1;
+      const cobertos = partes.filter((outra) => outra.caixa !== caixa && cobre(texto, outra.caixa));
+      return [
+        ...(cabe && texto.left >= 0 && texto.right <= innerWidth ? [] : ['não cabe']),
+        ...cobertos.map((outra) => `cobre ${outra.nome}`),
+        ...(foraDoPainel && painel && cobre(texto, painel) ? ['cobre o painel'] : []),
+      ].map((erro) => `${innerWidth} px: ${nome} ${erro}`);
+    });
+  });
+
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const { passos, foto } = textos.quem;
 
@@ -97,6 +127,28 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           for (const { nome } of passos) {
             await verbo(page, nome).press('Enter');
             erros.push(...(await errosDoBot(page)));
+          }
+        }
+        expect(erros).toEqual([]);
+      });
+
+      test('R-14: com mais espaço entre letras, palavras e linhas, nenhum texto é cortado nem coberto', async ({
+        page,
+      }) => {
+        await page.goto(caminho);
+        // O espaçamento da WCAG 1.4.12. Entra pela folha que já existe, porque a CSP recusa outra.
+        await page.evaluate(() =>
+          document.styleSheets[0]?.insertRule(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }',
+          ),
+        );
+        await expect(verbo(page, passos[0].nome)).toHaveCSS('word-spacing', /^[1-9]/);
+        const erros: string[] = [];
+        for (const width of [320, 900, 1280]) {
+          await page.setViewportSize({ width, height: 720 });
+          for (const { nome } of passos) {
+            await verbo(page, nome).press('Enter');
+            erros.push(...(await textosSemEspaco(page)), ...(await errosDoBot(page)));
           }
         }
         expect(erros).toEqual([]);
