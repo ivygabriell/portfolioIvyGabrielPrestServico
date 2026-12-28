@@ -242,6 +242,15 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
   });
 }
 
+// O alto contraste tira o fundo e a sombra, e pinta o contorno transparente.
+test('R-14: no alto contraste, o botão escolhido tem o contorno mais grosso', async ({ page }) => {
+  await page.goto('/');
+  await expect(botao(page, 'Aplicativo')).toHaveCSS('outline', /4px/);
+  await expect(botao(page, 'Aplicativo')).toHaveCSS('outline-style', 'solid');
+  await expect(botao(page, 'Sistema')).toHaveCSS('outline', /1px/);
+  await expect(botao(page, 'Sistema')).toHaveCSS('outline-style', 'solid');
+});
+
 test('R-14: com movimento reduzido, a escolha troca tudo sem animar', async ({ page }) => {
   await semMovimento(page);
   await page.goto('/');
