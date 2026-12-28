@@ -128,3 +128,22 @@ it('R-07: escolher o serviço que já está à vista não troca nada', () => {
   escolher('Site');
   expect(texto('.topo-sai')).toBe('o aplicativo');
 });
+
+it('R-07: uma escolha no meio da troca interrompe a anterior e anima só a nova', () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  const correndo = new Set<Element>();
+  // O jsdom não anima: guarda o que começou e ainda não foi interrompido.
+  Element.prototype.animate = function () {
+    correndo.add(this);
+    return { cancel: () => correndo.delete(this) } as unknown as Animation;
+  };
+  montar(pt);
+  escolher('Sistema');
+  expect(correndo.size).toBe('o aplicativo'.length + 'o sistema'.length + 1);
+  escolher('IA');
+  expect(correndo.size).toBe('o sistema'.length + 'a IA'.length + 1);
+  desmontar();
+  expect(correndo.size).toBe(0);
+  desmontar = () => {};
+  Reflect.deleteProperty(Element.prototype, 'animate');
+});

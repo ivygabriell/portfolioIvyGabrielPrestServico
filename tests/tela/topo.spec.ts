@@ -1,5 +1,6 @@
 // O topo no navegador (R-07): a troca, as medidas, o bot e o leitor de tela, nas duas línguas.
 import type { Page } from '@playwright/test';
+import { mirar, olho } from '../../src/movimento/contas';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
@@ -289,3 +290,22 @@ for (const { width, menor, maior } of [
     expect(Number(await altura(page))).toBeLessThan(maior);
   });
 }
+
+test('R-06: sem o ponteiro por perto, o bot olha para dentro do disco', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const bot = await page.locator('.topo .bot').boundingBox();
+  const disco = await page.locator('.topo-disco').boundingBox();
+  if (!bot || !disco) throw new Error('falta o bot ou o disco');
+  const x = disco.x + disco.width * 0.3 - bot.x - bot.width / 2;
+  const y = disco.y + disco.height - bot.y - bot.height / 2;
+  // O começo do desenho muda com o olhar, e não com o piscar.
+  const ponto = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number) ?? [];
+  const esperado = ponto(olho(-1, mirar(x, y)));
+  await expect(async () => {
+    await page.keyboard.press('Shift');
+    const agora = ponto(await page.locator('.topo .bot path').first().getAttribute('d'));
+    expect(agora[0]).toBeCloseTo(esperado[0] ?? NaN, 0);
+    expect(agora[1]).toBeCloseTo(esperado[1] ?? NaN, 0);
+  }).toPass({ timeout: 10_000 });
+});

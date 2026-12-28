@@ -383,7 +383,8 @@ const diferencaDeLargura = (page: Page) =>
     return {
       textos: await diferenca(400, 'p'),
       links: await diferenca(600, 'li a'),
-      titulos: await diferenca(800, 'h1, h2'),
+      // Só o que se vê: a frase do leitor de tela, no h1, não ocupa lugar.
+      titulos: await diferenca(800, '.topo-linha, .topo-entra, h2'),
     };
   });
 
