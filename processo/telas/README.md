@@ -13,5 +13,6 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **"Quanto tempo leva?":** a resposta aprovada está em `processo/textos.md`.
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
 - **Topo em inglês:** a letra do título é menor que na captura, só nessa língua: 5,7vw no computador e 9,7vw no celular, no lugar de 6,75vw e 13vw. "your company needs." é mais comprida e cobria o disco. O português segue a captura. Ajuste aprovado pela Lead em 2026-12-27.
+- **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. As outras quatro cores passam e não mudam. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).
