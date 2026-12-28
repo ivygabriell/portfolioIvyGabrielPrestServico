@@ -41,18 +41,22 @@ const tracosInteiros = (page: Page) =>
     }),
   );
 
-/** Os textos das etapas mais altos que a própria caixa. */
+/**
+ * Os textos das etapas mais altos que a própria caixa. A folga é de 0,15em: com a entrelinha 1 dos
+ * títulos, o Chromium conta 0,1em da letra fora da caixa, sem nada cortado.
+ */
 const cortados = (page: Page) =>
-  page
-    .locator('.como-etapas h3, .como-etapas p')
-    .evaluateAll((textos) =>
-      textos
-        .filter(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight)
-        .map(
-          ({ textContent, scrollHeight, clientHeight }) =>
-            `${textContent}: ${scrollHeight} em ${clientHeight}`,
-        ),
-    );
+  page.locator('.como-etapas h3, .como-etapas p').evaluateAll((textos) =>
+    textos
+      .filter((texto) => {
+        const folga = parseFloat(getComputedStyle(texto).fontSize) * 0.15;
+        return texto.scrollHeight - texto.clientHeight > folga;
+      })
+      .map(
+        ({ textContent, scrollHeight, clientHeight }) =>
+          `${textContent}: ${scrollHeight} em ${clientHeight}`,
+      ),
+  );
 
 for (const { caminho, textos } of PAGINAS) {
   test(`R-09, R-14: em ${caminho}, o leitor de tela encontra quatro etapas em ordem`, async ({
