@@ -124,6 +124,13 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           // Numa tela larga e baixa, a letra dos verbos para de encolher.
           const doVerbo = await verbo(page, passos[3].nome).boundingBox();
           expect(doVerbo?.height).toBeGreaterThanOrEqual(44);
+          // Toda frase aparece no mesmo lugar, embaixo do último verbo.
+          const fimDosVerbos = (doVerbo?.y ?? Infinity) + (doVerbo?.height ?? 0);
+          const alturas = await page
+            .locator('.quem-verbos p')
+            .evaluateAll((todas) => todas.map((frase) => frase.getBoundingClientRect().y));
+          expect(new Set(alturas).size).toBe(1);
+          expect(alturas[0]).toBeGreaterThanOrEqual(fimDosVerbos);
         }
       });
     });
