@@ -189,7 +189,9 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
   const folhas = (parte: unknown): unknown[] =>
     typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
   const { curto, nome } = textos.outroIdioma;
-  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  // O logo e a etiqueta da foto, em Quem faz, são nomes: estão no desenho aprovado.
+  const nomes = ['IVY', 'Ivy Gabriel'];
+  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, ...nomes];
   const aprovados = new Set([...folhas(textos), ...montados]);
   return [...pagina.body.querySelectorAll('*')]
     .flatMap((elemento) => [

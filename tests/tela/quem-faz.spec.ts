@@ -147,10 +147,13 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.locator('.quem-painel').scrollIntoViewIfNeeded();
       // O aviso de que o painel está na tela vem do navegador, e não do relógio parado.
       await expect
-        .poll(async () => {
-          await page.clock.runFor(100);
-          return ativo(page).textContent();
-        })
+        .poll(
+          async () => {
+            await page.clock.runFor(100);
+            return ativo(page).textContent();
+          },
+          { intervals: [50], timeout: 15_000 },
+        )
         .toBe(passos[1].nome);
       await page.clock.runFor(1900);
       await expect(ativo(page)).toHaveText([passos[2].nome]);
@@ -166,7 +169,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         };
       });
       await page.clock.runFor(2000);
-      expect(await errosDoBot(page)).toEqual([]);
+      // O objeto chega com uma transição do estilo, que não segue o relógio parado.
+      await expect.poll(() => errosDoBot(page)).toEqual([]);
     });
 
     test.describe('sem JavaScript', () => {
