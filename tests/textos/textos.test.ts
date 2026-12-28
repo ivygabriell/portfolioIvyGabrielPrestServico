@@ -59,6 +59,11 @@ it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua
   expect(parear(doSite(pt), doSite(en))).toEqual([...SO_NO_SITE, ...aprovados()]);
 });
 
+// A ordem de lá é montada à mão: um texto novo que ficasse de fora não seria comparado.
+it.each([pt, en])('R-03: a comparação não deixa nenhum texto de fora, em $lang', (textos) => {
+  expect(doSite(textos).sort()).toEqual(folhas(textos).sort());
+});
+
 let pasta: string;
 beforeEach(() => {
   pasta = copiarProjeto();

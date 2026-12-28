@@ -32,6 +32,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   desmontar();
+  Reflect.deleteProperty(Element.prototype, 'animate');
   vi.unstubAllGlobals();
 });
 
@@ -40,7 +41,10 @@ function montar(textos: Textos) {
   document.body.replaceChildren(lugar);
   const raiz = createRoot(lugar);
   act(() => raiz.render(topoDe(textos)));
-  desmontar = () => act(() => raiz.unmount());
+  desmontar = () => {
+    desmontar = () => {};
+    act(() => raiz.unmount());
+  };
 }
 
 const texto = (seletor: string) => document.querySelector(seletor)?.textContent;
@@ -129,14 +133,26 @@ it('R-07: escolher o serviço que já está à vista não troca nada', () => {
   expect(texto('.topo-sai')).toBe('o aplicativo');
 });
 
-it('R-07: uma escolha no meio da troca interrompe a anterior e anima só a nova', () => {
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+/** Permite o movimento e põe um animate falso, que o jsdom não tem. */
+function comMovimento() {
+  const preferencia = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => preferencia);
+  /** O que começou e ainda não foi interrompido. */
   const correndo = new Set<Element>();
-  // O jsdom não anima: guarda o que começou e ainda não foi interrompido.
+  const cancelar = vi.fn((elemento: Element) => correndo.delete(elemento));
   Element.prototype.animate = function () {
     correndo.add(this);
-    return { cancel: () => correndo.delete(this) } as unknown as Animation;
+    return { cancel: () => cancelar(this) } as unknown as Animation;
   };
+  const preferirReduzido = (matches: boolean) => {
+    preferencia.matches = matches;
+    preferencia.dispatchEvent(new Event('change'));
+  };
+  return { correndo, cancelar, preferirReduzido };
+}
+
+it('R-07: uma escolha no meio da troca interrompe a anterior e anima só a nova', () => {
+  const { correndo } = comMovimento();
   montar(pt);
   escolher('Sistema');
   expect(correndo.size).toBe('o aplicativo'.length + 'o sistema'.length + 1);
@@ -144,6 +160,25 @@ it('R-07: uma escolha no meio da troca interrompe a anterior e anima só a nova'
   expect(correndo.size).toBe('o sistema'.length + 'a IA'.length + 1);
   desmontar();
   expect(correndo.size).toBe(0);
-  desmontar = () => {};
-  Reflect.deleteProperty(Element.prototype, 'animate');
+});
+
+it('R-14: o movimento reduzido ligado no meio da troca vai direto ao fim dela', () => {
+  const { correndo, preferirReduzido } = comMovimento();
+  montar(pt);
+  escolher('Sistema');
+  preferirReduzido(false);
+  expect(correndo.size).toBeGreaterThan(0);
+  preferirReduzido(true);
+  expect(correndo.size).toBe(0);
+  expect(texto('.topo-entra')).toBe('o sistema');
+});
+
+it('R-14: depois que o topo sai, a preferência de movimento não chama mais a troca', () => {
+  const { cancelar, preferirReduzido } = comMovimento();
+  montar(pt);
+  escolher('Sistema');
+  desmontar();
+  cancelar.mockClear();
+  preferirReduzido(true);
+  expect(cancelar).not.toHaveBeenCalled();
 });

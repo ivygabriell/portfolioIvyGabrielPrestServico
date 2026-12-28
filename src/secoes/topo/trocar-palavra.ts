@@ -3,10 +3,11 @@ const SAIDA = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 /**
  * Anima a troca da palavra: as letras antigas sobem, as novas vêm de baixo e a pílula vai da largura
  * antiga à nova. O estilo já traz o fim, com a palavra antiga escondida: por isso, com movimento
- * reduzido, não há o que fazer. Devolve o que interrompe a troca.
+ * reduzido, não há o que fazer, e ligá-lo no meio só interrompe a troca. Devolve o que a interrompe.
  */
 export function trocarPalavra(pilula: HTMLElement, larguraAntes: number) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduzido.matches) return;
   const saem = [...pilula.querySelectorAll('.topo-sai i')].map((letra, k) =>
     letra.animate(
       [
@@ -28,5 +29,13 @@ export function trocarPalavra(pilula: HTMLElement, larguraAntes: number) {
     [{ width: `${larguraAntes}px` }, { width: `${pilula.getBoundingClientRect().width}px` }],
     { duration: 500, easing: SAIDA },
   );
-  return () => [...saem, ...entram, largura].forEach((animacao) => animacao.cancel());
+  const interromper = () => [...saem, ...entram, largura].forEach((animacao) => animacao.cancel());
+  const conferir = () => {
+    if (reduzido.matches) interromper();
+  };
+  reduzido.addEventListener('change', conferir);
+  return () => {
+    reduzido.removeEventListener('change', conferir);
+    interromper();
+  };
 }
