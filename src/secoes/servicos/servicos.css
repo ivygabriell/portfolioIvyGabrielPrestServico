@@ -113,7 +113,8 @@
   margin-top: 1px;
   padding-right: var(--espaco-do-bot);
   font-weight: 800;
-  font-size: min(7.6vw, 46px);
+  /* A 46px, no tablet, uma frase quebrava com a Arial, que o Firefox usa até a Figtree chegar. */
+  font-size: min(7.6vw, 44px);
   line-height: 1.05;
   letter-spacing: -0.045em;
   transition:

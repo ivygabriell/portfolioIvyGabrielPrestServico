@@ -9,6 +9,28 @@ import { expect, test } from './apoio/tela';
 const frases = (page: Page) => page.locator('#servicos h3 button');
 const alturaDaSecao = (page: Page) =>
   page.locator('#servicos').evaluate((secao) => secao.getBoundingClientRect().height);
+/** Os textos à vista em Serviços que passam da caixa deles, do serviço aberto ou da tela. */
+const cortados = (page: Page) =>
+  page.locator('#servicos').evaluate((secao) =>
+    [...secao.querySelectorAll('h2, p, h3, li, button')]
+      .filter((parte) => parte.checkVisibility({ visibilityProperty: true }))
+      .filter((parte) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(parte);
+        const { left, right, top, bottom } = texto.getBoundingClientRect();
+        const caixas = [parte, parte.closest('.servicos-painel') ?? secao].map((elemento) =>
+          elemento.getBoundingClientRect(),
+        );
+        return caixas.some(
+          (caixa) =>
+            left < caixa.left - 1 ||
+            right > caixa.right + 1 ||
+            top < caixa.top - 1 ||
+            bottom > caixa.bottom + 1,
+        );
+      })
+      .map((parte) => parte.textContent),
+  );
 /** Leva as transições do estilo ao fim, sem esperar. */
 const terminarTransicoes = (page: Page) =>
   page.evaluate(() => document.getAnimations().forEach((animacao) => animacao.finish()));
@@ -46,12 +68,28 @@ for (const { caminho, textos } of [
       // No alto da tela: sem acompanhar, ela sairia por cima.
       await ultima.evaluate((frase) => scrollBy(0, frase.getBoundingClientRect().top - 90));
       await expect(ultima).toBeInViewport({ ratio: 1 });
+      // O laço só anda depois que o navegador avisa, em tempo real, que a lista está na tela. Este
+      // observador é mais novo que o dele: quando recebe o aviso, o laço já recebeu.
+      await page.locator('.servicos-lista').evaluate(
+        (lista) =>
+          new Promise<void>((pronto) => {
+            const observador = new IntersectionObserver((avisos) => {
+              if (!avisos.at(-1)?.isIntersecting) return;
+              observador.disconnect();
+              pronto();
+            });
+            observador.observe(lista);
+          }),
+      );
       await ultima.click();
-      await page.clock.runFor(48);
-      await terminarTransicoes(page);
-      await page.clock.runFor(100);
+      await expect
+        .poll(async () => {
+          await terminarTransicoes(page);
+          await page.clock.runFor(16);
+          return (await ultima.boundingBox())?.y;
+        })
+        .toBeGreaterThanOrEqual(60);
       await expect(ultima).toBeInViewport({ ratio: 1 });
-      expect((await ultima.boundingBox())?.y).toBeGreaterThanOrEqual(60);
     });
 
     test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos', async ({
@@ -115,6 +153,25 @@ for (const { caminho, textos } of [
             Math.max(...alturas) - Math.min(...alturas),
             `${width} px: ${alturas}`,
           ).toBeLessThan(0.5);
+        }
+      });
+
+      // https://www.w3.org/WAI/WCAG22/Understanding/text-spacing
+      test('R-14: com o texto mais espaçado, nada é cortado nem coberto', async ({ page }) => {
+        await page.goto(caminho);
+        await page.evaluate(() =>
+          document.styleSheets[0]?.insertRule(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+          ),
+        );
+        for (const width of [320, 1280]) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const frase of await frases(page).all()) {
+            await frase.evaluate((botao: HTMLButtonElement) => botao.click());
+            await expect(frase).toHaveAttribute('aria-expanded', 'true');
+            expect(await cobertosPeloBot(page)).toEqual([]);
+            expect(await cortados(page), `${width} px`).toEqual([]);
+          }
         }
       });
 
