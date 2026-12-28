@@ -38,6 +38,10 @@ for (const { caminho, textos } of [
       await page.clock.install();
       await page.goto(caminho);
       await page.clock.pauseAt(Date.now() + 60_000);
+      // Como num navegador que não segura a rolagem sozinho: https://caniuse.com/css-overflow-anchor
+      await page.evaluate(() =>
+        document.styleSheets[0]?.insertRule('* { overflow-anchor: none !important; }'),
+      );
       const ultima = frases(page).last();
       // No alto da tela: sem acompanhar, ela sairia por cima.
       await ultima.evaluate((frase) => scrollBy(0, frase.getBoundingClientRect().top - 90));

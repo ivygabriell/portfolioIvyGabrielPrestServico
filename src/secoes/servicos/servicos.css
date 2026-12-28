@@ -198,7 +198,8 @@
   letter-spacing: -0.02em;
 }
 .servicos-resumo {
-  max-width: 22em;
+  /* Com folga: a 22em, um resumo cabia por pouco, e quebrava com a fonte reserva do Linux. */
+  max-width: 22.5em;
   margin: 12px 0 10px;
   font-weight: 500;
   font-size: 19px;
