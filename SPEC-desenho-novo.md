@@ -35,10 +35,9 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Em aberto, com a pessoa
 
-- Serviços (R-08): ela volta depois. As tarefas T13 e T14 esperam.
+- Serviços (R-08): cada serviço vai levar a um site próprio; o jeito está em escolha no protótipo `vitrine/`. As tarefas T13 e T14 esperam.
 - Textos e terceiro projeto de Trabalhos (R-17). A T27 espera.
 - Inglês dos textos novos.
-- Cena da seção IA na sua operação (R-20): em escolha entre três, no protótipo `ia/`.
 
 ## Pronto quando
 

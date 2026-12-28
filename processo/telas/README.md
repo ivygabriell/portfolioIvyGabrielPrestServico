@@ -11,7 +11,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 
 - **O protótipo da página fica fora do repositório**, que é público, porque traz a foto da pessoa. As capturas mostram o lugar da foto vazio.
 - **Em aberto:** a pessoa volta a Serviços depois; os textos de Trabalhos são rascunho, e o terceiro projeto das capturas não vai para o site. Não construa essas duas partes pelas capturas.
-- **Mudou depois das capturas, em 2026-12-28:** o botão é "Vamos começar", com uma linha embaixo no topo e na chamada final; entram a abertura (R-19, versão 3) e a seção IA na sua operação (R-20). As capturas novas entram quando a pessoa escolher a cena da IA. O protótipo é o `site-servicos/ia/`.
+- **Mudou depois das capturas, em 2026-12-28:** o botão é "Vamos começar", com uma linha embaixo no topo e na chamada final; entram a abertura (R-19, versão 3) e a seção IA na sua operação (R-20). A cena da IA é a 1. As capturas novas entram quando a pessoa escolher o jeito de Serviços. O protótipo é o `site-servicos/vitrine/`.
 - **Aparelhos:** as telas de exemplo ficam dentro de notebook, celular ou tablet, com moldura fina, sombra suave e poucas informações por tela. Sem logotipo nem marca de fabricante. As telas ficam claras nos dois temas.
 - **Seletor de idioma:** as capturas da página não o mostram. O lugar aprovado está no cabeçalho da página não encontrada.
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.

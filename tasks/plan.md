@@ -80,7 +80,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T26 · Aparelhos e telas de exemplo: medir, escolher e fazer a base | Padrão | M | R-07, R-15 | T23 |
 | T11 e T12 · Topo, na branch do PR #47 | Padrão | M | R-07 | T24, T25, T26 |
 | T28 · Abertura com o nome | Padrão | S | R-19, R-15 | T11 e T12 |
-| T29 · IA na sua operação | Padrão | M | R-20 | T24, T25 e a escolha da cena |
+| T29 · IA na sua operação | Padrão | M | R-20 | T24, T25 |
 | T15 e T16 · Como funciona, na branch do PR #46 | Padrão | M | R-09 | T24, T25 |
 | T17 · Sob medida | Padrão | M | R-10 | T24, T25 |
 | T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25 |

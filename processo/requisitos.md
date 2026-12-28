@@ -38,7 +38,8 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
-| IA | Seção nova logo depois de Serviços, com título e texto da pessoa. A cena está em escolha, entre três. |
+| IA | Seção nova logo depois de Serviços, com título e texto da pessoa. Cena 1: o bot entra no lugar vago entre os blocos da operação e liga os vizinhos. |
+| Serviços | A pessoa gosta da seção. Cada serviço vai levar a um site que fala dele. O jeito de mostrar está em escolha, entre três. |
 | Etapas | Conversa, proposta, construção e entrega, com escopo, prazo e preço fechado na proposta |
 | Condições | Metade na entrada e metade na entrega; 2 rodadas de ajustes; 30 dias de correção; projetos pequenos costumam levar de 1 a 3 semanas |
 | Contato | WhatsApp e cidade no rodapé. O número fica fora do repositório. |
@@ -207,7 +208,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** quem visita conhece o problema, não o nome da solução. Hipótese que sustenta o desenho aprovado.
 - **História:** como gestor, quero achar a frase que ouço na empresa, para descobrir qual serviço resolve.
 - **Regras de negócio:**
-  - **Em revisão pela pessoa desde 2026-12-28:** não construir até ela voltar a esta seção. O que segue é o desenho de hoje.
+  - **Em revisão pela pessoa desde 2026-12-28:** cada serviço vai levar a um site próprio, e falta escolher o jeito e onde os sites ficam. Não construir até lá. O que segue é o desenho de hoje.
   - Onze frases, uma aberta por vez. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
   - Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
   - As cenas são marcadas como exemplo.
@@ -357,7 +358,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero que alguém me diga onde a IA faz sentido na minha operação, para não gastar à toa.
 - **Regras de negócio:**
   - Fica logo depois de Serviços, com o título e o texto da pessoa e o botão de sempre.
-  - O bot procura o lugar certo e se encaixa como a peça que faltava. **A cena está em escolha pela pessoa, entre três.**
+  - O bot procura o lugar certo e se encaixa como a peça que faltava. Cena 1, escolhida pela pessoa em 2026-12-28: oito blocos da operação e um lugar vago no meio.
   - Não cita ferramenta nem fornecedor de IA e não promete resultado.
 - **Casos de erro:** com movimento reduzido ou sem JavaScript, o bot aparece encaixado.
 - **Critérios de sucesso:**
