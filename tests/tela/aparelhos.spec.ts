@@ -227,6 +227,26 @@ test.describe('com todas as telas da lista', () => {
     expect(await fontesDe(page, FORA_DO_CODIGO)).toContain(LARGURA_FIXA);
   });
 
+  test('R-15: em toda conversa, o campo de escrever aparece inteiro, acima da barra do celular', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const sobras = await page.locator('.tela-de-celular:has(.tela-conversa)').evaluateAll((telas) =>
+      telas.map((tela) => {
+        const campo = tela.querySelector('.tela-conversa-escrever > span');
+        const barra = getComputedStyle(tela, '::after');
+        // Em medidas da tela por dentro, sem a escala do aparelho.
+        const escala = tela.getBoundingClientRect().height / (tela as HTMLElement).offsetHeight;
+        const doCampoAoFim =
+          tela.getBoundingClientRect().bottom - (campo?.getBoundingClientRect().bottom ?? NaN);
+        return doCampoAoFim / escala - parseFloat(barra.bottom) - parseFloat(barra.height);
+      }),
+    );
+    expect(sobras.length).toBeGreaterThanOrEqual(6);
+    expect(Math.min(...sobras)).toBeGreaterThanOrEqual(0);
+  });
+
   test('R-07: a seção muda de estado, e a tela continua a mesma', async ({
     page,
     abrirBancada,
