@@ -94,7 +94,15 @@ jobs:
   partes-chromium:
     name: Parte ${{ matrix.parte }} de 3 (chromium)
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # os 12 da instalação, os 12 dos testes e a folga do resto
+    timeout-minutes: 30 # os 12 dos testes e a folga para baixar a imagem e montar o site
+    # Já traz os navegadores e o que eles pedem do sistema: nada vem do apt. A versão é a do
+    # package-lock.json, e o resolute é o Ubuntu 26.04, o mesmo do executor, com as mesmas fontes.
+    # https://playwright.dev/docs/ci#via-containers
+    container: &navegadores
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute
+      # O usuário do executor, dono do HOME: o Firefox não abre como root no HOME de outro usuário.
+      # O ipc é para o Chromium: https://playwright.dev/docs/docker#recommended-docker-configuration
+      options: --user 1001 --ipc=host
     strategy: &tres-partes
       fail-fast: false # a falha numa parte não esconde o resultado das outras
       matrix:
@@ -110,10 +118,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Limite próprio: a instalação já levou 8 min, quase tudo no apt, que um cache do navegador não
-      # evita. O Playwright não recomenda esse cache: https://playwright.dev/docs/ci#caching-browsers
-      - run: npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"
-        timeout-minutes: 12
       - run: npm run build
       # Sem o relator do playwright.config.ts: uma parte pode não ter teste de um tamanho. Quem conta
       # os testes de cada tamanho é o job tela, com as partes somadas.
@@ -141,6 +145,7 @@ jobs:
     name: Parte ${{ matrix.parte }} de 3 (firefox)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container: *navegadores
     strategy: *tres-partes
     env:
       TELA_MOTOR: firefox
@@ -150,6 +155,7 @@ jobs:
     name: Parte ${{ matrix.parte }} de 3 (webkit)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container: *navegadores
     strategy: *tres-partes
     env:
       TELA_MOTOR: webkit

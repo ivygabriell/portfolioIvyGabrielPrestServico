@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 
 const jobDe = (nome: string) =>
   new RegExp(`^ {2}${nome}:\\n(?: {4}.*\\n|\\n)+`, 'm').exec(ci)?.[0] ?? '';
@@ -29,7 +30,6 @@ it.each([
     'partes-chromium',
     [
       'npm ci',
-      'npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"',
       'npm run build',
       'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
     ],
@@ -67,6 +67,7 @@ it('os três motores rodam as mesmas três partes, e a falha de uma não cancela
       `    name: Parte \${{ matrix.parte }} de 3 (${motor})`,
       '    runs-on: ubuntu-latest',
       '    timeout-minutes: 30',
+      '    container: *navegadores',
       '    strategy: *tres-partes',
       '    env:',
       `      TELA_MOTOR: ${motor}`,
@@ -76,13 +77,16 @@ it('os três motores rodam as mesmas três partes, e a falha de uma não cancela
   expect(jobDe('partes-webkit').trimEnd()).toBe(copiaDe('webkit'));
 });
 
-it('a instalação lenta do navegador não gasta o tempo dos testes', () => {
-  const minutosDe = (comando: string) =>
-    new RegExp(`- run: ${comando}.*\\n {8}timeout-minutes: (\\d+)\\n`).exec(
-      jobDe('partes-chromium'),
-    )?.[1];
-  expect(minutosDe('npx --no-install playwright install')).toBe('12');
-  expect(minutosDe('npm run test:tela')).toBe('12');
+// Com outra versão, o Playwright não acha os navegadores da imagem.
+it('a imagem dos navegadores é a da versão do Playwright instalado', () => {
+  const { version } = packages['node_modules/@playwright/test'];
+  expect(jobDe('partes-chromium')).toContain(
+    `\n    container: &navegadores\n      image: mcr.microsoft.com/playwright:v${version}-resolute\n`,
+  );
+});
+
+it('os testes de cada parte têm limite próprio, dentro do limite do job', () => {
+  expect(jobDe('partes-chromium')).toMatch(/- run: npm run test:tela.*\n {8}timeout-minutes: 12\n/);
   expect(jobDe('partes-chromium')).toContain('\n    timeout-minutes: 30 #');
 });
 
