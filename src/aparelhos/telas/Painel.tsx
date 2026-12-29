@@ -9,9 +9,12 @@ type Textos = (typeof TEXTOS)[Idioma];
 const VENDAS_POR_DIA = [1240, 1610, 1480, 1890, 1720, 2980, 1560];
 const MAIOR_VENDA = Math.max(...VENDAS_POR_DIA);
 
+/** O valor no alto do gráfico. As linhas dividem essa altura em quatro partes iguais. */
+const ALTO_DA_ESCALA = 3600;
+
 /** A coluna de um dia no gráfico de 760 × 404, com os cantos redondos e a base em y = 370. */
 function desenharColuna(vendas: number, dia: number) {
-  const altura = (vendas / (1.2 * MAIOR_VENDA)) * 370;
+  const altura = (vendas / ALTO_DA_ESCALA) * 370;
   const lados = altura - 16;
   return `M${70 + dia * 100} 362v${-lados}q0-8 8-8h38q8 0 8 8v${lados}q0 8-8 8h-38q-8 0-8-8z`;
 }
@@ -39,9 +42,9 @@ function PorDia({ textos }: { textos: Textos }) {
           ))}
         </svg>
         <span className="tela-painel-escala">
-          <span>2250</span>
-          <span>1500</span>
-          <span>750</span>
+          <span>2700</span>
+          <span>1800</span>
+          <span>900</span>
           <span>0</span>
         </span>
         <span className="tela-painel-semana">

@@ -140,3 +140,35 @@ export async function acharTelas(codigo: string): Promise<string[]> {
     ...['tela-de-notebook', 'tela-de-celular'].filter((classe) => codigo.includes(classe)),
   ];
 }
+
+/** No gráfico do painel, quanto cada dia e o balão fogem do meio da coluna, em larguras de coluna. */
+export function medirGrafico(grafico: Element) {
+  const caixaDoTexto = (parte: Element) => {
+    const trecho = document.createRange();
+    trecho.selectNodeContents(parte);
+    return trecho.getBoundingClientRect();
+  };
+  const meio = ({ left, width }: DOMRect) => left + width / 2;
+  const altura = ({ top, height }: DOMRect) => top + height / 2;
+  const achar = (seletor: string) => {
+    const parte = grafico.querySelector(seletor);
+    if (!parte) throw new Error(`o gráfico não tem ${seletor}`);
+    return parte;
+  };
+  const colunas = [...grafico.querySelectorAll('.tela-painel-coluna, .tela-painel-maior')].map(
+    (coluna) => coluna.getBoundingClientRect(),
+  );
+  const maior = achar('.tela-painel-maior').getBoundingClientRect();
+  const fuga = (parte: Element, coluna = new DOMRect()) =>
+    Math.abs(meio(caixaDoTexto(parte)) - meio(coluna)) / coluna.width;
+  const alto = achar('.tela-painel-escala > :first-child');
+  const zero = altura(caixaDoTexto(achar('.tela-painel-escala > :last-child')));
+  return {
+    fugaDosDias: [...grafico.querySelectorAll('.tela-painel-semana > span')].map((dia, i) =>
+      fuga(dia, colunas[i]),
+    ),
+    fugaDoBalao: fuga(achar('.tela-painel-balao'), maior),
+    maiorNaEscala:
+      (Number(alto.textContent) * (zero - maior.top)) / (zero - altura(caixaDoTexto(alto))),
+  };
+}
