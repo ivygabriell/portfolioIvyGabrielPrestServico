@@ -87,16 +87,24 @@ for (const width of LARGURAS) {
 
 test('R-20: a cena cabe em 5 segundos, com a resposta dos blocos', async ({ page }) => {
   await abrir(page);
-  await rolar(page, '.ia-cena', 0.5, 0.5);
-  await expect(cena(page)).toHaveAttribute('data-cena', 'encaixou', { timeout: 10_000 });
-  const fim = await cena(page).evaluate((elemento) =>
-    Math.max(
-      ...elemento
-        .getAnimations({ subtree: true })
-        .map(({ effect }) => Number(effect?.getComputedTiming().endTime)),
-    ),
+  // Lido na página, na hora do encaixe: numa máquina lenta, as animações já teriam acabado.
+  const resposta = cena(page).evaluate(
+    (elemento) =>
+      new Promise<number>((pronto) => {
+        const observador = new MutationObserver(() => {
+          if (elemento.dataset.cena !== 'encaixou') return;
+          observador.disconnect();
+          const fins = elemento
+            .getAnimations({ subtree: true })
+            .map(({ effect }) => Number(effect?.getComputedTiming().endTime));
+          pronto(Math.max(...fins));
+        });
+        observador.observe(elemento, { attributes: true });
+      }),
   );
+  await rolar(page, '.ia-cena', 0.5, 0.5);
   // A procura e, depois dela, o último bloco a responder. Na espera, antes disso, nada se move.
+  const fim = await resposta;
   expect(fim).toBeGreaterThan(0);
   expect(DURACAO + fim).toBeLessThan(5000);
 });

@@ -130,6 +130,27 @@ it('R-21: com menos de 45% à vista, ela espera a rolagem parar por 1 s', () => 
   expect(estado()).toBe('procura');
 });
 
+it('R-21: com só os blocos de cima à vista, sem o lugar vago, ela continua à espera', () => {
+  porNaTela(false);
+  cena().getBoundingClientRect = () => new DOMRect(0, innerHeight - 100, 400, 400);
+  observadores.filter(({ alvo }) => alvo === cena()).forEach(({ avisar }) => avisar(true));
+  vi.advanceTimersByTime(1100);
+  expect(estado()).toBe('espera');
+});
+
+it('R-21: depois do encaixe, parar a rolagem de novo não repete a cena', () => {
+  porNaTela(false);
+  chegar();
+  vi.advanceTimersByTime(DURACAO + 100);
+  expect(estado()).toBe('encaixou');
+  // Conta as mudanças: a cena que recomeça pode voltar ao mesmo estado num quadro só.
+  const mudancas = new MutationObserver(() => {});
+  mudancas.observe(cena(), { attributeFilter: ['data-cena'] });
+  window.dispatchEvent(new Event('scroll'));
+  vi.advanceTimersByTime(1100);
+  expect(mudancas.takeRecords()).toHaveLength(0);
+});
+
 it('R-21: com 45% à vista, ela não espera a rolagem parar', () => {
   porNaTela(false);
   cena().getBoundingClientRect = () => new DOMRect(0, -220, 400, 400);
