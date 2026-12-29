@@ -41,27 +41,34 @@ const INACABADOS =
 const PRAZO_DA_CENA = 6000;
 
 /**
+ * O prazo de todas juntas. Várias presas, ou uma que troca de marca sem parar, gastariam os 30 s do
+ * teste, e ele falharia pelo tempo, sem dizer qual.
+ */
+const PRAZO_DE_TODAS = 10_000;
+
+/**
  * Para em cada cena que a passagem não começou, porque ela só começa com a rolagem calma, e espera a
  * marca mudar. Ao sair da tela, a cena vai direto ao fim. Uma cena pode pôr outra parte à espera,
  * como o título da placa: por isso, repete até não sobrar nada além do que está preso.
  */
 const levarCenasAoFim = (page: Page) =>
   page.evaluate(
-    async ({ inacabados, prazo }) => {
+    async ({ inacabados, prazo, prazoDeTodas }) => {
       const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
       const marcas = (parte: HTMLElement) => JSON.stringify(parte.dataset);
       const inicio = scrollY;
+      const fim = performance.now() + prazoDeTodas;
       const presas = new Set<HTMLElement>();
       const achar = () =>
         [...document.querySelectorAll<HTMLElement>(inacabados)].filter(
           (parte) => !presas.has(parte),
         );
-      for (let partes = achar(); partes.length > 0; partes = achar()) {
+      for (let partes = achar(); partes.length > 0 && performance.now() < fim; partes = achar()) {
         for (const parte of partes) {
           // A anterior pode ter mostrado esta também, como numa lista.
           if (!parte.matches(inacabados)) continue;
           const antes = marcas(parte);
-          const limite = performance.now() + prazo;
+          const limite = Math.min(fim, performance.now() + prazo);
           parte.scrollIntoView({ block: 'center', behavior: 'instant' });
           while (marcas(parte) === antes && performance.now() < limite) await quadro();
           if (marcas(parte) === antes) presas.add(parte);
@@ -71,7 +78,11 @@ const levarCenasAoFim = (page: Page) =>
         await quadro();
       }
     },
-    { inacabados: INACABADOS, prazo: PRAZO_DA_CENA },
+    {
+      inacabados: INACABADOS,
+      prazo: PRAZO_DA_CENA,
+      prazoDeTodas: PRAZO_DE_TODAS,
+    },
   );
 
 /** O que continua sem chegar ao desenho final, com o começo do HTML, que diz o nome. */
