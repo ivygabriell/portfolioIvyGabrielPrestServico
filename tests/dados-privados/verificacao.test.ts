@@ -3,7 +3,7 @@
 import { chmodSync, readFileSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { linkDaConversa } from '../../src/conversa';
+import { montarLink } from '../../src/conversa';
 import {
   CHAVE,
   EMAIL,
@@ -170,7 +170,7 @@ it('só dá a dica que se aplica ao achado', () => {
 // do link de uma página gerada.
 it.each([
   ['só com os dígitos, como no privado/whatsapp.txt', (numero: string) => `${numero}\n`],
-  ['no link da conversa', (numero: string) => `<a href="${linkDaConversa(numero, 'Olá, Ivy!')}">`],
+  ['no link da conversa', (numero: string) => `<a href="${montarLink(numero, 'Olá, Ivy!')}">`],
 ])('R-01: recusa o número do WhatsApp %s, no arquivo e no commit', (_, escrito) => {
   const numero = `55${TELEFONE.replace(/\D/g, '')}`;
   const repo = novo();

@@ -53,11 +53,8 @@
 }
 /* É um link: aparece também sem JavaScript, ao contrário do botão do aviso. */
 .nao-encontrada .botao {
-  display: flex;
-  align-items: center;
   background: var(--tinta);
   color: #fff;
-  text-decoration: none;
 }
 @media (hover: hover) {
   .nao-encontrada .botao:hover {

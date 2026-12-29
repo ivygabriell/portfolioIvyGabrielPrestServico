@@ -3,7 +3,7 @@
 import { text } from 'node:stream/consumers';
 import type { ReactNode } from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
-import { LinkDaConversa, linkDaConversa } from './conversa';
+import { LinkDaConversa, montarLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { en } from './textos/en';
@@ -89,7 +89,7 @@ export async function gerarPaginas(
 ): Promise<Map<string, string>> {
   const { whatsapp } = versao;
   const comLink = (Pagina: typeof Inicio, textos: Textos) => (
-    <LinkDaConversa value={whatsapp ? linkDaConversa(whatsapp, textos.mensagem) : undefined}>
+    <LinkDaConversa value={whatsapp ? montarLink(whatsapp, textos.mensagem) : undefined}>
       <Pagina textos={textos} />
     </LinkDaConversa>
   );

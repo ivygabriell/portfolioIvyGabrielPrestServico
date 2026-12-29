@@ -10,7 +10,7 @@ export const DURACAO_DO_AVISO = 2800;
  * scripts/ambiente.mjs.
  * https://faq.whatsapp.com/5913398998672934
  */
-export function linkDaConversa(numero: string, mensagem: string): string {
+export function montarLink(numero: string, mensagem: string): string {
   const link = new URL('https://wa.me/');
   link.pathname = numero;
   link.searchParams.set('text', mensagem);
