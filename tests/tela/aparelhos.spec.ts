@@ -146,6 +146,21 @@ test.describe('com todas as telas da lista', () => {
     `);
   });
 
+  test('R-15: o menu e o terceiro cartão de um site somem no celular e aparecem no computador', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const site = page.locator('.tela-pronto').first();
+    const detalhes = [site.locator('.tela-pagina-menu'), site.locator('.tela-cartao').nth(2)];
+    await page.setViewportSize({ width: 360, height: 640 });
+    await site.scrollIntoViewIfNeeded();
+    await expect(site.locator('.tela-cartao').nth(1)).toBeVisible();
+    for (const detalhe of detalhes) await expect(detalhe).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
+  });
+
   test('R-07: a seção muda de estado, e a tela continua a mesma', async ({
     page,
     abrirBancada,
