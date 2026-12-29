@@ -268,6 +268,7 @@ for (const { onde, demora } of [
     // Ela só sobe, até deixar lugar para o bot, e para ali.
     expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
     expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(92);
+    // O alvo é 70 px. O WebKit para em 73, e 3 px na parada não se percebem.
     expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(5);
   });
 }
