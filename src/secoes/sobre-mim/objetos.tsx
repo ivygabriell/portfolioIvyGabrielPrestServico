@@ -127,7 +127,7 @@ function Entrega({ textos }: { textos: Textos }) {
   return (
     <svg viewBox="0 0 200 200">
       <rect width="200" height="200" rx="24" fill="#fff" />
-      <Feito x={100} y={52} raio={32} />
+      <Feito x={100} y={52} raio={32} traco={2.84} />
       <g fill="#1b1613" fontSize="14.5" fontWeight="600">
         <text x="100" y="112" fontSize="22" fontWeight="800" textAnchor="middle">
           {textos.entregue}
@@ -145,12 +145,20 @@ function Entrega({ textos }: { textos: Textos }) {
   );
 }
 
+interface MarcaDeFeito {
+  x: number;
+  y: number;
+  raio?: number;
+  /** A grossura da marca num círculo de raio 7. */
+  traco?: number;
+}
+
 /** O círculo verde com a marca de feito. */
-function Feito({ x, y, raio = 7 }: { x: number; y: number; raio?: number }) {
+function Feito({ x, y, raio = 7, traco = 1.68 }: MarcaDeFeito) {
   return (
     <g transform={`translate(${x} ${y}) scale(${raio / 7})`}>
       <circle r="7" fill="#1e7a57" />
-      <path d="M-2.9.3l2.1 2.2L3.1-2.3" stroke="#fff" strokeWidth="1.68" />
+      <path d="M-2.9.3l2.1 2.2L3.1-2.3" stroke="#fff" strokeWidth={traco} />
     </g>
   );
 }
