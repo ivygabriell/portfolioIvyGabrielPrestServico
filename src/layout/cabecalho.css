@@ -270,7 +270,7 @@
     flex-basis: auto;
   }
   .cabecalho-menu ul {
-    gap: 0 clamp(9px, 9px + (100vw - 900px) * 0.03, 20px);
+    gap: 0 clamp(8px, 8px + (100vw - 900px) * 0.03, 20px);
   }
   .cabecalho-menu a,
   .cabecalho-idioma {

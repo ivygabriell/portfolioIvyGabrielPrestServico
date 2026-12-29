@@ -404,6 +404,15 @@ test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', asyn
   expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
 });
 
+// A 320 px, "AI in your operation" cabia numa linha na reserva e em duas na Figtree.
+test('R-15: a chegada da fonte não empurra a página em inglês a 320 px', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+});
+
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
