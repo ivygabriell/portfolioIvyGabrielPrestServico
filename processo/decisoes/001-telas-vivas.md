@@ -82,6 +82,6 @@ As medidas usam o desenho do protótipo, porque as telas ainda não existem toda
 - **Se a opção `progressiveChunkSize` mudar,** voltam os scripts em linha, a CSP os barra e as telas não aparecem. Quem avisa é `src/gerar.grande.test.tsx`, nas duas línguas.
 - **A tela só existe se estiver na primeira montagem.** Montada depois, sai vazia. Um contexto do React que muda acima dela também a apaga. As regras estão em `src/aparelhos/LEIA.md`.
 - **O React não recebe cliques dados dentro da ilha.** O desenho deixa o clique passar para o elemento de trás.
-- **Navegadores antigos:** a escala pede Chrome 111, Firefox 118 ou Safari 16. Antes disso o aparelho não encolhe. Sem `content-visibility`, a tela só é montada mais cedo.
+- **Navegadores antigos:** a escala pede Chrome 111, Firefox 110 ou Safari 16, pelos dados de compatibilidade da [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/atan2). Antes disso o aparelho não encolhe. Sem `content-visibility`, a tela só é montada mais cedo.
 - **Sem JavaScript,** as telas aparecem prontas, mas o navegador ignora o `loading="lazy"` e busca todas as fotos no começo.
 - **Voltar atrás é barato:** trocar o corpo da `Ilha` por `children`, e tirar a condição de quem a usa, faz das telas componentes comuns.
