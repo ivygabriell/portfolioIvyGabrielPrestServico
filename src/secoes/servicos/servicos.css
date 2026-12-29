@@ -194,9 +194,8 @@
   margin-top: 1px;
   padding-right: var(--espaco-do-bot);
   font-weight: 800;
-  /* Um pouco menor no celular estreito: na Arial, que o Firefox usa até a Figtree chegar, a frase
-     teria uma linha a mais, e a página pularia. As larguras fixas daqui para baixo têm o mesmo fim. */
-  font-size: min(6.4vw, 8.2vw - 7.4px, 40px);
+  /* Um pouco menor no celular estreito, para caber a largura da frase, lá embaixo. */
+  font-size: min(6.4vw, 8.2vw - 7.6px, 40px);
   line-height: 1.05;
   letter-spacing: -0.045em;
   transition:
@@ -214,7 +213,7 @@
   display: block;
   width: calc(100% + var(--lado-do-foco));
   margin-left: calc(-1 * var(--lado-do-foco));
-  padding: 0.5em max(0px, 100% - 610px) 0.55em var(--lado-do-foco);
+  padding: 0.5em max(0px, 100% - var(--linha-da-frase)) 0.55em var(--lado-do-foco);
   font-weight: inherit;
   line-height: inherit;
   letter-spacing: inherit;
@@ -280,8 +279,10 @@
   transition: opacity 0.3s 0.15s;
 }
 .servicos-nome {
+  --lado: 14px;
   width: fit-content;
-  padding: 8px 14px;
+  max-width: calc(var(--linha-do-nome) + 2 * var(--lado));
+  padding: 8px var(--lado);
   border-radius: 20px;
   background: var(--frente);
   color: var(--fundo);
@@ -291,32 +292,12 @@
   letter-spacing: -0.02em;
 }
 .servicos-resumo {
-  max-width: min(22em, 100% - var(--folga, 0px));
+  max-width: var(--linha-do-resumo);
   margin: 12px 0 10px;
   font-weight: 500;
   font-size: 19px;
   line-height: 1.3;
   text-wrap: balance;
-}
-@media (max-width: 359px) {
-  .servicos-nome {
-    max-width: 250px;
-  }
-}
-@media (min-width: 360px) and (max-width: 379px) {
-  .servicos-nome {
-    max-width: 272px;
-  }
-}
-@media (min-width: 360px) and (max-width: 899px) {
-  .servicos-resumo {
-    --folga: 4px;
-  }
-}
-@media (min-width: 900px) and (max-width: 999px) {
-  .servicos-nome {
-    max-width: calc(100% - 10px);
-  }
 }
 .servicos-acoes {
   display: flex;
@@ -441,7 +422,8 @@
     padding: 6px var(--lado-do-item) 28px;
   }
   .servicos-nome {
-    padding: 0 18px;
+    --lado: 18px;
+    padding: 0 var(--lado);
     font-size: 20px;
     line-height: 40px;
   }
@@ -474,6 +456,84 @@
   #servicos > .secao-cabeca {
     margin-bottom: 28px;
     padding-right: 150px;
+  }
+}
+
+/* A largura de cada texto, medida na letra dele. Com 2,5% de folga para cada lado, a Figtree, a reserva
+   e a Arial, que o Firefox usa na espera, quebram o texto nas mesmas linhas, nas duas línguas: a
+   página não anda quando a fonte chega. Se um texto mudar, o servicos.spec.ts diz se a largura dele
+   ainda serve. */
+.servicos-item {
+  --linha-da-frase: 11.5em;
+  --linha-do-nome: 12.2em;
+  --linha-do-resumo: 12.3em;
+}
+.servicos-item:nth-child(5) {
+  --linha-do-resumo: 11.2em;
+}
+.servicos-item:nth-child(6) {
+  --linha-da-frase: 10em;
+}
+.servicos-item:nth-child(9) {
+  --linha-do-resumo: 12.05em;
+}
+.servicos-item:nth-child(11) {
+  --linha-da-frase: 11.65em;
+  --linha-do-resumo: 12.5em;
+}
+@media (min-width: 720px) {
+  .servicos-item:nth-child(n) {
+    --linha-da-frase: 15.05em;
+  }
+}
+@media (min-width: 900px) {
+  .servicos-item:nth-child(n) {
+    --linha-da-frase: 100%;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px), (min-width: 940px) and (max-width: 1019px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 14.17em;
+  }
+  .servicos-item:nth-child(11) {
+    --linha-do-nome: 12.2em;
+  }
+}
+@media (min-width: 390px) and (max-width: 419px), (min-width: 1020px) and (max-width: 1103px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 16.2em;
+  }
+  .servicos-item:nth-child(8) {
+    --linha-do-nome: 14.17em;
+  }
+}
+@media (min-width: 420px) and (max-width: 899px), (min-width: 1104px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 100%;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px), (min-width: 900px) and (max-width: 959px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 14.1em;
+  }
+  .servicos-item:nth-child(11) {
+    --linha-do-resumo: 13.8em;
+  }
+}
+@media (min-width: 390px) and (max-width: 499px), (min-width: 960px) and (max-width: 1259px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 16.3em;
+  }
+  .servicos-item:nth-child(10) {
+    --linha-do-resumo: 15.9em;
+  }
+}
+@media (min-width: 500px) and (max-width: 899px), (min-width: 1260px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 20.6em;
+  }
+  .servicos-item:nth-child(5) {
+    --linha-do-resumo: 19.9em;
   }
 }
 

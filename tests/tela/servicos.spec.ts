@@ -148,6 +148,50 @@ async function empurroes(page: Page) {
   }
   return achados;
 }
+/**
+ * Os textos que mudam de número de linhas entre a Figtree, a reserva e a Arial, ou com a letra 2,5%
+ * maior ou menor. No Linux do CI, ela é um pouco mais larga que no Mac.
+ */
+async function semFolga(page: Page) {
+  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  const achados: string[] = [];
+  for (const width of [320, 330, 345, 360, 375, 390, 414, 600, 768, 820, 900, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    achados.push(
+      ...(await page.locator('#servicos').evaluate((secao) => {
+        const seletor = '.servicos-item h3 button, .servicos-nome, .servicos-resumo';
+        const textos = [...secao.querySelectorAll<HTMLElement>(seletor)];
+        // O nome só tem a largura das letras: esticado, ele mostra o lugar que tem.
+        for (const texto of textos) if (texto.matches('.servicos-nome')) texto.style.width = '100%';
+        const medidas = textos.map((texto) => {
+          const e = getComputedStyle(texto);
+          return {
+            texto,
+            letra: parseFloat(e.fontSize),
+            lugar: texto.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight),
+            linhas: new Set<number>(),
+          };
+        });
+        for (const { texto, lugar } of medidas)
+          texto.style.cssText = `box-sizing: content-box; width: ${lugar}px; max-width: none; padding: 0; transition: none; line-height: 1`;
+        for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial'])
+          for (const vezes of [1 / 1.025, 1, 1.025]) {
+            for (const { texto, letra } of medidas) {
+              texto.style.fontFamily = fonte;
+              texto.style.fontSize = `${letra * vezes}px`;
+            }
+            for (const { texto, letra, linhas } of medidas)
+              linhas.add(Math.round(texto.clientHeight / (letra * vezes)));
+          }
+        for (const { texto } of medidas) texto.removeAttribute('style');
+        return medidas
+          .filter(({ linhas }) => linhas.size > 1)
+          .map(({ texto, linhas }) => `${innerWidth} px, ${[...linhas]}: ${texto.textContent}`);
+      })),
+    );
+  }
+  return achados;
+}
 const fluxos = (page: Page) => page.locator('.servicos-cena-auto');
 /** Quanto cada fluxo já andou, em milissegundos. */
 const tempos = (page: Page) =>
@@ -217,6 +261,13 @@ for (const { caminho, textos } of [
       await page.goto(caminho);
       await esperarReact(page);
       expect(await empurroes(page)).toEqual([]);
+    });
+
+    test('R-15: cada texto de Serviços fica a 2,5% ou mais de mudar de linha', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarReact(page);
+      expect(await semFolga(page)).toEqual([]);
     });
 
     for (const { width, como, regra } of [
