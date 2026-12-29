@@ -6,6 +6,7 @@ import { FotoDeFrente } from '../../fotos/fotos';
 import { blocosEmSequencia } from '../../movimento/entrada';
 import { tituloQueSobe } from '../../movimento/letras';
 import type { Textos } from '../../textos/tipos';
+import { fotoQueSobe } from './foto-que-sobe';
 import { Objeto } from './objetos';
 import { animarPainel } from './passagem';
 import './sobre-mim.css';
@@ -80,7 +81,7 @@ export function SobreMim({ textos }: { textos: Textos }) {
       <h2 ref={tituloQueSobe}>{titulo}</h2>
       <div className="sobre-quadro">
         <div className={`sobre-painel sobre-${corDaEtapa} sempre-claro`} ref={painel}>
-          <div className="sobre-foto">
+          <div className="sobre-foto" ref={fotoQueSobe}>
             <FotoDeFrente alt={foto} />
           </div>
           {ETAPAS.map(({ objeto }, i) => (

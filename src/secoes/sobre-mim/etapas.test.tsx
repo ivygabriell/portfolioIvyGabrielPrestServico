@@ -18,6 +18,7 @@ interface Observador {
 let observadores: Observador[];
 let preferencia: EventTarget & { matches: boolean };
 let raiz: Root;
+let subidas: Element[];
 
 const painel = () => document.querySelector('.sobre-painel') ?? document.body;
 
@@ -60,6 +61,11 @@ beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   observadores = [];
   vi.stubGlobal('IntersectionObserver', ObservadorDeMentira);
+  subidas = [];
+  Element.prototype.animate = function animar() {
+    subidas.push(this);
+    return { finished: new Promise(() => {}), cancel() {} } as unknown as Animation;
+  };
   vi.stubGlobal('innerHeight', ALTURA_DA_TELA);
   preferencia = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal('matchMedia', () => preferencia);
@@ -81,7 +87,9 @@ const porNaTela = (parte: number) =>
   act(async () => {
     const topo = ALTURA_DA_TELA - ALTURA_DO_PAINEL * parte;
     painel().getBoundingClientRect = () => new DOMRect(0, topo, 600, ALTURA_DO_PAINEL);
-    observadores.filter(({ alvo }) => alvo === painel()).forEach(({ avisar }) => avisar(parte));
+    observadores
+      .filter(({ alvo }) => alvo?.closest('.sobre-painel'))
+      .forEach(({ avisar }) => avisar(parte));
   });
 const clicar = (i: number) => act(async () => botoes()[i]?.click());
 const passarOPonteiro = (tipo: string, i: number, pointerType: string, movementX = 0) =>
@@ -343,6 +351,25 @@ it('R-06: com o ponteiro longe, o bot olha para a foto', async () => {
   await porNaTela(0.3);
   await passar(1500);
   expect(olhos()).not.toBe(deFrente);
+});
+
+it('R-21: a foto espera escondida e sobe uma vez, quando 30% do painel aparece', async () => {
+  const foto = document.querySelector('img');
+  await porNaTela(0);
+  await porNaTela(0.2);
+  expect(foto?.dataset.espera).toBe('');
+  expect(subidas).toEqual([]);
+  await porNaTela(0.3);
+  expect(foto?.dataset.espera).toBeUndefined();
+  await porNaTela(0);
+  await porNaTela(1);
+  expect(subidas).toEqual([foto]);
+});
+
+it('R-21: a foto que já está à vista quando a página liga não se move', async () => {
+  await porNaTela(1);
+  expect(document.querySelector('img')?.dataset.espera).toBeUndefined();
+  expect(subidas).toEqual([]);
 });
 
 it('R-06, R-11: ao sair da página, nada fica observando, esperando nem pedindo quadros', async () => {
