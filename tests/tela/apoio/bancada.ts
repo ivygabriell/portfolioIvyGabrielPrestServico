@@ -1,10 +1,18 @@
 // A página de teste do bot, em /bancada/. Ela não existe no dist/ nem no servidor: o Playwright
 // responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo mesmo Vite do site.
 // https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createElement, type ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { build, createServer } from 'vite';
 import { test as base } from './tela';
+
+// Uma pasta por processo: na node_modules/.vite, os que abrem juntos numa instalação nova trocam os
+// arquivos um do outro, e o Vite falha.
+const cacheDir = mkdtempSync(join(tmpdir(), 'bancada-'));
+process.once('exit', () => rmSync(cacheDir, { recursive: true, force: true }));
 
 export { expect } from './tela';
 
@@ -14,6 +22,7 @@ const NAVEGADOR = './tests/tela/apoio/pagina-do-bot.navegador.tsx';
 async function gerarBancada() {
   // Sem porta: ele só converte o TypeScript e o CSS para o Node.
   const vite = await createServer({
+    cacheDir,
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   });
