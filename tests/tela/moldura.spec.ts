@@ -279,8 +279,8 @@ test('R-03: um texto de apoio que não está na página é acusado', async ({ pa
 
 /**
  * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. O que está dentro de
- * uma fileira que rola para o lado, como as abas de Trabalhos, chega à tela pela rolagem dela.
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. As abas de
+ * Trabalhos ficam de fora: a fileira delas rola para o lado, e o trabalhos.spec.ts prova que rola.
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
@@ -290,8 +290,7 @@ async function sobras(page: Page): Promise<string[]> {
       ...(await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
           .filter((elemento) => {
-            for (let fora = elemento.parentElement; fora; fora = fora.parentElement)
-              if (getComputedStyle(fora).overflowX === 'auto') return false;
+            if (elemento.parentElement?.closest('.trabalhos-abas')) return false;
             // Só o texto do próprio elemento: o dos de dentro é medido na vez deles.
             const textos = [...elemento.childNodes]
               .filter((no) => no instanceof Text)
