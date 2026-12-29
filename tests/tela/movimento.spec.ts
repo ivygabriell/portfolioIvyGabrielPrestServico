@@ -29,18 +29,22 @@ const soltar = (page: Page) =>
   page.evaluate(() => (window as unknown as { soltar: () => void }).soltar());
 
 const titulos = (page: Page) => page.locator('main h2');
-/** As linhas de cada título, como o navegador as quebrou, e o lugar de cada uma. */
+/**
+ * As linhas de cada título, como o navegador as quebrou, e a altura de cada uma dentro dele. A conta
+ * não usa a rolagem: no Firefox ela para em fração de pixel, e o arredondamento mudaria.
+ */
 const linhas = (page: Page) =>
   titulos(page).evaluateAll((todos) =>
     todos.map((titulo) => {
       const texto = titulo.firstChild;
       if (!(texto instanceof Text)) return ['sem texto'];
       const trecho = document.createRange();
+      const { top } = titulo.getBoundingClientRect();
       const porLinha = new Map<number, string>();
       [...texto.data].forEach((letra, i) => {
         trecho.setStart(texto, i);
         trecho.setEnd(texto, i + 1);
-        const y = Math.round(trecho.getBoundingClientRect().top + scrollY);
+        const y = Math.round(trecho.getBoundingClientRect().top - top);
         porLinha.set(y, (porLinha.get(y) ?? '') + letra);
       });
       return [...porLinha].map(([y, linha]) => `${y}: ${linha}`);

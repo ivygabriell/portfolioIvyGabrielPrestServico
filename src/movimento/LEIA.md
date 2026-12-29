@@ -30,4 +30,5 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o l
 ## Nos testes
 
 - No jsdom faltam `IntersectionObserver` e `matchMedia`: troque os dois, como em `exemplo.test.tsx`.
+- Antes de clicar num bloco, chame `esperarEntrada(parte)`, de `tests/tela/apoio/entrada.ts`: no primeiro instante da entrada, ele ainda está abaixo do lugar, e o clique do Playwright se perde.
 - No navegador, `violacoesDoAxe` passa pela página antes de medir e falha se um título ou bloco continuar escondido.

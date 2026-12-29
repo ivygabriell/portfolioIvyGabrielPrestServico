@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
+import { esperarEntrada } from './apoio/entrada';
 import { abrirMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -12,6 +13,7 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   for (const link of await lista.locator('a[href^="#"]').all()) {
     const noMenuFechado = !(await link.isVisible());
     if (noMenuFechado) await abrirMenu(page);
+    await esperarEntrada(link);
     await link.click();
     if (noMenuFechado) await expect(link).toBeHidden();
     const titulo = page.locator(':target').getByRole('heading', { level: 2 });
