@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
 import { abrirMenu, tab } from './apoio/menu';
+import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
 /** Segue cada link de seção da lista e diz a que título ele levou e se o título está na tela. */
@@ -277,41 +278,6 @@ test('R-03: um texto de apoio que não está na página é acusado', async ({ pa
   expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
 });
 
-/**
- * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. As abas de
- * Trabalhos ficam de fora: a fileira delas rola para o lado, e o trabalhos.spec.ts prova que rola.
- */
-async function sobras(page: Page): Promise<string[]> {
-  const achadas: string[] = [];
-  for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    achadas.push(
-      ...(await page.evaluate(() =>
-        [...document.querySelectorAll('body *')]
-          .filter((elemento) => {
-            if (elemento.parentElement?.closest('.trabalhos-abas')) return false;
-            // Só o texto do próprio elemento: os de dentro são medidos na vez deles.
-            const textos = [...elemento.childNodes]
-              .filter((no) => no instanceof Text)
-              .map((no) => {
-                const texto = document.createRange();
-                texto.selectNodeContents(no);
-                return texto;
-              });
-            return [elemento, ...textos]
-              .map((parte) => parte.getBoundingClientRect())
-              .some(
-                ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
-              );
-          })
-          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
-      )),
-    );
-  }
-  return achadas;
-}
-
 test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page }) => {
   await page.goto('/');
   expect(await sobras(page)).toEqual([]);
@@ -321,6 +287,57 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   await page.goto('/en/');
   expect(await sobras(page)).toEqual([]);
 });
+
+test('R-15: um bloco mais largo que a tela é acusado em cada largura', async ({ page }) => {
+  await page.goto('/');
+  // A seção corta a sobra, e ele é acusado mesmo assim.
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('#ia h2 { min-width: 2000px !important; }'),
+  );
+  const larguras = (await sobras(page))
+    .filter((sobra) => sobra.includes('px: <h2'))
+    .map((sobra) => parseInt(sobra));
+  expect(larguras).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
+});
+
+test('R-15: um texto que passa da borda é acusado, mesmo que uma caixa o corte', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const caixa = document.createElement('div');
+    caixa.textContent = 'comprido '.repeat(400);
+    Object.assign(caixa.style, { width: '200px', overflow: 'hidden', whiteSpace: 'nowrap' });
+    document.body.append(caixa);
+  });
+  const achadas = await sobras(page);
+  expect(achadas).toHaveLength(7);
+  expect(achadas.filter((achada) => !achada.includes('comprido'))).toEqual([]);
+});
+
+for (const { caixa, width, overflow, vezes } of [
+  { caixa: 'que cabe na tela e a corta', width: '200px', overflow: 'hidden', vezes: 0 },
+  { caixa: 'que cabe na tela e não a corta', width: '200px', overflow: 'visible', vezes: 7 },
+  { caixa: 'que a corta e também passa da borda', width: '2000px', overflow: 'hidden', vezes: 7 },
+])
+  test(`R-15: a imagem que passa da borda, numa caixa ${caixa}, é acusada ${vezes} vezes`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(
+      (estilo) => {
+        const caixa = document.createElement('div');
+        const imagem = document.createElement('img');
+        Object.assign(caixa.style, estilo);
+        Object.assign(imagem.style, { width: '3000px', maxWidth: 'none', height: '10px' });
+        caixa.append(imagem);
+        document.body.append(caixa);
+      },
+      { width, overflow },
+    );
+    const imagens = (await sobras(page)).filter((sobra) => sobra.includes('px: <img'));
+    expect(imagens).toHaveLength(vezes);
+  });
 
 /** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */
 const folgaDoMenu = (page: Page) =>
@@ -343,15 +360,16 @@ for (const [caminho, width] of [
   ['/en/', 1024] as const,
   ['/en/', 1061] as const,
 ]) {
-  // O menu fica a 12 px, ou mais, de cada vizinho.
-  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha, com o botão de som`, async ({
+  // Falta o botão de som, de 46 px. Ele entra ao lado do de tema, com 8 px de espaço, e o menu fica a
+  // 12 px dos vizinhos.
+  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha e sobra lugar para o botão de som`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(caminho);
     const { quebrados, livre } = await folgaDoMenu(page);
     expect(quebrados).toEqual([]);
-    expect(livre).toBeGreaterThanOrEqual(2 * 12);
+    expect(livre).toBeGreaterThanOrEqual(46 + 8 + 2 * 12);
   });
 }
 
