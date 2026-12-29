@@ -4,6 +4,8 @@ import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
 import { Cafe } from './Cafe';
 import { Ia } from './Ia';
+import { Oficina } from './Oficina';
+import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
 import { Segue } from './Segue';
@@ -15,6 +17,8 @@ export const TELAS = {
   auto: Auto,
   cafe: Cafe,
   ia: Ia,
+  oficina: Oficina,
+  producao: Producao,
   pronto: Pronto,
   robo: Robo,
   segue: Segue,
