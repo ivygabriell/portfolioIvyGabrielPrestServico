@@ -384,6 +384,32 @@ test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os
     .toBe(true);
 });
 
+for (const width of [320, 899, 900])
+  test(`R-08: a ${width} px, o fundo da frase aberta não passa da curva do cartão`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+    const passa = await page.locator('.servicos-aberto').evaluate((item) => {
+      const botao = item.querySelector('h3 button');
+      const cartao = item.querySelector('h3');
+      if (!botao || !cartao) throw new Error('não há frase aberta');
+      const curva = parseFloat(getComputedStyle(item, '::before').borderTopLeftRadius);
+      const raio = parseFloat(getComputedStyle(botao).borderTopLeftRadius);
+      const x = botao.getBoundingClientRect().left - cartao.getBoundingClientRect().left;
+      const y = botao.getBoundingClientRect().top - cartao.getBoundingClientRect().top;
+      // O ponto do canto do botão mais perto do canto do cartão, a cada 5 graus.
+      const longe = Array.from({ length: 19 }, (_, i) => (i * Math.PI) / 36).map((a) => {
+        const dx = Math.max(0, curva - (x + raio - raio * Math.cos(a)));
+        const dy = Math.max(0, curva - (y + raio - raio * Math.sin(a)));
+        return Math.hypot(dx, dy) - curva;
+      });
+      return Math.max(...longe);
+    });
+    expect(passa).toBeLessThanOrEqual(0);
+  });
+
 test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({ page }) => {
   await page.goto('/');
   await esperarReact(page);

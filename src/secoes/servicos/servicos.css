@@ -225,6 +225,8 @@
 }
 .servicos-aberto h3 button {
   padding-top: calc(0.6em - 2px);
+  /* O fundo dele não passa da curva do cartão. */
+  border-radius: 14px;
   cursor: default;
   transition:
     padding var(--troca) var(--saida),
