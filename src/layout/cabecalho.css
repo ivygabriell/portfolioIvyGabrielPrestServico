@@ -12,7 +12,7 @@
   gap: 12px 20px;
   padding: 12px var(--lado);
 }
-.cabecalho-menu a,
+.cabecalho-menu a:where(:not(.botao)),
 .cabecalho-idioma {
   display: block;
   padding: 10px 0;
@@ -23,7 +23,7 @@
   text-decoration: none;
   transition: background-size 0.25s var(--saida);
 }
-.cabecalho-menu a:hover,
+.cabecalho-menu a:where(:not(.botao)):hover,
 .cabecalho-idioma:hover {
   background-size: 100% 2.5px;
 }
@@ -93,7 +93,7 @@
       flex-basis: auto;
       order: 1;
     }
-    /* O lugar dos botões que ficam ao lado do Menu. O idioma e o orçamento estão na lista. */
+    /* O lugar dos botões que ficam ao lado do Menu. O idioma e a ação principal estão na lista. */
     .cabecalho-direita {
       display: flex;
       gap: 8px;
@@ -277,7 +277,7 @@
   .cabecalho-menu ul {
     gap: 0 clamp(8px, 8px + (100vw - 900px) * 0.03, 20px);
   }
-  .cabecalho-menu a,
+  .cabecalho-menu a:where(:not(.botao)),
   .cabecalho-idioma {
     font-size: 15px;
   }
@@ -288,7 +288,7 @@
 }
 
 @media (min-width: 900px) and (max-width: 1060px) {
-  .cabecalho-menu a,
+  .cabecalho-menu a:where(:not(.botao)),
   .cabecalho-idioma,
   .cabecalho-direita .botao {
     font-size: 14.5px;

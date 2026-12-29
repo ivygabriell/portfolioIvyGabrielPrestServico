@@ -1,4 +1,5 @@
-// "Pedir orçamento" e o aviso, nas duas línguas (R-05), com o relógio da página parado.
+// "Vamos começar" sem o número e o aviso, nas duas línguas (R-05), com o relógio da página parado.
+// Com o número, em whatsapp.spec.ts.
 import type { Page } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
@@ -10,6 +11,7 @@ const rolagem = (page: Page) => page.evaluate(() => scrollY);
 
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const botoes = (page: Page) => page.getByRole('button', { name: textos.comecar, exact: true });
+  const doRodape = (page: Page) => page.getByRole('button', { name: 'WhatsApp', exact: true });
   const doMenu = (page: Page) => page.getByRole('navigation').locator(botoes(page));
   const aviso = (page: Page) => page.getByRole('status').getByText(textos.aviso, { exact: true });
 
@@ -20,9 +22,9 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.clock.pauseAt(Date.now() + 60_000);
     });
 
-    test('R-05: cada botão mostra o aviso, sem mexer na rolagem nem no foco', async ({ page }) => {
+    test('R-05: cada ação mostra o aviso, sem mexer na rolagem nem no foco', async ({ page }) => {
       await expect(botoes(page)).toHaveCount((await botaoDoMenu(page).isVisible()) ? 2 : 3);
-      for (const botao of await botoes(page).all()) {
+      for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
         await botao.focus();
         const antes = await rolagem(page);
         await botao.press('Enter');
@@ -90,7 +92,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
 
     // O alto contraste tira o fundo e pinta o contorno transparente. O do foco está na moldura.
     test('R-14: os botões e o aviso têm um contorno para o alto contraste', async ({ page }) => {
-      const comFundo = page.locator('button:visible, [role="status"]');
+      const comFundo = page.locator('button:visible:not(.rodape-conversa), [role="status"]');
       const contornos = await comFundo.evaluateAll((partes) =>
         partes
           .map((parte) => getComputedStyle(parte))

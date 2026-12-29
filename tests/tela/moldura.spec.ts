@@ -295,7 +295,7 @@ for (const [caminho, width] of [
   ['/en/', 1061] as const,
 ]) {
   // Faltam os botões de som e de tema, de 46 px. Eles entram nos 24 px entre o idioma e o
-  // orçamento, com 8 px de espaço em cada lado, e o menu fica a 12 px dos vizinhos. A 900 px sobra menos.
+  // ação principal, com 8 px de espaço em cada lado, e o menu fica a 12 px dos vizinhos. A 900 px sobra menos.
   test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha e sobra lugar para dois botões`, async ({
     page,
   }) => {

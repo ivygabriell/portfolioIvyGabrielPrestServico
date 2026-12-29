@@ -19,6 +19,7 @@ for (const { caminho, outro, textos } of [
       await expect(textosDaPagina).toHaveText([
         topo.frase.join(' '),
         topo.usos[0] ?? '',
+        textos.linhaDoTopo,
         secoes.servicos,
         servicos.apoio,
         ia.rotulo,
@@ -31,6 +32,7 @@ for (const { caminho, outro, textos } of [
         duvidas.apoio,
         orcamento.titulo,
         orcamento.apoio,
+        textos.linhaDaChamada,
       ]);
     });
 
@@ -46,11 +48,12 @@ for (const { caminho, outro, textos } of [
       await expect(page.locator('#duvidas:target')).toHaveCount(1);
     });
 
-    test('R-05: "Pedir orçamento", que não faria nada, não aparece', async ({ page }) => {
+    test('R-05: sem o número, a ação, que não faria nada, não aparece', async ({ page }) => {
       await page.goto(caminho);
       const botoes = page.locator('button', { hasText: textos.comecar });
       await expect(botoes).toHaveCount(4);
       await expect(botoes.filter({ visible: true })).toHaveCount(0);
+      await expect(page.locator('button', { hasText: 'WhatsApp' })).toBeHidden();
       // Nem deixa um item vazio na lista do menu. O papel só acha o item à vista.
       const itens = page.getByRole('banner').getByRole('listitem');
       await expect(itens.filter({ hasText: textos.comecar })).toHaveCount(0);

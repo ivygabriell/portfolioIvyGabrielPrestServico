@@ -45,7 +45,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const duvidas = (page: Page) =>
     page.getByRole('banner').getByRole('link', { name: textos.secoes.duvidas });
 
-  const pedir = (parte: Locator) => parte.getByRole('button', { name: textos.comecar });
+  const comecar = (parte: Locator) => parte.getByRole('button', { name: textos.comecar });
 
   test.describe(`em ${caminho}`, () => {
     test.beforeEach(async ({ page, viewport }) => {
@@ -81,7 +81,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       page,
     }) => {
       const { atrasos } = await abrirAte(page, 0);
-      // As sete seções, o idioma e o orçamento.
+      // As sete seções, o idioma e a ação principal.
       expect(atrasos).toEqual([70, 106, 142, 178, 214, 250, 286, 322, 358]);
     });
 
@@ -233,7 +233,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     }) => {
       await botaoDoMenu(page).focus();
       await page.keyboard.press(tab(browserName));
-      await expect(pedir(page.locator('.topo'))).toBeFocused();
+      await expect(comecar(page.locator('.topo'))).toBeFocused();
     });
 
     test('R-14: com o menu aberto, o teclado vai do botão ao primeiro link', async ({
@@ -250,7 +250,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await duvidas(page).press('Enter');
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await page.keyboard.press(tab(browserName));
-      await expect(pedir(page.locator('#orcamento'))).toBeFocused();
+      await expect(comecar(page.locator('#orcamento'))).toBeFocused();
     });
   });
 }

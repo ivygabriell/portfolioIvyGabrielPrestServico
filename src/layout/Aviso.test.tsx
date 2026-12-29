@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// O aviso de "Pedir orçamento" (R-05), com o relógio simulado. O que aparece na tela está em
+// O aviso da ação principal sem o número (R-05), com o relógio simulado. O que aparece na tela está em
 // tests/tela/conversa.spec.ts.
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';

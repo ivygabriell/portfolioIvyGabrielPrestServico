@@ -6,6 +6,7 @@
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
 // guarda acusa style-src-elem. Não ignore style-src aqui. Deixe as capturas num describe só delas,
 // com test.use({ bypassCSP: true }): os outros testes continuam com a CSP ligada.
+import { readFileSync } from 'node:fs';
 import {
   test as base,
   expect,
@@ -53,9 +54,16 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
 /** O endereço sem a parte do #, que não vai ao servidor nem volta na resposta. */
 const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
 
+/** R-01: no computador da pessoa, o build lê o número de verdade, e uma falha o poria no log. */
+function recusarNumeroReal() {
+  if (readFileSync('dist/index.html', 'utf8').includes('https://wa.me/'))
+    throw new Error('o dist/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build');
+}
+
 export const test = base.extend<{ guarda: Guarda }>({
   guarda: [
     async ({ context, baseURL, javaScriptEnabled }, usar) => {
+      recusarNumeroReal();
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();
