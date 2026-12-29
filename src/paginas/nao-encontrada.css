@@ -56,12 +56,12 @@
   display: flex;
   align-items: center;
   background: var(--tinta);
-  color: #fff;
+  color: var(--sobre-tinta);
   text-decoration: none;
 }
 @media (hover: hover) {
   .nao-encontrada .botao:hover {
-    background: #3a312b;
+    background: var(--tinta-tocada);
   }
 }
 

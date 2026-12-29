@@ -12,6 +12,7 @@ import { pt } from '../textos/pt';
 let raiz: Root;
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('matchMedia', () => new EventTarget());
   raiz = createRoot(document);
 });
 afterEach(() => act(async () => raiz.unmount()));
@@ -70,7 +71,6 @@ it('R-05: a conversa abre em outra aba, sem contar de onde a pessoa veio', async
 });
 
 it('R-05, R-16: a página não encontrada tem as duas ações do cabeçalho', async () => {
-  vi.stubGlobal('matchMedia', () => new EventTarget());
   vi.stubGlobal(
     'IntersectionObserver',
     class {

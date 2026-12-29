@@ -15,7 +15,6 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 | Botão do som (leitor de tela) | Som | Sound |
 | Etiqueta da foto no topo | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
 | Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
