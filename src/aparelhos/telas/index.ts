@@ -10,10 +10,12 @@ import { Ia } from './Ia';
 import { Integra } from './Integra';
 import { Oficina } from './Oficina';
 import { Painel } from './Painel';
+import { Pizza } from './Pizza';
 import { Pousada } from './Pousada';
 import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
+import { Rotina } from './Rotina';
 import { Saas } from './Saas';
 import { Segue } from './Segue';
 import { Sistema } from './Sistema';
@@ -32,10 +34,12 @@ export const TELAS = {
   integra: Integra,
   oficina: Oficina,
   painel: Painel,
+  pizza: Pizza,
   pousada: Pousada,
   producao: Producao,
   pronto: Pronto,
   robo: Robo,
+  rotina: Rotina,
   saas: Saas,
   segue: Segue,
   sistema: Sistema,
