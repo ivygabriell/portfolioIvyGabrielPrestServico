@@ -6,6 +6,8 @@ import { Cafe } from './Cafe';
 import { Cliente } from './Cliente';
 import { Entrar } from './Entrar';
 import { Ia } from './Ia';
+import { Oficina } from './Oficina';
+import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
 import { Saas } from './Saas';
@@ -20,6 +22,8 @@ export const TELAS = {
   cliente: Cliente,
   entrar: Entrar,
   ia: Ia,
+  oficina: Oficina,
+  producao: Producao,
   pronto: Pronto,
   robo: Robo,
   saas: Saas,
