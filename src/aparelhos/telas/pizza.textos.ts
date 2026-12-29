@@ -1,0 +1,46 @@
+import type { Forma, Idioma } from '../../textos/tipos';
+
+const pt = {
+  empresa: 'Pizzaria',
+  situacao: 'responde na hora',
+  dia: 'Hoje',
+  mensagem: 'Mensagem',
+  grande: 'Quero uma grande',
+  qualSabor: 'Boa! Qual sabor?',
+  sabor: 'Marguerita',
+  precoDaPizza: 'R$ 58',
+  essa: 'Essa mesma',
+  seuPedido: 'Seu pedido',
+  item: '1 grande, marguerita',
+  valorDoItem: 'R$ 58,00',
+  entrega: 'Entrega',
+  valorDaEntrega: 'R$ 6,00',
+  total: 'Total',
+  valorTotal: 'R$ 64,00',
+  confirmar: 'Confirmar pedido',
+  confirmado: 'Confirmado! Chega em 40 minutos.',
+} as const;
+
+export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
+  'pt-BR': pt,
+  en: {
+    empresa: 'Pizza place',
+    situacao: 'replies right away',
+    dia: 'Today',
+    mensagem: 'Message',
+    grande: 'I want a large one',
+    qualSabor: 'Great! Which flavor?',
+    sabor: 'Margherita',
+    precoDaPizza: 'R$ 58',
+    essa: 'That one',
+    seuPedido: 'Your order',
+    item: '1 large, margherita',
+    valorDoItem: 'R$ 58.00',
+    entrega: 'Delivery',
+    valorDaEntrega: 'R$ 6.00',
+    total: 'Total',
+    valorTotal: 'R$ 64.00',
+    confirmar: 'Confirm order',
+    confirmado: 'Confirmed! It arrives in 40 minutes.',
+  },
+};
