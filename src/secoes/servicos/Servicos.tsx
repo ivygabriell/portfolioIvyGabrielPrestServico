@@ -13,7 +13,7 @@ import './servicos.css';
 type Cor = 'laranja' | 'verde' | 'mostarda' | 'lilas' | 'cobalto';
 
 /** A cor e a tela de cada serviço, na ordem dos textos. */
-const ASPECTOS: { cor: Cor; tela?: NomeDaTela }[] = [
+const ASPECTOS: { cor: Cor; tela: NomeDaTela }[] = [
   { cor: 'laranja', tela: 'auto' },
   { cor: 'verde', tela: 'atendimento' },
   { cor: 'mostarda', tela: 'sistema' },
@@ -24,7 +24,7 @@ const ASPECTOS: { cor: Cor; tela?: NomeDaTela }[] = [
   { cor: 'mostarda', tela: 'saas' },
   { cor: 'verde', tela: 'suporte' },
   { cor: 'lilas', tela: 'segue' },
-  { cor: 'laranja' },
+  { cor: 'laranja', tela: 'melhora' },
 ];
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;

@@ -130,7 +130,6 @@ it('R-08: cada frase mostra a tela do serviço dela', () => {
     item.querySelector('.servicos-nome')?.textContent,
     item.querySelector('.servicos-cena')?.textContent,
   ]);
-  // A vazia espera a tela melhora, da #83.
   expect(telas).toEqual([
     ['Automação de processos', expect.stringContaining('Novo fluxo')],
     ['Atendimento automático no WhatsApp', expect.stringContaining('Horário marcado')],
@@ -145,7 +144,7 @@ it('R-08: cada frase mostra a tela do serviço dela', () => {
     ['Primeira versão do seu produto (SaaS)', expect.stringMatching(/A sua ideia.*Bem-vindo/s)],
     ['Manutenção e suporte mensal', expect.stringContaining('Agenda de cuidados')],
     ['Continuação de projeto', expect.stringContaining('finaliza.ts')],
-    ['Melhoria do sistema atual', ''],
+    ['Melhoria do sistema atual', expect.stringMatching(/Pad\. Sol.*Novo pedido/s)],
   ]);
 });
 
