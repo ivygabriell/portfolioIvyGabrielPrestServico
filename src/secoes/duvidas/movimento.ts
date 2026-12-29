@@ -11,6 +11,11 @@ interface Ponto {
 
 const DURACAO_DO_PULO = 560;
 const ALTURA_DO_PULO = 46;
+/** Um pouco mais que a transição da altura, que está em duvidas.css. */
+const DURACAO_DA_ABERTURA = 700;
+
+/** Abaixo desta largura, as perguntas ficam em lista, como em duvidas.css. */
+const emLista = () => innerWidth < 900;
 
 /** Onde o bot está no caminho, com o avanço de 0 a 1: vai de um canto ao outro por cima. */
 export function noArco(de: Ponto, ate: Ponto, avanco: number): Ponto {
@@ -25,10 +30,46 @@ export function noArco(de: Ponto, ate: Ponto, avanco: number): Ponto {
 function cantoDaAberta(quadro: HTMLElement): Ponto {
   const aberta = quadro.querySelector<HTMLElement>('.duvida[data-aberta]');
   if (!aberta) throw new Error('Dúvidas ficou sem nenhuma pergunta aberta.');
-  const [aDireita, embaixo] = innerWidth < 900 ? [38, 10] : [48, 16];
+  const [aDireita, embaixo] = emLista() ? [38, 10] : [48, 16];
   return {
     x: aberta.offsetLeft + aberta.offsetWidth - aDireita,
     y: aberta.offsetTop + aberta.offsetHeight - embaixo,
+  };
+}
+
+/**
+ * No celular, a resposta que fecha acima puxaria a pergunta tocada para fora da tela. A página rola
+ * junto, antes de cada desenho, só o quanto o bloco mudou de lugar: outra rolagem segue o caminho
+ * dela. Quando a pessoa rola, a compensação para, porque ela interromperia o embalo do dedo.
+ */
+function segurarNaTela(signal: AbortSignal) {
+  const raiz = document.documentElement;
+  let presa: { bloco: HTMLElement; lugar: number } | undefined;
+  let prazo: ReturnType<typeof setTimeout> | undefined;
+  const soltar = () => {
+    clearTimeout(prazo);
+    presa = undefined;
+    raiz.style.removeProperty('overflow-anchor');
+  };
+  for (const nome of ['wheel', 'touchmove', 'keydown'])
+    addEventListener(nome, soltar, { signal, passive: true });
+  signal.addEventListener('abort', soltar);
+
+  return {
+    segurar(bloco: HTMLElement) {
+      soltar();
+      if (!emLista()) return;
+      presa = { bloco, lugar: bloco.offsetTop };
+      // Alguns navegadores já compensam sozinhos, às vezes por outro bloco: os dois somariam.
+      raiz.style.setProperty('overflow-anchor', 'none');
+      prazo = setTimeout(soltar, DURACAO_DA_ABERTURA);
+    },
+    acompanhar() {
+      if (!presa) return;
+      const top = presa.bloco.offsetTop - presa.lugar;
+      presa.lugar += top;
+      if (top !== 0) scrollBy({ top, behavior: 'instant' });
+    },
   };
 }
 
@@ -73,18 +114,24 @@ export function ligarBot(quadro: HTMLElement) {
   pisarNaAberta();
   // Com o laço parado, só isto acompanha os blocos: a janela que muda, a fonte que chega depois.
   // No pulo, o próprio passo já mede o canto.
+  const fim = new AbortController();
+  const { segurar, acompanhar } = segurarNaTela(fim.signal);
   const tamanhos = new ResizeObserver(() => {
+    acompanhar();
     if (!pulo) pisarNaAberta();
   });
   quadro.querySelectorAll('.duvida').forEach((bloco) => tamanhos.observe(bloco));
 
   return {
+    /** Chame no toque, antes de a tela mudar, com o bloco tocado. */
+    segurar,
     irParaAberta() {
       pulo = { de: lugar, inicio: performance.now() };
       animados.bots[0]?.amassar(-3);
       animados.acordar();
     },
     desligar() {
+      fim.abort();
       tamanhos.disconnect();
       animados.desligar();
     },

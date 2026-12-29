@@ -49,6 +49,9 @@ const defeitos = (page: Page) =>
         for (const [nome, { left, right, top, bottom }] of Object.entries(partes))
           if (left < fora.left || right > fora.right || top < fora.top || bottom > fora.bottom)
             achados.push(`${onde}: ${nome} cortada`);
+        // O anel de foco segue o botão: se ele passa do bloco, o anel sai cortado.
+        if (caixa(bloco.querySelector('button')).right > fora.right + 0.5)
+          achados.push(`${onde}: botão mais largo que o bloco`);
         if (cobre(pergunta, icone)) achados.push(`${onde}: pergunta sobre o desenho`);
         if (partes.resposta && cobre(partes.resposta, pergunta))
           achados.push(`${onde}: resposta sobre a pergunta`);
@@ -142,9 +145,36 @@ test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser
   page,
 }) => {
   await page.goto('/');
+  await esperarReact(page);
   const ultima = page.locator('.duvida').last();
-  await ultima.getByRole('button').click();
-  await expect(page.locator('.duvida-palavra')).not.toHaveCount(0);
+  await ultima.scrollIntoViewIfNeeded();
+  // Tudo num evaluate só: o pulo e as palavras duram menos que uma ida e volta num computador lento.
+  const visto = await page.locator('#duvidas').evaluate(async (secao) => {
+    const blocos = [...secao.querySelectorAll('.duvida')];
+    const bot = secao.querySelector('.bot');
+    const [de, ate] = [blocos.at(0), blocos.at(-1)];
+    if (!bot || !de || !ate) throw new Error('falta o bot ou um bloco');
+    const pisaEm = (bloco: Element) => {
+      const [chao, { left, right, bottom }] = [
+        bloco.getBoundingClientRect(),
+        bot.getBoundingClientRect(),
+      ];
+      const x = (left + right) / 2;
+      return x > chao.left && x < chao.right && bottom > chao.top && bottom < chao.bottom;
+    };
+    // Dois quadros: antes disso, o navegador ainda não avisou que a seção está na tela.
+    for (let quadro = 0; quadro < 2; quadro += 1) await new Promise(requestAnimationFrame);
+    ate.querySelector('button')?.click();
+    let [palavras, noCaminho] = [0, 0];
+    const comeco = performance.now();
+    while (performance.now() - comeco < 560) {
+      await new Promise(requestAnimationFrame);
+      palavras = Math.max(palavras, secao.querySelectorAll('.duvida-palavra').length);
+      if (!pisaEm(de) && !pisaEm(ate)) noCaminho += 1;
+    }
+    return { palavras: palavras > 0, noCaminho: noCaminho > 0 };
+  });
+  expect(visto).toEqual({ palavras: true, noCaminho: true });
   await expect(page.locator('.duvida-palavra')).toHaveCount(0);
   await expect
     .poll(async () => {
@@ -177,7 +207,11 @@ test('R-14, R-15: sem movimento, o bot acompanha o bloco que cresce depois', asy
       return { x: fora.right - dentro.right, y: fora.bottom - dentro.bottom };
     });
   await expect(page.locator('#duvidas .bot')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // O aviso do tamanho sai depois do desenho: dois quadros bastam para o bot já estar no canto.
+    for (let quadro = 0; quadro < 2; quadro += 1) await new Promise(requestAnimationFrame);
+  });
   const antes = await doCanto();
   // Como a fonte que chega tarde: o texto muda de altura, e a janela não.
   await page.evaluate(() =>
@@ -189,6 +223,53 @@ test('R-14, R-15: sem movimento, o bot acompanha o bloco que cresce depois', asy
       return Math.max(Math.abs(x - antes.x), Math.abs(y - antes.y));
     })
     .toBeLessThan(1);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`R-12: no celular, a pergunta tocada não sai do lugar, com movimento "${reducedMotion}"`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/');
+    await esperarReact(page);
+    const nona = perguntas(page).nth(8);
+    const decima = perguntas(page).nth(9);
+    await nona.click();
+    await expect(page.locator('.duvida-palavra')).toHaveCount(0);
+    // A resposta da nona, que vai fechar, fica quase toda acima do alto da tela.
+    const alturas = await decima.evaluate(async (botao: HTMLElement) => {
+      const alto = () => Math.round(botao.getBoundingClientRect().top);
+      scrollBy({ top: alto() - 90, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const antes = alto();
+      botao.click();
+      await new Promise((pronto) => setTimeout(pronto, 900));
+      return { antes, depois: alto() };
+    });
+    expect(alturas.antes).toBe(90);
+    expect(Math.abs(alturas.depois - alturas.antes)).toBeLessThanOrEqual(2);
+  });
+}
+
+test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai a outro lugar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await esperarReact(page);
+  await perguntas(page).nth(8).click();
+  await expect(page.locator('.duvida-palavra')).toHaveCount(0);
+  const y = await perguntas(page)
+    .nth(9)
+    .evaluate(async (botao: HTMLElement) => {
+      botao.click();
+      await new Promise(requestAnimationFrame);
+      scrollTo({ top: 0, behavior: 'instant' });
+      await new Promise((pronto) => setTimeout(pronto, 900));
+      return scrollY;
+    });
+  expect(y).toBe(0);
 });
 
 test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {

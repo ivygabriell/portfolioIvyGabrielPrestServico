@@ -32,4 +32,6 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Título das seções em telas de até 340 px:** a letra desce de 34 px para até 32 px, a 320 px, para "AI in your operation" caber numa linha com a fonte do site. Ajuste aprovado pela Lead em 2026-12-29.
 - **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
+- **Dúvidas no celular:** ao abrir uma pergunta, a página acompanha a resposta que fecha acima, e a pergunta tocada fica no mesmo lugar da tela. No protótipo, ela podia sair pelo alto. Ajuste pedido pela Lead em 2026-12-29.
+- **Dúvidas, altura dos blocos:** o bloco cresce se o texto não couber; no protótipo, a altura é fixa e o texto podia ser cortado.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).

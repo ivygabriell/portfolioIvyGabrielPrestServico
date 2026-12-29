@@ -88,6 +88,18 @@ it('R-12: abrir uma pergunta fecha a anterior', async () => {
   expect(abertas()).toEqual(['De quem fica o código?']);
 });
 
+it('R-06: o bot fica com as cores da pergunta aberta', async () => {
+  const cores = () =>
+    ['.duvidas-bot', '.duvida[data-aberta]'].map((parte) =>
+      [...(document.querySelector(parte)?.classList ?? [])].find((classe) =>
+        /^duvida-/.test(classe),
+      ),
+    );
+  expect(cores()).toEqual(['duvida-cobalto', 'duvida-cobalto']);
+  await abrir('De quem fica o código?');
+  expect(cores()).toEqual(['duvida-tinta', 'duvida-tinta']);
+});
+
 it('R-12: tocar na pergunta aberta a deixa aberta', async () => {
   await abrir('Quanto custa?');
   expect(abertas()).toEqual(['Quanto custa?']);

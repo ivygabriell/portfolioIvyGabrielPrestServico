@@ -58,12 +58,12 @@ function useMovimento(aberta: number) {
     if (resposta) return subirPalavras(resposta);
   }, [aberta]);
 
-  return quadro;
+  return { quadro, segurar: (bloco: HTMLElement) => bot.current?.segurar(bloco) };
 }
 
 export function Duvidas({ textos }: { textos: Textos }) {
   const [aberta, setAberta] = useState(0);
-  const quadro = useMovimento(aberta);
+  const { quadro, segurar } = useMovimento(aberta);
   const perguntas = textos.duvidas.itens.map((item, i) => ({ ...item, ...ASPECTOS[i], i }));
 
   return (
@@ -89,7 +89,11 @@ export function Duvidas({ textos }: { textos: Textos }) {
                     aria-disabled={aberta === i || undefined}
                     aria-controls={idDaResposta(i)}
                     data-som="duvida"
-                    onClick={() => setAberta(i)}
+                    onClick={({ currentTarget }) => {
+                      const bloco = currentTarget.closest('li');
+                      if (bloco) segurar(bloco);
+                      setAberta(i);
+                    }}
                   >
                     <span>{pergunta}</span>
                   </button>

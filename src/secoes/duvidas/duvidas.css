@@ -189,6 +189,8 @@
   /* A pergunta e a resposta dividem o mesmo lugar: o bloco cresce se uma das duas não couber. */
   .duvida {
     display: grid;
+    /* A resposta escondida é mais larga que o bloco fechado, e não pode alargar o botão. */
+    grid-template-columns: minmax(0, 1fr);
     flex: 0 0 calc(var(--util) / var(--quantas));
     border-radius: 30px;
     transition: flex-basis 0.55s var(--saida);
