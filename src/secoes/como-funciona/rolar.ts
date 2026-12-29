@@ -29,8 +29,8 @@ function segurarPagina(secao: Element) {
     const { top, bottom } = secao.getBoundingClientRect();
     if (antes.top >= 0) return;
     if (antes.bottom < innerHeight / 2) rolarPor(bottom - antes.bottom);
-    // Quem estava dentro dela ficaria depois do fim: volta ao começo das etapas prontas.
-    else if (bottom < innerHeight) rolarPor(top);
+    // Ela encolheu com a pessoa dentro: volta ao começo das etapas prontas.
+    else if (bottom < antes.bottom) rolarPor(top);
   };
 }
 const rolarPor = (top: number) => scrollBy({ top, behavior: 'instant' });

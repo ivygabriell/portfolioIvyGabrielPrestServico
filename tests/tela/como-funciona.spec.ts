@@ -160,9 +160,7 @@ for (const { caminho, textos } of PAGINAS) {
       await expect(secao(page)).toMatchAriaSnapshot(`
       - heading "${textos.secoes.como}" [level=2]
       - list:${itens.join('')}
-      - paragraph:
-        - strong: ${pronto.pergunta}
-        - text: ${pronto.resposta}
+      - paragraph: ${pronto.pergunta} ${pronto.resposta}
       - button "${textos.comecar}"
       `);
     }
