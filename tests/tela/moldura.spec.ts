@@ -248,8 +248,10 @@ async function sobras(page: Page): Promise<string[]> {
   for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
-      ...(await page.evaluate(() =>
-        [...document.querySelectorAll('body *')]
+      ...(await page.evaluate(async () => {
+        // O que um script reposiciona só muda no quadro seguinte ao da janela.
+        for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+        return [...document.querySelectorAll('body *')]
           .filter((elemento) => {
             const texto = document.createRange();
             texto.selectNodeContents(elemento);
@@ -259,8 +261,8 @@ async function sobras(page: Page): Promise<string[]> {
                 ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
               );
           })
-          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
-      )),
+          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`);
+      })),
     );
   }
   return achadas;
@@ -274,6 +276,17 @@ test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page 
 test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) => {
   await page.goto('/en/');
   expect(await sobras(page)).toEqual([]);
+});
+
+test('R-15: um bloco fixo mais largo que a tela é acusado em cada largura', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('#duvidas h2 { width: 2000px !important; }'),
+  );
+  const larguras = (await sobras(page))
+    .filter((sobra) => sobra.includes('px: <h2'))
+    .map((sobra) => parseInt(sobra));
+  expect(larguras).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
 });
 
 /** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */

@@ -23,33 +23,59 @@
   --letra: var(--papel);
 }
 
+/* A parte da fileira que cada bloco ocupa no computador. É ela que se move ao abrir, e não a largura:
+   quando a janela muda de tamanho, os blocos a acompanham na hora. */
+@property --parte {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .duvidas-quadro {
   --bd: 46px;
   position: relative;
   margin-top: 22px;
 }
 .duvidas-quadro ul {
+  /* Quanto da largura da fileira fica para a pergunta fechada, para a aberta e para a resposta. */
+  --quantas: 3;
+  --fechada: 0.235;
+  --aberta: 0.53;
+  --resposta: 0.295;
   --letra-da-pergunta: min(6.2vw, 30px);
   display: grid;
   gap: 8px;
 }
 .duvidas-quadro ul:first-child {
+  --quantas: 4;
+  --fechada: 0.185;
+  --aberta: 0.445;
+  --resposta: 0.26;
   --letra-da-pergunta: min(6.6vw, 30px);
 }
 .duvidas-quadro ul + ul {
   margin-top: 8px;
 }
 .duvida {
+  --parte: calc(1 / var(--quantas));
   position: relative;
   overflow: hidden;
   border-radius: 24px;
   background: var(--fundo);
   color: var(--letra);
 }
+ul[data-aberta] .duvida {
+  --parte: var(--fechada);
+}
+ul[data-aberta] .duvida[data-aberta] {
+  --parte: var(--aberta);
+}
 .duvida button {
   display: block;
   width: 100%;
-  padding: 18px 62px 18px 20px;
+  /* Com esta margem à direita, a pergunta tem as mesmas linhas na fonte reserva e na Figtree nas
+     telas mais comuns, e a página não anda quando a fonte chega. O desenho começa em 56px. */
+  padding: 18px 63px 18px 20px;
   border-radius: 24px;
   text-align: left;
 }
@@ -156,12 +182,7 @@
     min-height: clamp(690px, calc(100svh - 180px), 780px);
     margin-top: 28px;
   }
-  /* Quanto da largura da fileira fica para a pergunta fechada, para a aberta e para a resposta. */
   .duvidas-quadro ul {
-    --quantas: 3;
-    --fechada: 0.235;
-    --aberta: 0.53;
-    --resposta: 0.295;
     --letra-da-pergunta: clamp(19px, 2.05vw, 28px);
     --letra-da-resposta: clamp(16.5px, 1.6vw, 23px);
     --util: calc(100cqw - (var(--quantas) - 1) * var(--vao));
@@ -173,10 +194,6 @@
     transition: flex-grow 0.55s var(--saida);
   }
   .duvidas-quadro ul:first-child {
-    --quantas: 4;
-    --fechada: 0.185;
-    --aberta: 0.445;
-    --resposta: 0.26;
     --letra-da-pergunta: clamp(17px, 1.75vw, 25px);
     --letra-da-resposta: clamp(16px, 1.5vw, 21px);
   }
@@ -191,15 +208,9 @@
     display: grid;
     /* A resposta escondida é mais larga que o bloco fechado, e não pode alargar o botão. */
     grid-template-columns: minmax(0, 1fr);
-    flex: 0 0 calc(var(--util) / var(--quantas));
+    flex: 0 0 calc(var(--util) * var(--parte));
     border-radius: 30px;
-    transition: flex-basis 0.55s var(--saida);
-  }
-  ul[data-aberta] .duvida {
-    flex-basis: calc(var(--util) * var(--fechada));
-  }
-  ul[data-aberta] .duvida[data-aberta] {
-    flex-basis: calc(var(--util) * var(--aberta));
+    transition: --parte 0.55s var(--saida);
   }
   .duvida h3,
   .duvida-resposta {
@@ -256,7 +267,7 @@
   }
   .duvidas-quadro .duvida-resposta p {
     min-height: 0;
-    padding: 0 20px 22px;
+    padding: 0 25px 22px 20px;
   }
   .duvidas-quadro .duvida svg,
   .duvidas-quadro .duvidas-bot {
@@ -264,7 +275,8 @@
   }
   .duvidas-quadro .duvida button {
     height: auto;
-    padding: 18px 20px 12px;
+    /* As duas margens à direita, pelo mesmo motivo de cima. */
+    padding: 18px 21px 12px 20px;
   }
   .duvidas-quadro .duvida h3 span {
     width: auto;

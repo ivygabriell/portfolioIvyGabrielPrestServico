@@ -141,6 +141,28 @@ test('R-12: no computador, as fileiras têm quatro, três e três blocos', async
   expect(fileiras).toEqual([4, 3, 3]);
 });
 
+test('R-15: quando a janela muda de tamanho, os blocos já cabem nela no quadro seguinte', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await esperarReact(page);
+  /** Quanto sobra, ou falta, entre o último bloco de cada fileira e a borda do quadro. */
+  const sobraDasFileiras = () =>
+    page.locator('.duvidas-quadro').evaluate(async (quadro) => {
+      for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+      const { right } = quadro.getBoundingClientRect();
+      return [...quadro.querySelectorAll('ul')].map((fileira) =>
+        Math.abs(
+          Math.round(right - (fileira.lastElementChild?.getBoundingClientRect().right ?? 0)),
+        ),
+      );
+    });
+  for (const width of [1920, 900, 360, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    expect(await sobraDasFileiras()).toEqual([0, 0, 0]);
+  }
+});
+
 test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser um texto só', async ({
   page,
 }) => {
