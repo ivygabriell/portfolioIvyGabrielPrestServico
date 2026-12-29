@@ -16,6 +16,32 @@ const DEPOIS_DE_SOLTAR = 100;
 /** Arrastar um link ou abrir o menu dele engole o aviso de que a pessoa soltou. */
 const PRAZO_DO_APERTO = 1000;
 
+/** Em quanto tempo a placa passa de reta ao balanço inteiro. */
+const COMECO_DO_BALANCO = 300;
+
+/**
+ * Diz se a pessoa aperta a cena agora. Quem se move para enquanto isso: senão, o botão sairia de
+ * baixo do ponteiro, e o clique se perderia.
+ */
+function acompanharAperto(cena: HTMLElement, signal: AbortSignal): () => boolean {
+  let apertada = false;
+  let espera: ReturnType<typeof setTimeout> | undefined;
+  const soltarEm = (ms: number) => {
+    clearTimeout(espera);
+    espera = setTimeout(() => (apertada = false), ms);
+  };
+  const apertar = ({ button }: PointerEvent) => {
+    if (button !== 0) return;
+    apertada = true;
+    soltarEm(PRAZO_DO_APERTO);
+  };
+  const soltar = () => soltarEm(DEPOIS_DE_SOLTAR);
+  cena.addEventListener('pointerdown', apertar, { signal });
+  addEventListener('pointerup', soltar, { signal });
+  addEventListener('pointercancel', soltar, { signal });
+  return () => apertada;
+}
+
 /**
  * Traz a placa uma vez, quando a cena chega à tela. Até lá ela espera transparente, no lugar: o
  * teclado e o clique já a alcançam, e nada passa da borda. Use como ref na cena.
@@ -24,13 +50,14 @@ export const trazerPlaca = comoRef((cena) => {
   const fim = new AbortController();
   const { signal } = fim;
   const botao = cena.querySelector('.botao');
+  const titulo = cena.querySelector('h2');
+  const apertada = acompanharAperto(cena, signal);
   let andado = 0;
   let ultimo: number | undefined;
   let passos = 0;
-  let apertada = false;
+  let reta: number | undefined;
   let pulo = { altura: 0, subida: 0 };
   let relogio: ReturnType<typeof setTimeout> | undefined;
-  let soltura: ReturnType<typeof setTimeout> | undefined;
   let desligarCalma = () => {};
   let desligarTitulo = () => {};
 
@@ -51,7 +78,7 @@ export const trazerPlaca = comoRef((cena) => {
   }
 
   function viajar(agora: number) {
-    if (!apertada) andado += agora - (ultimo ?? agora);
+    if (!apertada()) andado += agora - (ultimo ?? agora);
     ultimo = agora;
     const avanco = Math.min(1, andado / VIAGEM);
     if (avanco === 1) {
@@ -59,11 +86,15 @@ export const trazerPlaca = comoRef((cena) => {
       bots.forEach((bot) => bot.amassar(5));
       return;
     }
+    // As letras do título são medidas quando ele entra na tela. Com a placa inclinada, a cópia delas
+    // sairia do lugar.
+    if (titulo?.dataset.espera !== undefined) reta = andado;
+    const solta = reta === undefined ? 0 : Math.min(1, (andado - reta) / COMECO_DO_BALANCO);
     // Perto do fim, a placa para de balançar.
     const forca = Math.min(1, (1 - avanco) * 5);
     por('--vinda', `${(-(innerWidth + 60) * (1 - avanco) ** 2.2).toFixed(1)}px`);
     por('--impulso', `${(-Math.abs(Math.sin(andado / PASSO)) * 4 * forca).toFixed(1)}px`);
-    por('--balanco', `${(Math.sin(andado / 95) * 0.55 * forca).toFixed(3)}deg`);
+    por('--balanco', `${(Math.sin(andado / 95) * 0.55 * forca * solta).toFixed(3)}deg`);
     const passo = Math.floor(andado / PASSO);
     if (passo === passos || avanco > 0.9) return;
     passos = passo;
@@ -100,7 +131,7 @@ export const trazerPlaca = comoRef((cena) => {
     cena.dataset.placa = 'vindo';
     por('--vinda', `${-(innerWidth + 60)}px`);
     // Só agora: na espera, ele já conta como à vista, e as letras subiriam sem ninguém ver.
-    desligarTitulo = tituloQueSobe(cena.querySelector('h2'));
+    desligarTitulo = tituloQueSobe(titulo);
     acordar();
   }
 
@@ -128,17 +159,6 @@ export const trazerPlaca = comoRef((cena) => {
     bots.forEach((bot) => bot.pular(170));
     acordar();
   }
-  /** Sem isto, o botão sairia de baixo do ponteiro, e o clique se perderia. */
-  function apertar() {
-    apertada = true;
-    clearTimeout(soltura);
-    soltura = setTimeout(soltar, PRAZO_DO_APERTO);
-  }
-  const soltar = () => (apertada = false);
-  const contarSoltura = () => {
-    clearTimeout(soltura);
-    soltura = setTimeout(soltar, DEPOIS_DE_SOLTAR);
-  };
   /** Quem chega pelo teclado vê o botão na hora. O foco do clique não conta: o botão pularia. */
   const focar = () => {
     if (!botao?.matches(':focus-visible')) return;
@@ -148,15 +168,11 @@ export const trazerPlaca = comoRef((cena) => {
 
   botao?.addEventListener('pointerenter', impulsionar, { signal });
   botao?.addEventListener('focus', focar, { signal });
-  cena.addEventListener('pointerdown', apertar, { signal });
-  addEventListener('pointerup', contarSoltura, { signal });
-  addEventListener('pointercancel', contarSoltura, { signal });
   addEventListener('beforeprint', chegar, { signal });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', chegar, { signal });
 
   return () => {
     fim.abort();
-    clearTimeout(soltura);
     desligarTitulo();
     desligar();
     chegar();

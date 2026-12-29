@@ -171,6 +171,15 @@ it('R-14: enquanto a pessoa aperta, a placa para, e depois segue', () => {
   expect(fase()).toBeUndefined();
 });
 
+it('R-14: o botão direito não para a placa', () => {
+  partir();
+  passar(500);
+  const antes = medida('--vinda');
+  botao().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 2 }));
+  passar(100);
+  expect(medida('--vinda')).toBeGreaterThan(antes);
+});
+
 it('R-14: sem o aviso de que a pessoa soltou, a placa segue sozinha', () => {
   partir();
   botao().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -207,6 +216,35 @@ it.each(['na espera', 'no caminho'])('R-14: imprimir %s devolve a placa ao lugar
   window.dispatchEvent(new Event('beforeprint'));
   expect(fase()).toBeUndefined();
   expect(medida('--vinda')).toBe(0);
+});
+
+it('R-13: sair da tela no caminho deixa a placa no lugar', () => {
+  partir();
+  rolarAte(2000);
+  expect(fase()).toBeUndefined();
+  expect(medida('--vinda')).toBe(0);
+});
+
+it('R-13: esconder a aba no caminho deixa a placa no lugar', () => {
+  partir();
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  escondida.mockRestore();
+  expect(fase()).toBeUndefined();
+  expect(medida('--vinda')).toBe(0);
+});
+
+it('R-21: a placa vem reta até as letras do título serem medidas, e só depois balança', () => {
+  partir();
+  const titulo = achar('.placa h2');
+  titulo.dataset.espera = '';
+  const inclinar = () => {
+    passar(32);
+    return Math.abs(medida('--balanco'));
+  };
+  expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBe(0);
+  delete titulo.dataset.espera;
+  expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBeGreaterThan(0.1);
 });
 
 it('R-13: desmontar no caminho devolve a placa ao lugar e solta tudo', () => {

@@ -84,6 +84,34 @@ test('R-13: o teclado alcança o botão antes de a placa chegar, e ele fica vis�
   await expect(botao(page)).toBeInViewport({ ratio: 1 });
 });
 
+test('R-21: no caminho, cada letra da cópia fica em cima da letra do título', async ({ page }) => {
+  await abrir(page);
+  const distancia = await page.evaluate(async () => {
+    const titulo = document.querySelector('.placa h2');
+    const texto = titulo?.firstChild;
+    if (!titulo || !texto) throw new Error('sem o título');
+    // No fim da página, num celular, o título já teria saído por cima.
+    titulo.closest('.chamada-cena')?.scrollIntoView({ block: 'center' });
+    const inicio = performance.now();
+    while (!titulo.querySelector('.letras') && performance.now() - inicio < 4000)
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+    const visiveis = [...(texto.textContent ?? '')].flatMap((letra, i) =>
+      letra.trim() ? [i] : [],
+    );
+    const trecho = document.createRange();
+    const distancias = [...titulo.querySelectorAll('.letras i')].map((copia, i) => {
+      const lugar = visiveis[i] ?? 0;
+      trecho.setStart(texto, lugar);
+      trecho.setEnd(texto, lugar + 1);
+      // O canto, e não o centro: a cópia não tem o ajuste de espaço com a letra vizinha.
+      const [daCopia, doTexto] = [copia.getBoundingClientRect(), trecho.getBoundingClientRect()];
+      return Math.hypot(daCopia.left - doTexto.left, daCopia.top - doTexto.top);
+    });
+    return distancias.length > 0 ? Math.max(...distancias) : Infinity;
+  });
+  expect(distancia).toBeLessThan(0.5);
+});
+
 for (const beirada of [12, 90, 160])
   test(`R-13: com a rolagem parada e ${beirada} px à vista, a placa não fica escondida`, async ({
     page,

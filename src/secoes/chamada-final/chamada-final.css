@@ -26,6 +26,8 @@
   border-radius: 32px;
   background: var(--cobalto);
   color: #fff;
+  /* Só aparece no alto contraste, que tira o fundo. */
+  outline: 1px solid transparent;
   transform: translate(var(--vinda, 0), var(--impulso, 0)) rotate(var(--balanco, 0deg));
 }
 /* Os quatro parafusos, um em cada canto. */
