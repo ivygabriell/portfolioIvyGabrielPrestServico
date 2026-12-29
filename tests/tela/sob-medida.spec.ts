@@ -142,6 +142,36 @@ for (const { caminho, textos } of PAGINAS) {
   }
 }
 
+// Um texto que ganha ou perde uma linha quando a Figtree chega empurra a página (R-15).
+for (const { caminho } of PAGINAS) {
+  test(`R-15: em ${caminho}, nenhum texto muda de altura quando a fonte chega`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(caminho);
+    for (const width of [320, 330, 345, 360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      const mudaram = await page.locator('#medida').evaluate(async (secao) => {
+        const textos = [...secao.querySelectorAll('h2, h3, p')];
+        const alturasCom = async (fonte: string) => {
+          document.body.style.fontFamily = fonte;
+          const pesos = [400, 500, 700, 800].map((peso) =>
+            document.fonts.load(`${peso} 16px ${fonte}`),
+          );
+          await Promise.all(pesos);
+          return textos.map((texto) => texto.getBoundingClientRect().height);
+        };
+        const reserva = await alturasCom('"Figtree reserva"');
+        const figtree = await alturasCom('Figtree');
+        return textos
+          .filter((_, i) => Math.abs((reserva[i] ?? 0) - (figtree[i] ?? 0)) >= 3)
+          .map((texto) => texto.textContent);
+      });
+      expect(mudaram, `a ${width} px`).toEqual([]);
+    }
+  });
+}
+
 for (const parte of [0.03, 0.15]) {
   test(`R-10: parar a rolagem com ${parte * 100}% do desenho à vista nunca o deixa vazio`, async ({
     page,
