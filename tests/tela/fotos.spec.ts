@@ -72,5 +72,7 @@ test('R-11: a foto de frente só é pedida perto da tela e não desloca o resto'
   await carregada(page, DE_FRENTE);
   expect(pedidos).toContain('/foto-756.webp');
   const depois = await foto.boundingBox();
-  expect([depois?.width, depois?.height]).toEqual([antes?.width, antes?.height]);
+  // O Firefox devolve a mesma medida com um resto de arredondamento, menor que 0,001 px.
+  expect(depois?.width).toBeCloseTo(antes?.width ?? 0, 2);
+  expect(depois?.height).toBeCloseTo(antes?.height ?? 0, 2);
 });
