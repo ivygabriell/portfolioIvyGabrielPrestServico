@@ -1,6 +1,7 @@
 // R-02 e R-03: as marcas dos buscadores estão só no HTML pronto (src/gerar.tsx). O React, ao
 // assumir a página no navegador, não pode apagá-las nem repeti-las. O build aqui é o de prévia.
 import type { Page } from '@playwright/test';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 /** Abre a página, espera o React assumir e devolve as marcas e os avisos do console. */
@@ -12,12 +13,7 @@ async function marcasDepoisDoReact(page: Page, caminho: string) {
   page.on('pageerror', (erro) => avisos.push(erro.message));
 
   await page.goto(caminho);
-  // A marca que o React deixa no elemento é o único sinal de que ele assumiu.
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector('h1') ?? {}).some((nome) =>
-      nome.startsWith('__reactFiber$'),
-    ),
-  );
+  await esperarReact(page);
   const marcas = await page
     .locator('head > link[rel="alternate"], head > meta[name="robots"]')
     .evaluateAll((elementos) =>
