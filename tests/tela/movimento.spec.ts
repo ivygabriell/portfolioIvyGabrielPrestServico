@@ -76,7 +76,9 @@ async function pararOTopo(page: Page) {
 }
 
 async function rolarAteOFim(page: Page) {
-  for (const parte of await page.locator('main h2, footer .logo, footer ul').all()) {
+  for (const parte of await page
+    .locator('main h2, .sobre-foto, .sobre-promessas li, footer .logo, footer ul')
+    .all()) {
     await parte.scrollIntoViewIfNeeded();
     await expect(parte).toBeInViewport({ ratio: 0.6 });
   }
