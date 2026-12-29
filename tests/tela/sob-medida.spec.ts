@@ -134,7 +134,7 @@ for (const { caminho, textos } of PAGINAS) {
   }
 }
 
-for (const parte of [0.03, 0.3, 0.7]) {
+for (const parte of [0.03, 0.15]) {
   test(`R-10: parar a rolagem com ${parte * 100}% do desenho à vista nunca o deixa vazio`, async ({
     page,
   }) => {
@@ -143,6 +143,13 @@ for (const parte of [0.03, 0.3, 0.7]) {
     await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
   });
 }
+
+test('R-10: numa tela baixa, em que o cartão não cabe, a cena também começa', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 240 });
+  await abrirNaEspera(page);
+  await mostrarParte(page, 0.3);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+});
 
 test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinha', async ({
   page,

@@ -41,11 +41,16 @@ function Dupla({ notebook, celular, idioma }: Aparelhos) {
 export function SobMedida({ textos }: { textos: Textos }) {
   const { apoio, pronto, sobMedida, motivos, repetir, marca } = textos.medida;
   const cena = useRef<HTMLDivElement>(null);
+  const cartao = useRef<HTMLDivElement>(null);
   const desenho = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (cena.current && desenho.current && botao.current)
-      return ligarCena(cena.current, { desenho: desenho.current, repetir: botao.current });
+    if (cena.current && cartao.current && desenho.current && botao.current)
+      return ligarCena(cena.current, {
+        cartao: cartao.current,
+        desenho: desenho.current,
+        repetir: botao.current,
+      });
   }, []);
   return (
     <Secao id="medida" titulo={textos.secoes.medida} apoio={apoio}>
@@ -58,7 +63,7 @@ export function SobMedida({ textos }: { textos: Textos }) {
               <Dupla notebook="pronto" celular="robo" idioma={textos.lang} />
             </div>
           </div>
-          <div className="medida-cartao medida-construido">
+          <div className="medida-cartao medida-construido" ref={cartao}>
             <Bot cor="mostarda" />
             <h3>{sobMedida.nome}</h3>
             <p>{sobMedida.texto}</p>

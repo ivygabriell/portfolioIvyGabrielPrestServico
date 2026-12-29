@@ -8,6 +8,7 @@ let observadores: Map<Element, (isIntersecting: boolean) => void>;
 let relogios: { terminar: () => void }[];
 let desligar: () => void;
 let medida: HTMLElement;
+let cartao: HTMLElement;
 let desenho: HTMLElement;
 let repetir: HTMLButtonElement;
 
@@ -15,6 +16,16 @@ const estado = () => medida.dataset.cena;
 const avisar = (alvo: Element, isIntersecting: boolean) => observadores.get(alvo)?.(isIntersecting);
 /** As promessas do fim da cena resolvem uma depois da outra. */
 const assentar = () => new Promise((pronto) => setTimeout(pronto));
+
+/** Põe esta parte do cartão, de 0 a 1, na borda de baixo da tela. */
+function mostrarDoCartao(parte: number) {
+  cartao.getBoundingClientRect = () => new DOMRect(0, innerHeight - 100 * parte, 100, 100);
+}
+/** A pessoa rola: a tela mostra esta parte do cartão. */
+function rolarAte(parte: number) {
+  mostrarDoCartao(parte);
+  window.dispatchEvent(new Event('scroll'));
+}
 
 function achar<T extends HTMLElement>(seletor: string) {
   const parte = document.querySelector<T>(seletor);
@@ -51,11 +62,12 @@ beforeEach(() => {
     },
   );
   document.body.innerHTML =
-    '<div id="medida"><div id="desenho"></div><button id="repetir">Ver de novo</button></div>';
+    '<div id="medida"><div id="cartao"><div id="desenho"></div></div><button id="repetir">Ver de novo</button></div>';
   medida = achar('#medida');
+  cartao = achar('#cartao');
   desenho = achar('#desenho');
   repetir = achar('#repetir');
-  desenho.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+  mostrarDoCartao(1);
   // O relógio da cena é uma animação do CSS, que o jsdom não tem.
   medida.getAnimations = () => {
     if (estado() !== 'constroi') return [];
@@ -64,10 +76,12 @@ beforeEach(() => {
     relogios.push({ terminar: () => resolve(relogio) });
     return [relogio];
   };
-  desligar = ligarCena(medida, { desenho, repetir });
+  desligar = ligarCena(medida, { cartao, desenho, repetir });
 });
 afterEach(() => {
   desligar();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -78,19 +92,71 @@ it('R-10: fora da tela, a planta espera vazia', () => {
 
 it('R-10: o que já está à vista quando o script chega fica pronto', () => {
   avisar(medida, true);
-  avisar(desenho, true);
+  avisar(cartao, true);
   expect(estado()).toBeUndefined();
 });
 
-it('R-10: a cena começa quando o desenho aparece', () => {
+it('R-10: a cena começa com 45% do cartão à vista', () => {
+  avisar(medida, false);
+  avisar(cartao, true);
+  expect(estado()).toBe('constroi');
+});
+
+it('R-10: com menos de 45% à vista, a cena espera enquanto a pessoa rola', () => {
+  vi.useFakeTimers();
+  mostrarDoCartao(0.2);
+  avisar(medida, false);
+  avisar(cartao, true);
+  avisar(desenho, true);
+  vi.advanceTimersByTime(900);
+  rolarAte(0.3);
+  vi.advanceTimersByTime(900);
+  rolarAte(0.4);
+  expect(estado()).toBe('espera');
+  rolarAte(0.46);
+  expect(estado()).toBe('constroi');
+});
+
+it('R-10: se a rolagem para com menos de 45% à vista, a cena começa depois de 1 segundo', () => {
+  vi.useFakeTimers();
+  mostrarDoCartao(0.2);
+  avisar(medida, false);
+  avisar(cartao, true);
+  avisar(desenho, true);
+  vi.advanceTimersByTime(999);
+  expect(estado()).toBe('espera');
+  vi.advanceTimersByTime(1);
+  expect(estado()).toBe('constroi');
+});
+
+it('R-10: parar com o desenho fora da tela não gasta a cena', () => {
+  vi.useFakeTimers();
+  mostrarDoCartao(0.1);
+  avisar(medida, false);
+  avisar(cartao, true);
+  avisar(desenho, false);
+  vi.advanceTimersByTime(5000);
+  expect(estado()).toBe('espera');
+});
+
+it('R-10: com a aba escondida, a cena espera a pessoa voltar', () => {
+  vi.useFakeTimers();
+  mostrarDoCartao(0.2);
   avisar(medida, false);
   avisar(desenho, true);
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  vi.advanceTimersByTime(5000);
+  expect(estado()).toBe('espera');
+  escondida.mockRestore();
+  document.dispatchEvent(new Event('visibilitychange'));
+  vi.advanceTimersByTime(1000);
   expect(estado()).toBe('constroi');
 });
 
 it('R-10: no fim, vale o desenho final', async () => {
   avisar(medida, false);
-  avisar(desenho, true);
+  avisar(cartao, true);
   relogios.at(-1)?.terminar();
   await assentar();
   expect(estado()).toBeUndefined();
@@ -98,11 +164,11 @@ it('R-10: no fim, vale o desenho final', async () => {
 
 it('R-10: sair e voltar não toca a cena de novo', async () => {
   avisar(medida, false);
-  avisar(desenho, true);
+  avisar(cartao, true);
   relogios.at(-1)?.terminar();
   await assentar();
-  avisar(desenho, false);
-  avisar(desenho, true);
+  avisar(cartao, false);
+  avisar(cartao, true);
   expect(estado()).toBeUndefined();
 });
 
@@ -130,7 +196,7 @@ it('R-14: o foco do teclado mostra o desenho na hora, sem esperar a cena', () =>
   vi.spyOn(repetir, 'matches').mockReturnValue(true);
   repetir.focus();
   expect(estado()).toBeUndefined();
-  avisar(desenho, true);
+  avisar(cartao, true);
   expect(estado()).toBeUndefined();
 });
 
@@ -145,7 +211,7 @@ it('R-10: desmontar no meio da espera deixa o desenho final', () => {
   avisar(medida, false);
   desligar();
   expect(estado()).toBeUndefined();
-  avisar(desenho, true);
+  avisar(cartao, true);
   expect(estado()).toBeUndefined();
 });
 
