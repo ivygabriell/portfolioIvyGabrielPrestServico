@@ -3,6 +3,7 @@ import type { Idioma } from '../../textos/tipos';
 import { App } from './App';
 import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
+import { Cafe } from './Cafe';
 import { Ia } from './Ia';
 import { Oficina } from './Oficina';
 import { Pousada } from './Pousada';
@@ -17,6 +18,7 @@ export const TELAS = {
   app: App,
   atendimento: Atendimento,
   auto: Auto,
+  cafe: Cafe,
   ia: Ia,
   oficina: Oficina,
   pousada: Pousada,

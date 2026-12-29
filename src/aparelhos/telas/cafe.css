@@ -1,0 +1,39 @@
+/* A letra clara fica por cima da foto escura. */
+.tela-cafe .tela-pagina-destaque {
+  color: #fff;
+  text-shadow: 0 2px 22px #0006;
+}
+.tela-cafe .tela-pagina-destaque .tela-botao {
+  background: var(--tela-mostarda);
+  text-shadow: none;
+}
+.tela-cafe .tela-pagina-chamada > b {
+  text-wrap: balance;
+}
+.tela-cafe-foto {
+  flex: none;
+  width: 122px;
+  height: 118px;
+  border-radius: 13px;
+}
+.tela-cafe-mais {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--tela-mostarda);
+}
+
+@container tela (max-width: 960px) {
+  .tela-cafe-foto {
+    width: 92px;
+    height: 92px;
+  }
+  .tela-cafe-mais {
+    width: 32px;
+    height: 32px;
+  }
+}

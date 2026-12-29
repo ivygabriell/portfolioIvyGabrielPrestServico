@@ -1,4 +1,6 @@
 import { AcaoConversa, IconeConversa } from '../componentes/BotaoConversa';
+import { blocosEmSequencia } from '../movimento/entrada';
+import { logoQueSobe } from '../movimento/letras';
 import type { Textos } from '../textos/tipos';
 import './rodape.css';
 
@@ -13,11 +15,11 @@ function Alfinete() {
 export function Rodape({ textos }: { textos: Textos }) {
   return (
     <footer className="rodape">
-      <a className="logo" href="#top" aria-label={textos.leitor.logoDoRodape}>
+      <a className="logo" href="#top" aria-label={textos.leitor.logoDoRodape} ref={logoQueSobe}>
         IVY
       </a>
       <nav aria-label={textos.leitor.menuDoRodape}>
-        <ul>
+        <ul ref={blocosEmSequencia}>
           {Object.entries(textos.secoes).map(([id, nome]) => (
             <li key={id}>
               <a href={`#${id}`}>{nome}</a>
