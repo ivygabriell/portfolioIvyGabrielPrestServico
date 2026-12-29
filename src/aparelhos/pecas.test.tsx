@@ -4,7 +4,15 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { Cabeca, Indicadores, Marca, Menu, Pessoa, type DadosDoIndicador } from './pecas';
+import {
+  Cabeca,
+  Indicadores,
+  ItemDaLista,
+  Marca,
+  Menu,
+  Pessoa,
+  type DadosDoIndicador,
+} from './pecas';
 
 function montar(peca: ReactNode) {
   const lugar = document.createElement('div');
@@ -109,4 +117,20 @@ it('R-07: a linha do número vai de um lado ao outro, com o maior valor no alto'
   const linha = 'M0.0 32.0L55.0 4.0L110.0 18.0';
   expect(lugar.querySelector('.tela-serie-linha')?.getAttribute('d')).toBe(linha);
   expect(lugar.querySelector('.tela-serie-area')?.getAttribute('d')).toBe(`${linha}V38H0Z`);
+});
+
+it('R-07: o item da lista traz o nome, o apoio e a etiqueta, com a classe da tela', () => {
+  const lugar = montar(
+    <ItemDaLista
+      icone="caixa"
+      cor="verde"
+      nome="Cópia"
+      apoio="Hoje"
+      etiqueta={{ texto: 'Agendado', cor: 'mostarda' }}
+      className="tela-exemplo-item"
+    />,
+  );
+  expect(textosDe(lugar, '.tela-item.tela-exemplo-item')).toEqual(['CópiaHojeAgendado']);
+  expect(textosDe(lugar, '.tela-etiqueta-mostarda')).toEqual(['Agendado']);
+  expect(lugar.querySelector('.tela-selo-verde')).not.toBeNull();
 });
