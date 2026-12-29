@@ -1,0 +1,46 @@
+import type { Forma, Idioma } from '../../textos/tipos';
+
+const pt = {
+  marca: 'Seu produto',
+  recursos: 'Recursos',
+  planos: 'Planos',
+  ajuda: 'Ajuda',
+  entrar: 'Entrar',
+  criarConta: 'Criar conta',
+  titulo: 'A sua ideia, no ar.',
+  apoio: 'Cadastro, pagamento e painel prontos para os primeiros clientes.',
+  criarGratis: 'Criar conta grátis',
+  semCartao: 'Sem cartão para testar',
+  endereco: 'app.seuproduto.com.br',
+  clientes: 'Clientes',
+  novos: '5 novos nesta semana',
+  receita: 'Receita do mês',
+  valorDaReceita: 'R$ 1.862',
+  assinaturas: 'Assinaturas ativas',
+  emTeste: 'Em teste',
+  terminam: '4 terminam amanhã',
+} as const;
+
+export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
+  'pt-BR': pt,
+  en: {
+    marca: 'Your product',
+    recursos: 'Features',
+    planos: 'Plans',
+    ajuda: 'Help',
+    entrar: 'Sign in',
+    criarConta: 'Create account',
+    titulo: 'Your idea, live.',
+    apoio: 'Sign-up, payment and dashboard ready for your first customers.',
+    criarGratis: 'Create a free account',
+    semCartao: 'No card needed to try',
+    endereco: 'app.yourproduct.com',
+    clientes: 'Customers',
+    novos: '5 new this week',
+    receita: 'Monthly revenue',
+    valorDaReceita: 'R$ 1,862',
+    assinaturas: 'Active subscriptions',
+    emTeste: 'On trial',
+    terminam: '4 end tomorrow',
+  },
+};

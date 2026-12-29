@@ -1,5 +1,5 @@
 // O que os testes medem dentro dos aparelhos. O contrato está em src/aparelhos/LEIA.md.
-import { globSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { en } from '../../../src/textos/en';
@@ -124,9 +124,18 @@ export async function acharTelas(codigo: string): Promise<string[]> {
   for (const arquivo of globSync('src/**/*.textos.ts'))
     dasTelas.push(...folhas((await import(resolve(arquivo))).TEXTOS));
   const soDasTelas = dasTelas.filter((texto) => /\p{L}/u.test(texto) && !doSite.includes(texto));
+  // "Home", "from" e outras palavras soltas são também do React, e não provam nada. A bancada usa o
+  // de desenvolvimento, e o site, o de produção.
+  const palavrasDoReact = new Set(
+    globSync('node_modules/react-dom/cjs/react-dom-client.*.js').flatMap((arquivo) =>
+      readFileSync(arquivo, 'utf8').split(/\W+/),
+    ),
+  );
   return [
-    ...soDasTelas.filter((texto) =>
-      ['"', "'", '`'].some((aspa) => codigo.includes(aspa + texto + aspa)),
+    ...soDasTelas.filter(
+      (texto) =>
+        !palavrasDoReact.has(texto) &&
+        ['"', "'", '`'].some((aspa) => codigo.includes(aspa + texto + aspa)),
     ),
     ...['tela-de-notebook', 'tela-de-celular'].filter((classe) => codigo.includes(classe)),
   ];

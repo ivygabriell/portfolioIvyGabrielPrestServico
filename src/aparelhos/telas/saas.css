@@ -1,0 +1,125 @@
+/* Os dois aparelhos: o celular na frente, à esquerda. */
+.quadro-saas {
+  --quadro-largura: 640;
+  --quadro-altura: 400;
+}
+.notebook-saas {
+  --x: 100;
+  --y: 14;
+  --s: 0.843;
+}
+.celular-saas {
+  --y: 62;
+  --s: 0.68;
+}
+
+.tela-saas {
+  --largura-da-tela: 760;
+
+  background: #fbf7f0;
+}
+@container quadro (max-width: 470px) {
+  .tela-saas {
+    --largura-da-tela: 520;
+  }
+}
+/* O lado esquerdo tem folga por causa do celular na frente. */
+.tela-saas-topo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 44px;
+  padding: 0 26px 0 44px;
+  background: #fff;
+}
+.tela-saas-topo .tela-marca {
+  margin-right: auto;
+}
+.tela-saas-menu {
+  display: flex;
+  gap: 20px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.tela-saas-chamada {
+  padding: 26px 20px 20px 44px;
+  text-align: center;
+}
+.tela-saas-titulo {
+  display: block;
+  max-width: 5em;
+  margin: 0 auto;
+  font-weight: 800;
+  font-size: 54px;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.tela-saas-apoio {
+  margin: 12px 0 16px;
+  color: #655a51;
+  font-size: 16px;
+}
+.tela-saas-chamada .tela-botao {
+  width: fit-content;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 28px;
+  border-radius: 28px;
+  font-size: 18px;
+}
+.tela-saas-chamada small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: 14.5px;
+}
+.tela-saas-chamada .tela-icone {
+  width: 16px;
+}
+
+.tela-saas-painel {
+  margin: 0 34px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--tela-borda),
+    0 30px 60px #1b161326;
+}
+/* Os três botões da janela ficam no fundo. */
+.tela-saas-janela {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  /* A largura dos botões: o endereço fica no meio do que sobra. */
+  padding-left: 57px;
+  background:
+    radial-gradient(circle at 6px, #e0d4c5 5.5px, transparent 6px),
+    radial-gradient(circle at 25px, #e0d4c5 5.5px, transparent 6px),
+    radial-gradient(circle at 44px, #e0d4c5 5.5px, transparent 6px);
+}
+.tela-saas-endereco {
+  padding: 5px 60px;
+  border-radius: 9px;
+  background: #f3ece2;
+  color: #655a51;
+  font-size: 13.5px;
+}
+
+@container tela (max-width: 680px) {
+  .tela-saas-menu {
+    display: none;
+  }
+  .tela-saas-titulo {
+    font-size: 44px;
+  }
+  .tela-saas-apoio {
+    font-size: 15px;
+    text-wrap: balance;
+  }
+  .tela-saas-painel {
+    margin: 0 20px;
+  }
+}

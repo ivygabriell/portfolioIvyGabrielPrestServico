@@ -15,6 +15,7 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 - O estado da seção pode mudar à vontade. O clique passa pelo desenho e chega ao que está atrás: ponha o `onClick` no elemento em volta.
 - O leitor de tela não lê o desenho. O que ele diz de importante precisa estar também no texto da seção.
 - Para animar, mude uma classe no elemento em volta e escreva o movimento em CSS, com `prefers-reduced-motion`. Não role até uma parte da tela: longe da janela ela não está montada.
+- Os quatro fluxos da tela `auto` já têm o movimento pronto. A classe `fluxos-andando` no elemento em volta os liga, e `fluxos-pausados`, junto com ela, os para onde estão. Sem as classes, ou com menos movimento pedido no sistema, eles ficam completos. O botão de pausa é da seção.
 
 ## Trocar de tela
 
@@ -68,12 +69,14 @@ Regras do desenho:
   - `Indicadores`: os três cartões de número, cada um com a linha da série. O terceiro é um detalhe.
   - `Pessoa`: o nome, o apoio e o círculo com a inicial, que o CSS tira do nome.
   - `Marca`: o nome da empresa com o símbolo dela.
-  - Só no CSS: `tela-principal`, a coluna ao lado do menu, e `tela-tabela`, em que cada filho é uma linha e a primeira traz os nomes das colunas.
+  - `ItemDaLista`: o item de uma lista num cartão, com o selo, o nome, o apoio e a etiqueta. A `className` serve para a tela mudar um item.
+  - Só no CSS: `tela-principal`, a coluna ao lado do menu; `tela-duas-colunas`, dois cartões lado a lado, e um só na tela pequena; e `tela-tabela`, em que cada filho é uma linha e a primeira traz os nomes das colunas.
 - As peças de celular e de site, no mesmo arquivo:
   - `Conversa`: a conversa no celular inteiro, com quem se fala, o dia, as falas e o campo de escrever.
   - `FalaDoCliente`: o que o cliente da empresa escreve, à direita, com a marca de lido.
   - `FalaDaEmpresa`: a resposta, à esquerda. Ocupa sempre 79% da largura, como no protótipo.
   - `PaginaDeSite`: o começo de um site, com o menu, o destaque e até três cartões. O terceiro some na tela pequena e precisa da marca `tela-detalhe`.
+- A letra é a Figtree. A única exceção é o trecho de código da `segue`, na classe `tela-segue-codigo`, com a letra de largura fixa que o sistema já tem. O teste recusa outra letra em qualquer outra classe.
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site. A ilha leva a classe `sempre-claro`, e a tela fica clara também no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 

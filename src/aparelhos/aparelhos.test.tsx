@@ -36,10 +36,14 @@ it('R-07: toda tela com textos está na lista, e nenhuma da lista fica sem texto
   expect(comTextos.sort()).toEqual([...nomes].sort());
 });
 
+/** A tela que mostra outra dentro dela: os textos da outra ficam no arquivo dela. */
+const TELAS_DENTRO: Partial<Record<NomeDaTela, NomeDaTela[]>> = { saas: ['entrar'] };
+
 describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   const lugar = montar(<Aparelho tela={tela} idioma={idioma} />);
 
-  const aprovados = folhas(textosDaTela(tela, idioma));
+  const partes = [tela, ...(TELAS_DENTRO[tela] ?? [])];
+  const aprovados = folhas(partes.map((parte) => textosDaTela(parte, idioma)));
   const escritos = textosEscritos(lugar);
 
   it('R-07: traz todos os textos dela', () => {
