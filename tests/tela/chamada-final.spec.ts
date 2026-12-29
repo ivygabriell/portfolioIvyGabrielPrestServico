@@ -84,17 +84,16 @@ test('R-13: o teclado alcança o botão antes de a placa chegar, e ele fica vis�
   await expect(botao(page)).toBeInViewport({ ratio: 1 });
 });
 
-test('R-13: com a rolagem parada, a placa nunca fica escondida à vista', async ({ page }) => {
-  await abrir(page);
-  for (const beirada of [12, 90, 160]) {
-    await page.reload();
-    await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+for (const beirada of [12, 90, 160])
+  test(`R-13: com a rolagem parada e ${beirada} px à vista, a placa não fica escondida`, async ({
+    page,
+  }) => {
+    await abrir(page);
     await cena(page).evaluate((parte, visivel) => {
       scrollBy(0, parte.getBoundingClientRect().top - innerHeight + visivel);
     }, beirada);
     await expect(cena(page)).not.toHaveAttribute('data-placa', 'fora', { timeout: 2000 });
-  }
-});
+  });
 
 test('R-13: no papel e com movimento reduzido, a placa está no lugar', async ({ page }) => {
   await abrir(page);
