@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { AcaoConversa, BotaoConversa } from '../componentes/BotaoConversa';
+import { letrasQueGiram } from '../movimento/letras';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
 import { BotaoDeSom } from './BotaoDeSom';
@@ -109,7 +110,7 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
           <BotaoDeSom nome={textos.som} />
           <BotaoDeTema nome={textos.temaEscuro} />
         </div>
-        <AcaoConversa className="botao" data-som="comeca">
+        <AcaoConversa className="botao" data-som="comeca" ref={letrasQueGiram}>
           {textos.comecar}
         </AcaoConversa>
       </div>
