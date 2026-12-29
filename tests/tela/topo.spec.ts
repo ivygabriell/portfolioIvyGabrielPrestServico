@@ -38,7 +38,10 @@ const lugares = (page: Page) =>
       .concat([[0, document.body.scrollHeight]]);
   });
 
-/** Os textos e botões que o desenho do topo cobre: o disco, o bot, a tela, a etiqueta e a marca. */
+/**
+ * Os textos e botões à vista que o desenho do topo cobre: o disco, o bot, a tela, a etiqueta e a
+ * marca. O menu fechado do celular fica por cima do disco, mas invisível, e não conta.
+ */
 const cobertos = (page: Page) =>
   page.evaluate(() => {
     const cruza = (a: DOMRect, b: DOMRect) =>
@@ -50,7 +53,7 @@ const cobertos = (page: Page) =>
     const textos =
       '.topo-linha, .topo-palavra, .topo-apoio, .topo .botao-linha, .topo button, header a, header button, #servicos h2';
     return daTela(textos)
-      .filter((parte) => parte.checkVisibility())
+      .filter((parte) => parte.checkVisibility({ visibilityProperty: true }))
       .filter((parte) => {
         const texto = document.createRange();
         texto.selectNodeContents(parte);
@@ -401,7 +404,8 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         await botao(page, nome).click();
         await expect(aVista).toHaveClass(`topo-tela topo-tela-${telas[i]}`);
         await expect(aVista).toHaveCSS('opacity', '1');
-        await expect(aVista.locator('.tela').getByText(/./).first()).toBeVisible();
+        const textosDaTela = aVista.locator('.tela').getByText(/./).filter({ visible: true });
+        await expect(textosDaTela.first()).toBeVisible();
       }
     });
 
@@ -581,11 +585,15 @@ for (const { width, menor, maior } of [
     await page.locator('.topo-disco').scrollIntoViewIfNeeded();
     // O laço só anda depois de o navegador avisar que a cena está na tela.
     await expect
-      .poll(async () => {
-        await page.keyboard.press('Shift');
-        await page.clock.runFor(50);
-        return altura(page);
-      })
+      .poll(
+        async () => {
+          await page.keyboard.press('Shift');
+          await page.clock.runFor(50);
+          return altura(page);
+        },
+        // A passagem também faz o bot pular: o pulo dela precisa acabar antes.
+        { intervals: [50] },
+      )
       .toBe('0.0');
     await botao(page, 'Site').dispatchEvent('click');
     await page.clock.runFor(width === 360 ? 120 : 235);

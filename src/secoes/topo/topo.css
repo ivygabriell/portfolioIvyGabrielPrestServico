@@ -298,6 +298,7 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-tema]) .topo {
     --borda: #7d7168;
+    --contorno: transparent;
   }
   :root:not([data-tema]) .topo[data-servico='ia'] {
     --contorno: var(--letra);
@@ -306,6 +307,7 @@
 @media screen {
   :root[data-tema='escuro'] .topo {
     --borda: #7d7168;
+    --contorno: transparent;
   }
   :root[data-tema='escuro'] .topo[data-servico='ia'] {
     --contorno: var(--letra);
@@ -424,5 +426,11 @@
   .topo-tela-atendimento {
     --largura: 23.6%;
     --esquerda: 5%;
+  }
+}
+/* Em inglês, a fila de botões é mais comprida, e o notebook cobria o último. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .topo:lang(en) .topo-escolha button {
+    padding: 0 14px;
   }
 }
