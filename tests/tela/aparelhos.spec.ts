@@ -158,8 +158,10 @@ test('R-15: o aparelho longe da tela não é montado, e a página não pula quan
 
 test('R-15: a foto só é buscada perto da tela', async ({ page, abrirBancada }) => {
   const buscadas: string[] = [];
+  // Só as fotos das telas: o Firefox avisa também que busca o ícone da aba.
   page.on('request', (pedido) => {
-    if (pedido.resourceType() === 'image') buscadas.push(new URL(pedido.url()).pathname);
+    const { pathname } = new URL(pedido.url());
+    if (pathname.startsWith('/telas/')) buscadas.push(pathname);
   });
   await abrirBancada();
   await page.waitForLoadState('networkidle');
