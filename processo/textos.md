@@ -151,7 +151,7 @@ Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade, e o {nome}, o d
 | Português | Inglês |
 |---|---|
 | Traga o problema. | Bring the problem. |
-| O primeiro passo é uma conversa. | The first step is a conversation. |
+| São 30 minutos de consultoria gratuita, focados na sua operação. | A free 30-minute consultation, focused on your operation. |
 
 ## Página não encontrada
 
