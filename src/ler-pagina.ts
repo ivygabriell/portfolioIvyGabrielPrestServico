@@ -24,9 +24,3 @@ export const textosEscritos = (raiz: ParentNode) =>
       .filter((texto) => texto !== null)
       .filter((texto) => !elemento.closest('.aparelho') || /\p{L}/u.test(texto)),
   );
-
-/** Os textos de um arquivo de textos, também os que estão numa lista. */
-export const folhas = (textos: unknown): string[] =>
-  typeof textos === 'object' && textos !== null
-    ? Object.values(textos).flatMap(folhas)
-    : [String(textos)];

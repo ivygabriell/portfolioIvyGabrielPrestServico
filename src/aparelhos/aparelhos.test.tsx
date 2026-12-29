@@ -7,7 +7,8 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExemploDeTela } from '../../tests/tela/apoio/exemplo-de-tela';
 import { textosDaTela } from '../../tests/textos/das-telas';
-import { folhas, textosEscritos } from '../ler-pagina';
+import { folhas } from '../../tests/textos/folhas';
+import { textosEscritos } from '../ler-pagina';
 import { Aparelho } from './Aparelho';
 import { Ilha } from './Ilha';
 import { TELAS, type NomeDaTela } from './telas';
@@ -44,10 +45,16 @@ describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   });
 
   it('R-14: é escondida do leitor de tela e só tem partes de desenho', () => {
-    expect(lugar.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(lugar.querySelector('.aparelho')?.getAttribute('aria-hidden')).toBe('true');
     const permitidas = ['b', 'img', 'path', 'small', 'span', 'svg'];
     const usadas = new Set(partesDe(lugar).map((parte) => parte.localName));
     expect([...usadas].filter((tag) => !permitidas.includes(tag))).toEqual([]);
+  });
+
+  it('R-14, R-15: toda foto carrega só perto da janela e não tem descrição', () => {
+    const fotos = [...lugar.querySelectorAll('img')];
+    expect(fotos.filter((foto) => foto.getAttribute('loading') !== 'lazy')).toEqual([]);
+    expect(fotos.filter((foto) => foto.getAttribute('alt') !== '')).toEqual([]);
   });
 
   it('R-15: não usa estilo em linha nem classe que possa bater com a do site', () => {

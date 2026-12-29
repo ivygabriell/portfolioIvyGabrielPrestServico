@@ -5,6 +5,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
 import { textosDasTelas } from './das-telas';
+import { folhas } from './folhas';
 import { copiarProjeto, escrever, rodar } from '../trava/projeto';
 
 // O que só o leitor de tela lê e o idioma da página, que não estão em processo/textos.md.
@@ -40,17 +41,16 @@ const aprovados = () =>
       return parear(separar(emPortugues), separar(emIngles));
     });
 
-const folhas = (textos: unknown): string[] =>
-  typeof textos === 'string' ? separar(textos) : Object.values(textos as object).flatMap(folhas);
+const separados = (textos: unknown) => folhas(textos).flatMap(separar);
 
 /** Os textos do site, com os que não estão em processo/textos.md primeiro. */
-const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor, aprovados]);
+const doSite = ({ lang, leitor, ...aprovados }: Textos) => separados([lang, leitor, aprovados]);
 
 // Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
   const doSiteEDasTelas = parear(
-    [...doSite(pt), ...folhas(textosDasTelas('pt-BR'))],
-    [...doSite(en), ...folhas(textosDasTelas('en'))],
+    [...doSite(pt), ...separados(textosDasTelas('pt-BR'))],
+    [...doSite(en), ...separados(textosDasTelas('en'))],
   );
   expect(doSiteEDasTelas).toEqual([...SO_NO_SITE, ...aprovados()]);
 });

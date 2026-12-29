@@ -2,8 +2,9 @@
 // O HTML de cada página (R-03).
 import { expect, it, vi } from 'vitest';
 import { textosDasTelas } from '../tests/textos/das-telas';
+import { folhas } from '../tests/textos/folhas';
 import { gerarPaginas } from './gerar';
-import { emLinha, folhas, textosEscritos, versao } from './ler-pagina';
+import { emLinha, textosEscritos, versao } from './ler-pagina';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
