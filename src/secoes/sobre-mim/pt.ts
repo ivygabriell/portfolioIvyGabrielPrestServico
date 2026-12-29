@@ -1,10 +1,22 @@
 export const quem = {
-  apoio: 'Uma pessoa só, do começo ao fim.',
-  passos: [
-    { nome: 'Conversa', texto: 'Você fala direto comigo, do primeiro contato em diante.' },
-    { nome: 'Desenha', texto: 'A tela nasce do jeito como a sua equipe trabalha.' },
-    { nome: 'Constrói', texto: 'Você acompanha o projeto tomando forma.' },
-    { nome: 'Entrega', texto: 'Quem começou o projeto é quem coloca ele na sua mão.' },
+  rotulo: 'Sobre mim',
+  titulo: 'Eu cuido do seu projeto, do começo ao fim.',
+  legenda: 'Ivy Gabriel · Engenheiro de Software',
+  etapas: [
+    { nome: 'Converso', texto: 'Entendo o problema antes de propor.' },
+    { nome: 'Desenho', texto: 'A tela nasce do jeito como a sua equipe trabalha.' },
+    {
+      nome: 'Construo',
+      texto: 'Sigo padrões de qualidade, do jeito que a sua empresa precisa.',
+    },
+    { nome: 'Entrego', texto: 'Quem começou o projeto é quem entrega na sua mão.' },
+  ],
+  faixa: 'O que você pode esperar de mim',
+  promessas: [
+    'Sua voz é a que manda',
+    'Sou transparente em cada etapa',
+    'Combino tudo antes de começar',
+    'Mando atualizações toda semana',
   ],
   foto: 'Foto de Ivy Gabriel',
 } as const;

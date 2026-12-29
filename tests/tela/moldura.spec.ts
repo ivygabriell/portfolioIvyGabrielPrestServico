@@ -27,7 +27,7 @@ const EM_PORTUGUES = [
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
   'Trabalhos → Trabalhos',
-  'Sobre mim → Sobre mim',
+  'Sobre mim → Eu cuido do seu projeto, do começo ao fim.',
   'Dúvidas → Dúvidas',
 ];
 const EM_INGLES = [
@@ -36,7 +36,7 @@ const EM_INGLES = [
   'How it works → How it works',
   'Custom built → Custom built',
   'Work → Work',
-  'About me → About me',
+  'About me → I take care of your project, from start to finish.',
   'Questions → Questions',
 ];
 
@@ -107,7 +107,10 @@ test('R-04: o logo do cabeçalho leva ao início, nas duas línguas', async ({ p
 
 /** Aciona o logo do rodapé pelo teclado e dá mais um Tab, que tem de seguir do cabeçalho. */
 async function seguirDoLogo(page: Page, logo: string, motor: string) {
-  await page.getByRole('link', { name: logo }).focus();
+  const doRodape = page.getByRole('link', { name: logo });
+  await doRodape.focus();
+  // O WebKit só rola até ele um instante depois do foco: antes disso, a rolagem ainda é o 0 do início.
+  await expect(doRodape).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Enter');
   await expect.poll(() => rolagem(page)).toBe(0);
   await page.keyboard.press(tab(motor));

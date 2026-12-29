@@ -84,7 +84,9 @@ const entradasEmCurso = () =>
 
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
-    .locator('main h2, .servicos-item h3, footer .logo, footer ul')
+    .locator(
+      'main h2, .servicos-item h3, .sobre-foto, .sobre-promessas li, footer .logo, footer ul',
+    )
     .all()) {
     await parte.scrollIntoViewIfNeeded();
     await expect(parte).toBeInViewport({ ratio: 0.6 });
