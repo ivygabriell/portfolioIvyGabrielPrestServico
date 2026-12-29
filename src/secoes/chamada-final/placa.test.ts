@@ -92,8 +92,7 @@ function partir() {
   expect(fase()).toBe('vindo');
 }
 const focarPeloTeclado = () => {
-  const original = botao().matches.bind(botao());
-  botao().matches = (seletor) => seletor === ':focus-visible' || original(seletor);
+  vi.spyOn(botao(), 'matches').mockImplementation((seletor) => seletor === ':focus-visible');
   botao().focus();
 };
 
