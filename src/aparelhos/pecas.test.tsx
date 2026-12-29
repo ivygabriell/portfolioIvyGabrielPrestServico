@@ -7,6 +7,7 @@ import { expect, it } from 'vitest';
 import {
   Cabeca,
   Indicadores,
+  Inicial,
   ItemDaLista,
   Marca,
   Menu,
@@ -117,6 +118,31 @@ it('R-07: a linha do número vai de um lado ao outro, com o maior valor no alto'
   const linha = 'M0.0 32.0L55.0 4.0L110.0 18.0';
   expect(lugar.querySelector('.tela-serie-linha')?.getAttribute('d')).toBe(linha);
   expect(lugar.querySelector('.tela-serie-area')?.getAttribute('d')).toBe(`${linha}V38H0Z`);
+});
+
+it('R-07: uma série em que nada muda vira uma linha reta', () => {
+  const lugar = montar(<Indicadores itens={[indicador('Abertos', { serie: [2, 2, 2] })]} />);
+  expect(lugar.querySelector('.tela-serie-linha')?.getAttribute('d')).toBe(
+    'M0.0 32.0L55.0 32.0L110.0 32.0',
+  );
+});
+
+it('R-07: o item do menu com zero mostra o número no lugar certo', () => {
+  const lugar = montar(
+    <Menu
+      marca={{ nome: 'Empresa', icone: 'caixas', cor: 'laranja' }}
+      itens={[{ icone: 'folha', nome: 'Pedidos', quantos: 0 }]}
+      atual="Pedidos"
+      usuario={{ nome: 'Rui Teles', papel: 'Administração' }}
+    />,
+  );
+  expect(textosDe(lugar, '.tela-menu-itens small')).toEqual(['0']);
+});
+
+it('R-07: a inicial sozinha não conta como texto da tela', () => {
+  const lugar = montar(<Inicial nome="Marta" cor="rosa" />);
+  expect(lugar.querySelector('.tela-inicial-rosa')?.getAttribute('data-inicial')).toBe('M');
+  expect(lugar.textContent).toBe('');
 });
 
 it('R-07: o item da lista traz o nome, o apoio e a etiqueta, com a classe da tela', () => {
