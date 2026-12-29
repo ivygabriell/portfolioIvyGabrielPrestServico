@@ -7,6 +7,10 @@
 import { animarBots } from '../../movimento/bots';
 import { quandoCalma } from '../../movimento/calma';
 import { DURACAO, noPercurso, type Lugar, type Passo } from './percurso';
+import { quandoParar } from './quando-parar';
+
+/** Quanto da cena precisa estar à vista para ela começar, como no protótipo. */
+const A_VISTA = 0.45;
 
 /** Os três blocos de cima, em que o bot espia, e o lugar vago. */
 export interface Paradas {
@@ -25,6 +29,7 @@ function emCima(bloco: HTMLElement, vago: HTMLElement): Lugar {
 /** Liga a cena. A volta desliga e deixa o desenho final. */
 export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => void {
   const [primeiro, segundo, terceiro] = blocos;
+  const corpo = cena.querySelector<HTMLElement>('.bot') ?? cena;
   let inicio: number | undefined;
   // Parado no lugar vago, como no desenho final.
   let passo: Pick<Passo, 'parada' | 'noAr'> = { parada: 3, noAr: false };
@@ -48,8 +53,8 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
       { x: 0, y: 0 },
     ];
     const { x, y, ...novo } = noPercurso(ms, lugares, innerHeight * 0.3);
-    cena.style.setProperty('--ia-x', `${x.toFixed(1)}px`);
-    cena.style.setProperty('--ia-y', `${y.toFixed(1)}px`);
+    corpo.style.setProperty('--ia-x', `${x.toFixed(1)}px`);
+    corpo.style.setProperty('--ia-y', `${y.toFixed(1)}px`);
     return novo;
   }
 
@@ -74,6 +79,7 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
   const [bot] = vida.bots;
 
   function comecar() {
+    pararDeEsperar();
     // Antes da marca: o primeiro quadro só vem depois, e até lá o bot apareceria no lugar vago.
     passo = posicionar(0);
     cena.dataset.cena = 'procura';
@@ -85,8 +91,13 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
     // O que já está à vista quando o script chega fica pronto: esconder ali faria a cena piscar.
     if (entradas.at(-1)?.isIntersecting) return;
     cena.dataset.cena = 'espera';
-    // Pelo lugar vago, e não pela cena: assim ele nunca aparece vazio com a rolagem parada.
-    pararDeEsperar = quandoCalma(vago, comecar, 0);
+    const desligarACalma = quandoCalma(cena, comecar, A_VISTA);
+    // O lugar não pode ficar vazio à vista de quem parou antes disso.
+    const desligarAParada = quandoParar(vago, comecar);
+    pararDeEsperar = () => {
+      desligarACalma();
+      desligarAParada();
+    };
   });
   observador.observe(cena);
 

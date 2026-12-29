@@ -81,6 +81,11 @@ const estado = () => cena().dataset.cena;
 /** O navegador avisa todos os que observam a cena ou uma parte dela. */
 const porNaTela = (visivel: boolean) =>
   observadores.filter(({ alvo }) => cena().contains(alvo)).forEach(({ avisar }) => avisar(visivel));
+/** A cena inteira chega à tela, com a rolagem calma. */
+function chegar() {
+  cena().getBoundingClientRect = () => new DOMRect(0, 0, 400, 400);
+  porNaTela(true);
+}
 
 it('R-20: fora da tela, o lugar fica vago até a cena chegar', () => {
   expect(estado()).toBeUndefined();
@@ -96,7 +101,7 @@ it('R-20: a cena que já estava à vista fica pronta e não recomeça', () => {
 
 it('R-20: ao chegar à tela, o bot procura e termina no encaixe', () => {
   porNaTela(false);
-  porNaTela(true);
+  chegar();
   expect(estado()).toBe('procura');
   vi.advanceTimersByTime(DURACAO - 100);
   expect(estado()).toBe('procura');
@@ -106,15 +111,48 @@ it('R-20: ao chegar à tela, o bot procura e termina no encaixe', () => {
 
 it('R-20: o bot já começa no alto, sem passar um quadro no lugar vago', () => {
   porNaTela(false);
-  porNaTela(true);
+  chegar();
   expect(estado()).toBe('procura');
   // Nenhum quadro correu ainda. O jsdom não tem medidas: sobra a altura da queda.
-  expect(cena().style.getPropertyValue('--ia-y')).toBe(`${(-0.3 * innerHeight).toFixed(1)}px`);
+  const bot = cena().querySelector<HTMLElement>('.bot');
+  expect(bot?.style.getPropertyValue('--ia-y')).toBe(`${(-0.3 * innerHeight).toFixed(1)}px`);
+});
+
+it('R-21: com menos de 45% à vista, ela espera a rolagem parar por 1 s', () => {
+  porNaTela(false);
+  cena().getBoundingClientRect = () => new DOMRect(0, -240, 400, 400);
+  porNaTela(true);
+  vi.advanceTimersByTime(900);
+  window.dispatchEvent(new Event('scroll'));
+  vi.advanceTimersByTime(900);
+  expect(estado()).toBe('espera');
+  vi.advanceTimersByTime(100);
+  expect(estado()).toBe('procura');
+});
+
+it('R-21: com 45% à vista, ela não espera a rolagem parar', () => {
+  porNaTela(false);
+  cena().getBoundingClientRect = () => new DOMRect(0, -220, 400, 400);
+  porNaTela(true);
+  expect(estado()).toBe('procura');
+});
+
+it('R-21: com a aba escondida, a contagem não corre', () => {
+  porNaTela(false);
+  porNaTela(true);
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  vi.advanceTimersByTime(5000);
+  expect(estado()).toBe('espera');
+  escondida.mockRestore();
+  document.dispatchEvent(new Event('visibilitychange'));
+  vi.advanceTimersByTime(1000);
+  expect(estado()).toBe('procura');
 });
 
 it('R-20: a cena que sai da tela no meio fica pronta', () => {
   porNaTela(false);
-  porNaTela(true);
+  chegar();
   vi.advanceTimersByTime(1000);
   porNaTela(false);
   expect(estado()).toBeUndefined();
@@ -122,7 +160,7 @@ it('R-20: a cena que sai da tela no meio fica pronta', () => {
 
 it('R-14: quem reduz o movimento no meio vê a cena pronta', () => {
   porNaTela(false);
-  porNaTela(true);
+  chegar();
   vi.advanceTimersByTime(1000);
   preferencia.matches = true;
   preferencia.dispatchEvent(new Event('change'));
