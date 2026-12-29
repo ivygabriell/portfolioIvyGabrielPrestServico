@@ -15,12 +15,13 @@ export function useAviso() {
       DURACAO_DO_AVISO,
     );
   };
-  // A região existe vazia desde o começo: o leitor de tela só anuncia o que muda dentro dela.
+  // A região existe vazia desde o começo: o leitor de tela só anuncia o que muda dentro dela. Sem o
+  // papel status, que é o do aviso da página toda.
   const aviso = (
-    <p role="status" className={aVista ? 'aviso aviso-a-vista' : 'aviso'}>
+    <div aria-live="polite" className={aVista ? 'aviso aviso-a-vista' : 'aviso'}>
       {/* A key troca o elemento a cada clique, e o mesmo texto é anunciado de novo. */}
       {vez > 0 && <span key={vez}>{texto}</span>}
-    </p>
+    </div>
   );
   return { avisar, aviso };
 }

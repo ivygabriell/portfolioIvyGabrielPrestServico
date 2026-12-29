@@ -241,7 +241,8 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
 
 /**
  * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte.
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. O que está dentro de
+ * uma fileira que rola para o lado, como as abas de Trabalhos, chega à tela pela rolagem dela.
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
@@ -251,9 +252,17 @@ async function sobras(page: Page): Promise<string[]> {
       ...(await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
           .filter((elemento) => {
-            const texto = document.createRange();
-            texto.selectNodeContents(elemento);
-            return [elemento, texto]
+            for (let fora = elemento.parentElement; fora; fora = fora.parentElement)
+              if (getComputedStyle(fora).overflowX === 'auto') return false;
+            // Só o texto do próprio elemento: o dos de dentro é medido na vez deles.
+            const textos = [...elemento.childNodes]
+              .filter((no) => no instanceof Text)
+              .map((no) => {
+                const texto = document.createRange();
+                texto.selectNodeContents(no);
+                return texto;
+              });
+            return [elemento, ...textos]
               .map((parte) => parte.getBoundingClientRect())
               .some(
                 ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,

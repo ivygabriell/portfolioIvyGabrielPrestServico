@@ -61,7 +61,7 @@ const defeitos = (secao: Locator) =>
       itens.forEach((item, i) => {
         const caixa = item.getBoundingClientRect();
         const nome = `${onde}, "${item.querySelector('h4')?.textContent}"`;
-        const textos = ['.trabalho-selo', 'h4 > *', 'p'].map((s) => doTexto(achar(item, s)));
+        const textos = ['.trabalho-selo', 'h4', 'p'].map((s) => doTexto(achar(item, s)));
         const vizinhos = ['.trabalho-seta', '.trabalho-tela'].map((s) =>
           achar(item, s).getBoundingClientRect(),
         );
@@ -175,7 +175,7 @@ for (const [caminho, { trabalhos: textos }] of [['/', pt] as const, ['/en/', en]
         .first()
         .click({ position: { x: 20, y: 20 } });
       const nome = (await cartoes(page).first().locator('h4').textContent()) ?? '';
-      await expect(page.locator('#trabalhos [role="status"]')).toHaveText(
+      await expect(page.locator('#trabalhos [aria-live]')).toHaveText(
         textos.aviso.replace('{nome}', nome),
       );
       await expect(page).toHaveURL(caminho);

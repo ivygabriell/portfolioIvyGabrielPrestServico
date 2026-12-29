@@ -10,5 +10,5 @@ it('R-17: o React assume a página de produção sem trazer de volta o que ela e
     site: 'https://example.com',
   });
   expect(resultado).toEqual({ avisos: [], htmlMantido: true, assumida: true });
-  expect(document.querySelectorAll('#trabalhos h4 > button')).toHaveLength(0);
+  expect(document.querySelectorAll('#trabalhos button.trabalho-acao')).toHaveLength(0);
 });

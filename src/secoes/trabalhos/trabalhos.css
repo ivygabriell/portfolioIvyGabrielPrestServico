@@ -64,6 +64,9 @@
   font-size: 17px;
   letter-spacing: -0.03em;
   white-space: nowrap;
+  /* Só aparece no alto contraste. */
+  outline: 2px solid transparent;
+  outline-offset: -4px;
   transition:
     background 0.2s,
     color 0.2s;
@@ -71,9 +74,14 @@
 .trabalhos-abas [aria-pressed='true'] {
   background: #fff;
   color: var(--tinta-fixa);
-  /* Só aparece no alto contraste, que tira o fundo. */
-  outline: 2px solid transparent;
-  outline-offset: -4px;
+}
+/* O alto contraste tira o fundo branco, que é o que mostra a aba escolhida. */
+@media (forced-colors: active) {
+  .trabalhos-abas [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 .trabalhos-abas button:focus-visible {
   outline: 3px solid currentcolor;
@@ -138,9 +146,8 @@
     display: none;
   }
   /* Sem endereço, o clique só avisaria. */
-  .trabalho button {
-    cursor: auto;
-    pointer-events: none;
+  button.trabalho-acao {
+    display: none;
   }
   .trabalho:has(button) .trabalho-seta {
     display: none;
@@ -178,26 +185,16 @@
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
-.trabalho h4 > * {
-  font-weight: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  text-decoration: none;
-  text-wrap: balance;
-}
-/* O cartão todo é clicável, e o foco contorna o cartão. */
-.trabalho h4 > *::after {
-  content: '';
+/* O contorno transparente só aparece no alto contraste, que tira o fundo do cartão. */
+.trabalho-acao {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 17px;
+  outline: 2px solid transparent;
 }
-.trabalho h4 > :focus-visible {
-  outline: none;
-}
-.trabalho h4 > :focus-visible::after {
+.trabalho-acao:focus-visible {
+  border-radius: 17px;
   outline: 3px solid var(--sobre-cor);
   outline-offset: 3px;
 }
@@ -350,7 +347,8 @@
   }
 
   .trabalho,
-  .trabalho h4 > *::after {
+  .trabalho-acao,
+  .trabalho-acao:focus-visible {
     border-radius: 20px;
   }
   .trabalho-texto {
@@ -448,7 +446,8 @@
   .trabalhos-abas,
   .trabalhos .bot,
   .trabalho-tela,
-  .trabalho-seta {
+  .trabalho-seta,
+  .trabalho-acao {
     display: none;
   }
   .trabalho {

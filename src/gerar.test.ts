@@ -118,7 +118,7 @@ it.each(['index.html', 'en/index.html'])(
   async (arquivo) => {
     const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get(arquivo) ?? '';
     const pagina = new DOMParser().parseFromString(html, 'text/html');
-    const links = [...pagina.querySelectorAll('#trabalhos h4 > *')].map((acao) =>
+    const links = [...pagina.querySelectorAll('#trabalhos .trabalho-acao')].map((acao) =>
       acao.getAttribute('href'),
     );
     expect(links).toEqual(COM_SITE.map(({ endereco }) => endereco));

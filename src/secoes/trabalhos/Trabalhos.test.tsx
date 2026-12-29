@@ -64,8 +64,10 @@ const escolher = (nome: string) =>
   );
 const escolhida = () => document.querySelector('.trabalhos-categoria[data-escolhida="true"]');
 const cartao = (nome: string) =>
-  [...document.querySelectorAll<HTMLElement>('h4 > *')].find((acao) => acao.textContent === nome);
-const aviso = () => document.querySelector('[role="status"]');
+  [...document.querySelectorAll<HTMLElement>('.trabalho-acao')].find(
+    (acao) => acao.getAttribute('aria-label') === nome,
+  );
+const aviso = () => document.querySelector('[aria-live]');
 
 it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(naPrevia(pt))).toEqual([
@@ -106,7 +108,9 @@ it('R-17: um trabalho só é contado no singular', async () => {
 
 it('R-17: com endereço, cada cartão é um link para o site do seu trabalho', async () => {
   await montar(COM_ENDERECO);
-  const links = [...document.querySelectorAll('h4 > a')].map((link) => link.getAttribute('href'));
+  const links = [...document.querySelectorAll('a.trabalho-acao')].map((link) =>
+    link.getAttribute('href'),
+  );
   expect(links).toEqual([
     'https://oficina.example/',
     'https://sistema.example/',
@@ -121,12 +125,12 @@ it('R-17: com endereço, cada cartão é um link para o site do seu trabalho', a
     'https://atendimento.example/',
     'https://pizza.example/',
   ]);
-  expect(document.querySelectorAll('h4 > button')).toHaveLength(0);
+  expect(document.querySelectorAll('button.trabalho-acao')).toHaveLength(0);
 });
 
 it('R-17: sem endereço, o cartão não é um link, e o clique avisa com o nome do trabalho', async () => {
   await montar();
-  expect(document.querySelectorAll('h4 > a')).toHaveLength(0);
+  expect(document.querySelectorAll('a.trabalho-acao')).toHaveLength(0);
   expect(aviso()?.textContent).toBe('');
   await act(async () => cartao('Pedidos da loja')?.click());
   expect(aviso()?.textContent).toBe(
@@ -189,6 +193,6 @@ it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', a
 it('R-22: as abas e os cartões levam a marca do som deles', async () => {
   await montar();
   expect(abas().map(({ dataset }) => dataset.som)).toEqual(Array(5).fill('aba'));
-  const cartoes = [...document.querySelectorAll<HTMLElement>('h4 > *')];
+  const cartoes = [...document.querySelectorAll<HTMLElement>('.trabalho-acao')];
   expect(cartoes.map(({ dataset }) => dataset.som)).toEqual(Array(12).fill('trabalho'));
 });

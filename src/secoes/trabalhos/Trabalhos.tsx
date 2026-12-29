@@ -28,22 +28,7 @@ function Cartao({ trabalho: { tela, endereco, textos: deCada }, textos, avisar }
     <li className="trabalho sempre-claro">
       <div className="trabalho-texto">
         <span className="trabalho-selo">{selo}</span>
-        {/* O link e o botão cobrem o cartão todo, pelo ::after. */}
-        <h4>
-          {endereco === '' ? (
-            <button
-              type="button"
-              data-som="trabalho"
-              onClick={() => avisar(aviso.replace('{nome}', nome))}
-            >
-              {nome}
-            </button>
-          ) : (
-            <a href={endereco} data-som="trabalho">
-              {nome}
-            </a>
-          )}
-        </h4>
+        <h4>{nome}</h4>
         <p>{frase}</p>
         <svg className="trabalho-seta" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 17L17 7M8.5 7H17v8.5" />
@@ -54,6 +39,18 @@ function Cartao({ trabalho: { tela, endereco, textos: deCada }, textos, avisar }
           <Aparelho tela={tela} idioma={textos.lang} />
         </div>
       </div>
+      {/* Cobre o cartão todo: o clique vale em qualquer parte, e o foco contorna o cartão. */}
+      {endereco === '' ? (
+        <button
+          type="button"
+          className="trabalho-acao"
+          aria-label={nome}
+          data-som="trabalho"
+          onClick={() => avisar(aviso.replace('{nome}', nome))}
+        />
+      ) : (
+        <a className="trabalho-acao" href={endereco} aria-label={nome} data-som="trabalho" />
+      )}
     </li>
   );
 }
