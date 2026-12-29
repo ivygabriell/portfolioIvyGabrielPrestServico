@@ -14,7 +14,7 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o l
 - Cada entrada acontece uma vez e não desloca a página.
 - O estado escondido (`data-espera`) é posto pelo script, só no que está fora da tela. Sem script, no papel e com movimento reduzido, tudo aparece no lugar. O que já está à vista quando o script chega não se move.
 - O texto de verdade nunca sai da página: por cima dele se move uma cópia, que só existe durante o movimento e não é texto para o leitor de tela, a busca nem o `textContent`.
-- O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para, e o clique vale.
+- O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para por até 600 ms, e o clique vale.
 
 ## O que a seção cuida
 
