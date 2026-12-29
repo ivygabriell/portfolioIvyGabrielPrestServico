@@ -132,7 +132,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 ## Dentro das telas de exemplo
 
-Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas "o que falta na lista" têm o português do protótipo e o inglês proposto na construção, a conferir pela Lead no PR da T26.
+Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. Na linha "o que falta na lista", o português é o do protótipo, e o inglês é uma tradução direta.
 
 | Tela | Português | Inglês |
 |---|---|---|
