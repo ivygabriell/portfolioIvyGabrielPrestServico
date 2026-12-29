@@ -65,7 +65,8 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
     test('R-15: as telas usam a fonte do site', async ({ page, abrirBancada }) => {
       await abrirBancada();
       const fontes = await page
-        .locator('.tela, .tela *')
+        // A única exceção é o trecho de código, conferido em "com todas as telas da lista".
+        .locator(':is(.tela, .tela *):not(.tela-segue-codigo, .tela-segue-codigo *)')
         .evaluateAll((partes) => [
           ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
         ]);
@@ -144,6 +145,19 @@ test.describe('com todas as telas da lista', () => {
         - heading "Bancada dos aparelhos" [level=1]
         - button "0 cliques"
     `);
+  });
+
+  test('R-15: o trecho de código usa a letra de largura fixa do sistema', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const fontes = await page
+      .locator('.tela-segue-codigo, .tela-segue-codigo *')
+      .evaluateAll((partes) => [
+        ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
+      ]);
+    expect(fontes).toEqual(['ui-monospace, Menlo, monospace']);
   });
 
   test('R-07: a seção muda de estado, e a tela continua a mesma', async ({
