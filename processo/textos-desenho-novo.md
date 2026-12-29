@@ -4,8 +4,9 @@ Substituem os de [`textos.md`](textos.md), seção por seção. Um teste exige q
 
 Situação em 2026-12-28:
 
-- **Português:** aprovado pela pessoa na conversa, junto com o desenho novo.
-- **Inglês:** proposta da Lead, aprovada pela pessoa no mesmo dia.
+- **Português:** a copy completa que a pessoa mandou em 2026-12-28, com três ajustes que ela aprovou no mesmo dia (o apoio do topo, a cena do App mobile e a linha da chamada final).
+- **Inglês:** proposta da Lead, na página de copy que a pessoa aprovou no mesmo dia.
+- **Descrição da foto do topo:** em português nas duas línguas, por escolha da pessoa em 2026-12-28. Só o leitor de tela a lê. Na página em inglês, a imagem leva `lang="pt-BR"`, para a leitura sair certa.
 - **Trabalhos:** exemplos da Lead, aprovados por enquanto. A pessoa troca o que quiser antes de publicar.
 
 A página não encontrada continua com os textos aprovados em 2026-12-24.
@@ -16,8 +17,11 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 |---|---|---|
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 | Botão do som (leitor de tela) | Som | Sound |
+| Etiqueta da foto no topo | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
+| Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 | Ação principal, em todo lugar | Vamos começar | Let's get started |
-| Linha embaixo, só no topo e na chamada final | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
+| Linha embaixo do botão, no topo | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
+| Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
 | Abertura | IVY GABRIEL | IVY GABRIEL |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
@@ -28,10 +32,11 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Onde | Português | Inglês |
 |---|---|---|
 | Frase | **A tecnologia certa** para a sua empresa começa aqui. | **The right technology** for your company starts here. |
-| O que troca | O sistema certo · O aplicativo certo · O site certo · O painel certo · O atendimento certo | The right system · The right app · The right website · The right dashboard · The right service |
-| Botões | Sistema · Aplicativo · Site · Painel · Atendimento | System · App · Website · Dashboard · Customer service |
-| Apoio | Me deixe agregar na sua operação. | Let me add value to your operation. |
+| O que troca | A IA certa · A automação certa · O sistema certo · O atendimento certo · O site certo | The right AI · The right automation · The right system · The right service · The right website |
+| Botões | IA · Automação · Sistema · Atendimento · Site | AI · Automation · System · Customer service · Website |
+| Apoio | Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha. | I build AI, automation, systems and websites around the way your company works. |
 | Marca | Telas de exemplo | Sample screens |
+| Grupo de botões (leitor de tela) | Escolher o serviço | Choose the service |
 
 ## Serviços
 
@@ -39,23 +44,22 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 
 | Português | Inglês |
 |---|---|
-| “Todo dia o mesmo copia e cola.” **Automação de processos** · A tarefa repetida anda por conta própria. | “The same copy and paste every day.” **Process automation** · The repeated task runs on its own. |
+| “Todo dia o mesmo copia e cola.” **Automação de processos** · Um passo puxa o outro, sem ninguém repetir a tarefa. | “The same copy and paste every day.” **Process automation** · One step triggers the next, and nobody repeats the task. |
 | “O cliente espera horas por uma resposta.” **Atendimento automático no WhatsApp** · Responde as perguntas de sempre e chama a equipe quando precisa. | “Customers wait hours for an answer.” **Automated service on WhatsApp** · Answers the usual questions and calls your team when needed. |
 | “Cada um tem uma planilha.” **Sistema web sob medida** · As informações da empresa em um lugar só. | “Everyone has their own spreadsheet.” **Custom web system** · Your company's information in one place. |
-| “Ninguém sabe o número de hoje.” **Painel de indicadores** · Os números da empresa em uma tela. | “No one knows today's number.” **Dashboard** · Your company's numbers on one screen. |
+| “Ninguém sabe quanto a gente vendeu hoje.” **Painel de indicadores** · Os números da empresa em uma tela. | “No one knows how much we sold today.” **Dashboard** · Your company's numbers on one screen. |
 | “Digitamos a mesma coisa em dois lugares.” **Integração entre sistemas** · O que entra em um sistema aparece no outro. | “We type the same thing in two places.” **System integration** · What goes into one system shows up in the other. |
 | “O cliente não acha a gente.” **Landing page ou site institucional** · Mostra o que a empresa vende e recebe contatos. | “Customers can't find us.” **Landing page or company website** · Shows what you sell and receives inquiries. |
-| “A equipe anota no papel.” **App mobile** · O registro sai na hora, pelo celular. | “The team writes it down on paper.” **Mobile app** · Records are made on the spot, by phone. |
-| “Tenho uma ideia de produto.” **SaaS (primeira versão)** · A sua ideia no ar, com o essencial para começar. | “I have a product idea.” **SaaS (first version)** · Your idea live, with the essentials to start. |
-| “Quando dá problema, ninguém atende.” **Manutenção e suporte mensal** · O projeto bem cuidado depois da entrega. | “When something breaks, no one answers.” **Monthly maintenance and support** · Your project looked after once it's delivered. |
+| “Meu cliente vive no celular.” **App mobile** · Coloco a sua empresa lá, com um aplicativo só seu. | “My customers live on their phones.” **Mobile app** · I put your company there, with an app of your own. |
+| “Tenho uma ideia de produto.” **Primeira versão do seu produto (SaaS)** · A sua ideia no ar, com o essencial para os primeiros clientes usarem. | “I have a product idea.” **First version of your product (SaaS)** · Your idea live, with the essentials for your first customers to use. |
+| “Quando dá problema, ninguém atende.” **Manutenção e suporte mensal** · Cuido do sistema todo mês, e você sabe quem chamar. | “When something breaks, no one answers.” **Monthly maintenance and support** · I look after the system every month, and you know who to call. |
 | “Comecei um sistema e ele parou no meio.” **Continuação de projeto** · Entendo o que já existe, ajudo a definir o que falta e levo até a entrega. | “I started a system and it stopped halfway.” **Project continuation** · I understand what exists, help define what's missing and take it to delivery. |
-| “O sistema funciona, mas podia ser bem melhor.” **Refatoração e melhoria** · Organizo o código e melhoro telas, velocidade e funções do que você já usa, sem começar do zero. | “The system works, but it could be much better.” **Refactoring and improvement** · I organize the code and improve the screens, speed and features of what you already use, without starting over. |
+| “O sistema funciona, mas podia ser bem melhor.” **Melhoria do sistema atual** · Organizo o código e melhoro telas, velocidade e funções do que você já usa, sem começar do zero. | “The system works, but it could be much better.” **Improving your current system** · I organize the code and improve the screens, speed and features of what you already use, without starting over. |
 
 ## IA na sua operação
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Rótulo | IA na sua operação | AI in your operation |
 | Título | Sua empresa pode usar IA. Eu te ajudo a descobrir como. | Your company can use AI. I'll help you find out how. |
 | Blocos da cena | Pedidos · Clientes · Agenda · Estoque · Vendas · Mensagens · Finanças · Entregas | Orders · Customers · Calendar · Stock · Sales · Messages · Finance · Deliveries |
 | Texto | Muitas empresas ainda não sabem como aproveitar a IA da melhor maneira. Analiso sua operação e mostro onde ela faz sentido. | Many companies still don't know how to make the most of AI. I look at your operation and show you where it makes sense. |
@@ -66,7 +70,7 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 |---|---|
 | **Conversa** · Entendo sua operação e aponto melhorias. | **Talk** · I learn how you operate and point out improvements. |
 | **Proposta** · Monto uma solução para o seu caso, com escopo, prazo e preço fechado. | **Proposal** · I put together a solution for your case, with scope, timeline and a fixed price. |
-| **Construção** · Mostro uma prévia por semana. | **Build** · I show you a preview every week. |
+| **Construção** · Você vê o andamento e dá a sua opinião. | **Build** · You see the progress and give your opinion. |
 | **Entrega** · Implanto, treino sua equipe e entrego o código. | **Delivery** · I deploy it, train your team and hand over the code. |
 | **Já tem algo pronto ou pela metade?** Começo analisando o que dá para aproveitar. | **Already have something finished or half done?** I start by looking at what can be reused. |
 | Nas figuras: A equipe anota tudo no papel. · agora · Proposta: Escopo definido, Prazo na data, Preço fechado, Aceitar · Prévia da semana, Pedidos, Novo, Montando · No ar, Equipe treinada, Código entregue | In the drawings: The team writes it all on paper. · now · Proposal: Scope defined, Timeline set, Price fixed, Accept · Preview of the week, Orders, New, In progress · Live, Team trained, Code delivered |
@@ -92,6 +96,7 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | Categorias | Sistemas · Aplicativos · Sites · Painéis · Atendimento | Systems · Apps · Websites · Dashboards · Customer service |
 | Endereço e contagem | Trabalhos / Sistemas · 1 trabalho · 3 trabalhos | Work / Systems · 1 project · 3 projects |
 | Selo | Projeto demonstrativo | Demo project |
+| Grupo de abas (leitor de tela) | Escolher o tipo de trabalho | Choose the type of work |
 | Sistemas | **Sistema da oficina** · Os carros no pátio, as entregas do dia e as peças em falta. | **Auto shop system** · The cars in the lot, the day's deliveries and the missing parts. |
 | Sistemas | **Pedidos da loja** · Cada pedido, do orçado ao entregue. | **Store orders** · Every order, from quote to delivery. |
 | Sistemas | **Venda e financeiro juntos** · A venda no celular já aparece no financeiro. | **Sales and finance together** · A sale on the phone shows up in finance right away. |
@@ -111,10 +116,10 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 |---|---|---|
 | Rótulo e título | Sobre mim · Eu cuido do seu projeto, do começo ao fim. | About me · I take care of your project, from start to finish. |
 | Legenda da foto | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
-| 1 | **Converso** · Você fala direto comigo, do primeiro contato em diante. | **I talk** · You speak directly with me from the first contact on. |
+| 1 | **Converso** · Entendo o problema antes de propor. | **I talk** · I understand the problem before I propose anything. |
 | 2 | **Desenho** · A tela nasce do jeito como a sua equipe trabalha. | **I design** · The screen starts from the way your team works. |
-| 3 | **Construo** · Quem ouviu o problema é quem escreve o código. | **I build** · The person who heard the problem is the one who writes the code. |
-| 4 | **Entrego** · Quem começou o projeto é quem coloca ele na sua mão. | **I deliver** · The person who started the project is the one who hands it to you. |
+| 3 | **Construo** · Sigo padrões de qualidade, do jeito que a sua empresa precisa. | **I build** · I follow quality standards, the way your company needs. |
+| 4 | **Entrego** · Quem começou o projeto é quem entrega na sua mão. | **I deliver** · The person who started the project is the one who hands it to you. |
 | Faixa | O que você pode esperar de mim | What you can expect from me |
 | Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · I agree everything before we start · I send updates every week |
 | Descrição da foto | Foto de Ivy Gabriel | Photo of Ivy Gabriel |
@@ -124,14 +129,15 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | Português | Inglês |
 |---|---|
 | O que se pergunta antes de contratar. | What people ask before hiring. |
-| **Quanto custa?** Depende do escopo. Fecho o preço antes de começar: 50% de entrada e 50% na entrega. | **How much does it cost?** It depends on the scope. I fix the price before we start: 50% up front and 50% on delivery. |
+| **Quanto custa?** O valor é adaptado à sua operação. Você recebe o preço fechado antes de começar. | **How much does it cost?** The price is adapted to your operation. You get a fixed price before we start. |
+| **Vou ter algum custo por mês?** Depende do tipo de projeto, mas tudo é mapeado antes de começar. | **Will I have any monthly cost?** It depends on the type of project, but everything is mapped out before we start. |
 | **Quanto tempo leva?** Coloco o prazo na proposta. Projetos pequenos costumam levar de 1 a 3 semanas. | **How long does it take?** I put the timeline in the proposal. Small projects usually take 1 to 3 weeks. |
 | **Preciso entender de tecnologia?** Não. Você explica como trabalha e eu cuido do resto. | **Do I need to understand technology?** No. You explain how you work and I take care of the rest. |
-| **Posso pedir ajustes?** Sim, incluo 2 rodadas. | **Can I ask for changes?** Yes, I include 2 rounds. |
-| **E depois da entrega?** Corrijo erros por 30 dias e ofereço um plano mensal de suporte. | **What happens after delivery?** I fix errors for 30 days and offer a monthly support plan. |
+| **Posso pedir ajustes?** Sim. Combinamos os ajustes antes de começar. | **Can I ask for changes?** Yes. We agree on the changes before we start. |
+| **E depois da entrega?** Faço correções por 15 dias e ofereço planos de suporte. | **What happens after delivery?** I make corrections for 15 days and offer support plans. |
 | **De quem fica o código?** Seu, após o pagamento final. | **Who owns the code?** You do, after the final payment. |
-| **E se uma ferramenta pronta resolver?** Eu falo. Isso já é parte da conversa. | **What if an off-the-shelf tool solves it?** I'll tell you. That's already part of the conversation. |
-| **Você continua um projeto que outra pessoa começou?** Sim. Primeiro analiso o código e os acessos. Depois digo o que dá para aproveitar, o que precisa mudar e quanto custa. | **Do you continue a project someone else started?** Yes. First I look at the code and the access. Then I tell you what can be reused, what has to change and how much it costs. |
+| **E se uma ferramenta pronta resolver?** Eu aviso na nossa conversa, antes de você gastar. | **What if an off-the-shelf tool solves it?** I’ll tell you in our conversation, before you spend anything. |
+| **Você continua um projeto que outra pessoa começou?** Sim. Primeiro analiso o projeto e como ele foi construído. Depois digo o que dá para aproveitar, o que precisa mudar e quanto custa. | **Do you continue a project someone else started?** Yes. First I look at the project and how it was built. Then I tell you what can be reused, what has to change and how much it costs. |
 | **Preciso refazer tudo do zero?** Nem sempre. Se der para aproveitar, eu aproveito. Se refazer sair melhor, explico o motivo antes de você decidir. | **Do I have to rebuild everything?** Not always. If it can be reused, I reuse it. If rebuilding is better, I explain why before you decide. |
 
 ## Chamada final
@@ -139,7 +145,7 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | Português | Inglês |
 |---|---|
 | Traga o problema. | Bring the problem. |
-| Você sai da conversa com 2 ou 3 melhorias. | You leave the conversation with 2 or 3 improvements. |
+| São 30 minutos de consultoria gratuita, focados na sua operação. | A free 30-minute consultation, focused on your operation. |
 
 ## Dentro das telas de exemplo
 
@@ -148,12 +154,23 @@ Nomes, valores e horários são fictícios. Na tela em inglês, o valor continua
 | Tela | Português | Inglês |
 |---|---|---|
 | Sistema | Empresa · Pedidos · Clientes · Estoque · Vendas · Novo · Em aberto · Prontos · Entregues · Aprovado · Em análise · 2 cadeiras · 1 mesa · 6 bancos | Company · Orders · Customers · Stock · Sales · New · Open · Ready · Delivered · Approved · In review · 2 chairs · 1 table · 6 stools |
-| Aplicativo | Visitas · Hoje, 3 paradas · Registrar · Foto anexada · Assinatura | Visits · Today, 3 stops · Record · Photo attached · Signature |
+| Aplicativo da equipe, em Trabalhos | Visitas · Hoje, 3 paradas · Registrar · Foto anexada · Assinatura | Visits · Today, 3 stops · Record · Photo attached · Signature |
 | Site | Sua empresa · Produtos · Sobre · Contato · Móveis feitos para a sua casa. · Ver catálogo · Poltrona · Luminária · Vaso | Your company · Products · About · Contact · Furniture made for your home. · See catalog · Armchair · Lamp · Plant |
 | Painel | Vendas da semana · Semana · Mês · pedidos · Loja · Site · Telefone | This week's sales · Week · Month · orders · Store · Website · Phone |
 | Atendimento | Sua empresa · responde na hora · Vocês abrem hoje? · Abrimos, até as 18h. Quer um horário? · Hoje, 15:30 · Horário marcado · Mensagem | Your company · replies right away · Are you open today? · Yes, until 6 pm. Want a time slot? · Today, 3:30 · Booked · Message |
-
 | Site e atendimento prontos, em Sob medida | Logo · Página 1 · Página 2 · Botão · Seu título aqui · Saiba mais · Texto 1 · Texto 2 · Texto 3 · Robô · automático · Escolha uma opção: · 1 para vendas · 2 para suporte · 3 para financeiro · 0 para voltar · Oi? · Opção inválida. | Logo · Page 1 · Page 2 · Button · Your title here · Learn more · Text 1 · Text 2 · Text 3 · Bot · automatic · Choose an option: · 1 for sales · 2 for support · 3 for billing · 0 to go back · Hello? · Invalid option. |
 | Cafeteria | Cafeteria · Cardápio · Pedir · Café fresco, aqui na esquina. · Ver cardápio · Coado · Cappuccino · Bolo | Coffee shop · Menu · Order · Fresh coffee, right on the corner. · See menu · Filter coffee · Cappuccino · Cake |
+| Aplicativo do cliente, em Serviços | Olá, Marina · Sua empresa · Pedido a caminho · Chega hoje, às 16h · Pedir · Agendar · Pagar · Ajuda · Feito para você · Ver tudo · Poltrona · Luminária · Início · Pedidos · Agenda · Perfil | Hi, Marina · Your company · Order on the way · Arrives today at 4 pm · Order · Book · Pay · Help · Picked for you · See all · Armchair · Lamp · Home · Orders · Calendar · Profile |
+| IA, no topo | Assistente · Lê pedidos, estoque e agenda · Nova pergunta · O que eu preciso comprar esta semana? · Três itens acabam até sexta. · Madeira de pinho · Acaba na quinta · Verniz fosco · Acaba na sexta · Puxadores · Comprar · Montar o pedido · Ver os dados usados | Assistant · Reads orders, stock and calendar · New question · What do I need to buy this week? · Three items run out by Friday. · Pine wood · Runs out on Thursday · Matte varnish · Runs out on Friday · Handles · Buy · Build the order · See the data used |
+| Automação, fluxo 1 | Pedido novo · Marina, 2 cadeiras → Estoque · Baixa feita → Cobrança · Link enviado → Cliente · Avisado | New order · Marina, 2 chairs → Stock · Updated → Billing · Link sent → Customer · Notified |
+| Automação, fluxo 2 | Vence amanhã · Padaria Sol → Lembrete · Enviado → Pagamento · Confirmado → Financeiro · Atualizado | Due tomorrow · Padaria Sol → Reminder · Sent → Payment · Confirmed → Finance · Updated |
+| Automação, fluxo 3 | Contato novo · Veio pelo site → Cadastro · Preenchido → Visita · Marcada → Equipe · Avisada | New contact · From the website → Record · Filled in → Visit · Booked → Team · Notified |
+| Automação, fluxo 4 | Está acabando · Madeira de pinho → Compra · Pedido montado → Fornecedor · Confirmou → Entrega · Na agenda | Running low · Pine wood → Purchase · Order ready → Supplier · Confirmed → Delivery · Scheduled |
+| Automação: botão (leitor de tela) | Pausar os fluxos | Pause the flows |
+| Integração entre sistemas | Nova venda · Cliente · Itens · Venda feita · Financeiro · A receber · Hoje · Ontem · Lançado sozinho, agora | New sale · Customer · Items · Sale made · Finance · Receivable · Today · Yesterday · Added on its own, now |
+| Primeira versão do produto | Seu produto · Entrar · A sua ideia, no ar. · Criar conta · Cadastro · Pagamento · Painel · Bem-vindo · E-mail | Your product · Sign in · Your idea, live. · Create account · Sign-up · Payment · Dashboard · Welcome · Email |
+| Manutenção e suporte | Janeiro · Tudo no ar · Sem interrupção hoje · Cópia salva · Hoje, 3:00 · Atualizado · Ontem · Respondido · No mesmo dia | January · Everything running · No downtime today · Backup saved · Today, 3:00 · Updated · Yesterday · Answered · Same day |
+| Continuação de projeto | Seu projeto · Retomado · Cadastro · Pedidos · Pagamento · Avisos · Parou aqui · Falta · Dá para aproveitar | Your project · Resumed · Sign-up · Orders · Payment · Alerts · Stopped here · Missing · Can be reused |
+| Melhoria do sistema | Antes: Abrir · Editar · Filtro · Sair · Cód · Cliente · Total · Sit. Depois: Pedidos · Novo · Telas · Velocidade · Funções | Before: Open · Edit · Filter · Exit · Code · Customer · Total · Status. After: Orders · New · Screens · Speed · Features |
 
-As telas que só aparecem em Serviços entram aqui quando a pessoa fechar aquela seção.
+As telas têm mais palavras do que esta lista: menus laterais, datas e nomes de coluna. O português delas é o do protótipo `viva/telas.py`. O inglês é a tradução direta, proposta na construção e conferida pela Lead, porque o leitor de tela ignora as telas.
