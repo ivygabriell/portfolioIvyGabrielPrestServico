@@ -37,7 +37,10 @@ it('R-07: toda tela com textos está na lista, e nenhuma da lista fica sem texto
 });
 
 /** A tela que mostra outra dentro dela: os textos da outra ficam no arquivo dela. */
-const TELAS_DENTRO: Partial<Record<NomeDaTela, NomeDaTela[]>> = { saas: ['entrar'] };
+const TELAS_DENTRO: Partial<Record<NomeDaTela, NomeDaTela[]>> = {
+  melhora: ['sistema'],
+  saas: ['entrar'],
+};
 
 describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   const lugar = montar(<Aparelho tela={tela} idioma={idioma} />);
