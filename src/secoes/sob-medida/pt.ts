@@ -1,39 +1,18 @@
 export const medida = {
-  razoes: [
+  apoio: 'Não começo de um modelo pronto. Começo do contexto da sua empresa.',
+  pronto: { nome: 'Pronto', texto: 'Igual para todo mundo.' },
+  sobMedida: { nome: 'Sob medida', texto: 'Construído para uma empresa só.' },
+  motivos: [
     {
-      nome: 'Segue o seu processo',
+      nome: 'Sigo o seu processo',
       texto: 'A empresa não muda o jeito de trabalhar para caber na ferramenta.',
     },
-    { nome: 'Só o que você usa', texto: 'Sem tela sobrando, sem função que ninguém abre.' },
+    { nome: 'Faço só o que você usa', texto: 'Sem tela sobrando, sem função que ninguém abre.' },
     {
       nome: 'Com os nomes da casa',
       texto: 'As etapas, as regras e as palavras são as da sua empresa.',
     },
   ],
-  ressalva: 'Se o seu processo é comum, uma ferramenta pronta pode bastar.',
-  chave: { pronta: 'Pronta', sobMedida: 'Sob medida', leitor: 'Ver sob medida' },
-  titulos: { pronta: 'Ferramenta', sobMedida: 'Sua oficina' },
-  ficam: [
-    { pronta: 'Contas', sobMedida: 'Carros no pátio' },
-    { pronta: 'Eventos', sobMedida: 'Entregas de hoje' },
-    { pronta: 'Itens', sobMedida: 'Peças em falta' },
-    { pronta: 'Leads', sobMedida: 'Clientes' },
-  ],
-  saem: [
-    'Funil',
-    'Listas',
-    'Metas',
-    'Tickets',
-    'Cupons',
-    'Wiki',
-    'Frota',
-    'Ponto',
-    'Kanban',
-    'Fóruns',
-    'Chat',
-    'Filas',
-    'Fichas',
-    'Planos',
-  ],
-  marca: 'Exemplo: a tela de uma oficina',
+  repetir: 'Ver de novo',
+  marca: 'Telas de exemplo',
 } as const;

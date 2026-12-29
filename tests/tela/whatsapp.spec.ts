@@ -26,6 +26,14 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           ]),
       );
 
+  /** Rola até a placa da Chamada final e espera os bots a trazerem: antes disso, não se vê o botão. */
+  async function esperarPlaca(page: Page) {
+    const cena = page.locator('.chamada-cena');
+    await expect(cena).toHaveAttribute('data-placa', 'fora');
+    await cena.scrollIntoViewIfNeeded();
+    await expect(cena).not.toHaveAttribute('data-placa');
+  }
+
   /** Aciona o link com o WhatsApp de mentira e devolve o endereço que a outra aba abriu. */
   async function abrirConversa(page: Page, acionar: () => Promise<void>) {
     await page.context().route('https://wa.me/**', (rota) => rota.fulfill({ body: 'conversa' }));
@@ -54,6 +62,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       guarda,
     }) => {
       await page.goto(caminho);
+      await esperarPlaca(page);
       const conversa = await abrirConversa(page, () => vamos(page).last().click());
       expect(conversa).toEqual({ mensagem: textos.mensagem, temAbertura: false });
       await expect(page).toHaveURL(caminho);
