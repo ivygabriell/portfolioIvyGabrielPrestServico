@@ -17,6 +17,8 @@
   left: 4px;
   width: 224px;
   height: 249px;
+  /* O vidro sobe só dentro do monitor, e o notebook continua na frente. */
+  isolation: isolate;
   background: radial-gradient(closest-side, #1b161357, #1b161300) 0 231px / 224px 18px no-repeat;
 }
 /* A haste e a base. */
