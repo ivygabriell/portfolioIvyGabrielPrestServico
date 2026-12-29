@@ -1,10 +1,14 @@
 // As metas só bloqueiam o PR se o CI e o npm chamarem cada comando: aqui se prende essa ligação.
 // O gatilho em toda branch e o job privado estão presos em tests/dados-privados/verificacao.test.ts.
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 
 const jobDe = (nome: string) =>
   new RegExp(`^ {2}${nome}:\\n(?: {4}.*\\n|\\n)+`, 'm').exec(ci)?.[0] ?? '';
@@ -29,8 +33,9 @@ it.each([
     'partes-chromium',
     [
       'npm ci',
-      'npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"',
       'npm run build',
+      'echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"',
+      '|', // confere as fontes: o teste dele está abaixo
       'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
     ],
   ],
@@ -67,6 +72,7 @@ it('os três motores rodam as mesmas três partes, e a falha de uma não cancela
       `    name: Parte \${{ matrix.parte }} de 3 (${motor})`,
       '    runs-on: ubuntu-latest',
       '    timeout-minutes: 30',
+      '    container: *navegadores',
       '    strategy: *tres-partes',
       '    env:',
       `      TELA_MOTOR: ${motor}`,
@@ -76,13 +82,61 @@ it('os três motores rodam as mesmas três partes, e a falha de uma não cancela
   expect(jobDe('partes-webkit').trimEnd()).toBe(copiaDe('webkit'));
 });
 
-it('a instalação lenta do navegador não gasta o tempo dos testes', () => {
-  const minutosDe = (comando: string) =>
-    new RegExp(`- run: ${comando}.*\\n {8}timeout-minutes: (\\d+)\\n`).exec(
-      jobDe('partes-chromium'),
-    )?.[1];
-  expect(minutosDe('npx --no-install playwright install')).toBe('12');
-  expect(minutosDe('npm run test:tela')).toBe('12');
+// Com outra versão, o Playwright não acha os navegadores da imagem.
+it('a imagem dos navegadores é a da versão do Playwright instalado', () => {
+  const { version } = packages['node_modules/@playwright/test'];
+  expect(jobDe('partes-chromium')).toContain(
+    `\n    container: &navegadores\n      image: mcr.microsoft.com/playwright:v${version}-resolute\n`,
+  );
+});
+
+// Sem o ipc, o Chromium cai de vez em quando; com outro usuário, o Firefox não abre.
+it('o contêiner usa o usuário do executor e a memória compartilhada da máquina', () => {
+  expect(jobDe('partes-chromium')).toContain('\n      options: --user 1001 --ipc=host\n');
+});
+
+it('a configuração de fontes vale só nas partes dos testes de tela', () => {
+  expect(ci.split('FONTCONFIG_FILE')).toHaveLength(2);
+  expect(jobDe('partes-chromium')).toContain('FONTCONFIG_FILE');
+});
+
+/** Roda o passo que confere as fontes, com um fc-match de mentira que responde pelo nome pedido. */
+const conferirFontes = (respostas: Record<string, string>) => {
+  const passo = /^ {6}- run: \|\n((?: {10}.*\n)+)/m.exec(jobDe('partes-chromium'))?.[1] ?? 'exit 9';
+  const casos = Object.entries(respostas).map(([nome, fonte]) => `'${nome}') printf '${fonte}';;`);
+  const pasta = mkdtempSync(join(tmpdir(), 'fontes-'));
+  writeFileSync(join(pasta, 'fc-match'), `#!/bin/sh\ncase "$3" in\n${casos.join('\n')}\nesac\n`, {
+    mode: 0o755,
+  });
+  const { status, stdout } = spawnSync('sh', ['-e', '-c', passo], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${pasta}:${process.env.PATH}` },
+  });
+  rmSync(pasta, { recursive: true });
+  return { status, stdout };
+};
+
+// Sem a barra, o fc-match lê o hífen como o começo do tamanho e procura a família "sans".
+const CERTAS = {
+  'sans\\-serif': 'Liberation Sans',
+  serif: 'Liberation Serif',
+  monospace: 'Liberation Mono',
+};
+
+it('a conferência das fontes passa quando as três genéricas caem na Liberation', () => {
+  expect(conferirFontes(CERTAS).status).toBe(0);
+});
+
+it('a conferência das fontes falha e diz qual genérica caiu em qual fonte', () => {
+  const { status, stdout } = conferirFontes({ ...CERTAS, serif: 'WenQuanYi Zen Hei' });
+  expect(status).toBe(1);
+  expect(stdout).toContain(
+    '::error::serif caiu em "WenQuanYi Zen Hei", e não em "Liberation Serif"',
+  );
+});
+
+it('os testes de cada parte têm limite próprio, dentro do limite do job', () => {
+  expect(jobDe('partes-chromium')).toMatch(/- run: npm run test:tela.*\n {8}timeout-minutes: 12\n/);
   expect(jobDe('partes-chromium')).toContain('\n    timeout-minutes: 30 #');
 });
 
