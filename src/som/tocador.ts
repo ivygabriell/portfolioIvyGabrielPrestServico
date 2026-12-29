@@ -3,7 +3,7 @@
 // https://developer.mozilla.org/docs/Web/Media/Guides/Autoplay
 import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from './trechos';
 
-/** O que não sair em até este tempo depois do clique, em milissegundos, não sai mais. */
+/** O que não sair em até este tempo depois de pedido, em milissegundos, não sai mais. */
 const PRAZO = 300;
 const VOLUME = 0.42;
 /** Quanto o som anterior leva para sumir, em segundos: cortado de uma vez, ele estala. */
@@ -80,18 +80,20 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     voz = desta;
   }
 
-  /** Pede o som. O quando é a hora do clique, no relógio do performance.now(). */
-  function tocar(som: Som, posicao = 0, quando = performance.now()) {
+  function tocar(som: Som, posicao = 0) {
     if (!ligado || document.hidden) return;
     acordar();
     const aberto = contexto;
     if (!aberto) return;
+    // Só agora: abrir o áudio pela primeira vez trava a página, no Chromium, por até 0,4 s. A
+    // resposta à vista atrasa junto, e o som sai com ela.
+    const quando = performance.now();
     const noPrazo = () => performance.now() - quando <= PRAZO;
     const trecho = trechoDe(som, posicao);
     const este = Symbol(som);
     espera = este;
     if (fita && aberto.state === 'running') {
-      if (noPrazo()) soltar(aberto, fita, inicioNaFita(trecho));
+      soltar(aberto, fita, inicioNaFita(trecho));
       return;
     }
     // A fita inteira pode levar segundos para gravar. O clique que chega antes grava só o som dele.

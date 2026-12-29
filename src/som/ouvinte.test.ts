@@ -165,6 +165,14 @@ it('R-22: o toque noutro botão que fecha o menu faz só o som dele, em qualquer
   expect(pedidos).toEqual(['passo']);
 });
 
+it('R-14, R-22: o item acionado pelo leitor de tela, sem ponteiro, faz só o som dele', () => {
+  comMenu(true);
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  clicar('#lista a');
+  fechou();
+  expect(pedidos).toEqual(['passo']);
+});
+
 it('R-22: o Esc que fecha o menu faz o som de fechar', () => {
   comMenu(true);
   clicar('#menu');
@@ -188,6 +196,12 @@ it('R-22: o gesto acorda o áudio antes do clique, e a troca de aba é avisada',
   expect(acordadas).toBe(1);
   document.dispatchEvent(new Event('visibilitychange'));
   expect(conferidas).toBe(1);
+});
+
+it('R-22: o fim do toque também acorda o áudio: é ele que o libera no celular', () => {
+  pagina('<a href="#x">a</a>');
+  document.querySelector('a')?.dispatchEvent(new Event('touchend', { bubbles: true }));
+  expect(acordadas).toBe(1);
 });
 
 it('R-22: depois de parar, a página fica muda', () => {

@@ -159,13 +159,17 @@ it('R-22: o som que não saiu em 0,3 segundo não sai atrasado', async () => {
   expect(contexto.saidas).toHaveLength(0);
 });
 
-it('R-22: o clique que esperou a página ocupada por mais de 0,3 segundo fica mudo', async () => {
-  await comFita();
-  vi.advanceTimersByTime(1000);
-  const doClique = performance.now() - 310;
-  tocador.tocar('passo', 0, doClique);
+it('R-22: o áudio que trava a página ao abrir não faz o primeiro toque perder o prazo', async () => {
+  const lento = criarTocador({
+    criarContexto: () => {
+      vi.advanceTimersByTime(400);
+      return contexto as unknown as AudioContext;
+    },
+    gravar: () => Promise.resolve({} as AudioBuffer),
+  });
+  lento.tocar('passo');
   await assentar();
-  expect(contexto.saidas).toHaveLength(0);
+  expect(contexto.saidas).toHaveLength(1);
 });
 
 it('R-22: de dois toques à espera do áudio, só sai o último', async () => {

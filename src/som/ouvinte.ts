@@ -70,7 +70,7 @@ export function ouvirPagina({
       if (!elemento) return;
       gestoTemSom = true;
       const pedido = somDe(elemento);
-      if (pedido) tocar(pedido.som, pedido.posicao, evento.timeStamp);
+      if (pedido) tocar(pedido.som, pedido.posicao);
     },
     opcoes,
   );
