@@ -43,10 +43,6 @@
   --aberta: 0.53;
   --resposta: 0.295;
   --letra-da-pergunta: min(6.2vw, 30px);
-  /* A largura da pergunta, medida na letra dela. Nestas, a Figtree, a reserva e a Arial, que o Firefox
-     usa na espera, quebram as dez perguntas nas mesmas linhas, nas duas línguas: a página não anda
-     quando a fonte chega. Se um texto mudar, o duvidas.spec.ts diz se elas ainda servem. */
-  --linha: 9.35em;
   display: grid;
   gap: 8px;
 }
@@ -175,21 +171,42 @@ ul[data-aberta] .duvida[data-aberta] {
   transition-delay: 0.24s;
 }
 
-@media (min-width: 340px) {
-  .duvidas-quadro ul {
-    --linha: 10.5em;
-  }
-  .duvidas-quadro ul:first-child {
-    --linha: 9.95em;
+/* A largura de cada pergunta na lista, medida na letra dela. Com folga dos dois lados, a Figtree, a
+   reserva e a Arial, que o Firefox usa na espera, quebram a pergunta nas mesmas linhas, nas duas
+   línguas: a página não anda quando a fonte chega. Se um texto mudar, o duvidas.spec.ts diz se a
+   largura dele ainda serve. */
+.duvida {
+  --linha: 9.3em;
+}
+/* "Posso pedir ajustes?" cabe sempre numa linha. */
+ul:nth-child(2) .duvida:nth-child(1) {
+  --linha: none;
+}
+/* "E depois da entrega?" e "E se uma ferramenta pronta resolver?" */
+ul:nth-child(2) .duvida:nth-child(2),
+ul:nth-child(3) .duvida:nth-child(1) {
+  --linha: 10.7em;
+}
+/* "Quanto tempo leva?" e "De quem fica o código?" só cabem numa linha a partir de 360 px. */
+ul:nth-child(1) .duvida:nth-child(3) {
+  --linha: 9.2em;
+}
+ul:nth-child(2) .duvida:nth-child(3) {
+  --linha: 9.5em;
+}
+@media (min-width: 360px) {
+  ul:nth-child(1) .duvida:nth-child(3),
+  ul:nth-child(2) .duvida:nth-child(3) {
+    --linha: none;
   }
 }
 @media (min-width: 560px) {
-  .duvidas-quadro ul:is(*, :first-child) {
-    --linha: 14.5em;
+  .duvidas-quadro ul:nth-child(n) .duvida:nth-child(n) {
+    --linha: 14.6em;
   }
 }
 @media (min-width: 768px) {
-  .duvidas-quadro ul:is(*, :first-child) {
+  .duvidas-quadro ul:nth-child(n) .duvida:nth-child(n) {
     --linha: 21.6em;
   }
 }

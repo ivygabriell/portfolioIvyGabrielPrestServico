@@ -163,46 +163,59 @@ test('R-15: quando a janela muda de tamanho, os blocos já cabem nela no quadro 
   }
 });
 
+/** As alturas das dez perguntas com uma fonte, e se o navegador já a carregou. */
+const comAFonte = (page: Page, fonte: string) =>
+  page.locator('#duvidas').evaluate((secao, fonte) => {
+    secao.style.fontFamily = `"${fonte}"`;
+    const alturas = [...secao.querySelectorAll('h3 span')].map(
+      (texto) => texto.getBoundingClientRect().height,
+    );
+    secao.style.fontFamily = '';
+    return { alturas, pronta: document.fonts.check(`800 20px "${fonte}"`) };
+  }, fonte);
+
+/**
+ * Carrega a Figtree e a reserva, com o peso das perguntas. A espera é no Node: dentro da página, ela
+ * trava o Firefox sem JavaScript.
+ */
+async function esperarFontes(page: Page) {
+  for (const fonte of ['Figtree', 'Figtree reserva'])
+    await expect.poll(async () => (await comAFonte(page, fonte)).pronta).toBe(true);
+}
+
 /**
  * As perguntas que ocupam outro número de linhas enquanto a Figtree não chega. O Firefox usa a Arial
  * nessa espera, e os outros usam a reserva: as duas são medidas aqui, em qualquer navegador.
  */
-const quebramDeOutroJeito = (page: Page) =>
-  page.locator('#duvidas').evaluate(async (secao) => {
-    await Promise.all(
-      ['Figtree', 'Figtree reserva'].map((nome) => document.fonts.load(`800 20px "${nome}"`)),
-    );
-    const textos = [...secao.querySelectorAll('h3 span')];
-    const alturas = (fonte: string) => {
-      secao.style.fontFamily = fonte;
-      return textos.map((texto) => texto.getBoundingClientRect().height);
-    };
-    const certas = alturas('Figtree');
-    const achadas = ['"Figtree reserva"', 'Arial'].flatMap((fonte) =>
-      alturas(fonte).flatMap((altura, i) =>
-        Math.abs(altura - (certas[i] ?? 0)) < 3
-          ? []
-          : [`${innerWidth} px, ${fonte}: ${textos[i]?.textContent}`],
-      ),
-    );
-    secao.style.fontFamily = '';
-    return achadas;
-  });
+async function quebramDeOutroJeito(page: Page, perguntas: string[]) {
+  const certas = (await comAFonte(page, 'Figtree')).alturas;
+  const achadas: string[] = [];
+  for (const fonte of ['Figtree reserva', 'Arial']) {
+    const { alturas } = await comAFonte(page, fonte);
+    perguntas.forEach((pergunta, i) => {
+      if (Math.abs((alturas[i] ?? NaN) - (certas[i] ?? NaN)) < 3) return;
+      achadas.push(`${page.viewportSize()?.width} px, ${fonte}: ${pergunta}`);
+    });
+  }
+  return achadas;
+}
 
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`na lista, ${javaScriptEnabled ? 'com' : 'sem'} JavaScript`, () => {
     test.use({ javaScriptEnabled });
-    for (const caminho of ['/', '/en/'])
+    for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const])
       test(`R-15: as perguntas não mudam de linhas quando a fonte chega, em ${caminho}`, async ({
         page,
       }) => {
         await page.goto(caminho);
+        await esperarFontes(page);
+        const textos = duvidas.itens.map(({ pergunta }) => pergunta);
         const achadas: string[] = [];
         for (const width of [
           320, 330, 339, 340, 345, 360, 375, 390, 412, 430, 480, 559, 560, 600, 767, 768, 820, 899,
         ]) {
           await page.setViewportSize({ width, height: 800 });
-          achadas.push(...(await quebramDeOutroJeito(page)));
+          achadas.push(...(await quebramDeOutroJeito(page, textos)));
         }
         expect(achadas).toEqual([]);
       });
