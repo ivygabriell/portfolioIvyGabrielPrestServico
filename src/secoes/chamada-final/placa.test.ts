@@ -136,6 +136,16 @@ it('R-13: a cena já à vista quando o script chega fica como está', () => {
   expect(medida('--vinda')).toBe(0);
 });
 
+it('R-13: com 30% da cena à vista a placa ainda espera, e com 50% ela vem', () => {
+  ligar();
+  rolarAte(ALTURA_DA_TELA - 150);
+  passar(500);
+  expect(fase()).toBe('fora');
+  rolarAte(ALTURA_DA_TELA - 250);
+  passar(50);
+  expect(fase()).toBe('vindo');
+});
+
 it('R-13: só uma beirada à vista e a rolagem parada, a placa também vem', () => {
   ligar();
   rolarAte(ALTURA_DA_TELA - 20);
@@ -167,8 +177,18 @@ it('R-14: enquanto a pessoa aperta, a placa para, e depois segue', () => {
   passar(300);
   expect(medida('--vinda')).toBe(parada);
   window.dispatchEvent(new Event('pointerup'));
-  passar(2900);
+  passar(200);
+  expect(medida('--vinda')).toBeGreaterThan(parada);
+  passar(2700);
   expect(fase()).toBeUndefined();
+});
+
+it('R-14: o foco do clique não faz a placa saltar para o lugar', () => {
+  partir();
+  vi.spyOn(botao(), 'matches').mockReturnValue(false);
+  botao().focus();
+  expect(fase()).toBe('vindo');
+  expect(medida('--vinda')).toBeLessThan(-500);
 });
 
 it('R-14: o botão direito não para a placa', () => {
@@ -245,6 +265,14 @@ it('R-21: a placa vem reta até as letras do título serem medidas, e só depois
   expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBe(0);
   delete titulo.dataset.espera;
   expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBeGreaterThan(0.1);
+});
+
+it('R-13: desmontar na espera devolve a placa ao lugar e solta os observadores', () => {
+  ligar();
+  expect(fase()).toBe('fora');
+  desligar();
+  expect(fase()).toBeUndefined();
+  expect(observadores).toEqual([]);
 });
 
 it('R-13: desmontar no caminho devolve a placa ao lugar e solta tudo', () => {
