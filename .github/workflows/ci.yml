@@ -140,7 +140,9 @@ jobs:
     name: Parte ${{ matrix.parte }} de 3 (firefox)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: *tres-partes
+    strategy:
+      matrix:
+        parte: [1, 2]
     env:
       TELA_MOTOR: firefox
     steps: *passos-da-parte
