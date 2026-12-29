@@ -164,11 +164,15 @@
   transition: transform 0.3s var(--saida);
 }
 .trabalho-texto {
-  /* Com esta folga, a frase em inglês tem as mesmas linhas na fonte reserva e na Figtree. */
+  /* As folgas à direita, aqui e abaixo, dão a cada texto as mesmas linhas na Figtree, na reserva e na
+     Arial, que o Firefox mostra enquanto espera a fonte. Meça de novo ao trocar um trabalho. */
   padding: 14px 76px 16px 16px;
 }
 .trabalho-selo {
   display: inline-block;
+  /* Encostado embaixo, o lugar dele não muda com a fonte, e ele pode entrar na folga do texto. */
+  vertical-align: bottom;
+  margin-right: -12px;
   padding: 4px 12px;
   border-radius: 20px;
   background: var(--tinta);
@@ -279,14 +283,14 @@
     width: 102.1%;
   }
   .trabalho + .trabalho .trabalho-texto {
-    padding: 12px 14px 14px;
+    padding: 12px 20px 14px 14px;
   }
   .trabalho + .trabalho .trabalho-selo {
     padding: 3px 10px;
     font-size: 12.5px;
   }
   .trabalho + .trabalho h4 {
-    font-size: 18px;
+    font-size: min(18px, 5vw);
   }
   .trabalho + .trabalho p {
     font-size: 15.5px;
@@ -297,6 +301,14 @@
     height: 36px;
     margin-top: 10px;
     padding: 9px;
+  }
+}
+@media screen and (max-width: 339px) {
+  .trabalho h4 {
+    font-size: 17.6px;
+  }
+  .trabalho + .trabalho .trabalho-texto {
+    padding-right: 14px;
   }
 }
 
@@ -351,7 +363,7 @@
     border-radius: 20px;
   }
   .trabalho-texto {
-    padding: 16px 78px 18px 22px;
+    padding: 16px 76px 18px 22px;
   }
   .trabalho h4 {
     margin-top: 10px;
@@ -392,7 +404,10 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      padding: 18px 18px 18px 20px;
+      padding: 18px 22px 18px 20px;
+    }
+    h4 {
+      margin-right: -5px;
     }
     .trabalho-seta {
       position: static;
