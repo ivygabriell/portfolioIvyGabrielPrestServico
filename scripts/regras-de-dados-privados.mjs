@@ -70,10 +70,14 @@ const EMAILS_ACEITOS = [
   /@\dx\.(?:png|jpe?g|webp|avif|gif)$/i,
 ];
 
-const textosDaTela = (/** @type {string} */ tela) => `src/aparelhos/telas/${tela}.textos.ts`;
 const TEXTOS_APROVADOS = ['processo/textos.md', 'processo/textos-desenho-novo.md'];
-// Este arquivo também traz os dados, nas listas abaixo.
-const ESTE_ARQUIVO = 'scripts/regras-de-dados-privados.mjs';
+
+/** Onde os dados de uma tela valem. Este arquivo entra porque também os traz, nas listas abaixo. */
+const arquivosDaTela = (/** @type {string} */ tela) => [
+  `src/aparelhos/telas/${tela}.textos.ts`,
+  ...TEXTOS_APROVADOS,
+  'scripts/regras-de-dados-privados.mjs',
+];
 
 /**
  * Os valores fictícios de cada tela, como ela os escreve em português e em inglês.
@@ -103,17 +107,17 @@ const VALORES_DE_EXEMPLO = {
  * pede a aprovação dela.
  * @type {{ tipo: string, texto: string, arquivos: string[] }[]}
  */
-const EXEMPLOS_ACEITOS = [
+export const EXEMPLOS_ACEITOS = [
   {
     tipo: 'e-mail',
     texto: 'ivy.techh@gmail.com',
-    arquivos: [textosDaTela('entrar'), ...TEXTOS_APROVADOS, ESTE_ARQUIVO],
+    arquivos: arquivosDaTela('entrar'),
   },
   ...Object.entries(VALORES_DE_EXEMPLO).flatMap(([tela, valores]) =>
     valores.map((texto) => ({
       tipo: 'preço',
       texto,
-      arquivos: [textosDaTela(tela), ...TEXTOS_APROVADOS, ESTE_ARQUIVO],
+      arquivos: arquivosDaTela(tela),
     })),
   ),
 ];
@@ -121,8 +125,9 @@ const EXEMPLOS_ACEITOS = [
 // Antes do exemplo, só espaço, aspas, crase ou o começo do texto.
 const ANTES_DO_EXEMPLO = /^[\s'"`]?$/;
 // Depois, só o que encerra o texto: aspas, crase, o "·" e o "|" das tabelas ou o fim. Um espaço
-// sozinho não basta: "7 mil" não é o 7 aprovado.
-const DEPOIS_DO_EXEMPLO = /^(?:$|['"`]|\s?[·|])/;
+// sozinho não basta: "7 mil" não é o 7 aprovado. Nem letra nem número colados ao que encerra: "7'500"
+// é um número maior.
+const DEPOIS_DO_EXEMPLO = /^(?:$|(?:['"`]|\s?[·|])(?![\p{L}\p{N}]))/u;
 
 /**
  * O exemplo inteiro, sozinho, começa onde a regra achou o dado. A comparação é com o texto, e não com
@@ -139,7 +144,7 @@ const ehExemploAceito = (tipo, texto, inicio, caminho) =>
       exemplo.arquivos.includes(caminho) &&
       texto.startsWith(exemplo.texto, inicio) &&
       ANTES_DO_EXEMPLO.test(texto.charAt(inicio - 1)) &&
-      DEPOIS_DO_EXEMPLO.test(texto.slice(fim, fim + 2))
+      DEPOIS_DO_EXEMPLO.test(texto.slice(fim, fim + 3))
     );
   });
 
