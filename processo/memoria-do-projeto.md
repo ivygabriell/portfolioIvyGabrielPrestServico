@@ -24,6 +24,7 @@ Pendências:
 
 Aprendizados:
 - Trocar uma captura exige manter a linha antiga em `scripts/binarios-conhecidos.txt` até o merge. O próximo PR que tocar a lista tira as linhas repetidas mais antigas.
+- Animação e som com regras de início diferentes fazem o som "às vezes sair". Os dois partem do mesmo sinal. O teste mede a saída de áudio de verdade, e não só se o som foi pedido.
 - Som de cena marcado de uma vez continua depois que a cena sai da tela, e a pessoa não sabe de onde vem. Cada som confere, na hora de tocar, se a cena está à vista.
 - Em Sob medida, a pessoa recusou duas rodadas em que quem visita escolhia algo. Ela quer que a seção explique sozinha: o serviço nasce do contexto.
 - O Firefox do Playwright não abre no computador dela; a prova dele é o CI.

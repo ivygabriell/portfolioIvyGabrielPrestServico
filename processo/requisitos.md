@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Ainda no mesmo dia, pôs a própria foto no topo, de perfil e colorida, no R-07, e trocou o som do tema pelo clique de um interruptor, no R-22. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Ainda no mesmo dia, pôs a própria foto no topo, de perfil e colorida, no R-07, e trocou o som do tema pelo clique de um interruptor, no R-22. Depois pediu a revisão dos sons, que às vezes não saíam, e o R-22 ganhou a regra de quando cada um toca. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, as duas fotos, o domínio e o plano da hospedagem.
 
 ## Entendimento
 
@@ -411,18 +411,24 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como visitante, quero que o site responda também com som, sem susto e sem perder o controle.
 - **Regras de negócio:**
   - Os sons são criados pelo navegador, na mesma escala musical. Nenhum arquivo de áudio nem pedido a outro domínio.
-  - O site começa com o som ligado. O navegador só o libera depois do primeiro toque; por isso, a abertura é muda.
+  - O site começa com o som ligado. O navegador só o libera depois do primeiro toque; por isso, a abertura é muda. Até lá, o botão aparece desligado, e o primeiro toque na página, em qualquer lugar, libera o som e liga o botão. Se o primeiro toque for no próprio botão, ele liga.
   - O botão do tema faz só o clique de um interruptor, sem nota musical. Pedido da pessoa em 2026-12-28.
   - Um botão no cabeçalho liga e desliga tudo. A escolha vale até a página fechar, porque nada é guardado.
   - **Toque de quem visita:** sempre responde: "Vamos começar", menu, tema, opções do topo, de Serviços, de Sobre mim, de Trabalhos e de Dúvidas, e o toque num bot.
-  - **Som de cena** (IA, Como funciona, Sob medida, chamada final e rodapé): só toca com pelo menos metade da cena à vista e a rolagem calma. Com a rolagem rápida, some na hora. Cada som confere isso no momento de tocar.
+  - **Som de cena** (IA, Sob medida, chamada final e rodapé): começa junto com a animação, e a animação só começa com a cena à vista e a rolagem calma. Passar direto não gasta a cena: ela espera a pessoa voltar. Com a rolagem rápida, o som some na hora. Cada som confere isso no momento de tocar.
+  - **Como funciona:** toca a nota da etapa em que a pessoa está, na ida e na volta. Rolando rápido, toca só a da etapa em que ela parou.
+  - **Ver de novo**, em Sob medida, é toque de quem visita: a cena toca inteira, com som.
+  - **Volume:** os toques ficam no mesmo nível entre si, e os detalhes de cena, um pouco abaixo. Todos se ouvem numa caixa pequena, de celular ou notebook.
   - Ficam sem som: passar o mouse e as trocas automáticas do topo e de Sobre mim.
   - Nenhuma informação existe só no som.
 - **Casos de erro:** sem suporte a áudio, a página funciona igual, sem erro. Com movimento reduzido, só os toques têm som. Sem JavaScript, o botão não aparece.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` Antes do primeiro toque, nenhum som é pedido. Depois, cada toque pede o som dele uma vez.
+  - [ ] `[auto]` Antes do primeiro toque, nenhum som é pedido. Depois, cada toque pede o som dele uma vez, inclusive o primeiro da visita e o primeiro depois de voltar de outra aba.
+  - [ ] `[auto]` O botão mostra desligado até o navegador liberar o som, e ligado depois.
   - [ ] `[auto]` O botão funciona por clique e teclado, anuncia o estado e silencia tudo, inclusive a cena em andamento.
   - [ ] `[auto]` Rolar rápido, inclusive por um link do menu, não toca som de cena. Parar numa cena à vista toca só o que ainda falta dela.
+  - [ ] `[auto]` Chegar a cada cena devagar ou rápido e parar nela sempre toca o som. Passar direto e voltar também.
+  - [ ] `[auto]` Cada etapa de "Como funciona" toca a nota dela na ida e na volta.
   - [ ] `[auto]` Nenhum som isolado passa de 1 segundo.
   - [ ] `[auto]` O áudio é suspenso com a aba escondida.
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
