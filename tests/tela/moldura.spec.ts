@@ -225,12 +225,10 @@ const apoios = (page: Page) =>
   );
 
 /** O apoio de cada seção que tem um. A ordem e os outros textos são do teste de cada seção. */
-const apoiosDe = (textos: Textos) => [
-  textos.topo.usos[0],
-  ...Object.entries(textos).flatMap(([nome, parte]) =>
+const apoiosDe = (textos: Textos) =>
+  Object.entries(textos).flatMap(([nome, parte]) =>
     nome !== 'naoEncontrada' && typeof parte === 'object' && 'apoio' in parte ? [parte.apoio] : [],
-  ),
-];
+  );
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
   await page.goto('/');
@@ -241,7 +239,8 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
 
 /**
  * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte.
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. O que uma caixa dentro
+ * da tela corta de propósito, como a foto do topo no disco, não passa.
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
@@ -253,11 +252,19 @@ async function sobras(page: Page): Promise<string[]> {
           .filter((elemento) => {
             const texto = document.createRange();
             texto.selectNodeContents(elemento);
-            return [elemento, texto]
-              .map((parte) => parte.getBoundingClientRect())
-              .some(
-                ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
-              );
+            const passa = (parte: Element | Range) => {
+              const { left, right } = parte.getBoundingClientRect();
+              return left < 0 || right > document.documentElement.clientWidth + 0.5;
+            };
+            const cortadoPor = (pai: Element | null): boolean =>
+              pai !== null &&
+              pai !== document.body &&
+              ((getComputedStyle(pai).overflowX === 'hidden' && !passa(pai)) ||
+                cortadoPor(pai.parentElement));
+            return (
+              (passa(elemento) && !cortadoPor(elemento.parentElement)) ||
+              (passa(texto) && !cortadoPor(elemento))
+            );
           })
           .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
       )),

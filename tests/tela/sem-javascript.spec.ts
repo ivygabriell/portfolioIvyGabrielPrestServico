@@ -27,7 +27,8 @@ for (const { caminho, outro, textos } of [
       await page.goto(caminho);
       const titulos = page.locator('main > section').locator(':is(h1, h2):visible');
       await expect(titulos).toHaveText([
-        topo.frase.join(' '),
+        // A do leitor de tela e a que se vê.
+        `${topo.frase.join(' ')} ${topo.frase.join(' ')}`,
         secoes.servicos,
         ia.rotulo,
         secoes.como,

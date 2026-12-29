@@ -1,24 +1,301 @@
 .topo {
-  padding: 56px var(--lado) 84px;
+  --disco: min(74vw, 440px);
+  /* A borda dos botões, igual à do protótipo. */
+  --borda: #a3968a;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px var(--lado) 84px;
+  /* A foto passa da direita do disco, e é cortada nele. */
+  overflow-x: clip;
 }
+/* A cor do serviço escolhido e a da letra em cima dela. */
+.topo[data-servico='ia'] {
+  --fundo: var(--cobalto);
+  --letra: #fff;
+}
+.topo[data-servico='automacao'] {
+  --fundo: var(--laranja);
+  --letra: var(--tinta-fixa);
+}
+.topo[data-servico='sistema'] {
+  --fundo: var(--mostarda);
+  --letra: var(--tinta-fixa);
+}
+.topo[data-servico='atendimento'] {
+  --fundo: var(--verde);
+  --letra: #fff;
+}
+.topo[data-servico='site'] {
+  --fundo: #8fa5ee;
+  --letra: var(--tinta-fixa);
+}
+
 .topo h1 {
-  font-size: min(13vw, 92px);
+  position: relative;
+  max-width: 100%;
+  font-size: min(9.2vw, 72px);
+  line-height: 1.02;
 }
-.topo-uso {
-  margin-top: 26px;
+/* A frase completa é comprida: quebrada na largura do título, ela não passa da borda da tela. */
+.topo .so-leitor {
+  width: 100%;
+  white-space: normal;
+}
+/* Só quebra com o texto espaçado por quem lê: a folga guarda a linha até a fonte chegar. */
+.topo-linha {
+  display: block;
+  margin-right: -12px;
+}
+/* A altura não depende da palavra, e só cresce com o texto espaçado por quem lê. Sem o ajuste entre
+   pares de letras, a palavra inteira tem a mesma largura que em letras soltas, e a primeira troca
+   não dá um salto. */
+.topo-palavra {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: calc(100% + 0.06em);
+  min-height: 1.16em;
+  margin: 0 0 0.14em -0.06em;
+  padding: 0 0.3em;
+  border-radius: 0.58em;
+  background: var(--fundo);
+  color: var(--letra);
+  font-kerning: none;
+  overflow: hidden;
+  transition:
+    background 0.35s,
+    color 0.2s;
+}
+.topo-palavra > span {
+  display: block;
+  line-height: 1.08em;
+}
+/* As letras soltas não podem se separar no meio da palavra. */
+.topo-grupo {
+  white-space: nowrap;
+}
+.topo-palavra i {
+  display: inline-block;
+  font-style: normal;
+}
+/* Só aparece durante a troca, pela animação das letras. */
+.topo-palavra > .topo-sai {
+  position: absolute;
+  top: 0;
+  left: 0.3em;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.topo-apoio {
+  max-width: 25em;
+  margin-top: 16px;
   color: var(--cinza);
-  font-size: clamp(19px, 1.75vw, 24px);
+  font-size: 18px;
   line-height: 1.35;
 }
-.topo .botao {
+.topo-acao {
   margin-top: 16px;
 }
 
-@media (min-width: 900px) {
-  .topo h1 {
-    font-size: min(6.75vw, 102px);
+.topo-palco {
+  --bd: calc(var(--disco) * 0.1);
+  position: relative;
+  align-self: flex-end;
+  width: var(--disco);
+  margin-top: calc(var(--bd) + 26px);
+}
+.topo-disco {
+  position: relative;
+  height: var(--disco);
+  border-radius: 50%;
+  background: var(--fundo);
+  transition: background 0.35s;
+}
+/* A foto encosta embaixo, segue a curva do disco e só passa dele no alto. */
+.topo-foto {
+  position: absolute;
+  inset: auto 0 0;
+  height: 130%;
+  border-radius: 0 0 calc(var(--disco) / 2) calc(var(--disco) / 2);
+  overflow: hidden;
+  pointer-events: none;
+}
+.topo-foto .foto {
+  position: absolute;
+  bottom: 0;
+  left: 69%;
+  width: 96%;
+  transform: translateX(-50%);
+}
+/* No ombro esquerdo do disco. */
+.topo .bot {
+  --corpo: var(--fundo);
+  --olhos: var(--letra);
+  --x: calc(var(--disco) * 0.17);
+  --y: calc(var(--disco) * 0.124 + 2px);
+}
+/* Clara nos dois temas, como as telas. */
+.topo-etiqueta {
+  position: absolute;
+  right: 0;
+  bottom: -64px;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--lado));
+  padding: 7px 14px;
+  border-radius: 22px;
+  background: #fbf7f0;
+  box-shadow: 0 6px 20px #1b161326;
+  color: var(--tinta-fixa);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.topo-escolha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 108px;
+}
+.topo-escolha button {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1.5px var(--borda);
+  font-weight: 600;
+  font-size: 15px;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+/* Só com mouse: no toque, o contorno ficaria até a pessoa tocar em outro lugar. */
+@media (hover: hover) {
+  .topo-escolha button:hover {
+    box-shadow: inset 0 0 0 2px var(--tinta);
   }
-  .topo .botao {
+}
+/* O contorno da cor da letra é o que mostra a escolha onde a cor quase some no fundo da página:
+   mostarda e azul-claro no tema claro, e cobalto no escuro ficam abaixo de 3:1. */
+.topo-escolha [aria-pressed='true'],
+.topo-escolha [aria-pressed='true']:hover {
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 2px var(--contorno, transparent);
+  color: var(--letra);
+}
+.topo[data-servico='sistema'],
+.topo[data-servico='site'] {
+  --contorno: var(--letra);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema]) .topo {
+    --borda: #7d7168;
+  }
+  :root:not([data-tema]) .topo[data-servico='ia'] {
+    --contorno: var(--letra);
+  }
+}
+@media screen {
+  :root[data-tema='escuro'] .topo {
+    --borda: #7d7168;
+  }
+  :root[data-tema='escuro'] .topo[data-servico='ia'] {
+    --contorno: var(--letra);
+  }
+}
+/* Só aparece no alto contraste, que tira o fundo e a sombra. */
+.topo-escolha button:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+/* A marca é a borda, que fica também com o foco. Todos têm a mesma, para nenhum mudar de largura. */
+@media (forced-colors: active) {
+  .topo-escolha button {
+    border: 4px solid Canvas;
+  }
+  .topo-escolha [aria-pressed='true'] {
+    border-color: ButtonText;
+  }
+}
+/* Sem JavaScript, eles não fariam nada. */
+@media (scripting: none) {
+  .topo-escolha {
+    display: none;
+  }
+}
+/* No papel, o fundo colorido não sai, e a letra branca sumiria. */
+@media print {
+  .topo-palavra {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .topo-escolha {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .topo {
+    --disco: min(37vw, 560px, calc(100svh - 230px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 3vw;
+    justify-items: start;
+    /* O cabeçalho tem 80 px. */
+    min-height: calc(100svh - 80px);
+    padding-top: 0;
+  }
+  .topo > * {
+    grid-column: 1;
+  }
+  .topo h1 {
+    grid-row: 2;
+    font-size: min(5.25vw, 82px);
+  }
+  .topo-apoio {
+    grid-row: 3;
+    margin-top: 26px;
+    font-size: clamp(19px, 1.75vw, 24px);
+  }
+  .topo-acao {
+    grid-row: 4;
     margin-top: 28px;
+  }
+  .topo-escolha {
+    grid-row: 5;
+    align-self: end;
+    margin-top: 36px;
+  }
+  .topo-escolha button {
+    padding: 0 13px;
+  }
+  .topo-palco {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: center;
+    margin-top: calc(var(--bd) * 0.9);
+  }
+  .topo-etiqueta {
+    padding: 9px 16px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 1061px) {
+  .topo-escolha {
+    gap: 8px;
+  }
+  .topo-escolha button {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+}
+/* Com largura para a etiqueta e a tela lado a lado. */
+@media (min-width: 1200px) {
+  .topo-etiqueta {
+    bottom: -14px;
   }
 }

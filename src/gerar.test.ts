@@ -54,7 +54,9 @@ it('R-03: título, descrição e frase de / estão em português', async () => {
   expect(descricao(pagina)).toBe(
     'Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe('Construo o aplicativo da sua empresa.');
+  expect(pagina.querySelector('h1 > .so-leitor')?.textContent).toBe(
+    'A tecnologia certa para a sua empresa começa aqui.',
+  );
 });
 
 it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
@@ -63,7 +65,9 @@ it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
   expect(descricao(pagina)).toBe(
     'I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe('I build the app your company needs.');
+  expect(pagina.querySelector('h1 > .so-leitor')?.textContent).toBe(
+    'The right technology for your company starts here.',
+  );
 });
 
 it('a página em português não traz nada em linha', async () => {
@@ -181,7 +185,8 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
 
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
-  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  // O espaço separa as linhas da frase do topo.
+  const montados = [' ', textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
   const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
   return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
 }
