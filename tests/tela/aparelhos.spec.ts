@@ -167,6 +167,47 @@ test.describe('com todas as telas da lista', () => {
     for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
   });
 
+  test('R-15: o que é detalhe na oficina e na produção some no celular e aparece no computador', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const oficina = page.locator('.tela-oficina').first();
+    const producao = page.locator('.tela-producao').first();
+    const detalhes = [
+      oficina.locator('.tela-oficina-patio > :nth-child(3)'),
+      oficina.locator('.tela-oficina-falta'),
+      producao.locator('.tela-producao-etapas'),
+    ];
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(oficina.locator('.tela-oficina-patio > :nth-child(2)')).toBeVisible();
+    await expect(producao.locator('.tela-producao-grafico')).toBeVisible();
+    for (const detalhe of detalhes) await expect(detalhe).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
+  });
+
+  test('R-15: cada hora da produção fica embaixo do ponto dela no gráfico', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const grafico = page.locator('.tela-producao-grafico').first();
+    await grafico.scrollIntoViewIfNeeded();
+    const desvios = await grafico.evaluate((lugar) => {
+      const linha = lugar.querySelector<SVGPathElement>('.tela-producao-linha');
+      const escala = linha?.getScreenCTM();
+      const pontos = linha?.getAttribute('d')?.match(/[\d.]+(?= )/g) ?? [];
+      return [...lugar.querySelectorAll('.tela-producao-horas > span')].map((hora, i) => {
+        const { left, width } = hora.getBoundingClientRect();
+        const doPonto = Number(pontos[i]) * (escala?.a ?? NaN) + (escala?.e ?? NaN);
+        return Math.abs(left + width / 2 - doPonto);
+      });
+    });
+    expect(desvios).toHaveLength(7);
+    expect(Math.max(...desvios)).toBeLessThan(1);
+  });
+
   test('R-15: o trecho de código usa a letra de largura fixa do sistema', async ({
     page,
     abrirBancada,

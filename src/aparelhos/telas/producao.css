@@ -50,6 +50,8 @@
   display: grid;
   grid-column: 2;
   grid-template-columns: repeat(7, 13.97%);
+  /* Sem a largura, a margem alargaria a caixa, e as horas fugiriam dos pontos. */
+  width: 100%;
   margin-left: -4.75%;
   text-align: center;
   white-space: nowrap;
