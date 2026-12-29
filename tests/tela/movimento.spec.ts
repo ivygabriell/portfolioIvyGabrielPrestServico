@@ -79,6 +79,38 @@ async function rolarAteOFim(page: Page) {
   await expect(page.locator('[data-espera]')).toHaveCount(0);
 }
 
+/**
+ * O lugar de cada elemento na página. O que é sticky anda junto com a tela, e esse andar não é um
+ * deslocamento: a medida é a do lugar dele na página, como se não estivesse preso.
+ */
+const lugares = (page: Page, seletor: string) =>
+  page.evaluate((seletor) => {
+    const presos = [...document.querySelectorAll<HTMLElement>('body *')].filter(
+      (parte) => getComputedStyle(parte).position === 'sticky',
+    );
+    presos.forEach((preso) => preso.style.setProperty('position', 'relative', 'important'));
+    const medidas = [...document.querySelectorAll(seletor)].map((parte) =>
+      parte instanceof HTMLElement
+        ? [parte.offsetTop, parte.offsetLeft, parte.offsetWidth, parte.offsetHeight]
+        : [],
+    );
+    presos.forEach((preso) => preso.style.removeProperty('position'));
+    return medidas;
+  }, seletor);
+
+test('R-21: o palco preso só é acusado quando muda de lugar na página', async ({ page }) => {
+  await page.goto('/');
+  const secao = page.locator('#como');
+  await expect(secao).toHaveAttribute('data-rolando');
+  const antes = await lugares(page, '.como-palco');
+  await secao.evaluate((parte) => {
+    scrollBy({ top: parte.getBoundingClientRect().top + 900, behavior: 'instant' });
+  });
+  expect(await lugares(page, '.como-palco')).toEqual(antes);
+  await page.locator('.como-palco').evaluate((palco) => (palco.style.marginTop = '9px'));
+  expect(await lugares(page, '.como-palco')).not.toEqual(antes);
+});
+
 for (const { caminho, textos } of PAGINAS) {
   for (const width of [320, 768, 1280]) {
     test(`R-21: em ${caminho}, a ${width} px, o título se move sem mudar as linhas e volta a ser texto`, async ({
@@ -129,26 +161,16 @@ for (const { caminho, textos } of PAGINAS) {
     await page.goto(caminho);
     await page.evaluate(() => document.fonts.ready);
     await esperarEspera(page);
-    const lugares = (seletor: string) =>
-      page
-        .locator(seletor)
-        .evaluateAll((partes) =>
-          partes.map((parte) =>
-            parte instanceof HTMLElement
-              ? [parte.offsetTop, parte.offsetLeft, parte.offsetWidth, parte.offsetHeight]
-              : [],
-          ),
-        );
     // Os que não se movem, para medir também no meio; e todos, para medir parados.
     const partes = 'main > section, main h2, main h2 + p, footer, footer > *';
     const tudo = 'main *, footer *';
-    const [partesAntes, tudoAntes] = [await lugares(partes), await lugares(tudo)];
+    const [partesAntes, tudoAntes] = [await lugares(page, partes), await lugares(page, tudo)];
     await rolarAteOFim(page);
-    expect(await lugares(partes)).toEqual(partesAntes);
+    expect(await lugares(page, partes)).toEqual(partesAntes);
     await expect
       .poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 })
       .toBe(0);
-    expect(await lugares(tudo)).toEqual(tudoAntes);
+    expect(await lugares(page, tudo)).toEqual(tudoAntes);
     await page.evaluate(() => {
       Element.prototype.animate = () => {
         throw new Error('uma entrada se repetiu');

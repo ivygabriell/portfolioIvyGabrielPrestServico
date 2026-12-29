@@ -278,27 +278,40 @@ test('R-03: um texto de apoio que não está na página é acusado', async ({ pa
 });
 
 /**
- * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte.
+ * O que passa da borda da tela em cada largura. O body e as seções cortam a sobra: a rolagem não a
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. O que uma peça de
+ * dentro da seção corta ou rola para o lado, como o palco de "Como funciona", não chega à borda:
+ * vale a caixa da peça, que também é medida.
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
   for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
-      ...(await page.evaluate(() =>
-        [...document.querySelectorAll('body *')]
+      ...(await page.evaluate(async () => {
+        // O que um script reposiciona só muda no quadro seguinte ao da janela.
+        for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+        return [...document.querySelectorAll('body *')]
           .filter((elemento) => {
-            const texto = document.createRange();
-            texto.selectNodeContents(elemento);
-            return [elemento, texto]
+            let fora = elemento.parentElement;
+            for (; fora && !fora.matches('body, section'); fora = fora.parentElement)
+              if (getComputedStyle(fora).overflowX !== 'visible') return false;
+            // Só o texto do próprio elemento: o dos de dentro é medido na vez deles.
+            const textos = [...elemento.childNodes]
+              .filter((no) => no instanceof Text)
+              .map((no) => {
+                const texto = document.createRange();
+                texto.selectNodeContents(no);
+                return texto;
+              });
+            return [elemento, ...textos]
               .map((parte) => parte.getBoundingClientRect())
               .some(
                 ({ left, right }) => left < 0 || right > document.documentElement.clientWidth + 0.5,
               );
           })
-          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
-      )),
+          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`);
+      })),
     );
   }
   return achadas;
@@ -313,6 +326,23 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   await page.goto('/en/');
   expect(await sobras(page)).toEqual([]);
 });
+
+for (const [onde, seletor] of [
+  ['na seção que corta a sobra', '#ia h2'],
+  ['na peça que corta o que está dentro dela', '.como-palco'],
+] as const)
+  test(`R-15: um bloco mais largo que a tela, ${onde}, é acusado em cada largura`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(
+      (peca) =>
+        document.styleSheets[0]?.insertRule(`${peca} { min-width: 2000px !important; }`) ?? 0,
+      seletor,
+    );
+    const larguras = (await sobras(page)).map((sobra) => parseInt(sobra));
+    expect([...new Set(larguras)]).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
+  });
 
 /** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */
 const folgaDoMenu = (page: Page) =>
