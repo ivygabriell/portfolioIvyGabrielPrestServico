@@ -6,14 +6,14 @@ import './exemplo-de-tela.css';
 export function ExemploDeTela() {
   return (
     <Quadro className="quadro-exemplo">
-      <Notebook lugar="exemplo-notebook" className="tela-exemplo">
+      <Notebook lugar="notebook-exemplo" className="tela-exemplo">
         <span className="tela-exemplo-menu">Menu lateral</span>
         <span className="tela-exemplo-produto">
           <Foto nome="foto-luminaria.webp" className="tela-exemplo-foto" />
           Luminária
         </span>
       </Notebook>
-      <Celular lugar="exemplo-celular">
+      <Celular lugar="celular-exemplo">
         <BarraDoCelular />
         <span className="tela-exemplo-recado">
           <Selo icone="casa" cor="mostarda" />

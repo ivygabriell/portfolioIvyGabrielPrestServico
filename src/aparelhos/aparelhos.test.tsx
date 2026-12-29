@@ -19,6 +19,9 @@ function montar(elemento: React.ReactNode) {
   vi.unstubAllEnvs();
   return lugar;
 }
+/** Os textos de uma tela, também os que estão numa lista. */
+const folhas = (textos: unknown): unknown[] =>
+  typeof textos === 'object' && textos !== null ? Object.values(textos).flatMap(folhas) : [textos];
 const partesDe = (lugar: Element) => [...lugar.querySelectorAll('.aparelho *')];
 
 const nomes = Object.keys(TELAS) as NomeDaTela[];
@@ -34,7 +37,7 @@ describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
         .filter((no) => no.nodeType === Node.TEXT_NODE)
         .map((no) => no.nodeValue),
     );
-    expect(escrito).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS[idioma][tela])));
+    expect(escrito).toEqual(expect.arrayContaining(folhas(TEXTOS_DAS_TELAS[idioma][tela])));
   });
 
   it('R-14: é escondida do leitor de tela e só tem partes de desenho', () => {

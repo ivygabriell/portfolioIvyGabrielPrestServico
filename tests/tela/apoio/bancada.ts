@@ -15,6 +15,8 @@ async function gerarBancada(nome: Nome) {
   const pagina = `./tests/tela/apoio/pagina-${nome}`;
   // Sem porta: ele só converte o TypeScript e o CSS para o Node.
   const vite = await createServer({
+    // Uma pasta para cada processo: na mesma, eles apagam os arquivos uns dos outros.
+    cacheDir: `node_modules/.vite/bancada-${process.env.TEST_PARALLEL_INDEX}`,
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   });

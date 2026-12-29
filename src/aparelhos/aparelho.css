@@ -11,6 +11,7 @@
   --tela-verde: #1e7a57;
 
   display: block;
+  color: var(--tela-tinta);
   color-scheme: light;
   forced-color-adjust: none;
   /* O React não recebe o clique dado dentro da ilha: ele passa para o que está atrás. */
@@ -146,7 +147,6 @@
   position: absolute;
   overflow: hidden;
   background: var(--tela-fundo);
-  color: var(--tela-tinta);
   font-weight: 500;
   font-size: 15px;
   line-height: 1.35;

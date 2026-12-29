@@ -3,10 +3,10 @@
   --quadro-largura: 846;
   --quadro-altura: 484;
 }
-.exemplo-notebook {
+.notebook-exemplo {
   --y: 56;
 }
-.exemplo-celular {
+.celular-exemplo {
   --x: 640;
   --y: 54;
   --s: 0.86;

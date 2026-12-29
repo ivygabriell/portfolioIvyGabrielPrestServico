@@ -8,8 +8,8 @@ const SoNoHtml = () => use(NUNCA);
 
 interface Props {
   /**
-   * O desenho, só no build: {import.meta.env.SSR && <Tela />}. Sem a condição, ele iria também
-   * para o JavaScript.
+   * O desenho, só no build: {import.meta.env.SSR && <Tela />}. Sem a condição, ele vai também para
+   * o JavaScript, e a tela some quando a seção muda de estado, porque o memo não a segura.
    */
   children: ReactNode;
 }

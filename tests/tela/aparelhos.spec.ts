@@ -1,15 +1,10 @@
 // Os aparelhos com telas vivas (R-07, R-15), numa página de teste que não vai para o visitante.
 import type { Page } from '@playwright/test';
-import { TEXTOS_DAS_TELAS } from '../../src/textos/telas';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
 
 test.use({ nomeDaBancada: 'dos-aparelhos' });
 
-const TOTAL_DE_TEXTOS = Object.values(TEXTOS_DAS_TELAS).flatMap(({ ia, atendimento }) => [
-  ...Object.values(ia),
-  ...Object.values(atendimento),
-]).length;
 const LARGURAS = [320, 360, 768, 1280, 1920];
 
 /** Quanto o desenho de cada quadro foge da largura do lugar, em pixels. */
@@ -25,30 +20,33 @@ const folgas = (page: Page) =>
     }),
   );
 
-/** Quantos textos a tela mostra e os que passam da borda dela, que os cortaria. */
-const medirTextos = (page: Page) =>
+/** Os textos que não aparecem na tela do aparelho e os que passam da borda dela, que os cortaria. */
+const lerTextos = (page: Page) =>
   page.locator('.tela').evaluateAll((telas) => {
-    let medidos = 0;
-    const cortados = telas.flatMap((tela) => {
+    const sumidos: string[] = [];
+    const cortados: string[] = [];
+    for (const tela of telas) {
       const borda = tela.getBoundingClientRect();
       const textos = document.createTreeWalker(tela, NodeFilter.SHOW_TEXT);
-      const achados: string[] = [];
       while (textos.nextNode()) {
+        const texto = textos.currentNode;
         const parte = document.createRange();
-        parte.selectNodeContents(textos.currentNode);
+        parte.selectNodeContents(texto);
         const { left, right, top, bottom, width } = parte.getBoundingClientRect();
+        const aparece = texto.parentElement?.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        });
         const dentro =
           left >= borda.left - 0.5 &&
           right <= borda.right + 0.5 &&
           top >= borda.top - 0.5 &&
           bottom <= borda.bottom + 0.5;
-        if (width === 0) continue;
-        medidos += 1;
-        if (!dentro) achados.push(`${innerWidth} px: ${textos.currentNode.textContent}`);
+        if (!aparece || width === 0) sumidos.push(String(texto.nodeValue));
+        else if (!dentro) cortados.push(String(texto.nodeValue));
       }
-      return achados;
-    });
-    return { medidos, cortados };
+    }
+    return { sumidos, cortados };
   });
 
 test('R-14: o leitor de tela ignora os aparelhos, nada neles recebe foco, e o axe não acusa', async ({
@@ -76,17 +74,20 @@ test('R-15: o desenho encolhe com o lugar, de 320 a 1920 px', async ({ page, abr
   }
 });
 
-test('R-15: nenhum texto passa da borda da tela do aparelho, de 320 a 1920 px', async ({
+test('R-15: todo texto aparece inteiro na tela do aparelho, de 320 a 1920 px', async ({
   page,
   abrirBancada,
 }) => {
   await abrirBancada();
   for (const width of LARGURAS) {
     await page.setViewportSize({ width, height: 800 });
-    const { medidos, cortados } = await medirTextos(page);
-    expect(cortados).toEqual([]);
-    // As duas telas nas duas línguas e o exemplo, que perde o menu na tela pequena.
-    expect(medidos, `${width} px`).toBeGreaterThanOrEqual(TOTAL_DE_TEXTOS);
+    const { sumidos, cortados } = await lerTextos(page);
+    expect(cortados, `${width} px`).toEqual([]);
+    // O menu do exemplo é o único detalhe que sai, e só na tela pequena.
+    expect(
+      sumidos.filter((texto) => texto !== 'Menu lateral'),
+      `${width} px`,
+    ).toEqual([]);
   }
 });
 
@@ -169,29 +170,49 @@ test('R-15: a foto só é buscada perto da tela', async ({ page, abrirBancada })
   expect(buscadas).toEqual(['/telas/foto-luminaria.webp']);
 });
 
-/** As cores que o navegador usa na tela do aparelho. */
+/** As cores que o navegador usa em cada parte dos aparelhos, também nas que o CSS acrescenta. */
 const cores = (page: Page) =>
-  page
-    .locator('.tela')
-    .first()
-    .evaluate((tela) => {
-      const { backgroundColor, color, colorScheme } = getComputedStyle(tela);
-      return { backgroundColor, color, colorScheme };
-    });
+  page.locator('.aparelho *').evaluateAll((partes) =>
+    partes.flatMap((parte) =>
+      [undefined, '::before', '::after'].map((extra) => {
+        const estilo = getComputedStyle(parte, extra);
+        const { backgroundColor, backgroundImage, color, borderColor, boxShadow, stroke, fill } =
+          estilo;
+        const usadas = [
+          backgroundColor,
+          backgroundImage,
+          color,
+          borderColor,
+          boxShadow,
+          stroke,
+          fill,
+        ];
+        return `${parte.classList}${extra ?? ''} ${estilo.colorScheme}: ${usadas.join(' | ')}`;
+      }),
+    ),
+  );
 
-test('R-18: a tela fica clara também no tema escuro', async ({ page, abrirBancada }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('R-18: as telas ficam claras também no tema escuro', async ({ page, abrirBancada }) => {
   await abrirBancada();
-  // O tema escuro ainda não existe: as cores do site trocadas fazem o papel dele.
-  await page.evaluate(() => {
-    for (const cor of ['--papel', '--areia', '--tinta', '--cinza'])
-      document.documentElement.style.setProperty(cor, 'red');
+  const noClaro = await cores(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  // O tema escuro ainda não existe: todas as cores do site, trocadas, fazem o papel dele.
+  const trocadas = await page.evaluate(() => {
+    const raiz = document.documentElement;
+    const nomes = [...document.styleSheets]
+      .flatMap((folha) => [...folha.cssRules])
+      .filter((regra) => regra instanceof CSSStyleRule && raiz.matches(regra.selectorText))
+      .flatMap((regra) => [...(regra as CSSStyleRule).style])
+      .filter((nome) => nome.startsWith('--'))
+      .filter((nome) =>
+        CSS.supports('color', getComputedStyle(raiz).getPropertyValue(nome).trim()),
+      );
+    for (const nome of nomes) raiz.style.setProperty(nome, 'red');
+    return nomes;
   });
-  expect(await cores(page)).toEqual({
-    backgroundColor: 'rgb(247, 242, 234)',
-    color: 'rgb(27, 22, 19)',
-    colorScheme: 'light',
-  });
+  expect(trocadas).toEqual(expect.arrayContaining(['--papel', '--areia', '--tinta', '--cinza']));
+  expect(await cores(page)).toEqual(noClaro);
+  expect(noClaro.join()).toContain(' light: rgb(247, 242, 234)');
 });
 
 test.describe('sem JavaScript', () => {

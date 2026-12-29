@@ -8,9 +8,10 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 <Aparelho tela="ia" idioma={textos.lang} />
 ```
 
-- A largura é a do lugar: limite o elemento em volta. A altura vem sozinha.
+- A largura é a do lugar, e a altura vem sozinha. O elemento em volta precisa de largura definida, como `width: 100%` com um `max-width`. Num botão ou num item de flex com a largura do conteúdo, o aparelho quase some.
 - Ele entra na primeira montagem da seção e fica. Para trocar de tela, monte todas e esconda com CSS. Uma tela montada depois sai vazia.
 - Não ponha acima dele um contexto do React que muda de valor: o React jogaria fora o HTML da tela.
+- Um erro de hidratação em qualquer lugar da página apaga todas as telas. O HTML do build e a primeira montagem precisam ser iguais.
 - O estado da seção pode mudar à vontade. O clique passa pelo desenho e chega ao que está atrás: ponha o `onClick` no elemento em volta.
 - O leitor de tela não lê o desenho. O que ele diz de importante precisa estar também no texto da seção.
 - Para animar, mude uma classe no elemento em volta e escreva o movimento em CSS, com `prefers-reduced-motion`. Não role até uma parte da tela: longe da janela ela não está montada.
@@ -24,7 +25,7 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 Regras do desenho:
 
 - Só `<span>`, `<b>`, `<small>`, `<svg>` e `<Foto>`. Nada de título, link, botão ou tabela de verdade: a tela pode ficar dentro de um botão.
-- Toda classe começa com `tela-<nome>`. As peças comuns (`Cabeca`, `Botao`, `Etiqueta`, `Selo`, `Icone`, `Foto`, `BarraDoCelular`) estão em `pecas.tsx`. Um ícone novo é uma linha em `ICONES`, em ordem alfabética.
+- Toda classe da tela começa com `tela-<nome>`; a do quadro, com `quadro-`; a do lugar no quadro, com `notebook-` ou `celular-`. As peças comuns (`Cabeca`, `Botao`, `Etiqueta`, `Selo`, `Icone`, `Foto`, `BarraDoCelular`) estão em `pecas.tsx`. Um ícone novo é uma linha em `ICONES`, em ordem alfabética.
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site, que mudam no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 
@@ -46,10 +47,12 @@ Regras do desenho:
 
 ## Fora da lista de telas
 
-Um desenho de uma seção só usa a ilha direto. A condição é obrigatória: sem ela, o desenho iria também para o JavaScript.
+Um desenho de uma seção só usa a ilha direto. A condição é obrigatória. Sem ela, o desenho vai também para o JavaScript, e a tela some na primeira vez que a seção muda de estado.
 
 ```tsx
 <Ilha>{import.meta.env.SSR && <ExemploDeTela />}</Ilha>
 ```
+
+Num teste com jsdom que gera o HTML, chame `vi.stubEnv('SSR', true)` antes, como em `src/gerar.test.ts`. Sem isso, a ilha espera para sempre, e o teste trava.
 
 O exemplo completo, com foto, dois aparelhos e um detalhe que some na tela pequena, compila e é testado: `tests/tela/apoio/exemplo-de-tela.tsx`.

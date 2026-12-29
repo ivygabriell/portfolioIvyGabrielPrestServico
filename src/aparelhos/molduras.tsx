@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './aparelho.css';
 
 const classes = (...nomes: (string | undefined)[]) => nomes.filter(Boolean).join(' ');
 
