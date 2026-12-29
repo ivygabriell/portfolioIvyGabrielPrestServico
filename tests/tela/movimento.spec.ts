@@ -280,6 +280,24 @@ test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', 
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });
 
+for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)
+  test(`R-14: ${gesto} num link que ainda entra não deixa nenhum escondido`, async ({ page }) => {
+    const { x, y, movendo } = await linkEntrando(page);
+    expect(movendo).toBeGreaterThan(0);
+    await page.mouse.move(x, y);
+    await page.mouse.down({ button: gesto === 'botão direito' ? 'right' : 'left' });
+    if (gesto === 'arrasto sem soltar') await page.mouse.move(x + 60, y - 40, { steps: 4 });
+    await page.waitForTimeout(1500);
+    const presos = await page.locator('.rodape li').evaluateAll((itens) =>
+      itens.map((item) => ({
+        opacidade: getComputedStyle(item).opacity,
+        paradas: item.getAnimations().filter(({ playState }) => playState === 'paused').length,
+      })),
+    );
+    expect(presos.length).toBeGreaterThan(0);
+    for (const item of presos) expect(item).toEqual({ opacidade: '1', paradas: 0 });
+  });
+
 test.describe('com toque', () => {
   test.use({ hasTouch: true });
   test('R-14: o toque num link que ainda entra vale', async ({ page }) => {

@@ -49,6 +49,7 @@ beforeEach(() => {
 afterEach(() => {
   esconderAba(false);
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -160,6 +161,15 @@ it('R-21: vários avisos de rolagem no mesmo instante contam juntos', () => {
   rolar(0, 20);
   expect(comecos).toBe(0);
   vi.advanceTimersByTime(200);
+  expect(comecos).toBe(1);
+});
+
+it('R-21: com a tela ampliada pelos dedos, a cena à vista começa', () => {
+  vi.stubGlobal('innerHeight', 200);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+  topo = 300;
+  quandoCalma(cena, comecar);
+  avisar(true);
   expect(comecos).toBe(1);
 });
 

@@ -5,6 +5,9 @@ const ACALMAR = 170;
 /** Os avisos de rolagem mais juntos que isto contam como um só. */
 const INTERVALO = 8;
 
+/** Com a tela ampliada pelos dedos, o innerHeight é só o pedaço ampliado. */
+const alturaDaTela = () => Math.max(innerHeight, document.documentElement.clientHeight);
+
 /**
  * Começa uma cena que anda sozinha, uma vez, quando ela está à vista e a rolagem acalmou. Quem
  * passa direto não gasta a cena. Com movimento reduzido ela não começa: o desenho parado, no CSS,
@@ -41,7 +44,7 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
       espera = setTimeout(conferir, falta);
       return;
     }
-    if (parteAVista(cena.getBoundingClientRect(), innerHeight) < visivel) return;
+    if (parteAVista(cena.getBoundingClientRect(), alturaDaTela()) < visivel) return;
     desligar();
     comecar();
   }
@@ -49,7 +52,7 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
   function rolar() {
     const quando = performance.now();
     const ms = quando - anterior.quando;
-    if (rolouRapido(scrollY - anterior.y, Math.max(ms, INTERVALO), innerHeight))
+    if (rolouRapido(scrollY - anterior.y, Math.max(ms, INTERVALO), alturaDaTela()))
       ultimaRapida = quando;
     if (ms >= INTERVALO) anterior = { y: scrollY, quando };
     conferir();

@@ -5,13 +5,20 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { blocosEmSequencia } from './entrada';
 import { letrasQueGiram, logoQueSobe, tituloQueSobe } from './letras';
 
-type Entrada = Pick<IntersectionObserverEntry, 'isIntersecting' | 'boundingClientRect'>;
+type Entrada = Pick<
+  IntersectionObserverEntry,
+  'isIntersecting' | 'boundingClientRect' | 'intersectionRect' | 'rootBounds'
+>;
+/** A janela do observador, que pode ser maior que o innerHeight. */
+const JANELA = 768;
 interface Pedida {
   alvo: Element;
   opcoes: KeyframeAnimationOptions;
   acabar: () => void;
   cancelada: boolean;
   estado: AnimationPlayState;
+  /** O relógio da animação. A pausa pedida anda mais um quadro, se ninguém o fixar. */
+  tempo: number;
 }
 /** Quanto do alvo está à vista e, se não for 100 px, a altura dele. */
 let avisar: (parte: number, altura?: number) => void;
@@ -27,8 +34,14 @@ beforeEach(() => {
     class {
       constructor(aoMudar: (entradas: Entrada[]) => void) {
         avisar = (parte, altura = 100) => {
-          const boundingClientRect = new DOMRect(0, innerHeight - parte * altura, 300, altura);
-          if (observando) aoMudar([{ isIntersecting: parte > 0, boundingClientRect }]);
+          const topo = JANELA - parte * altura;
+          const entrada = {
+            isIntersecting: parte > 0,
+            boundingClientRect: new DOMRect(0, topo, 300, altura),
+            intersectionRect: new DOMRect(0, topo, 300, parte * altura),
+            rootBounds: new DOMRect(0, 0, 1024, JANELA),
+          };
+          if (observando) aoMudar([entrada]);
         };
       }
       observe() {
@@ -59,6 +72,7 @@ beforeEach(() => {
       acabar,
       cancelada: false,
       estado: 'running',
+      tempo: 138,
     };
     pedidas.push(pedida);
     const cancel = () => {
@@ -71,7 +85,16 @@ beforeEach(() => {
       get playState() {
         return pedida.estado;
       },
-      pause: () => (pedida.estado = 'paused'),
+      get currentTime() {
+        return pedida.tempo;
+      },
+      set currentTime(tempo) {
+        pedida.tempo = tempo;
+      },
+      pause: () => {
+        pedida.estado = 'paused';
+        pedida.tempo += 20;
+      },
       play: () => (pedida.estado = 'running'),
     } as unknown as Animation;
   };
@@ -132,9 +155,9 @@ it('R-21: com metade à vista, cada letra sobe, e o texto de verdade continua l�
 it('R-21: o título mais alto que duas telas entra quando ocupa metade da tela', () => {
   tituloQueSobe(montar(TITULO));
   avisar(0);
-  avisar(0.1, innerHeight * 4);
+  avisar(0.1, JANELA * 4);
   expect(pedidas).toEqual([]);
-  avisar(0.15, innerHeight * 4);
+  avisar(0.15, JANELA * 4);
   expect(pedidas.length).toBe(12);
 });
 
@@ -232,6 +255,8 @@ it('R-14: o foco num bloco que ainda entra o põe no lugar na hora', () => {
   expect(pedidas.map(({ cancelada }) => cancelada)).toEqual([true, true, true]);
 });
 
+const apertar = (alvo: Element | null, button = 0) =>
+  alvo?.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { button }));
 const estados = () => pedidas.map(({ estado }) => estado);
 
 it.each(['pointerup', 'pointercancel'])(
@@ -243,7 +268,7 @@ it.each(['pointerup', 'pointercancel'])(
     avisar(0);
     avisar(1);
     if (pedidas[0]) pedidas[0].estado = 'finished';
-    lista.querySelector('a')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    apertar(lista.querySelector('a'));
     expect(estados()).toEqual(['finished', 'paused', 'paused']);
     window.dispatchEvent(new Event(soltar));
     // O clique do toque ainda vem.
@@ -252,6 +277,49 @@ it.each(['pointerup', 'pointercancel'])(
     expect(estados()).toEqual(['finished', 'running', 'running']);
   },
 );
+
+it('R-14: a pausa vale no mesmo instante, sem andar mais um quadro', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  apertar(lista);
+  expect(pedidas.map(({ tempo }) => tempo)).toEqual([138, 138, 138]);
+});
+
+it('R-14: sem o aviso de que a pessoa soltou, a entrada segue sozinha em 1 segundo', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  apertar(lista);
+  vi.advanceTimersByTime(999);
+  expect(estados()).toEqual(['paused', 'paused', 'paused']);
+  vi.advanceTimersByTime(1);
+  expect(estados()).toEqual(['running', 'running', 'running']);
+});
+
+it('R-14: o botão direito não para a entrada', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  apertar(lista, 2);
+  expect(estados()).toEqual(['running', 'running', 'running']);
+});
+
+it('R-21: com a tela ampliada pelos dedos, os blocos e o título entram', () => {
+  vi.stubGlobal('innerHeight', 200);
+  blocosEmSequencia(montar(LISTA));
+  avisar(0);
+  avisar(0.1);
+  expect(pedidas.length).toBe(3);
+  tituloQueSobe(montar(TITULO));
+  avisar(0);
+  avisar(0.5);
+  expect(pedidas.length).toBe(15);
+});
 
 it('R-14: o foco que vem do clique não encerra a entrada', () => {
   const lista = montar(LISTA);
