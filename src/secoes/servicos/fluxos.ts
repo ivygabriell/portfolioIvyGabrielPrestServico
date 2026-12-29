@@ -1,6 +1,7 @@
 // Quando os quatro fluxos da automação andam (R-08). O movimento em si é da tela, no estilo dela.
 import { useEffect, useRef, useState } from 'react';
 import { quandoCalma } from '../../movimento/calma';
+import { quandoParar } from './quando-parar';
 
 /** Avisa se a cena está à vista: na tela e com a aba aberta. A volta desliga. */
 function acompanharVista(cena: Element, avisar: (aVista: boolean) => void): () => void {
@@ -18,7 +19,10 @@ function acompanharVista(cena: Element, avisar: (aVista: boolean) => void): () =
   };
 }
 
-/** Os fluxos começam uma vez, à vista e com a rolagem calma, e só andam com a frase deles aberta. */
+/**
+ * Os fluxos começam uma vez, com metade da cena à vista ou com a rolagem parada num pedaço dela, e
+ * só andam com a frase deles aberta.
+ */
 export function useFluxos(aberta: boolean) {
   const cena = useRef<HTMLDivElement>(null);
   const [comecou, setComecou] = useState(false);
@@ -27,10 +31,13 @@ export function useFluxos(aberta: boolean) {
 
   useEffect(() => {
     if (!cena.current) return;
-    const desligarComeco = quandoCalma(cena.current, () => setComecou(true));
+    const comecar = () => setComecou(true);
+    const desligarCalma = quandoCalma(cena.current, comecar);
+    const desligarParada = quandoParar(cena.current, comecar);
     const desligarVista = acompanharVista(cena.current, setAVista);
     return () => {
-      desligarComeco();
+      desligarCalma();
+      desligarParada();
       desligarVista();
     };
   }, []);

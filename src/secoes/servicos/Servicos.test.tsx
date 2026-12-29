@@ -222,6 +222,23 @@ it('R-08: à vista, os fluxos andam, e o botão os pausa e retoma, anunciando o 
   expect(rolar.mock.contexts).toEqual([document.querySelector('.servicos-cena')]);
 });
 
+it('R-08: com só um pedaço da cena à vista, os fluxos andam um segundo depois de a rolagem parar', async () => {
+  vi.useFakeTimers();
+  reduzido = false;
+  // Só 20 dos 100 pixels da cena estão na tela.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, innerHeight - 20, 100, 100),
+  );
+  await act(async () => Observador.mostrar(true));
+  await act(async () => vi.advanceTimersByTime(900));
+  await act(async () => dispatchEvent(new Event('scroll')));
+  await act(async () => vi.advanceTimersByTime(900));
+  expect(fluxos()).toEqual([]);
+  await act(async () => vi.advanceTimersByTime(200));
+  expect(fluxos()).toEqual(['fluxos-andando']);
+  vi.useRealTimers();
+});
+
 it('R-08: fora da tela, os fluxos param, e voltam com ela', async () => {
   await mostrarFluxos();
   await act(async () => Observador.mostrar(false));
