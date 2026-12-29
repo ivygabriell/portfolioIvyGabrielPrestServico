@@ -82,6 +82,30 @@ export function Etiqueta({ cor, children }: PropsDaEtiqueta) {
   return <span className={`tela-etiqueta tela-etiqueta-${cor}`}>{children}</span>;
 }
 
+interface PropsDoItem {
+  icone: NomeDoIcone;
+  cor: PropsDoSelo['cor'];
+  nome: string;
+  apoio: string;
+  etiqueta: { texto: string; cor: PropsDaEtiqueta['cor'] };
+  /** A classe da tela que muda este item, como a cor do selo. */
+  className?: string;
+}
+
+/** Um item de uma lista num cartão: o selo, o nome com o apoio e a etiqueta no fim da linha. */
+export function ItemDaLista({ icone, cor, nome, apoio, etiqueta, className = '' }: PropsDoItem) {
+  return (
+    <span className={`tela-item ${className}`}>
+      <Selo icone={icone} cor={cor} />
+      <span>
+        <b>{nome}</b>
+        <small>{apoio}</small>
+      </span>
+      <Etiqueta cor={etiqueta.cor}>{etiqueta.texto}</Etiqueta>
+    </span>
+  );
+}
+
 interface PropsDaCabeca {
   titulo: string;
   apoio: string;

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
+import { errosDosLugares, lugaresDe } from '../tests/tela/apoio/acoes';
 import { abrirNoNavegador } from './abrir-no-navegador';
 
 const NUMERO = '5500900000000';
@@ -11,5 +12,7 @@ it('R-05: o React assume a página com o número sem aviso, e os links continuam
     whatsapp: NUMERO,
   });
   expect(resultado).toEqual({ avisos: [], htmlMantido: true, assumida: true });
-  expect(document.querySelectorAll(`a[href*="${NUMERO}"]`)).toHaveLength(5);
+  const lugares = lugaresDe([...document.querySelectorAll(`a[href*="${NUMERO}"]`)]);
+  const hoje = ['menu', 'cabecalho', 'topo', 'orcamento', 'rodape'];
+  expect(errosDosLugares(lugares, hoje)).toEqual([]);
 });
