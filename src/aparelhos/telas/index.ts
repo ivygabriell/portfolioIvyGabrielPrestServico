@@ -6,10 +6,12 @@ import { Auto } from './Auto';
 import { Cafe } from './Cafe';
 import { Ia } from './Ia';
 import { Oficina } from './Oficina';
+import { Pizza } from './Pizza';
 import { Pousada } from './Pousada';
 import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
+import { Rotina } from './Rotina';
 import { Segue } from './Segue';
 import { Suporte } from './Suporte';
 
@@ -21,10 +23,12 @@ export const TELAS = {
   cafe: Cafe,
   ia: Ia,
   oficina: Oficina,
+  pizza: Pizza,
   pousada: Pousada,
   producao: Producao,
   pronto: Pronto,
   robo: Robo,
+  rotina: Rotina,
   segue: Segue,
   suporte: Suporte,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;
