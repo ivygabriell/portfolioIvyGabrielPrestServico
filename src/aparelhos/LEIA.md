@@ -96,7 +96,7 @@ Regras do desenho:
 
 O protótipo esconde partes na tela pequena e deixa a borda de baixo cortar uma lista. São duas marcas, sem estilo nenhum, que só declaram:
 
-- `tela-detalhe`: pode sair ou ser cortado na tela pequena. Na maior largura, 1920 px, aparece inteiro.
+- `tela-detalhe`: pode sair ou ser cortado na tela pequena. Na maior largura, 1920 px, aparece inteiro. A exceção é o notebook da `melhora`, sempre estreito: nele, os detalhes da `sistema` não aparecem em largura nenhuma.
 - `tela-cortada`: a lista que continua para baixo da tela. Só a borda de baixo da tela pode cortá-la, em qualquer largura.
 
 Uma parte pode ter as duas.
