@@ -5,6 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
+import { GRUPOS_DE_TELAS } from './apoio/grupos';
 import {
   acharTelas,
   caixasDasFotos,
@@ -34,19 +35,32 @@ const fontesDe = (page: Page, seletor: string) =>
       ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
     ]);
 
-for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
-  test.describe(`na bancada ${nomeDaBancada}`, () => {
-    test.use({ nomeDaBancada });
+/** R-14: nada nos aparelhos recebe foco, e o axe não acusa. */
+async function conferirAcessibilidade(page: Page) {
+  const focaveis = ':is(a, button, input, select, textarea, summary, [tabindex])';
+  await expect(page.locator(`.aparelho ${focaveis}`)).toHaveCount(0);
+  expect(await violacoesDoAxe(page)).toEqual([]);
+}
+
+for (const telas of GRUPOS_DE_TELAS)
+  test.describe(`com as telas ${telas.join(', ')}`, () => {
+    test.use({ nomeDaBancada: 'dos-aparelhos', telasDaBancada: telas });
 
     test('R-14: nada nos aparelhos recebe foco, e o axe não acusa', async ({
       page,
       abrirBancada,
     }) => {
       await abrirBancada();
-      const focaveis = ':is(a, button, input, select, textarea, summary, [tabindex])';
-      await expect(page.locator(`.aparelho ${focaveis}`)).toHaveCount(0);
-      expect(await violacoesDoAxe(page)).toEqual([]);
+      await expect(page.getByRole('main')).toHaveAttribute('data-telas', telas.join(' '));
+      // Cada uma nas duas línguas.
+      await expect(page.locator('.bancada-tela > .aparelho')).toHaveCount(telas.length * 2);
+      await conferirAcessibilidade(page);
     });
+  });
+
+for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
+  test.describe(`na bancada ${nomeDaBancada}`, () => {
+    test.use({ nomeDaBancada });
 
     test('R-15: o desenho encolhe com o lugar e não sai dele, de 320 a 1920 px', async ({
       page,
@@ -494,6 +508,14 @@ test.describe('os fluxos da automação', () => {
 
 test.describe('com os exemplos do contrato', () => {
   test.use({ nomeDaBancada: 'dos-exemplos' });
+
+  test('R-14: nada nos aparelhos recebe foco, e o axe não acusa', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    await conferirAcessibilidade(page);
+  });
 
   /** As fotos das telas que o navegador já pediu. Só elas: o Firefox avisa também o ícone da aba. */
   let buscadas: string[];
