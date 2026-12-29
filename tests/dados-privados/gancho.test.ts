@@ -117,6 +117,14 @@ const RECUSADOS: [string, () => string[], string][] = [
     'telefone em mensagem da tag:1',
   ],
   [
+    'dado de exemplo das telas na mensagem da tag',
+    () => {
+      repo.git('tag', '-a', 'v1', '-m', ["'R", " 75'"].join('$'));
+      return ['v1'];
+    },
+    'preço em mensagem da tag:1',
+  ],
+  [
     'dado no nome da branch',
     () => {
       repo.git('branch', EMAIL);
