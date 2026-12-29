@@ -57,14 +57,19 @@ export function animarEtapas({ quadro, painel, quantas, mostrar }: Passagem) {
     acordar();
   });
 
+  /** A pessoa escolheu ou tocou: a passagem para onde está ou, se não começou, não começa. */
+  function pararPassagem() {
+    desistir();
+    passando = false;
+  }
+  // O clique, e não o toque: quem só rola a página com o dedo não quis parar nada.
+  quadro.addEventListener('click', pararPassagem);
+
   return {
     pular: () => bots[0]?.pular(),
-    /** A pessoa escolheu: a passagem para onde está ou, se não começou, não começa. */
-    pararPassagem() {
-      desistir();
-      passando = false;
-    },
+    pararPassagem,
     desligar() {
+      quadro.removeEventListener('click', pararPassagem);
       desistir();
       desligar();
     },

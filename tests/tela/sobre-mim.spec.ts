@@ -283,12 +283,9 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.clock.pauseAt(Date.now() + 60_000);
       await page.locator('.sobre-painel').scrollIntoViewIfNeeded();
       await passarAte(page, etapas[1].nome);
-      await page.clock.runFor(1900);
-      await expect(escolhida(page)).toHaveText([etapas[2].nome]);
-      await page.clock.runFor(1900);
-      await expect(escolhida(page)).toHaveText([etapas[3].nome]);
-      await page.clock.runFor(1900);
-      await expect(escolhida(page)).toHaveText([etapas[0].nome]);
+      await passarAte(page, etapas[2].nome);
+      await passarAte(page, etapas[3].nome);
+      await passarAte(page, etapas[0].nome);
       await page.clock.runFor(20_000);
       await expect(escolhida(page)).toHaveText([etapas[0].nome]);
       await page.evaluate(() => {

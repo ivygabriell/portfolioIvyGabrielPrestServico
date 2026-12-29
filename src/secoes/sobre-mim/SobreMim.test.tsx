@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
 import { SobreMim } from './SobreMim';
+
+afterEach(() => vi.unstubAllEnvs());
 
 const lerSecao = (textos: Textos) =>
   new DOMParser().parseFromString(renderToStaticMarkup(<SobreMim textos={textos} />), 'text/html');
@@ -14,6 +16,15 @@ const lidos = (textos: Textos) =>
   [...lerSecao(textos).querySelectorAll('h2, h3, p, li > button, li > span')].map(
     (parte) => parte.textContent,
   );
+
+it('R-01, R-11: o texto dentro dos objetos segue a língua da página', () => {
+  // O desenho dos objetos só sai no build.
+  vi.stubEnv('SSR', true);
+  const noRecado = (textos: Textos) =>
+    [...lerSecao(textos).querySelectorAll('.sobre-recado text')].map((parte) => parte.textContent);
+  expect(noRecado(pt)).toEqual(['Me conta', 'como é hoje?', 'agora']);
+  expect(noRecado(en)).toEqual(['How does it', 'work today?', 'now']);
+});
 
 it('R-03, R-11: em português, a seção diz os textos aprovados', () => {
   expect(lidos(pt)).toEqual([

@@ -243,6 +243,18 @@ it('R-11: tocar na etapa já escolhida também para a passagem', async () => {
   expect(etapa()).toBe('Desenho');
 });
 
+it.each(['.sobre-painel', '.bot', '.sobre-escolhida p'])(
+  'R-11, R-14: clicar ou tocar em %s para a passagem onde ela está',
+  async (parte) => {
+    await porNaTela(1);
+    await passar(2500);
+    const clique = new MouseEvent('click', { bubbles: true });
+    await act(async () => document.querySelector(parte)?.dispatchEvent(clique));
+    await passar(20_000);
+    expect(etapa()).toBe('Desenho');
+  },
+);
+
 it('R-11: quem escolheu antes de o painel aparecer não vê a passagem', async () => {
   await clicar(2);
   await porNaTela(1);
@@ -307,6 +319,14 @@ it('R-11: o mouse levado até uma etapa a escolhe em 140 ms', async () => {
   expect(etapa()).toBe('Converso');
   await passar(1);
   expect(etapa()).toBe('Construo');
+});
+
+it('R-11: escolher uma etapa com o mouse para a passagem', async () => {
+  await porNaTela(1);
+  await passar(2500);
+  await mover(3);
+  await passar(20_000);
+  expect(etapa()).toBe('Entrego');
 });
 
 it('R-11: o mouse que só atravessa uma etapa não a escolhe', async () => {
