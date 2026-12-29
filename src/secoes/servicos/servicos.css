@@ -206,9 +206,12 @@
   color: var(--frente);
 }
 .servicos-item h3 button {
+  /* Lugar para o contorno do foco à esquerda do texto, que não sai do lugar. */
+  --lado-do-foco: 10px;
   display: block;
-  width: 100%;
-  padding: 0.5em max(0px, 100% - 610px) 0.55em 0;
+  width: calc(100% + var(--lado-do-foco));
+  margin-left: calc(-1 * var(--lado-do-foco));
+  padding: 0.5em max(0px, 100% - 610px) 0.55em var(--lado-do-foco);
   font-weight: inherit;
   line-height: inherit;
   letter-spacing: inherit;
@@ -226,7 +229,8 @@
     background-color 0s var(--troca);
 }
 /* A cor do cartão também atrás do texto, assim que ele termina de abrir: o cartão não é pai do
-   texto, e sem ela as ferramentas não medem o contraste. */
+   texto, e sem ela as ferramentas não medem o contraste do serviço. A frase aberta, o axe não mede
+   nem assim, porque pula o que é aria-disabled. */
 .servicos-aberto h3 button,
 .servicos-aberto .servicos-texto {
   background-color: var(--fundo);
@@ -241,6 +245,10 @@
 }
 .servicos-aberto :focus-visible {
   outline-color: var(--frente);
+}
+/* Para dentro: em volta, ele sairia do cartão em cima e ficaria atrás da cena embaixo. */
+.servicos-aberto h3 button:focus-visible {
+  outline-offset: -4px;
 }
 @media (hover: hover) {
   .servicos-item:not(.servicos-aberto) h3 button:hover {
@@ -311,12 +319,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 @media (max-width: 359px) {
-  .servicos-acoes {
-    flex-wrap: wrap;
-  }
   .servicos-acoes .botao {
     padding: 0 16px;
   }
@@ -418,7 +424,7 @@
     font-size: min(3vw, 45px);
   }
   .servicos-item h3 button {
-    padding: 0.22em 0 0.28em;
+    padding: 0.22em 0 0.28em var(--lado-do-foco);
     text-wrap: wrap;
   }
   .servicos-aberto h3 button {

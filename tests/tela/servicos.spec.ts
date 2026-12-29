@@ -15,7 +15,8 @@ const esperarReact = (page: Page) =>
 
 /**
  * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela e a
- * altura da seção. O aparelho lento demora a pintar o primeiro quadro depois do clique.
+ * altura da seção. O aparelho lento demora a pintar o primeiro quadro depois do clique. A troca
+ * acaba quando a lista fica dez quadros sem se animar: a transição começa um pouco depois do clique.
  */
 const alturasNaTroca = (page: Page, qual: number, demora: number) =>
   frases(page)
@@ -29,8 +30,10 @@ const alturasNaTroca = (page: Page, qual: number, demora: number) =>
       await Promise.resolve();
       const livre = performance.now() + demora;
       while (performance.now() < livre);
-      while (performance.now() - livre < 900) {
+      const lista = botao.closest('.servicos-lista');
+      for (let parados = 0; parados < 10; parados++) {
         await new Promise((pronto) => requestAnimationFrame(pronto));
+        if (lista?.getAnimations().length) parados = 0;
         alturas.push(Math.round(botao.getBoundingClientRect().top));
         daSecao.add(Math.round(secao.getBoundingClientRect().height));
       }
@@ -152,7 +155,11 @@ const tempos = (page: Page) =>
     cena
       .getAnimations({ subtree: true })
       .filter((animacao) => (animacao as CSSAnimation).animationName === 'tela-auto-anda')
-      .map(({ currentTime, playState }) => ({ playState, tempo: Number(currentTime) })),
+      .map(({ currentTime, playState, effect }) => ({
+        playState,
+        tempo: Number(currentTime),
+        voltas: effect?.getTiming().iterations,
+      })),
   );
 
 for (const { caminho, textos } of [
@@ -198,7 +205,7 @@ for (const { caminho, textos } of [
       await esperarReact(page);
       await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
       const achados: string[] = [];
-      for (const width of [320, 900, 1280]) {
+      for (const width of [320, 360, 900, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         achados.push(...(await defeitos(page)));
       }
@@ -212,14 +219,15 @@ for (const { caminho, textos } of [
       expect(await empurroes(page)).toEqual([]);
     });
 
-    for (const { como, regra } of [
-      { como: 'com o texto de sempre', regra: '* {}' },
-      { como: 'com o texto mais espaçado', regra: ESPACADO },
+    for (const { width, como, regra } of [
+      { width: 320, como: 'com o texto de sempre', regra: '* {}' },
+      { width: 320, como: 'com o texto mais espaçado', regra: ESPACADO },
+      { width: 360, como: 'com o texto mais espaçado', regra: ESPACADO },
     ]) {
-      test(`R-08, R-15: a 320 px, ${como}, a ação e a pausa dos fluxos cabem no cartão`, async ({
+      test(`R-08, R-15: a ${width} px, ${como}, a ação e a pausa dos fluxos cabem no cartão`, async ({
         page,
       }) => {
-        await page.setViewportSize({ width: 320, height: 800 });
+        await page.setViewportSize({ width, height: 800 });
         await page.goto(caminho);
         await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), regra);
         const sobras = await page
@@ -282,6 +290,7 @@ test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os
   await expect
     .poll(async () => (await tempos(page)).map(({ playState }) => playState))
     .toEqual(Array(4).fill('running'));
+  expect((await tempos(page)).map(({ voltas }) => voltas)).toEqual(Array(4).fill(Infinity));
   const pausa = page.getByRole('button', { name: 'Pausar os fluxos' });
   await pausa.click();
   await expect(pausa).toHaveAttribute('aria-pressed', 'true');
@@ -308,9 +317,45 @@ test('R-08: com movimento reduzido, os fluxos aparecem completos, sem o botão',
   await page.goto('/');
   await esperarReact(page);
   await fluxos(page).scrollIntoViewIfNeeded();
+  // Com a rolagem parada, a classe chega também aqui, e é o estilo que não anima.
+  await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
   await expect(page.locator('.servicos-pausa')).toBeHidden();
   expect(await tempos(page)).toEqual([]);
 });
+
+for (const width of [360, 1280]) {
+  test(`R-14: a ${width} px, o contorno do foco da frase aberta cabe no cartão, e nada o cobre`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await esperarReact(page);
+    // O teclado, e não o mouse, mostra o contorno.
+    await frases(page).nth(1).press('Enter');
+    await expect(frases(page).nth(1)).toHaveAttribute('aria-expanded', 'true');
+    const { fora, cobertos } = await frases(page)
+      .nth(1)
+      .evaluate((botao) => {
+        const { outlineOffset, outlineWidth, outlineStyle } = getComputedStyle(botao);
+        const { left, right, top, bottom } = botao.getBoundingClientRect();
+        const meio = parseFloat(outlineOffset) + parseFloat(outlineWidth) / 2;
+        const pontos = [
+          [(left + right) / 2, top - meio],
+          [(left + right) / 2, bottom + meio],
+          [left - meio, (top + bottom) / 2],
+          [right + meio, (top + bottom) / 2],
+        ] as const;
+        return {
+          fora:
+            outlineStyle === 'solid' ? parseFloat(outlineOffset) + parseFloat(outlineWidth) : NaN,
+          cobertos: pontos.filter(([x, y]) => document.elementFromPoint(x, y) !== botao).length,
+        };
+      });
+    expect(fora).toBeLessThanOrEqual(0);
+    expect(cobertos).toBe(0);
+  });
+}
 
 test('R-14: reduzir o movimento com os fluxos andando os deixa completos', async ({ page }) => {
   await page.goto('/');
