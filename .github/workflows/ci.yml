@@ -121,8 +121,17 @@ jobs:
       - run: npm ci
       - run: npm run build
       # As famílias genéricas usam as fontes Liberation, e o passo seguinte falha se não usarem.
+      # A barra em sans\-serif: sem ela, o fc-match lê o hífen como o começo do tamanho da letra.
+      # https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
       - run: echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"
-      - run: test "$(for f in sans-serif serif monospace; do fc-match -f '%{family};' $f; done)" = 'Liberation Sans;Liberation Serif;Liberation Mono;'
+      - run: |
+          for par in 'sans\-serif=Liberation Sans' 'serif=Liberation Serif' 'monospace=Liberation Mono'; do
+            familia=${par%%=*} esperada=${par#*=}
+            fonte=$(fc-match -f '%{family}' "$familia")
+            printf '%s: %s\n' "$familia" "$fonte"
+            test "$fonte" = "$esperada" || { printf '::error::%s caiu em "%s", e não em "%s"\n' "$familia" "$fonte" "$esperada"; falhou=1; }
+          done
+          test -z "$falhou"
       # Sem o relator do playwright.config.ts: uma parte pode não ter teste de um tamanho. Quem conta
       # os testes de cada tamanho é o job tela, com as partes somadas.
       - run: npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob

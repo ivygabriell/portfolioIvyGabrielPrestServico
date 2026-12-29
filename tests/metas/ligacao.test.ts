@@ -1,6 +1,9 @@
 // As metas só bloqueiam o PR se o CI e o npm chamarem cada comando: aqui se prende essa ligação.
 // O gatilho em toda branch e o job privado estão presos em tests/dados-privados/verificacao.test.ts.
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
@@ -32,7 +35,7 @@ it.each([
       'npm ci',
       'npm run build',
       'echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"',
-      `test "$(for f in sans-serif serif monospace; do fc-match -f '%{family};' $f; done)" = 'Liberation Sans;Liberation Serif;Liberation Mono;'`,
+      '|', // confere as fontes: o teste dele está abaixo
       'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
     ],
   ],
@@ -90,6 +93,41 @@ it('a imagem dos navegadores é a da versão do Playwright instalado', () => {
 it('a configuração de fontes vale só nas partes dos testes de tela', () => {
   expect(ci.split('FONTCONFIG_FILE')).toHaveLength(2);
   expect(jobDe('partes-chromium')).toContain('FONTCONFIG_FILE');
+});
+
+/** Roda o passo que confere as fontes, com um fc-match de mentira que responde pelo nome pedido. */
+const conferirFontes = (respostas: Record<string, string>) => {
+  const passo = /^ {6}- run: \|\n((?: {10}.*\n)+)/m.exec(jobDe('partes-chromium'))?.[1] ?? 'exit 9';
+  const casos = Object.entries(respostas).map(([nome, fonte]) => `'${nome}') printf '${fonte}';;`);
+  const pasta = mkdtempSync(join(tmpdir(), 'fontes-'));
+  writeFileSync(join(pasta, 'fc-match'), `#!/bin/sh\ncase "$3" in\n${casos.join('\n')}\nesac\n`, {
+    mode: 0o755,
+  });
+  const { status, stdout } = spawnSync('sh', ['-e', '-c', passo], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${pasta}:${process.env.PATH}` },
+  });
+  rmSync(pasta, { recursive: true });
+  return { status, stdout };
+};
+
+// Sem a barra, o fc-match lê o hífen como o começo do tamanho e procura a família "sans".
+const CERTAS = {
+  'sans\\-serif': 'Liberation Sans',
+  serif: 'Liberation Serif',
+  monospace: 'Liberation Mono',
+};
+
+it('a conferência das fontes passa quando as três genéricas caem na Liberation', () => {
+  expect(conferirFontes(CERTAS).status).toBe(0);
+});
+
+it('a conferência das fontes falha e diz qual genérica caiu em qual fonte', () => {
+  const { status, stdout } = conferirFontes({ ...CERTAS, serif: 'WenQuanYi Zen Hei' });
+  expect(status).toBe(1);
+  expect(stdout).toContain(
+    '::error::serif caiu em "WenQuanYi Zen Hei", e não em "Liberation Serif"',
+  );
 });
 
 it('os testes de cada parte têm limite próprio, dentro do limite do job', () => {
