@@ -1,0 +1,68 @@
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* Um link com display flex ocuparia a linha inteira. */
+  width: fit-content;
+  height: 52px;
+  padding: 0 30px;
+  border-radius: 28px;
+  background: var(--laranja);
+  color: var(--tinta-fixa);
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.2s var(--saida),
+    background 0.2s,
+    color 0.2s;
+}
+/* Só com mouse: no toque, o botão ficaria preto até a pessoa tocar em outro lugar. */
+@media (hover: hover) {
+  .botao:hover {
+    background: var(--tinta);
+    color: var(--sobre-tinta);
+    transform: translateY(-2px);
+  }
+}
+.botao:active {
+  transform: scale(0.97);
+}
+/* Só aparece no alto contraste, que tira o fundo. Com o foco, vale o contorno do base.css. */
+.botao:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+.icone-conversa {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.botao-linha {
+  margin-top: 12px;
+  color: var(--cinza);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+@media (min-width: 900px) {
+  .botao-linha {
+    font-size: 16px;
+  }
+  .botao {
+    height: 56px;
+    font-size: 18px;
+  }
+}
+/* Sem o número e sem JavaScript, ele não faria nada. O link da conversa continua à vista. */
+@media (scripting: none) {
+  button.botao {
+    display: none;
+  }
+}

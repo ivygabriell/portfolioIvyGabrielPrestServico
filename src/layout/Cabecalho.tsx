@@ -1,7 +1,8 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
-import { BotaoOrcamento } from '../componentes/BotaoOrcamento';
+import { AcaoConversa, BotaoConversa } from '../componentes/BotaoConversa';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
+import { BotaoDeTema } from './BotaoDeTema';
 import { inicioDe } from './inicio-de';
 import { secaoAtual } from './secao-atual';
 
@@ -64,11 +65,17 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
       <a className="logo" href={inicio || '#top'} aria-label={textos.leitor.logo}>
         IVY
       </a>
+      {/* No celular, os ajustes ficam antes do Menu; no computador, depois dele. Cada largura tem os
+          seus, para o Tab seguir a ordem da tela. O botão de som entra antes do de tema, nos dois. */}
+      <div className="cabecalho-ajustes cabecalho-so-celular">
+        <BotaoDeTema nome={textos.temaEscuro} />
+      </div>
       <nav className="cabecalho-menu" aria-label={textos.leitor.menu}>
         {/* O navegador abre, fecha com Esc e com o toque fora, devolve o foco e anuncia o estado.
             https://developer.mozilla.org/docs/Web/API/Popover_API/Using */}
         <button type="button" popoverTarget="cabecalho-lista">
           {textos.botaoDoMenu}
+          <span className="cabecalho-barras" aria-hidden="true" />
         </button>
         <ul id="cabecalho-lista" popover="auto" ref={lista}>
           {Object.entries(textos.secoes).map(([id, nome]) => (
@@ -83,8 +90,8 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
               {nomeDoIdioma}
             </LinkDeIdioma>
           </li>
-          <li className="cabecalho-so-celular cabecalho-pedir">
-            <BotaoOrcamento texto={textos.pedirOrcamento} />
+          <li className="cabecalho-so-celular cabecalho-comecar">
+            <BotaoConversa texto={textos.comecar} />
           </li>
         </ul>
       </nav>
@@ -96,7 +103,10 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
         >
           {curto}
         </LinkDeIdioma>
-        <BotaoOrcamento texto={textos.pedirOrcamento} />
+        <div className="cabecalho-ajustes">
+          <BotaoDeTema nome={textos.temaEscuro} />
+        </div>
+        <AcaoConversa className="botao">{textos.comecar}</AcaoConversa>
       </div>
     </header>
   );

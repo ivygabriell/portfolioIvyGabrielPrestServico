@@ -15,12 +15,14 @@ import {
   conferirBinario,
   ehBinario,
   emailDeAutorAceito,
+  lerNumeros,
   lerTermos,
   textoDe,
 } from './regras-de-dados-privados.mjs';
 
 const LISTA = 'scripts/binarios-conhecidos.txt';
 const TERMOS = join('privado', 'nao-citar.txt');
+const WHATSAPP = join('privado', 'whatsapp.txt');
 const SUBMODULO = '160000';
 
 /**
@@ -228,16 +230,34 @@ function conferirEnvio(remoto, entrada) {
   return { itens: todos, achados, escopo: `${commits} commit(s) do envio` };
 }
 
-/** Os termos da lista privada: desta pasta ou, numa worktree, da pasta principal. */
-function termosPrivados() {
+/**
+ * Um arquivo de privado/, desta pasta ou, numa worktree, da pasta principal.
+ * @param {string} arquivo
+ */
+function lerPrivado(arquivo) {
   const [comum = ''] = linhasDoGit(['rev-parse', '--path-format=absolute', '--git-common-dir']);
-  const caminho = [TERMOS, join(comum, '..', TERMOS)].find((candidato) => existsSync(candidato));
-  const termos = caminho ? lerTermos(readFileSync(caminho, 'utf8')) : [];
+  const caminho = [arquivo, join(comum, '..', arquivo)].find((candidato) => existsSync(candidato));
+  return caminho === undefined ? undefined : readFileSync(caminho, 'utf8');
+}
+
+/** Os termos da lista privada. */
+function termosPrivados() {
+  const conteudo = lerPrivado(TERMOS);
+  const termos = lerTermos(conteudo ?? '');
   if (termos.length === 0)
     console.warn(
-      `Aviso: ${TERMOS} ${caminho ? 'está vazio' : 'não existe'}; os termos que não se citam não foram conferidos.`,
+      `Aviso: ${TERMOS} ${conteudo === undefined ? 'não existe' : 'está vazio'}; os termos que não se citam não foram conferidos.`,
     );
   return termos;
+}
+
+/** O número de verdade. Sem o arquivo, como no CI, vale só a regra geral de telefone. */
+function numerosPrivados() {
+  const conteudo = lerPrivado(WHATSAPP);
+  const numeros = lerNumeros(conteudo ?? '');
+  if (conteudo !== undefined && numeros.length === 0)
+    console.warn(`Aviso: ${WHATSAPP} não tem um número; ele não foi procurado.`);
+  return numeros;
 }
 
 /** @param {Item} item */
@@ -256,13 +276,13 @@ function comNomes(itens) {
   });
 }
 
-/** @param {Item[]} itens @param {RegExp[]} termos @returns {Achado[]} */
-function acharNosItens(itens, termos) {
+/** @param {Item[]} itens @param {RegExp[]} termos @param {RegExp[]} numeros @returns {Achado[]} */
+function acharNosItens(itens, termos, numeros) {
   const textos = itens.map(({ bytes, caminho }) => ({ texto: textoDe(bytes), caminho }));
   const achados = itens.flatMap((item, indice) => {
     const { bytes, caminho, lista = '' } = item;
     /** @type {Achado[]} */
-    const doItem = acharNoTexto(textos[indice]?.texto ?? '', termos).map((achado) => ({
+    const doItem = acharNoTexto(textos[indice]?.texto ?? '', termos, numeros).map((achado) => ({
       ...achado,
       item,
     }));
@@ -326,8 +346,8 @@ async function conferir() {
     modo === 'pre-push' ? conferirEnvio(remoto, readFileSync(0, 'utf8')) : conferirTudo();
   if (itens.length === 0) return 0; // o envio só apaga branches do remoto
   await instalarGitleaks();
-  const termos = termosPrivados();
-  const linhas = [...achados, ...acharNosItens(comNomes(itens), termos)].map(descrever);
+  const encontrados = acharNosItens(comNomes(itens), termosPrivados(), numerosPrivados());
+  const linhas = [...achados, ...encontrados].map(descrever);
   if (linhas.length === 0) {
     console.log(`Dados privados: nada acusado em ${escopo}.`);
     return 0;

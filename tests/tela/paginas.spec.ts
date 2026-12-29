@@ -1,4 +1,4 @@
-import { DURACAO_DO_AVISO } from '../../src/orcamento';
+import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
@@ -37,6 +37,23 @@ test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async (
   }
 });
 
+test('R-14: o axe só mede as cores depois que o menu para de abrir', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await botaoDoMenu(page).click();
+  // Quase no fim e em câmera lenta: sem a espera, a medida pega sempre o último item transparente.
+  const itens = await page.locator('#cabecalho-lista').evaluate((lista) => {
+    const animacoes = lista.getAnimations({ subtree: true });
+    for (const animacao of animacoes) {
+      animacao.currentTime = 380;
+      animacao.playbackRate = 0.05;
+    }
+    return animacoes.length;
+  });
+  expect(itens).toBeGreaterThan(0);
+  expect(await violacoesDoAxe(page)).toEqual([]);
+});
+
 test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', async ({ page }) => {
   for (const { caminho, textos } of [
     { caminho: '/', textos: pt },
@@ -50,7 +67,7 @@ test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', asyn
         ms === duracao ? 0 : original(acao, ms);
       Object.assign(window, { setTimeout: semOAviso });
     }, DURACAO_DO_AVISO);
-    await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
+    await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await violacoesDoAxe(page)).toEqual([]);
     await expect(page.getByText(textos.aviso)).toBeVisible();

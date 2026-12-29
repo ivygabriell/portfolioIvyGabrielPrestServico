@@ -1,11 +1,12 @@
 // O test de todo teste de tela. A guarda roda sozinha e faz o teste falhar com violação da CSP,
-// erro no console, erro da página, arquivo quebrado, cookie, armazenamento ou requisição a outro
-// domínio.
+// erro no console, erro da página, arquivo quebrado, cookie, armazenamento, requisição a outro
+// domínio ou aparelho sem a tela dentro.
 // https://playwright.dev/docs/test-fixtures#automatic-fixtures
 //
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
 // guarda acusa style-src-elem. Não ignore style-src aqui. Deixe as capturas num describe só delas,
 // com test.use({ bypassCSP: true }): os outros testes continuam com a CSP ligada.
+import { readFileSync } from 'node:fs';
 import {
   test as base,
   expect,
@@ -13,13 +14,15 @@ import {
   type Page,
   type Response,
 } from '@playwright/test';
+import { FOTO_DE_FRENTE, FOTO_DO_TOPO, arquivoDaFoto } from '../../../src/fotos/medidas.mjs';
 
 export { expect };
 
 interface Guarda {
   /**
    * Devolve os avisos desde a última chamada e o que está armazenado agora. Cookie e
-   * armazenamento continuam lá: um teste que os cria de propósito precisa apagar.
+   * armazenamento continuam lá, e o aparelho vazio também: um teste que os cria de propósito
+   * precisa apagar.
    */
   recolher: () => Promise<string[]>;
   /** Abre um endereço errado de propósito. Só o 404 desse documento deixa de ser um aviso. */
@@ -50,12 +53,60 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
   return guardados;
 }
 
+/** R-07: uma tela que o React apagou não deixa erro no console. Só o aparelho vazio a denuncia. */
+async function acharAparelhosVazios(context: BrowserContext): Promise<string[]> {
+  const avisos: string[] = [];
+  for (const pagina of context.pages()) {
+    let vazios = 0;
+    // Como em lerArmazenamento: uma navegação em curso troca o documento no meio da leitura.
+    await expect(async () => {
+      if (!pagina.isClosed()) vazios = await pagina.locator('.aparelho:empty').count();
+    }).toPass({ timeout: 5_000 });
+    if (vazios > 0)
+      avisos.push(`aparelho sem tela: ${vazios} em ${new URL(pagina.url()).pathname}`);
+  }
+  return avisos;
+}
+
 /** O endereço sem a parte do #, que não vai ao servidor nem volta na resposta. */
 const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
 
-export const test = base.extend<{ guarda: Guarda }>({
+/** R-01: no computador da pessoa, o build lê o número de verdade, e uma falha o poria no log. */
+export function recusarNumeroReal(html: string) {
+  if (html.includes('https://wa.me/'))
+    throw new Error(
+      'o dist/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
+}
+
+/** R-01: idem, com as fotos. As silhuetas de public/ são as únicas que uma captura pode mostrar. */
+export function recusarFotoReal(pastaDoSite: string) {
+  const arquivos = [FOTO_DO_TOPO, FOTO_DE_FRENTE].flatMap((medidas) =>
+    medidas.larguras.map((largura) => arquivoDaFoto(medidas, largura)),
+  );
+  const trocada = (arquivo: string) =>
+    !readFileSync(`${pastaDoSite}/${arquivo}`).equals(readFileSync(`public/${arquivo}`));
+  if (arquivos.some(trocada))
+    throw new Error(
+      'o dist/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
+}
+
+interface Apoio {
+  guarda: Guarda;
+  /** De onde a guarda lê o site gerado. Outra pasta, só para um teste provar que ela bloqueia. */
+  pastaDoSite: string;
+  /** Idem, a página que ela confere no lugar da que está na pasta. */
+  htmlPronto: string | undefined;
+}
+
+export const test = base.extend<Apoio>({
+  pastaDoSite: ['dist', { option: true }],
+  htmlPronto: [undefined, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled }, usar) => {
+    async ({ context, baseURL, javaScriptEnabled, pastaDoSite, htmlPronto }, usar) => {
+      recusarNumeroReal(htmlPronto ?? readFileSync(`${pastaDoSite}/index.html`, 'utf8'));
+      recusarFotoReal(pastaDoSite);
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();
@@ -99,7 +150,12 @@ export const test = base.extend<{ guarda: Guarda }>({
         const cookies = await context.cookies();
         // Sem JavaScript, a página só guarda cookie, e no Firefox a leitura do resto não termina.
         const guardados = javaScriptEnabled ? await lerArmazenamento(context) : [];
-        return [...avisos.splice(0), ...cookies.map(({ name }) => `cookie: ${name}`), ...guardados];
+        return [
+          ...avisos.splice(0),
+          ...cookies.map(({ name }) => `cookie: ${name}`),
+          ...guardados,
+          ...(await acharAparelhosVazios(context)),
+        ];
       };
 
       const abrir404 = async (page: Page, caminho: string) => {

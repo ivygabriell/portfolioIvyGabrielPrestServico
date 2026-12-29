@@ -1,19 +1,71 @@
 /* As cores, as medidas e as curvas do protótipo aprovado. */
 :root {
-  --papel: #fbf7f0;
-  --areia: #efe6da;
-  --tinta: #1b1613;
-  --cinza: #655a51;
   --laranja: #f24a1d;
-  /* Só o logo do rodapé: no fundo areia, o laranja da marca fica em 2,94:1, e o mínimo é 3:1. */
-  --laranja-na-areia: #ef471b;
   --mostarda: #f0b323;
   --cobalto: #2d4fd1;
   --verde: #1e7a57;
+  /* O que fica em cima das cores da marca, que são iguais nos dois temas. */
+  --tinta-fixa: #1b1613;
 
   /* A margem lateral: a partir de 1440 px, o conteúdo para de crescer. */
   --lado: max(20px, 3.125vw, calc((100vw - 1440px) / 2));
 
   --saida: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mola: cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+/* O tema claro. A classe é para as telas de exemplo, que ficam claras também no escuro. */
+:root,
+.sempre-claro {
+  color-scheme: light;
+  --papel: #fbf7f0;
+  --areia: #efe6da;
+  --tinta: #1b1613;
+  --cinza: #655a51;
+  --superficie: #fff;
+  --sobre-tinta: #fff;
+  /* O fundo de tinta com o mouse em cima. */
+  --tinta-tocada: #3a312b;
+  /* Só o logo do rodapé: no fundo areia, o laranja da marca fica em 2,94:1, e o mínimo é 3:1. */
+  --laranja-na-areia: #ef471b;
+  /* Qual desenho o botão do tema mostra. */
+  --lua: inline;
+  --sol: none;
+}
+.sempre-claro {
+  color: var(--tinta);
+}
+
+/* O tema escuro, duas vezes: o do aparelho, enquanto ninguém escolhe, e o do botão. O CSS não junta
+   uma condição de tela com um seletor, e o light-dark() ainda falta em navegadores em uso. Mude os
+   dois juntos: o tests/tela/tema.spec.ts compara. Só na tela: no papel, a letra clara não se lê. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --papel: #1b1613;
+    --areia: #2e2621;
+    --tinta: #fbf7f0;
+    --cinza: #bdb0a4;
+    --superficie: #2e2621;
+    --sobre-tinta: #1b1613;
+    --tinta-tocada: #e3d9cd;
+    --laranja-na-areia: var(--laranja);
+    --lua: none;
+    --sol: inline;
+  }
+}
+@media screen {
+  :root[data-tema='escuro'] {
+    color-scheme: dark;
+    --papel: #1b1613;
+    --areia: #2e2621;
+    --tinta: #fbf7f0;
+    --cinza: #bdb0a4;
+    --superficie: #2e2621;
+    --sobre-tinta: #1b1613;
+    --tinta-tocada: #e3d9cd;
+    --laranja-na-areia: var(--laranja);
+    --lua: none;
+    --sol: inline;
+  }
 }
