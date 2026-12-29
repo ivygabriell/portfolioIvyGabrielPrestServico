@@ -195,6 +195,16 @@ for (const [caminho, { trabalhos: textos }] of [['/', pt] as const, ['/en/', en]
         const embaixo = altos.slice(1).every(({ top }, i) => top >= (altos[i]?.bottom ?? 0) - 1);
         expect(embaixo).toBe(true);
       });
+
+      for (const width of [360, 1280])
+        test(`R-17: a ${width} px, o cartão sem endereço não mostra a seta de abrir`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 720 });
+          await page.goto(caminho);
+          await expect(cartoes(page)).toHaveCount(12);
+          await expect(page.locator('.trabalho-seta').filter({ visible: true })).toHaveCount(0);
+        });
     });
   });
 }
@@ -247,12 +257,30 @@ test('R-15: a foto de uma categoria só é buscada quando ela é escolhida', asy
     .toBe(true);
 });
 
-test('R-17: no papel, as cinco categorias aparecem', async ({ page }) => {
-  await page.goto('/');
-  await page.emulateMedia({ media: 'print' });
-  await expect(categorias(page)).toHaveText(Object.values(pt.trabalhos.categorias));
-  await expect(cartoes(page)).toHaveCount(12);
-});
+for (const width of [700, 1050])
+  test(`R-17: no papel de ${width} px, sai o texto de todos os trabalhos, sem seta nem espaço vazio`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.emulateMedia({ media: 'print' });
+    await expect(categorias(page)).toHaveText(Object.values(pt.trabalhos.categorias));
+    await expect(cartoes(page)).toHaveCount(12);
+    await expect(
+      page.locator('.trabalho-seta, .trabalho-tela').filter({ visible: true }),
+    ).toHaveCount(0);
+    const medidas = await cartoes(page).evaluateAll((itens) =>
+      itens.map((item) => {
+        const texto = item.querySelector('.trabalho-texto')?.getBoundingClientRect();
+        const { width: largura, height: altura } = item.getBoundingClientRect();
+        return {
+          textoNaLarguraToda: Math.abs((texto?.width ?? 0) - largura) < 1,
+          semVazio: altura - (texto?.height ?? 0) < 1,
+        };
+      }),
+    );
+    expect(medidas).toEqual(Array(12).fill({ textoNaLarguraToda: true, semVazio: true }));
+  });
 
 test('R-14: o axe não acusa nada em nenhuma categoria, nos dois temas', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

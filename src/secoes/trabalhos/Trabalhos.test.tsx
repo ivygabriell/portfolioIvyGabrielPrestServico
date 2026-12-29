@@ -11,14 +11,32 @@ import { Previa } from '../../previa';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
-import { LISTA, type Categoria } from './lista.textos';
+import type { Categoria, Trabalho } from './lista.textos';
 import { Trabalhos } from './Trabalhos';
 
-const COM_ENDERECO = LISTA.map((categoria) => ({
+// Uma lista só daqui: a do site muda sem mexer nestes testes.
+const trabalho = (nome: string, tela: NomeDaTela = 'oficina'): Trabalho => ({
+  tela,
+  endereco: '',
+  textos: {
+    'pt-BR': { nome, frase: 'Uma frase.' },
+    en: { nome: `${nome} (en)`, frase: 'A line.' },
+  },
+});
+const EXEMPLOS: Categoria[] = [
+  {
+    id: 'sistemas',
+    cor: 'mostarda',
+    trabalhos: [trabalho('Oficina'), trabalho('Pedidos'), trabalho('Estoque')],
+  },
+  { id: 'sites', cor: 'laranja', trabalhos: [trabalho('Loja', 'site')] },
+  { id: 'paineis', cor: 'lilas', trabalhos: [trabalho('Vendas'), trabalho('Produção')] },
+];
+const COM_ENDERECO = EXEMPLOS.map((categoria) => ({
   ...categoria,
-  trabalhos: categoria.trabalhos.map((trabalho) => ({
-    ...trabalho,
-    endereco: `https://${trabalho.tela}.example/`,
+  trabalhos: categoria.trabalhos.map((cada) => ({
+    ...cada,
+    endereco: `https://example.com/${cada.textos.en.nome}`,
   })),
 }));
 
@@ -47,12 +65,12 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-const naPrevia = (textos: Textos, lista?: Categoria[]) => (
+const naPrevia = (textos: Textos, lista = EXEMPLOS) => (
   <Previa value={true}>
     <Trabalhos textos={textos} lista={lista} />
   </Previa>
 );
-const montar = (lista?: Categoria[]) => act(async () => raiz.render(naPrevia(pt, lista)));
+const montar = (lista = EXEMPLOS) => act(async () => raiz.render(naPrevia(pt, lista)));
 
 const abas = () => [...document.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
 const apertadas = () =>
@@ -90,9 +108,9 @@ it('R-17: começa em Sistemas, com o endereço, a quantidade e os trabalhos dela
     'Trabalhos / Sistemas3 trabalhos',
   );
   expect([...(escolhida()?.querySelectorAll('h4') ?? [])].map((h4) => h4.textContent)).toEqual([
-    'Sistema da oficina',
-    'Pedidos da loja',
-    'Venda e financeiro juntos',
+    'Oficina',
+    'Pedidos',
+    'Estoque',
   ]);
 });
 
@@ -104,30 +122,36 @@ it('R-17: escolher uma categoria mostra só ela e diz que está escolhida', asyn
   expect(escolhida()?.querySelector('h3')?.textContent).toBe('Painéis');
 });
 
+it('R-21: os cartões só sobem depois de uma troca, e só os da categoria nova', async () => {
+  const queSobem = () =>
+    [...document.querySelectorAll('[data-entra] h3')].map((titulo) => titulo.textContent);
+  await montar();
+  expect(queSobem()).toEqual([]);
+  await escolher('Sistemas');
+  expect(queSobem()).toEqual([]);
+  await escolher('Sites');
+  expect(queSobem()).toEqual(['Sites']);
+});
+
 it('R-17: um trabalho só é contado no singular', async () => {
-  await montar(LISTA.map((c) => ({ ...c, trabalhos: c.trabalhos.slice(0, 1) })));
+  await montar();
+  await escolher('Sites');
   expect(escolhida()?.querySelector('.trabalhos-contagem')?.textContent).toBe('1 trabalho');
 });
 
 it('R-17: com endereço, cada cartão é um link para o site do seu trabalho', async () => {
   await montar(COM_ENDERECO);
-  const links = [...document.querySelectorAll('a.trabalho-acao')].map((link) =>
-    link.getAttribute('href'),
-  );
-  expect(links).toEqual([
-    'https://oficina.example/',
-    'https://sistema.example/',
-    'https://integra.example/',
-    'https://app.example/',
-    'https://rotina.example/',
-    'https://site.example/',
-    'https://pousada.example/',
-    'https://cafe.example/',
-    'https://painel.example/',
-    'https://producao.example/',
-    'https://atendimento.example/',
-    'https://pizza.example/',
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a.trabalho-acao')];
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    'https://example.com/Oficina (en)',
+    'https://example.com/Pedidos (en)',
+    'https://example.com/Estoque (en)',
+    'https://example.com/Loja (en)',
+    'https://example.com/Vendas (en)',
+    'https://example.com/Produção (en)',
   ]);
+  // Na mesma aba, o site aberto não alcança este pelo window.opener.
+  expect(links.map(({ target }) => target)).toEqual(Array(6).fill(''));
   expect(document.querySelectorAll('button.trabalho-acao')).toHaveLength(0);
 });
 
@@ -135,17 +159,17 @@ it('R-17: sem endereço, o cartão não é um link, e o clique avisa com o nome 
   await montar();
   expect(document.querySelectorAll('a.trabalho-acao')).toHaveLength(0);
   expect(aviso()?.textContent).toBe('');
-  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => cartao('Pedidos')?.click());
   expect(aviso()?.textContent).toBe(
-    'Aqui abre o site deste trabalho: Pedidos da loja. Ele ainda vai ser criado.',
+    'Aqui abre o site deste trabalho: Pedidos. Ele ainda vai ser criado.',
   );
 });
 
 it('R-17: o mesmo aviso, no segundo clique, é um texto novo, para ser lido de novo', async () => {
   await montar();
-  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => cartao('Pedidos')?.click());
   const primeiro = aviso()?.firstElementChild;
-  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => cartao('Pedidos')?.click());
   expect(aviso()?.firstElementChild?.textContent).toBe(primeiro?.textContent);
   expect(aviso()?.firstElementChild).not.toBe(primeiro);
 });
@@ -153,9 +177,9 @@ it('R-17: o mesmo aviso, no segundo clique, é um texto novo, para ser lido de n
 it('R-17: o aviso some 2,8 segundos depois do último clique', async () => {
   vi.useFakeTimers();
   await montar();
-  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => cartao('Pedidos')?.click());
   await act(async () => vi.advanceTimersByTime(2000));
-  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => cartao('Pedidos')?.click());
   await act(async () => vi.advanceTimersByTime(2700));
   expect(aviso()?.className).toContain('aviso-a-vista');
   await act(async () => vi.advanceTimersByTime(200));
@@ -164,12 +188,9 @@ it('R-17: o aviso some 2,8 segundos depois do último clique', async () => {
 
 it('R-17: qualquer tela de celular entra no lugar do celular, e as outras, no do notebook', () => {
   const telas = Object.keys(TELAS) as NomeDaTela[];
-  const lista = LISTA.slice(0, 1).map((categoria) => ({
-    ...categoria,
-    trabalhos: categoria.trabalhos
-      .slice(0, 1)
-      .flatMap((trabalho) => telas.map((tela) => ({ ...trabalho, tela }))),
-  }));
+  const lista: Categoria[] = [
+    { id: 'sistemas', cor: 'mostarda', trabalhos: telas.map((tela) => trabalho(tela, tela)) },
+  ];
   // A tela só é desenhada no build.
   vi.stubEnv('SSR', true);
   document.body.innerHTML = renderToStaticMarkup(naPrevia(pt, lista));
@@ -186,34 +207,32 @@ it('R-17: todo trabalho leva o selo, nas duas línguas', async () => {
       (item) => item.querySelector('.trabalho-selo')?.textContent,
     );
   await montar();
-  expect(selos()).toEqual(Array(12).fill('Projeto demonstrativo'));
+  expect(selos()).toEqual(Array(6).fill('Projeto demonstrativo'));
   await act(async () => raiz.render(naPrevia(en)));
-  expect(selos()).toEqual(Array(12).fill('Demo project'));
+  expect(selos()).toEqual(Array(6).fill('Demo project'));
 });
 
 it('R-17: na produção, só aparecem os trabalhos com endereço e as categorias deles', async () => {
   const lista = COM_ENDERECO.map((categoria) => ({
     ...categoria,
-    trabalhos: categoria.trabalhos.map((trabalho) =>
-      trabalho.tela === 'site' ? trabalho : { ...trabalho, endereco: '' },
+    trabalhos: categoria.trabalhos.map((cada) =>
+      cada.tela === 'site' ? cada : { ...cada, endereco: '' },
     ),
   }));
   await act(async () => raiz.render(<Trabalhos textos={pt} lista={lista} />));
   expect(abas().map((aba) => aba.textContent)).toEqual(['Sites']);
-  expect([...document.querySelectorAll('h4')].map((h4) => h4.textContent)).toEqual([
-    'Loja de móveis',
-  ]);
+  expect([...document.querySelectorAll('h4')].map((h4) => h4.textContent)).toEqual(['Loja']);
   expect(aviso()).toBeNull();
 });
 
 it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', async () => {
-  await act(async () => raiz.render(<Trabalhos textos={pt} />));
+  await act(async () => raiz.render(<Trabalhos textos={pt} lista={EXEMPLOS} />));
   expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
 });
 
 it('R-22: as abas e os cartões levam a marca do som deles', async () => {
   await montar();
-  expect(abas().map(({ dataset }) => dataset.som)).toEqual(Array(5).fill('aba'));
+  expect(abas().map(({ dataset }) => dataset.som)).toEqual(Array(3).fill('aba'));
   const cartoes = [...document.querySelectorAll<HTMLElement>('.trabalho-acao')];
-  expect(cartoes.map(({ dataset }) => dataset.som)).toEqual(Array(12).fill('trabalho'));
+  expect(cartoes.map(({ dataset }) => dataset.som)).toEqual(Array(6).fill('trabalho'));
 });
