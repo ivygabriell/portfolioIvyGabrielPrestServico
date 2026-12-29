@@ -133,7 +133,7 @@ Uma parte pode ter as duas.
 
 ## Fora da lista de telas
 
-Um desenho de uma seção só usa a ilha direto. Os textos seguem a mesma regra: um arquivo `.textos.ts` ao lado do desenho, que exporta `TEXTOS`, e as linhas em `processo/textos.md`. O teste da página recusa o que não estiver lá.
+Um desenho de uma seção só usa a ilha direto. Os textos seguem a mesma regra: um arquivo `.textos.ts` ao lado do desenho, que exporta `TEXTOS`, e as linhas em `processo/textos.md`: as de um desenho em `src/secoes/<seção>/` vão no fim da parte da seção, e as de uma tela em `telas/`, na tabela comum, "Dentro das telas de exemplo". O teste da página recusa o que não estiver lá.
 
 ```tsx
 <Ilha>{import.meta.env.SSR && <ExemploDeTela />}</Ilha>

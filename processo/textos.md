@@ -137,7 +137,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 ## Dentro das telas de exemplo
 
-Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas seguem a ordem alfabética dos arquivos de texto. Na linha "o que falta na lista", o português é o do protótipo, e o inglês é uma tradução direta.
+Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas seguem a ordem alfabética dos arquivos de texto. Aqui ficam só as telas de `src/aparelhos/telas/`; o desenho de uma seção, em `src/secoes/<seção>/`, tem as linhas no fim da parte dela. Na linha "o que falta na lista", o português é o do protótipo, e o inglês é uma tradução direta.
 
 | Tela | Português | Inglês |
 |---|---|---|
