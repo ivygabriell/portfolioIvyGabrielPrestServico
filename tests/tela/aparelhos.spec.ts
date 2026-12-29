@@ -288,9 +288,12 @@ test.describe('com todas as telas da lista', () => {
     }) => {
       await abrirBancada();
       // Em toda tela que mostra a peça, nas duas línguas.
-      const todas = page.locator(seletor);
-      const visiveis = todas.filter({ visible: true });
-      const quantas = await todas.count();
+      const visiveis = page.locator(seletor).filter({ visible: true });
+      // O notebook da melhora é sempre estreito, e nele a peça não aparece em largura nenhuma.
+      const quantas = await page
+        .locator('.aparelho:not(:has(.notebook-melhora))')
+        .locator(seletor)
+        .count();
       expect(quantas).toBeGreaterThanOrEqual(2);
       await page.setViewportSize({ width: grande, height: 800 });
       await expect(visiveis).toHaveCount(quantas);
