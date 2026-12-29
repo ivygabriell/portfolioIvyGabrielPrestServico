@@ -14,6 +14,7 @@ import {
   type Page,
   type Response,
 } from '@playwright/test';
+import { FOTO_DE_FRENTE, FOTO_DO_TOPO, arquivoDaFoto } from '../../../src/fotos/medidas.mjs';
 
 export { expect };
 
@@ -60,17 +61,34 @@ export function recusarNumeroReal(html: string) {
     throw new Error('o dist/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build');
 }
 
+/** R-01: idem, com as fotos. As silhuetas de public/ são as únicas que uma captura pode mostrar. */
+export function recusarFotoReal(ler: (arquivo: string) => Buffer) {
+  const arquivos = [FOTO_DO_TOPO, FOTO_DE_FRENTE].flatMap((medidas) =>
+    medidas.larguras.map((largura) => arquivoDaFoto(medidas, largura)),
+  );
+  if (arquivos.some((arquivo) => !ler(arquivo).equals(readFileSync(`public/${arquivo}`))))
+    throw new Error(
+      'o dist/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
+}
+
 interface Apoio {
   guarda: Guarda;
   /** A página que a guarda confere no lugar da de dist/, para um teste provar que ela bloqueia. */
   htmlPronto: string | undefined;
+  /** Idem, no lugar de cada foto. */
+  fotoPronta: string | undefined;
 }
 
 export const test = base.extend<Apoio>({
   htmlPronto: [undefined, { option: true }],
+  fotoPronta: [undefined, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled, htmlPronto }, usar) => {
+    async ({ context, baseURL, javaScriptEnabled, htmlPronto, fotoPronta }, usar) => {
       recusarNumeroReal(htmlPronto ?? readFileSync('dist/index.html', 'utf8'));
+      recusarFotoReal((arquivo) =>
+        fotoPronta === undefined ? readFileSync(`dist/${arquivo}`) : Buffer.from(fotoPronta),
+      );
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();
