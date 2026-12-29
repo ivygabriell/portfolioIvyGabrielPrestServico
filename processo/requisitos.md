@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Está em escolha o movimento das letras, do menu e dos blocos, que vira requisito quando ela decidir. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Entendimento
 
@@ -34,7 +34,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 
 | Assunto | Decisão |
 |---|---|
-| Desenho | O protótipo `categorias/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
+| Desenho | O protótipo `aprovada/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
@@ -61,7 +61,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | R-07 | Entender no topo o que é oferecido | alto | M | médio | 7 |
 | R-08 | Reconhecer o próprio problema em Serviços | alto | M | baixo | 8 |
 | R-09 | Saber como funciona | alto | M | alto | 9 |
-| R-10 | Comparar ferramenta pronta e sob medida | médio | M | médio | 10 |
+| R-10 | Entender o que é um serviço sob medida | médio | M | médio | 10 |
 | R-11 | Conhecer quem faz, em Sobre mim | alto | M | médio | 11 |
 | R-12 | Tirar dúvidas antes de contratar | alto | P | baixo | 12 |
 | R-13 | Receber a chamada final | médio | M | médio | 13 |
@@ -69,6 +69,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | R-18 | Escolher o tema claro ou escuro | médio | M | médio | antes das seções |
 | R-19 | Ver a abertura com o nome | médio | P | médio | depois do topo |
 | R-20 | Descobrir onde a IA ajuda | alto | M | baixo | depois de Serviços |
+| R-21 | Ver títulos, menu e blocos entrarem com movimento | médio | M | médio | antes das seções |
 | R-16 | Voltar ao site depois de um endereço errado | médio | P | baixo | 15 |
 | R-14 | Usar a página com teclado, leitor de tela ou movimento reduzido | alto | M | médio | em todas |
 | R-15 | Usar a página em qualquer tela e navegador, sem espera | alto | M | médio | em todas |
@@ -236,20 +237,22 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Dependências:** R-05, R-06. **Telas:** Como funciona.
 - **Peso:** valor alto; esforço M; risco alto, porque a animação presa à rolagem é a que mais varia entre navegadores e celulares.
 
-## R-10 · Comparar ferramenta pronta e sob medida
+## R-10 · Entender o que é um serviço sob medida
 
-- **Necessidade:** quem já paga por uma ferramenta pronta quer saber por que faria outra. Hipótese.
-- **História:** como gestor, quero ver a diferença, para saber se o meu caso pede algo sob medida.
+- **Necessidade:** mostrar que o serviço não é pronto: é feito a partir do contexto da empresa, seja site, aplicativo, atendimento ou sistema. Pedido e escolha da pessoa em 2026-12-28.
+- **História:** como gestor, quero entender o que muda num serviço feito para mim, para saber se o meu caso pede isso.
 - **Regras de negócio:**
-  - Uma chave troca entre "Pronta" e "Sob medida". Na sob medida, só ficam quatro blocos, com os nomes da empresa.
-  - Troca uma vez sozinha, quando aparece, a não ser que a pessoa tenha mexido antes.
-  - O exemplo aparece dentro de um tablet e é marcado como uma oficina. Quem diz que uma ferramenta pronta pode bastar é a dúvida 7.
-- **Casos de erro:** sem JavaScript, aparece a versão sob medida.
+  - Quem visita não escolhe nada: a cena se explica sozinha.
+  - Dois cartões lado a lado. "Pronto" fica parado, cinza, com palavras de modelo. "Sob medida" aparece como planta, e cada parte entra no lugar até virar o site e o atendimento de uma cafeteria.
+  - Os três motivos ficam embaixo e ganham cor enquanto a cena avança.
+  - A cena toca uma vez, quando aparece, e dura menos de 5 segundos. "Ver de novo" repete.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, os dois cartões aparecem prontos, e "Ver de novo" não aparece.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` A chave funciona por clique e teclado e anuncia o estado.
-  - [ ] `[auto]` A troca automática acontece uma vez e não acontece se a chave já foi usada.
-  - [ ] `[auto]` Nenhum nome de bloco é cortado, nas duas línguas, a partir de 320 px.
-- **Dependências:** R-05, R-06. **Telas:** Sob medida.
+  - [ ] `[auto]` A cena toca uma vez ao aparecer, termina em até 5 segundos e repete pelo botão, com clique e teclado.
+  - [ ] `[auto]` Com movimento reduzido ou sem JavaScript, os dois cartões, os textos e os três motivos estão completos.
+  - [ ] `[auto]` O leitor de tela lê os títulos e os textos e ignora os desenhos.
+  - [ ] `[auto]` Nenhum texto é cortado nem coberto pelo bot, nas duas línguas, a partir de 320 px.
+- **Dependências:** R-05, R-06, R-21. **Telas:** Sob medida.
 - **Peso:** valor médio, esforço M, risco médio.
 
 ## R-11 · Conhecer quem faz, em Sobre mim
@@ -372,6 +375,26 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Com movimento reduzido, a cena aparece pronta. O leitor de tela lê o título e o texto e ignora a cena.
 - **Dependências:** R-05, R-06. **Telas:** IA na sua operação.
 - **Peso:** valor alto, esforço M, risco baixo.
+
+## R-21 · Ver títulos, menu e blocos entrarem com movimento
+
+- **Necessidade:** a pessoa quer vida nas letras, no menu e nos blocos. Escolha dela em 2026-12-28: a versão 1, "Sobe", para as letras e para o menu.
+- **História:** como visitante, quero sentir a página responder, sem esperar para ler.
+- **Regras de negócio:**
+  - **Títulos das seções:** as letras sobem de trás da linha, em cerca de 0,9 segundo, quando o título aparece. O topo e a abertura têm movimento próprio.
+  - **Menu do celular:** desenrola de cima para baixo, e os itens sobem um depois do outro. O botão continua com a palavra "Menu", e as duas barras viram um X.
+  - **Blocos e listas:** entram em sequência. A foto sobe de trás do cartão. No rodapé, o logo se forma letra por letra.
+  - **Respostas ao toque:** as letras do botão giram quando o mouse chega; o texto de Serviços e o de Dúvidas sobem ao abrir; o endereço de Trabalhos é digitado ao trocar de aba; a cor do tema se espalha a partir do botão.
+  - Cada entrada acontece uma vez por visita. Só mudam posição, opacidade e recorte, para não deslocar a página.
+- **Casos de erro:** com movimento reduzido ou sem JavaScript, tudo aparece no lugar, sem espera.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Depois do movimento, cada título é igual ao texto parado, com as mesmas quebras de linha.
+  - [ ] `[auto]` O leitor de tela lê o título inteiro, e não letra por letra, também durante o movimento.
+  - [ ] `[auto]` Com movimento reduzido, nada se move. Sem JavaScript, nenhum texto fica escondido.
+  - [ ] `[auto]` O menu abre e fecha por toque e teclado. Esc fecha e devolve o foco ao botão.
+  - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
+- **Dependências:** R-04, R-14, R-18. **Telas:** todas, menos a página não encontrada.
+- **Peso:** valor médio, esforço M, risco médio, porque toca todas as seções.
 
 ## R-16 · Voltar ao site depois de um endereço errado
 

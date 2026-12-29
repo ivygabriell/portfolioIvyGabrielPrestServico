@@ -74,26 +74,27 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 
 | Tarefa | Trilha | Tamanho | Requisitos | Depende de |
 |---|---|---|---|---|
-| T23 · Moldura: textos comuns, menu com seis seções e rodapé | Padrão | S | R-03, R-04, R-13 | T10 |
+| T23 · Moldura: textos comuns, menu com seis seções que desenrola e rodapé | Padrão | M | R-03, R-04, R-13, R-21 | T10 |
 | T24 · Vamos começar: WhatsApp e trava da produção | Profundo | M | R-05, R-02, R-01 | T23 |
 | T25 · Tema claro e escuro | Padrão | M | R-18, R-14 | T23 |
 | T26 · Aparelhos e telas de exemplo: medir, escolher e fazer a base | Padrão | M | R-07, R-15 | T23 |
-| T11 e T12 · Topo, na branch do PR #47 | Padrão | M | R-07 | T24, T25, T26 |
+| T30 · Movimento comum: títulos, botão e entrada dos blocos | Padrão | M | R-21, R-14 | T25 |
+| T11 e T12 · Topo, na branch do PR #47 | Padrão | M | R-07 | T24, T25, T26, T30 |
 | T28 · Abertura com o nome | Padrão | S | R-19, R-15 | T11 e T12 |
-| T29 · IA na sua operação | Padrão | M | R-20 | T24, T25 |
-| T15 e T16 · Como funciona, na branch do PR #46 | Padrão | M | R-09 | T24, T25 |
-| T17 · Sob medida | Padrão | M | R-10 | T24, T25 |
-| T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25 |
-| T19 · Dúvidas: nove perguntas | Padrão | S | R-12 | T24, T25 |
-| T20 · Chamada final | Padrão | M | R-13 | T24, T25 |
-| T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T24, T25, T26 |
-| T27 · Trabalhos | Padrão | M | R-17 | T24, T25, T26 |
+| T29 · IA na sua operação | Padrão | M | R-20 | T24, T25, T30 |
+| T15 e T16 · Como funciona, na branch do PR #46 | Padrão | M | R-09 | T24, T25, T30 |
+| T17 · Sob medida: o pronto e o que se constrói | Padrão | M | R-10 | T24, T25, T26, T30 |
+| T18 · Sobre mim, na branch do PR #49, e foto local | Profundo | M | R-11, R-01 | T24, T25, T30 |
+| T19 · Dúvidas: nove perguntas | Padrão | S | R-12 | T24, T25, T30 |
+| T20 · Chamada final | Padrão | M | R-13 | T24, T25, T30 |
+| T13 e T14 · Serviços, na branch do PR #48 | Padrão | M | R-08 | T24, T25, T26, T30 |
+| T27 · Trabalhos | Padrão | M | R-17 | T24, T25, T26, T30 |
 | T21 · Conferir a página inteira | Padrão | M | R-14, R-15 | todas as seções |
 | T22 · README e documentação | Básico | M | sem R-xx aplicável | T21 |
 
-T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
+T24, T25, T26 e T30 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
 
-**Paradas:** depois da T26, a pessoa vê a moldura, os dois temas e um aparelho pronto. No fim, aprova o site inteiro. A publicação pede outra aprovação.
+**Paradas:** depois da T26 e da T30, a pessoa vê a moldura, os dois temas, um aparelho pronto e um título em movimento. No fim, aprova o site inteiro. A publicação pede outra aprovação.
 
 ## Risks and Mitigations
 
@@ -108,4 +109,4 @@ T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm ju
 
 ## Open Questions
 
-Antes de abrir as issues das seções: a escolha do movimento (`SPEC-desenho-novo.md`). Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
+Antes da T17: a confirmação do inglês novo de Sob medida. Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.

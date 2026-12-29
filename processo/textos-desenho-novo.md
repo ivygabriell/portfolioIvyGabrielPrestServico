@@ -6,6 +6,7 @@ Situação em 2026-12-28:
 
 - **Português:** aprovado pela pessoa na conversa, junto com o desenho novo.
 - **Inglês:** proposta da Lead, aprovada pela pessoa no mesmo dia.
+- **Sob medida:** português aprovado em 2026-12-28, na troca da seção. O inglês das linhas novas (apoio, cartões, botão e telas) é proposta da Lead e espera a confirmação da pessoa.
 - **Trabalhos:** exemplos da Lead, aprovados por enquanto. A pessoa troca o que quiser antes de publicar.
 
 A página não encontrada continua com os textos aprovados em 2026-12-24.
@@ -79,15 +80,14 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 
 | Onde | Português | Inglês |
 |---|---|---|
+| Apoio | Não começo de um modelo pronto. Começo do contexto da sua empresa. | I don't start from a template. I start from your company's context. |
+| Cartão 1 | **Pronto** · Igual para todo mundo. | **Off the shelf** · The same for everyone. |
+| Cartão 2 | **Sob medida** · Construído para uma empresa só. | **Custom built** · Built for one company only. |
 | Razão 1 | **Sigo o seu processo** · A empresa não muda o jeito de trabalhar para caber na ferramenta. | **I follow your process** · Your company doesn't change how it works to fit the tool. |
 | Razão 2 | **Faço só o que você usa** · Sem tela sobrando, sem função que ninguém abre. | **I build only what you use** · No spare screens, no features nobody opens. |
 | Razão 3 | **Com os nomes da casa** · As etapas, as regras e as palavras são as da sua empresa. | **In your own words** · The steps, the rules and the terms are your company's. |
-| Chave | Pronta · Sob medida (leitor de tela: Ver sob medida) | Off the shelf · Custom built (screen reader: Show custom built) |
-| Títulos da tela | Ferramenta · Sua oficina | Tool · Your auto shop |
-| Blocos que ficam | Contas → Carros no pátio · Eventos → Entregas de hoje · Itens → Peças em falta · Leads → Clientes | Accounts → Cars in the lot · Events → Today's deliveries · Items → Missing parts · Leads → Customers |
-| Blocos que saem | Funil · Listas · Metas · Tickets · Cupons · Wiki · Frota · Ponto · Kanban · Fóruns · Chat · Filas · Fichas · Planos | Funnel · Lists · Goals · Tickets · Coupons · Wiki · Fleet · Time clock · Kanban · Forums · Chat · Queues · Forms · Plans |
-| Dentro dos blocos | Prata, trocando freio · Preto, em revisão · Branco, pronto · 10:30 Branco · 14:00 Moto azul · 17:00 Prata · Pastilha 2 · Filtro 1 · Marina · Otávio · Júlia | Silver, brake change · Black, in service · White, ready · 10:30 White · 2:00 Blue bike · 5:00 Silver · Pads 2 · Filter 1 · Marina · Otávio · Júlia |
-| Marca | Exemplo: a tela de uma oficina | Example: an auto shop's screen |
+| Botão que repete a cena | Ver de novo | Play again |
+| Marca | Telas de exemplo | Sample screens |
 
 ## Trabalhos (exemplos, aprovados por enquanto)
 
@@ -157,5 +157,8 @@ Nomes, valores e horários são fictícios. Na tela em inglês, o valor continua
 | Site | Sua empresa · Produtos · Sobre · Contato · Móveis feitos para a sua casa. · Ver catálogo · Poltrona · Luminária · Vaso | Your company · Products · About · Contact · Furniture made for your home. · See catalog · Armchair · Lamp · Plant |
 | Painel | Vendas da semana · Semana · Mês · pedidos · Loja · Site · Telefone | This week's sales · Week · Month · orders · Store · Website · Phone |
 | Atendimento | Sua empresa · responde na hora · Vocês abrem hoje? · Abrimos, até as 18h. Quer um horário? · Hoje, 15:30 · Horário marcado · Mensagem | Your company · replies right away · Are you open today? · Yes, until 6 pm. Want a time slot? · Today, 3:30 · Booked · Message |
+
+| Site e atendimento prontos, em Sob medida | Logo · Página 1 · Página 2 · Botão · Seu título aqui · Saiba mais · Texto 1 · Texto 2 · Texto 3 · Robô · automático · Escolha uma opção: · 1 para vendas · 2 para suporte · 3 para financeiro · 0 para voltar · Oi? · Opção inválida. | Logo · Page 1 · Page 2 · Button · Your title here · Learn more · Text 1 · Text 2 · Text 3 · Bot · automatic · Choose an option: · 1 for sales · 2 for support · 3 for billing · 0 to go back · Hello? · Invalid option. |
+| Cafeteria | Cafeteria · Cardápio · Pedir · Café fresco, aqui na esquina. · Ver cardápio · Coado · Cappuccino · Bolo | Coffee shop · Menu · Order · Fresh coffee, right on the corner. · See menu · Filter coffee · Cappuccino · Cake |
 
 As telas que só aparecem em Serviços entram aqui quando a pessoa fechar aquela seção.
