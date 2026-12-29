@@ -1,6 +1,7 @@
 // R-01, R-02: as duas fotos da pessoa, que só existem em privado/, no computador dela.
-import { statSync } from 'node:fs';
-import { FOTO_DE_FRENTE, FOTO_DO_TOPO } from '../src/fotos/medidas.mjs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { FOTO_DE_FRENTE, FOTO_DO_TOPO, arquivoDaFoto } from '../src/fotos/medidas.mjs';
 
 /** @typedef {import('../src/fotos/medidas.mjs').Medidas} Medidas */
 
@@ -29,4 +30,49 @@ export function procurarFotos(pedido) {
   const achadas = todas.filter((medidas) => pedido === undefined && temConteudo(original(medidas)));
   const faltam = todas.filter((medidas) => !achadas.includes(medidas)).map(original);
   return { achadas, faltam };
+}
+
+/**
+ * A foto em cada largura servida. O sharp tira os metadados e converte a cor para sRGB, que é o
+ * padrão dele: https://sharp.pixelplumbing.com/api-output/#tobuffer
+ * @param {Buffer} foto
+ * @param {Medidas} medidas
+ */
+export async function converterFoto(foto, medidas) {
+  const { largura, altura, larguras } = medidas;
+  // Só aqui: sem foto, o build não o abre.
+  const { default: sharp } = await import('sharp');
+  const imagem = sharp(foto, { autoOrient: true, limitInputPixels: largura * altura });
+  try {
+    const { format, autoOrient } = await imagem.metadata();
+    if (format !== 'webp' || autoOrient.width !== largura || autoOrient.height !== altura)
+      throw new Error('fora das medidas');
+    return await Promise.all(
+      larguras.map(async (width) => ({
+        arquivo: arquivoDaFoto(medidas, width),
+        bytes: await imagem.clone().resize({ width }).webp().toBuffer(),
+      })),
+    );
+  } catch {
+    // R-01: o erro do sharp fica aqui, porque pode trazer dado do arquivo para um log.
+    throw new Error(
+      `${original(medidas)} não serve: precisa ser um WebP inteiro, de ${largura} × ${altura} px.`,
+    );
+  }
+}
+
+/**
+ * Põe cada foto no lugar da silhueta, que o Vite copiou de public/ com o mesmo nome.
+ * @param {string} saida A pasta do site gerado.
+ * @param {Medidas[]} achadas
+ */
+export async function gravarFotos(saida, achadas) {
+  for (const medidas of achadas)
+    for (const { arquivo, bytes } of await converterFoto(
+      readFileSync(original(medidas)),
+      medidas,
+    )) {
+      writeFileSync(join(saida, arquivo), bytes);
+      console.log(`Foto ${arquivo}: ${bytes.length} bytes`);
+    }
 }
