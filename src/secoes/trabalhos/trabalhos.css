@@ -164,9 +164,7 @@
   transition: transform 0.3s var(--saida);
 }
 .trabalho-texto {
-  /* As folgas à direita, aqui e abaixo, dão a cada texto as mesmas linhas na Figtree, na reserva e na
-     Arial, que o Firefox mostra enquanto espera a fonte. Meça de novo ao trocar um trabalho. */
-  padding: 14px 76px 16px 16px;
+  padding: 14px 66px 16px 16px;
 }
 .trabalho-selo {
   display: inline-block;
@@ -283,7 +281,7 @@
     width: 102.1%;
   }
   .trabalho + .trabalho .trabalho-texto {
-    padding: 12px 20px 14px 14px;
+    padding: 12px 10px 14px 14px;
   }
   .trabalho + .trabalho .trabalho-selo {
     padding: 3px 10px;
@@ -307,8 +305,9 @@
   .trabalho h4 {
     font-size: 17.6px;
   }
-  .trabalho + .trabalho .trabalho-texto {
-    padding-right: 14px;
+  .trabalho p,
+  .trabalho + .trabalho p {
+    font-size: 15px;
   }
 }
 
@@ -406,8 +405,9 @@
       align-items: flex-start;
       padding: 18px 22px 18px 20px;
     }
-    h4 {
-      margin-right: -5px;
+    /* O texto passa um pouco da linha da seta. */
+    :is(h4, p) {
+      margin-right: -11px;
     }
     .trabalho-seta {
       position: static;
@@ -430,6 +430,65 @@
 @media screen and (min-width: 900px) and (max-width: 1150px) {
   .trabalhos-categoria ul {
     --linha: 254px;
+  }
+}
+
+/* A largura máxima de cada texto fica longe das larguras em que ele, ou outro do mesmo lugar, muda de
+   linha: 2,5% ou mais, no Chrome e no Safari, com a Figtree, a reserva e a Arial, que o Firefox mostra
+   enquanto espera a fonte. Sem isso, a página anda quando ela chega. Onde nenhuma largura serve, a
+   frase guarda o lugar das linhas que pode ter. Um teste mede; meça de novo ao trocar um trabalho. */
+@media screen and (max-width: 689px) {
+  .trabalho + .trabalho h4 {
+    max-width: 10.2em;
+  }
+  .trabalho p {
+    max-width: 16.9em;
+  }
+  .trabalho + .trabalho p {
+    max-width: 14em;
+  }
+}
+@media screen and (max-width: 404px) {
+  .trabalho + .trabalho p {
+    min-height: calc(3 * 1.32em);
+  }
+}
+@media screen and (max-width: 389px) {
+  .trabalho p {
+    max-width: 11.6em;
+  }
+}
+@media screen and (max-width: 349px) {
+  .trabalho + .trabalho p:lang(en) {
+    min-height: calc(4 * 1.32em);
+  }
+}
+@media screen and (min-width: 900px) and (max-width: 1529px) {
+  :is([data-quantos='4'] > .trabalho, [data-quantos='3'] > .trabalho + .trabalho) {
+    h4 {
+      max-width: 10.2em;
+    }
+    p {
+      max-width: 14em;
+    }
+  }
+}
+@media screen and (min-width: 1280px) {
+  .trabalhos-categoria .trabalho h4:lang(pt) {
+    max-width: none;
+  }
+}
+@media screen and (min-width: 900px) and (max-width: 1279px) {
+  .trabalho p {
+    max-width: 23.1em;
+  }
+}
+@media screen and (min-width: 900px) and (max-width: 1059px) {
+  .trabalho p {
+    max-width: 16.1em;
+  }
+  :is([data-quantos='4'] > .trabalho, [data-quantos='3'] > .trabalho + .trabalho) p {
+    min-height: calc(3 * 1.32em);
   }
 }
 

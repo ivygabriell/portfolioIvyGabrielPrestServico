@@ -231,6 +231,12 @@ it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', a
   expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
 });
 
+it('R-14: a fileira de abas não é uma parada do Tab: o Firefox para no que rola', async () => {
+  await montar();
+  expect(document.querySelector('.trabalhos-abas')?.getAttribute('tabindex')).toBe('-1');
+  expect(abas().map(({ tabIndex }) => tabIndex)).toEqual([0, 0, 0]);
+});
+
 it('R-22: a aba e o trabalho tocam o som deles, com a nota da posição, e a aba escolhida, o toque curto', async () => {
   const pedidos: string[] = [];
   const parar = ouvirPagina({

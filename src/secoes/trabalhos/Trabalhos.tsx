@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type FocusEvent } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
@@ -64,6 +64,15 @@ function Cartao({ trabalho: { tela, endereco, textos: deCada }, textos, avisar }
   );
 }
 
+/**
+ * O navegador não rola até a aba que já aparece em parte. Só com o teclado: no toque e no mouse, a
+ * aba andaria no meio do clique.
+ */
+function mostrarInteira({ currentTarget }: FocusEvent<HTMLButtonElement>) {
+  if (currentTarget.matches(':focus-visible'))
+    currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 /** Leva o bot, o endereço e a fileira de abas à categoria que acabou de ser escolhida. */
 function useMovimento(atual: number) {
   const cena = useRef<HTMLDivElement>(null);
@@ -106,13 +115,15 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
       >
         <div ref={blocosEmSequencia}>
           <div className="trabalhos-janela">
-            <div className="trabalhos-abas" role="group" aria-label={grupo}>
+            {/* No celular, a fileira rola, e o Firefox pararia nela antes da primeira aba. */}
+            <div className="trabalhos-abas" role="group" aria-label={grupo} tabIndex={-1}>
               {categorias.map(({ id }, i) => (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={i === atual}
                   data-som="aba"
+                  onFocus={mostrarInteira}
                   onClick={() => i !== atual && mudar({ atual: i, trocou: true })}
                 >
                   {nomes[id]}

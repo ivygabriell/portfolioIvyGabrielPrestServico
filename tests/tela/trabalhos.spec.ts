@@ -166,6 +166,74 @@ for (const width of [700, 1050])
     );
   });
 
+/** Cada degrau das larguras máximas em trabalhos.css, dos dois lados, e as telas mais comuns. */
+const DEGRAUS = [
+  320, 339, 340, 349, 350, 360, 375, 389, 390, 404, 405, 412, 430, 689, 690, 768, 900, 1024, 1059,
+  1060, 1150, 1279, 1280, 1366, 1440, 1529, 1530, 1920,
+];
+
+/** Os textos dos cartões que mudam de linha com 2,5% a menos ou a mais de largura, em cada fonte. */
+const semFolga = (page: Page) =>
+  page.evaluate(() => {
+    const folha = document.styleSheets[0];
+    if (!folha) throw new Error('falta o estilo');
+    const textos = [...document.querySelectorAll<HTMLElement>('.trabalho :is(h4, p)')];
+    if (textos.length === 0) throw new Error('faltam os textos');
+    // A largura que o texto pode ocupar, e não a que ele ocupa.
+    textos.forEach(({ style }) => (style.width = '100%'));
+    const larguras = textos.map((texto) => {
+      const { marginRight } = getComputedStyle(texto);
+      const limite = parseFloat(getComputedStyle(texto).maxWidth) || Infinity;
+      return Math.min(limite, texto.offsetWidth - Math.min(0, parseFloat(marginRight)));
+    });
+    const linhasCom = (parte: number) => {
+      textos.forEach(({ style }, i) => {
+        style.maxWidth = 'none';
+        style.width = `${(larguras[i] ?? 0) * parte}px`;
+      });
+      return textos.map((texto) =>
+        Math.round(texto.offsetHeight / parseFloat(getComputedStyle(texto).lineHeight)),
+      );
+    };
+    const achados: string[] = [];
+    for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial']) {
+      const regra = folha.insertRule(
+        `.trabalho * { font-family: ${fonte} !important; }`,
+        folha.cssRules.length,
+      );
+      const [menos, certo, mais] = [0.975, 1, 1.025].map(linhasCom);
+      textos.forEach(({ textContent }, i) => {
+        const linhas = [menos?.[i], certo?.[i], mais?.[i]];
+        if (new Set(linhas).size > 1)
+          achados.push(`${innerWidth} px, ${fonte}, "${textContent}": ${linhas.join(', ')} linhas`);
+      });
+      folha.deleteRule(regra);
+    }
+    textos.forEach((texto) => texto.removeAttribute('style'));
+    return achados;
+  });
+
+// No Linux do CI, as letras são um pouco mais largas que no Mac, e o texto no limite muda de linha.
+for (const caminho of ['/', '/en/'])
+  test(`R-15: em ${caminho}, cada texto dos cartões fica a 2,5% ou mais de mudar de linha`, async ({
+    page,
+  }) => {
+    await page.goto(caminho);
+    await page.evaluate(() =>
+      Promise.all(
+        ['Figtree', 'Figtree reserva'].flatMap((fonte) =>
+          [500, 800].map((peso) => document.fonts.load(`${peso} 16px "${fonte}"`)),
+        ),
+      ),
+    );
+    const achados: string[] = [];
+    for (const width of DEGRAUS) {
+      await page.setViewportSize({ width, height: 800 });
+      achados.push(...(await semFolga(page)));
+    }
+    expect(achados).toEqual([]);
+  });
+
 // Uma medida por teste: no Firefox do CI, cada uma leva vários segundos.
 for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const])
   for (const { id } of LISTA) {
@@ -213,6 +281,26 @@ bancada.describe('na bancada', () => {
       await naBancada(seguinte).toHaveAttribute('aria-pressed', 'true');
       await naBancada(seguinte).toBeFocused();
       await naBancada(categorias(janela)).toHaveText(['Aplicativos']);
+    },
+  );
+
+  bancada(
+    'R-14: no celular, o Tab vai de aba em aba, e cada uma entra na tela com o foco',
+    async ({ page, abrirBancada, browserName }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await abrirBancada();
+      await esperarReact(page);
+      const todas = await abas(caso(page, 'pt')).all();
+      naBancada(todas).toHaveLength(5);
+      // Volta um passo e vem pelo Tab: a fileira que rola não pode ser uma parada.
+      await todas[0]?.focus();
+      await page.keyboard.press(`Shift+${tab(browserName)}`);
+      for (const aba of todas) {
+        await page.keyboard.press(tab(browserName));
+        await naBancada(aba).toBeFocused();
+        // A borda da fileira arredonda, e sobra uma fração de pixel.
+        await naBancada(aba).toBeInViewport({ ratio: 0.99 });
+      }
     },
   );
 
