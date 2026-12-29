@@ -43,6 +43,10 @@
   --aberta: 0.53;
   --resposta: 0.295;
   --letra-da-pergunta: min(6.2vw, 30px);
+  /* A largura da pergunta, medida na letra dela. Nestas, a Figtree, a reserva e a Arial, que o Firefox
+     usa na espera, quebram as dez perguntas nas mesmas linhas, nas duas línguas: a página não anda
+     quando a fonte chega. Se um texto mudar, o duvidas.spec.ts diz se elas ainda servem. */
+  --linha: 9.35em;
   display: grid;
   gap: 8px;
 }
@@ -73,9 +77,8 @@ ul[data-aberta] .duvida[data-aberta] {
 .duvida button {
   display: block;
   width: 100%;
-  /* Com esta margem à direita, a pergunta tem as mesmas linhas na fonte reserva e na Figtree nas
-     telas mais comuns, e a página não anda quando a fonte chega. O desenho começa em 56px. */
-  padding: 18px 63px 18px 20px;
+  /* À direita, o lugar do desenho. */
+  padding: 18px 56px 18px 20px;
   border-radius: 24px;
   text-align: left;
 }
@@ -90,6 +93,7 @@ ul[data-aberta] .duvida[data-aberta] {
 }
 .duvida h3 span {
   display: block;
+  max-width: var(--linha);
   font-weight: 800;
   font-size: var(--letra-da-pergunta);
   line-height: 1.04;
@@ -171,6 +175,25 @@ ul[data-aberta] .duvida[data-aberta] {
   transition-delay: 0.24s;
 }
 
+@media (min-width: 340px) {
+  .duvidas-quadro ul {
+    --linha: 10.5em;
+  }
+  .duvidas-quadro ul:first-child {
+    --linha: 9.95em;
+  }
+}
+@media (min-width: 560px) {
+  .duvidas-quadro ul:is(*, :first-child) {
+    --linha: 14.5em;
+  }
+}
+@media (min-width: 768px) {
+  .duvidas-quadro ul:is(*, :first-child) {
+    --linha: 21.6em;
+  }
+}
+
 @media (min-width: 900px) {
   .duvidas-quadro {
     --bd: 58px;
@@ -226,6 +249,7 @@ ul[data-aberta] .duvida[data-aberta] {
   /* A largura não muda ao abrir, e o texto não quebra de outro jeito no meio do caminho. */
   .duvida h3 span {
     width: calc(var(--util) * var(--fechada) - 2 * var(--margem));
+    max-width: none;
     text-wrap: wrap;
   }
   /* Fechada, a resposta cabe no bloco: no lugar dela, passaria da borda da tela. Ela só sai de lá
@@ -285,7 +309,6 @@ ul[data-aberta] .duvida[data-aberta] {
   }
   .duvidas-quadro .duvida button {
     height: auto;
-    /* As duas margens à direita, pelo mesmo motivo de cima. */
     padding: 18px 21px 12px 20px;
   }
   .duvidas-quadro .duvida h3 span {
