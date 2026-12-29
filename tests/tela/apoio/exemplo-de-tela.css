@@ -1,0 +1,42 @@
+/* O tamanho do quadro e o lugar de cada aparelho, em pixels do desenho. */
+.quadro-exemplo {
+  --quadro-largura: 846;
+  --quadro-altura: 484;
+}
+.exemplo-notebook {
+  --y: 56;
+}
+.exemplo-celular {
+  --x: 640;
+  --y: 54;
+  --s: 0.86;
+}
+
+.tela-exemplo {
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  font-size: 24px;
+}
+.tela-exemplo-menu {
+  width: 200px;
+}
+.tela-exemplo-foto {
+  width: 320px;
+  height: 300px;
+  border-radius: 18px;
+}
+.tela-exemplo-recado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 18px;
+  font-size: 20px;
+}
+
+/* O detalhe que não cabe sai: a medida é a da tela do aparelho, e não a do navegador. */
+@container tela (max-width: 680px) {
+  .tela-exemplo-menu {
+    display: none;
+  }
+}

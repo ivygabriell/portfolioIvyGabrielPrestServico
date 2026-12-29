@@ -1,0 +1,8 @@
+.bancada-botao {
+  display: block;
+  width: 100%;
+}
+/* Mais que a distância em que cada navegador começa a buscar uma foto. */
+.bancada-longe {
+  height: 6000px;
+}
