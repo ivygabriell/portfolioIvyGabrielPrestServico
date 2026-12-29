@@ -66,7 +66,7 @@ Regras do desenho:
   - `Menu`: o menu do lado. É um detalhe: some na tela pequena.
   - `Cabeca` com `busca`: o campo de busca no alto, também um detalhe. O `icone` troca o da ação.
   - `Indicadores`: os três cartões de número, cada um com a linha da série. O terceiro é um detalhe.
-  - `Pessoa`: o nome, o apoio e o círculo com a inicial, que o CSS tira do nome.
+  - `Pessoa`: o nome, o apoio e o círculo com a inicial. O círculo sozinho é a peça `Inicial`.
   - `Marca`: o nome da empresa com o símbolo dela.
   - Só no CSS: `tela-principal`, a coluna ao lado do menu, e `tela-tabela`, em que cada filho é uma linha e a primeira traz os nomes das colunas.
 - As peças de celular e de site, no mesmo arquivo:
@@ -74,6 +74,10 @@ Regras do desenho:
   - `FalaDoCliente`: o que o cliente da empresa escreve, à direita, com a marca de lido.
   - `FalaDaEmpresa`: a resposta, à esquerda. Ocupa sempre 79% da largura, como no protótipo.
   - `PaginaDeSite`: o começo de um site, com o menu, o destaque e até três cartões. O terceiro some na tela pequena e precisa da marca `tela-detalhe`.
+  - `TituloDoCelular`: o nome da tela e o apoio, no alto de um aplicativo.
+  - `ListaDoDia`: o que há para fazer no dia. Cada item é `feito`, `atual` ou `espera`.
+  - `AcaoDoCelular`: o botão largo preso embaixo.
+  - Só no CSS: `tela-subtitulo`, o nome de um cartão ou de uma coluna.
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site. A ilha leva a classe `sempre-claro`, e a tela fica clara também no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 

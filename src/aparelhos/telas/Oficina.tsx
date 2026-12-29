@@ -1,6 +1,6 @@
 import type { Idioma } from '../../textos/tipos';
 import { Notebook, Quadro } from '../molduras';
-import { Botao, Cabeca, Etiqueta, Icone, Menu } from '../pecas';
+import { Botao, Cabeca, Etiqueta, Icone, Inicial, Menu } from '../pecas';
 import { TEXTOS } from './oficina.textos';
 import './oficina.css';
 
@@ -27,10 +27,7 @@ function Carro(props: PropsDoCarro) {
         <span className="tela-oficina-placa">{props.placa}</span>
       </span>
       <span className="tela-oficina-situacao">
-        <span
-          className={`tela-inicial tela-inicial-${props.corDoDono}`}
-          data-inicial={props.dono}
-        />
+        <Inicial nome={props.dono} cor={props.corDoDono} />
         <span>{props.hora}</span>
         <Etiqueta cor={props.corDoEstado}>{props.estado}</Etiqueta>
       </span>
