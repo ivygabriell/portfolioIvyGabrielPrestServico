@@ -1,0 +1,209 @@
+.ia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 56px var(--lado) 80px;
+  overflow: clip;
+}
+.ia-rotulo {
+  margin-bottom: 10px;
+  color: var(--cinza);
+  font-weight: 700;
+  font-size: 17px;
+}
+.ia h2 {
+  font-weight: 800;
+  font-size: min(9.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.ia-texto {
+  /* Nesta largura, o texto em inglês tem as mesmas linhas na fonte reserva e na Figtree. */
+  max-width: 26.5em;
+  margin: 16px 0 24px;
+  font-weight: 500;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.4;
+}
+
+/* --bd é a altura de um bloco e o tamanho do bot. O espaço de cima é para ele pisar nos blocos. */
+.ia-cena {
+  --bd: min(24vw, 130px);
+  --vao: 9px;
+  --respiro: calc(var(--bd) + 8px);
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--respiro);
+}
+.ia-blocos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: var(--bd);
+  gap: var(--vao);
+}
+.ia-bloco {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: min(3.7vw, 17px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.ia-bloco svg {
+  width: clamp(26px, 2.4vw, 34px);
+  height: clamp(26px, 2.4vw, 34px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ia-mostarda {
+  background: var(--mostarda);
+  color: var(--tinta-fixa);
+}
+.ia-cobalto {
+  background: var(--cobalto);
+  color: #fff;
+}
+.ia-verde {
+  background: var(--verde);
+  color: #fff;
+}
+.ia-ceu {
+  background: #8fa5ee;
+  color: var(--tinta-fixa);
+}
+.ia-areia {
+  background: var(--areia);
+  color: var(--tinta);
+}
+
+/* O lugar vago, no meio, com as ligações que chegam aos quatro vizinhos. */
+.ia-vago {
+  position: relative;
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+}
+.ia-vago::before,
+.ia-vago::after {
+  content: '';
+  position: absolute;
+  background: var(--laranja);
+}
+.ia-vago::before {
+  right: calc(-1 * var(--vao) - 2px);
+  left: calc(-1 * var(--vao) - 2px);
+  height: 8px;
+}
+.ia-vago::after {
+  top: calc(-1 * var(--vao) - 2px);
+  bottom: calc(-1 * var(--vao) - 2px);
+  width: 8px;
+}
+/* O contorno só aparece enquanto o lugar está vago. */
+.ia-vago i {
+  width: var(--bd);
+  height: var(--bd);
+  border: 2.5px dashed transparent;
+  border-radius: 50%;
+}
+
+/* Encaixado: no meio da largura, no chão da segunda linha. */
+.ia .bot {
+  top: calc(var(--respiro) + 2 * var(--bd) + var(--vao));
+  left: 50%;
+  z-index: 2;
+}
+
+@media (min-width: 900px) {
+  .ia {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(32px, 5vw, 84px);
+    padding: 72px var(--lado) 100px;
+  }
+  .ia-rotulo {
+    font-size: 19px;
+  }
+  .ia h2 {
+    font-size: clamp(34px, 4.1vw, 64px);
+  }
+  .ia-texto {
+    margin: 22px 0 32px;
+  }
+  .ia-cena {
+    --bd: clamp(96px, 9.4vw, 136px);
+    --vao: 14px;
+  }
+  .ia-bloco {
+    padding: 14px 16px;
+    border-radius: 24px;
+    font-size: clamp(15px, 1.35vw, 19px);
+  }
+}
+
+/* Os estados que o script marca. No papel e com movimento reduzido, vale sempre o desenho final. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ia-vago::before,
+  .ia-vago::after {
+    transition: transform 0.35s var(--saida);
+  }
+  .ia-cena:is([data-cena='espera'], [data-cena='procura']) .ia-vago i {
+    border-color: var(--cinza);
+  }
+  .ia-cena:is([data-cena='espera'], [data-cena='procura']) .ia-vago::before,
+  .ia-cena:is([data-cena='espera'], [data-cena='procura']) .ia-vago::after {
+    transform: scale(0);
+  }
+  .ia-cena[data-cena='espera'] .bot {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ia-cena[data-cena='procura'] .bot {
+    --x: var(--ia-x);
+    --y: var(--ia-y);
+    transition: opacity 0.15s;
+  }
+  /* Um depois do outro, na ordem da grade. O 4 é o do lugar vago. */
+  .ia-bloco:nth-child(1) {
+    --ordem: 0;
+  }
+  .ia-bloco:nth-child(2) {
+    --ordem: 1;
+  }
+  .ia-bloco:nth-child(3) {
+    --ordem: 2;
+  }
+  .ia-bloco:nth-child(4) {
+    --ordem: 3;
+  }
+  .ia-bloco:nth-child(5) {
+    --ordem: 5;
+  }
+  .ia-bloco:nth-child(6) {
+    --ordem: 6;
+  }
+  .ia-bloco:nth-child(7) {
+    --ordem: 7;
+  }
+  .ia-bloco:nth-child(8) {
+    --ordem: 8;
+  }
+  .ia-cena[data-cena='encaixou'] .ia-bloco {
+    animation: ia-responder 0.45s var(--saida) calc(var(--ordem) * 55ms + 0.12s);
+  }
+}
+@keyframes ia-responder {
+  40% {
+    transform: scale(1.05);
+  }
+}
