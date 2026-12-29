@@ -35,8 +35,8 @@ function segurarPagina(secao: Element) {
 }
 const rolarPor = (top: number) => scrollBy({ top, behavior: 'instant' });
 
-const achar = <T extends Element = HTMLElement>(dentro: Element, seletor: string) => {
-  const parte = dentro.querySelector<T>(seletor);
+const achar = (dentro: Element, seletor: string) => {
+  const parte = dentro.querySelector<HTMLElement>(seletor);
   if (!parte) throw new Error(`"Como funciona" sem ${seletor}`);
   return parte;
 };
@@ -53,13 +53,15 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const bot = achar(secao, '.bot');
   const itens = [...secao.querySelectorAll('li')];
   const linhas = [...secao.querySelectorAll<SVGPathElement>('.como-linha')];
+  const titulo = achar(cabeca, 'h2');
+
   function medir() {
     const medidas = {
       largura: palco.clientWidth,
       altura: palco.clientHeight,
       visivel: cabeca.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
-      titulo: achar(cabeca, 'h2').offsetTop + achar(cabeca, 'h2').offsetHeight,
+      titulo: titulo.offsetTop + titulo.offsetHeight,
       pronto: pronto.offsetHeight,
       bot: bot.offsetWidth,
     };
@@ -112,7 +114,6 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
     ultimoTopo = undefined;
     desenhar();
   }
-
   desenhar();
 
   const animacao = animarBots(palco, {
