@@ -31,5 +31,6 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Topo em inglês:** a letra do título pode ser menor que na captura, só nessa língua, se a frase não couber. A construção mede e registra aqui.
 - **Título das seções em telas de até 340 px:** a letra desce de 34 px para até 32 px, a 320 px, para "AI in your operation" caber numa linha com a fonte do site. Ajuste aprovado pela Lead em 2026-12-29.
 - **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
+- **Escala do gráfico do painel:** os números são 2700, 1800 e 900, e não 2250, 1500 e 750 como no protótipo, em que a coluna de 2.980 parecia valer 2.500. O alto do gráfico vale 3600. Ajuste aprovado pela Lead em 2026-12-29.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).

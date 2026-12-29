@@ -1,0 +1,60 @@
+.tela-entrar {
+  padding: 58px 26px;
+}
+.tela-entrar-simbolo {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  margin-bottom: 22px;
+  border-radius: 22px;
+  background: var(--tela-tinta);
+  color: var(--tela-mostarda);
+}
+.tela-entrar-simbolo .tela-icone {
+  width: 38px;
+  height: 38px;
+}
+.tela-entrar-boas-vindas {
+  display: block;
+  font-weight: 800;
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.tela-entrar-convite {
+  margin: 6px 0 24px;
+  color: #655a51;
+  font-size: 17px;
+}
+.tela-entrar-campo {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  margin: 6px 0 14px;
+  padding: 0 16px;
+  border: 1.5px solid #dccfbf;
+  border-radius: 15px;
+  background: #fff;
+  font-size: 17px;
+}
+.tela-entrar-esqueci {
+  color: var(--tela-cobalto);
+}
+.tela-entrar .tela-botao {
+  justify-content: center;
+  height: 58px;
+  margin-top: 22px;
+  border-radius: 29px;
+  background: var(--tela-cobalto);
+  color: #fff;
+  font-size: 18px;
+}
+.tela-entrar-outra {
+  margin-top: 22px;
+  border-top: 1px solid var(--tela-borda);
+}
+.tela-entrar-outra .tela-botao {
+  background: #efe6da;
+  color: var(--tela-tinta);
+}

@@ -12,6 +12,7 @@ import {
   folgas,
   LARGURAS,
   lerTextos,
+  medirGrafico,
 } from './apoio/medir-aparelhos';
 
 test('R-15: nenhum arquivo de JavaScript do site traz uma tela', async () => {
@@ -96,7 +97,8 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
         await solta;
         await rota.continue();
       });
-      await abrirBancada();
+      // As fotos estão presas, e o WebKit só termina de carregar a página com a que já aparece.
+      await abrirBancada('domcontentloaded');
       const antes = await caixasDasFotos(page);
       soltar();
       await page.locator('.aparelho img').evaluateAll((fotos) =>
@@ -152,6 +154,62 @@ test.describe('com todas as telas da lista', () => {
     `);
   });
 
+  test('R-15: o menu e o terceiro cartão de um site somem no celular e aparecem no computador', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const site = page.locator('.tela-pronto').first();
+    const detalhes = [site.locator('.tela-pagina-menu'), site.locator('.tela-cartao').nth(2)];
+    await page.setViewportSize({ width: 360, height: 640 });
+    await site.scrollIntoViewIfNeeded();
+    await expect(site.locator('.tela-cartao').nth(1)).toBeVisible();
+    for (const detalhe of detalhes) await expect(detalhe).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
+  });
+
+  test('R-15: o que é detalhe na oficina e na produção some no celular e aparece no computador', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const oficina = page.locator('.tela-oficina').first();
+    const producao = page.locator('.tela-producao').first();
+    const detalhes = [
+      oficina.locator('.tela-oficina-patio > :nth-child(3)'),
+      oficina.locator('.tela-oficina-falta'),
+      producao.locator('.tela-producao-etapas'),
+    ];
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(oficina.locator('.tela-oficina-patio > :nth-child(2)')).toBeVisible();
+    await expect(producao.locator('.tela-producao-grafico')).toBeVisible();
+    for (const detalhe of detalhes) await expect(detalhe).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
+  });
+
+  test('R-15: cada hora da produção fica embaixo do ponto dela no gráfico', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const grafico = page.locator('.tela-producao-grafico').first();
+    await grafico.scrollIntoViewIfNeeded();
+    const desvios = await grafico.evaluate((lugar) => {
+      const linha = lugar.querySelector<SVGPathElement>('.tela-producao-linha');
+      const escala = linha?.getScreenCTM();
+      const pontos = linha?.getAttribute('d')?.match(/[\d.]+(?= )/g) ?? [];
+      return [...lugar.querySelectorAll('.tela-producao-horas > span')].map((hora, i) => {
+        const { left, width } = hora.getBoundingClientRect();
+        const doPonto = Number(pontos[i]) * (escala?.a ?? NaN) + (escala?.e ?? NaN);
+        return Math.abs(left + width / 2 - doPonto);
+      });
+    });
+    expect(desvios).toHaveLength(7);
+    expect(Math.max(...desvios)).toBeLessThan(1);
+  });
+
   test('R-15: o trecho de código usa a letra de largura fixa do sistema', async ({
     page,
     abrirBancada,
@@ -180,22 +238,65 @@ test.describe('com todas as telas da lista', () => {
     expect(await tela?.evaluate((elemento) => elemento.isConnected)).toBe(true);
   });
 
-  for (const [peca, seletor] of [
-    ['o menu', '.tela-menu'],
-    ['a busca', '.tela-busca'],
-    ['o terceiro indicador', '.tela-indicadores > :nth-child(3)'],
+  for (const { peca, seletor, grande = 768, pequena = 360 } of [
+    { peca: 'o menu', seletor: '.tela-sistema .tela-menu' },
+    { peca: 'a busca', seletor: '.tela-sistema .tela-busca' },
+    {
+      peca: 'o terceiro indicador',
+      seletor: '.tela-sistema .tela-indicadores > :nth-child(3)',
+    },
+    { peca: 'o filtro Entregues', seletor: '.tela-sistema-filtros > :nth-child(4)' },
+    { peca: 'o botão Filtrar', seletor: '.tela-sistema-filtrar' },
+    { peca: 'a coluna dos itens', seletor: '.tela-sistema-itens' },
+    {
+      peca: 'a coluna da data',
+      seletor: '.tela-sistema-data:not(:empty)',
+      grande: 1920,
+      pequena: 768,
+    },
+    { peca: 'o cartão das vendas por canal', seletor: '.tela-painel-canais' },
+    { peca: 'o menu do site', seletor: '.tela-site .tela-pagina-menu' },
+    {
+      peca: 'o terceiro produto do site',
+      seletor: '.tela-site .tela-pagina-cartoes > :nth-child(3)',
+    },
+    { peca: 'a coluna da origem', seletor: '.tela-integra-origem' },
   ])
-    test(`R-15: ${peca} aparece na tela grande e sai da pequena`, async ({
+    test(`R-15: ${peca} aparece com ${grande} px e sai com ${pequena} px`, async ({
       page,
       abrirBancada,
     }) => {
       await abrirBancada();
-      // A tela do sistema, nas duas línguas.
-      const visiveis = page.locator(`.tela-sistema ${seletor}`).filter({ visible: true });
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await expect(visiveis).toHaveCount(2);
-      await page.setViewportSize({ width: 360, height: 800 });
+      // Em toda tela que mostra a peça, nas duas línguas.
+      const todas = page.locator(seletor);
+      const visiveis = todas.filter({ visible: true });
+      const quantas = await todas.count();
+      expect(quantas).toBeGreaterThanOrEqual(2);
+      await page.setViewportSize({ width: grande, height: 800 });
+      await expect(visiveis).toHaveCount(quantas);
+      await page.setViewportSize({ width: pequena, height: 800 });
       await expect(visiveis).toHaveCount(0);
+    });
+
+  for (const width of [320, 1280])
+    test(`R-15: no painel com ${width} px, os dias, o balão e a escala combinam com as colunas`, async ({
+      page,
+      abrirBancada,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await abrirBancada();
+      const graficos = page.locator('.tela-painel-grafico');
+      await expect(graficos).toHaveCount(2);
+      for (const grafico of await graficos.all()) {
+        await grafico.scrollIntoViewIfNeeded();
+        const { fugaDosDias, fugaDoBalao, maiorNaEscala } = await grafico.evaluate(medirGrafico);
+        // Em larguras de coluna: a letra não sai do meio dela.
+        expect(fugaDosDias).toHaveLength(7);
+        expect(Math.max(...fugaDosDias)).toBeLessThan(0.1);
+        expect(fugaDoBalao).toBeLessThan(0.1);
+        // A maior venda, lida pela altura da coluna entre os números da escala.
+        expect(Math.abs(maiorNaEscala - 2980)).toBeLessThan(60);
+      }
     });
 
   // O React não recebe o clique dado dentro de uma ilha que ele não assumiu.

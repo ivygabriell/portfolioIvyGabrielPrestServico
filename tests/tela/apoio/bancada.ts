@@ -59,7 +59,11 @@ async function gerarBancada(nome: Nome) {
 /** Cada uma, uma vez por processo de teste. */
 const bancadas: Partial<Record<Nome, ReturnType<typeof gerarBancada>>> = {};
 
-export const test = base.extend<{ nomeDaBancada: Nome; abrirBancada: () => Promise<void> }>({
+export const test = base.extend<{
+  nomeDaBancada: Nome;
+  /** Abre a página e espera até ela carregar, ou só até o HTML ficar pronto. */
+  abrirBancada: (ate?: 'domcontentloaded' | 'load') => Promise<void>;
+}>({
   nomeDaBancada: ['do-bot', { option: true }],
   abrirBancada: async ({ page, nomeDaBancada }, usar) => {
     const bancada = await (bancadas[nomeDaBancada] ??= gerarBancada(nomeDaBancada));
@@ -72,8 +76,8 @@ export const test = base.extend<{ nomeDaBancada: Nome; abrirBancada: () => Promi
           .map(([nome, valor]) => [nome, nome === 'content-type' ? tipo : valor]);
         await rota.fulfill({ headers: Object.fromEntries(headers), body });
       });
-    await usar(async () => {
-      await page.goto('/bancada/');
+    await usar(async (ate = 'load') => {
+      await page.goto('/bancada/', { waitUntil: ate });
     });
   },
 });
