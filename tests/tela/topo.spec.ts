@@ -116,6 +116,62 @@ const foraDaTela = (page: Page) =>
       .map((parte) => `${innerWidth} px: ${parte.getAttribute('class')} passa da borda`),
   );
 
+/**
+ * As linhas de cada texto do topo e as filas de botões, com cada fonte e com as letras 2,5% mais
+ * estreitas e mais largas: no Linux elas são um pouco mais largas que no Mac. Devolve o que muda.
+ */
+const mudamDeLinha = (page: Page) =>
+  page.evaluate(async () => {
+    // A letra média tem 0,45 da altura.
+    const FOLGA = 0.45 * 0.025;
+    const TEXTOS =
+      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo-marca, .topo button';
+    const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
+    const contar = (caixas: Iterable<DOMRect>) => {
+      const altos: number[] = [];
+      for (const { top } of caixas)
+        if (!altos.some((alto) => Math.abs(alto - top) < 8)) altos.push(top);
+      return altos.length;
+    };
+    const medir = () => {
+      const botoes = [...document.querySelectorAll('.topo-escolha button')];
+      const linhas = partes.map((parte) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(parte);
+        return `${parte.textContent}: ${contar(texto.getClientRects())}`;
+      });
+      return [
+        ...linhas,
+        `filas de botões: ${contar(botoes.map((botao) => botao.getBoundingClientRect()))}`,
+      ];
+    };
+    const certas = medir();
+    const mudadas = new Set<string>();
+    for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial']) {
+      document.body.style.fontFamily = fonte;
+      await Promise.all(
+        [400, 600, 700, 800].map((peso) => document.fonts.load(`${peso} 16px ${fonte}`)),
+      );
+      for (const folga of [-FOLGA, FOLGA]) {
+        for (const parte of partes) {
+          parte.style.letterSpacing = '';
+          const { letterSpacing, fontSize } = getComputedStyle(parte);
+          const daParte = parseFloat(letterSpacing) || 0;
+          parte.style.letterSpacing = `${daParte + folga * parseFloat(fontSize)}px`;
+        }
+        medir().forEach((linha, i) => {
+          if (linha !== certas[i])
+            mudadas.add(
+              `${innerWidth} px, ${fonte}, ${folga > 0 ? 'mais larga' : 'mais estreita'}: ${linha}`,
+            );
+        });
+      }
+    }
+    document.body.style.fontFamily = '';
+    for (const parte of partes) parte.style.letterSpacing = '';
+    return [...mudadas];
+  });
+
 /** O espaçamento que a WCAG 1.4.12 manda aguentar. A CSP não deixa pôr um <style>. */
 const espacar = (page: Page) =>
   page.evaluate(() => {
@@ -285,6 +341,24 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         }
         expect(achados).toEqual([]);
       });
+
+    test('R-15: nenhum texto fica a menos de 2,5% de mudar de linha, em nenhuma das fontes', async ({
+      page,
+    }) => {
+      await semMovimento(page);
+      await page.goto(caminho);
+      await page.evaluate(() => document.fonts.ready);
+      const mudadas: string[] = [];
+      // Primeiro a frase do começo, e depois cada serviço.
+      for (const nome of [undefined, ...nomes]) {
+        if (nome) await escolher(page, nome);
+        for (const width of [320, 330, 345, 360, 375, 390, 393, 412, 430, 768, 900, 1024, 1280]) {
+          await page.setViewportSize({ width, height: 800 });
+          mudadas.push(...(await mudamDeLinha(page)));
+        }
+      }
+      expect(mudadas).toEqual([]);
+    });
 
     test('R-07: a frase tem três linhas em toda largura e em toda escolha', async ({ page }) => {
       await semMovimento(page);
