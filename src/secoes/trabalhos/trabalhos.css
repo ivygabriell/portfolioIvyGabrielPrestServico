@@ -164,7 +164,8 @@
   transition: transform 0.3s var(--saida);
 }
 .trabalho-texto {
-  padding: 14px 68px 16px 16px;
+  /* Com esta folga, a frase em inglês tem as mesmas linhas na fonte reserva e na Figtree. */
+  padding: 14px 76px 16px 16px;
 }
 .trabalho-selo {
   display: inline-block;
