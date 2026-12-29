@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ligarBot, noArco, subirPalavras } from './movimento';
 
 let naTela: (visivel: boolean) => void;
+/** Avisa que um bloco mudou de tamanho, se alguém ainda observa os blocos. */
+let mudarTamanho: () => void;
+let observados: Element[];
 let preferencia: EventTarget & { matches: boolean };
 
 beforeEach(() => {
@@ -21,6 +24,23 @@ beforeEach(() => {
       disconnect() {}
       takeRecords() {
         return [];
+      }
+    },
+  );
+  observados = [];
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(aoMudar: () => void) {
+        mudarTamanho = () => {
+          if (observados.length > 0) aoMudar();
+        };
+      }
+      observe(elemento: Element) {
+        observados.push(elemento);
+      }
+      disconnect() {
+        observados = [];
       }
     },
   );
@@ -87,18 +107,30 @@ it('R-14: com movimento reduzido, o bot já aparece na outra', () => {
   expect(lugar()).toEqual(['952.0px', '484.0px']);
 });
 
-it('R-15: quando a largura muda, o bot acompanha o canto, também sem movimento', () => {
+it('R-15: quando um bloco muda de tamanho, o bot acompanha o canto, também sem movimento', () => {
   preferencia.matches = true;
   ligar();
+  expect(observados).toEqual([...document.querySelectorAll('.duvida')]);
   medir(document.querySelector('.duvida') ?? undefined, { offsetWidth: 300 });
-  window.dispatchEvent(new Event('resize'));
+  mudarTamanho();
   expect(lugar()).toEqual(['252.0px', '184.0px']);
+});
+
+it('R-21: os blocos que mudam de tamanho no meio do pulo não o interrompem', () => {
+  const bot = ligar();
+  naTela(true);
+  abrirSegunda();
+  bot.irParaAberta();
+  vi.advanceTimersByTime(280);
+  const noMeio = lugar();
+  mudarTamanho();
+  expect(lugar()).toEqual(noMeio);
 });
 
 it('desligado, o bot não acompanha mais nada', () => {
   ligar().desligar();
   medir(document.querySelector('.duvida') ?? undefined, { offsetWidth: 300 });
-  window.dispatchEvent(new Event('resize'));
+  mudarTamanho();
   expect(lugar()).toEqual(['452.0px', '184.0px']);
 });
 

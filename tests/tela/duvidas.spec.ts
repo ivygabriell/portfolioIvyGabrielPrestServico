@@ -163,6 +163,47 @@ test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser
     .toBe(true);
 });
 
+test('R-14, R-15: sem movimento, o bot acompanha o bloco que cresce depois', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const doCanto = () =>
+    page.locator('#duvidas').evaluate((secao) => {
+      const [bloco, bot] = [
+        secao.querySelector('.duvida[data-aberta]'),
+        secao.querySelector('.bot'),
+      ];
+      if (!bloco || !bot) throw new Error('falta o bloco ou o bot');
+      const [fora, dentro] = [bloco.getBoundingClientRect(), bot.getBoundingClientRect()];
+      return { x: fora.right - dentro.right, y: fora.bottom - dentro.bottom };
+    });
+  await expect(page.locator('#duvidas .bot')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const antes = await doCanto();
+  // Como a fonte que chega tarde: o texto muda de altura, e a janela não.
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('.duvida-resposta p { min-height: 500px !important; }'),
+  );
+  await expect
+    .poll(async () => {
+      const { x, y } = await doCanto();
+      return Math.max(Math.abs(x - antes.x), Math.abs(y - antes.y));
+    })
+    .toBeLessThan(1);
+});
+
+test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
+  await page.goto('/');
+  await page.emulateMedia({ media: 'print' });
+  await expect(respostas(page)).toHaveText(pt.duvidas.itens.map(({ resposta }) => resposta));
+  await expect
+    .poll(() =>
+      page
+        .locator('.duvida-resposta > div')
+        .evaluateAll((caixas) => caixas.filter((c) => c.scrollHeight > c.clientHeight + 1).length),
+    )
+    .toBe(0);
+});
+
 test('R-14: o axe não acusa nada com outra resposta aberta, nos dois temas', async ({ page }) => {
   await page.goto('/');
   for (const colorScheme of ['light', 'dark'] as const) {

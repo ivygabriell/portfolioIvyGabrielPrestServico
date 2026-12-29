@@ -5,7 +5,7 @@ const DE_FRENTE = { giro: 0, inclina: 0 };
 const ESQUERDO = olho(-1, DE_FRENTE);
 const DIREITO = olho(1, DE_FRENTE);
 
-/** Os pares de cor do corpo e dos olhos. Faltam os de Dúvidas, que entram com a seção. */
+/** Os pares de cor do corpo e dos olhos. Em Dúvidas, eles saem das cores do bloco, em duvidas.css. */
 export type CorDoBot = 'cobalto' | 'mostarda' | 'laranja' | 'verde' | 'tinta';
 
 /**

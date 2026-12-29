@@ -71,8 +71,12 @@ export function ligarBot(quadro: HTMLElement) {
     },
   });
   pisarNaAberta();
-  // Com o laço parado, só isto acompanha a largura.
-  addEventListener('resize', pisarNaAberta);
+  // Com o laço parado, só isto acompanha os blocos: a janela que muda, a fonte que chega depois.
+  // No pulo, o próprio passo já mede o canto.
+  const tamanhos = new ResizeObserver(() => {
+    if (!pulo) pisarNaAberta();
+  });
+  quadro.querySelectorAll('.duvida').forEach((bloco) => tamanhos.observe(bloco));
 
   return {
     irParaAberta() {
@@ -81,7 +85,7 @@ export function ligarBot(quadro: HTMLElement) {
       animados.acordar();
     },
     desligar() {
-      removeEventListener('resize', pisarNaAberta);
+      tamanhos.disconnect();
       animados.desligar();
     },
   };

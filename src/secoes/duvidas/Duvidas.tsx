@@ -85,6 +85,8 @@ export function Duvidas({ textos }: { textos: Textos }) {
                   <button
                     type="button"
                     aria-expanded={aberta === i}
+                    // Uma fica sempre aberta: a aberta não fecha, mas continua recebendo o foco.
+                    aria-disabled={aberta === i || undefined}
                     aria-controls={idDaResposta(i)}
                     data-som="duvida"
                     onClick={() => setAberta(i)}

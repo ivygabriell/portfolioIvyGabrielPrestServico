@@ -12,7 +12,7 @@ import { Duvidas } from './Duvidas';
 let raiz: Root;
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  // O jsdom não tem os dois. Com movimento reduzido, nada se move.
+  // O jsdom não tem os três. Com movimento reduzido, nada se move.
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
   vi.stubGlobal(
     'IntersectionObserver',
@@ -22,6 +22,13 @@ beforeEach(async () => {
       takeRecords() {
         return [];
       }
+    },
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
     },
   );
   document.body.innerHTML = '<div></div>';
@@ -84,6 +91,14 @@ it('R-12: abrir uma pergunta fecha a anterior', async () => {
 it('R-12: tocar na pergunta aberta a deixa aberta', async () => {
   await abrir('Quanto custa?');
   expect(abertas()).toEqual(['Quanto custa?']);
+});
+
+it('R-12: só a pergunta aberta avisa que não fecha, e continua recebendo o foco', async () => {
+  await abrir('De quem fica o código?');
+  const avisam = botoes().filter((botao) => botao.hasAttribute('aria-disabled'));
+  expect(
+    avisam.map((botao) => [botao.textContent, botao.getAttribute('aria-disabled'), botao.disabled]),
+  ).toEqual([['De quem fica o código?', 'true', false]]);
 });
 
 it('R-22: cada pergunta leva a marca do som de Dúvidas', () => {

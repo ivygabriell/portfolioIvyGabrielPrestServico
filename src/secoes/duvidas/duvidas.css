@@ -219,7 +219,6 @@
     align-self: start;
     width: calc(var(--util) * var(--resposta) - var(--margem) - 4px);
     margin-left: calc(var(--util) * var(--fechada) + 4px);
-    pointer-events: none;
   }
   .duvida[data-aberta] .duvida-resposta {
     transition:
