@@ -3,6 +3,7 @@
 import { chmodSync, readFileSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { linkDaConversa } from '../../src/conversa';
 import {
   CHAVE,
   EMAIL,
@@ -163,6 +164,27 @@ it('só dá a dica que se aplica ao achado', () => {
   expect(dicas).toBe(
     'Telefone ou preço: se for alarme falso, corrija a regra com um teste; não use --no-verify.\n',
   );
+});
+
+// O número do WhatsApp nos dois lugares em que ele poderia escapar: copiado do privado/whatsapp.txt e
+// do link de uma página gerada.
+it.each([
+  ['só com os dígitos, como no privado/whatsapp.txt', (numero: string) => `${numero}\n`],
+  ['no link da conversa', (numero: string) => `<a href="${linkDaConversa(numero, 'Olá, Ivy!')}">`],
+])('R-01: recusa o número do WhatsApp %s, no arquivo e no commit', (_, escrito) => {
+  const numero = `55${TELEFONE.replace(/\D/g, '')}`;
+  const repo = novo();
+  repo.escrever('nota.md', escrito(numero));
+  repo.git('add', 'nota.md');
+  const noDisco = repo.verificar();
+  const commit = repo.commit('põe');
+  rmSync(join(repo.pasta, 'nota.md'));
+  repo.commit('tira');
+  const noCommit = repo.verificar();
+  expect(noDisco.saida).toContain('telefone em nota.md:1');
+  expect(noCommit.saida).toContain(`telefone em nota.md:1 (commit ${commit})`);
+  expect([noDisco.codigo, noCommit.codigo]).toEqual([1, 1]);
+  expect(noDisco.saida + noCommit.saida).not.toContain(numero);
 });
 
 it('R-01: numa worktree, confere os termos da pasta principal sem repeti-los', () => {
