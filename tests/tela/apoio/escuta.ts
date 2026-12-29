@@ -135,7 +135,7 @@ export const silencioAgora = (page: Page) =>
     return (volumes.length - 1 - volumes.findLastIndex((volume) => volume >= 0.003)) / 100;
   });
 
-/** Cada trecho da fita: o volume maior e quando ele se cala, em segundos. */
+/** Cada trecho da fita: o volume maior, quando ele se cala, em segundos, e o que sobra depois de 0,53. */
 export const lerFita = (page: Page) =>
   page.evaluate(
     ({ quantos, duracao }) => {
@@ -151,6 +151,7 @@ export const lerFita = (page: Page) =>
         return {
           volume: volumes.reduce((maior, volume) => Math.max(maior, volume), 0),
           fim: volumes.findLastIndex((volume) => volume > 0.003) / fita.sampleRate,
+          sobra: Math.max(...volumes.slice(Math.round(0.53 * fita.sampleRate))),
         };
       });
     },

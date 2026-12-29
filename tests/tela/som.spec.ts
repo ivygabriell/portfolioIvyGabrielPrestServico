@@ -202,8 +202,8 @@ test('R-22: todo som da fita se ouve, sem estourar, e acaba antes de 0,6 segundo
   expect(fita).toHaveLength(34);
   expect(Math.min(...fita.map(({ volume }) => volume))).toBeGreaterThan(0.05);
   expect(Math.max(...fita.map(({ volume }) => volume))).toBeLessThan(1);
-  // O lugar de cada som tem 0,55 s, e ele se cala antes do fim: o eco não passa para o seguinte.
-  expect(Math.max(...fita.map(({ fim }) => fim))).toBeLessThan(0.53);
+  // O lugar de cada som tem 0,55 s. Depois de 0,53 não sobra nada, nem o eco, para o seguinte.
+  expect(Math.max(...fita.map(({ sobra }) => sobra))).toBe(0);
   // O do tema é o clique de um interruptor: curto, sem a cauda de uma nota.
   const doTema = fita.filter((_, i) => /^(escuro|claro)$/.test(TRECHOS[i]?.som ?? ''));
   expect(doTema).toHaveLength(2);
