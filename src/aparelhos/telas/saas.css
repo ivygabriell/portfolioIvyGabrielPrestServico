@@ -6,6 +6,7 @@
 .notebook-saas {
   --x: 100;
   --y: 14;
+  /* A maior que cabe no quadro a partir do --x. Com a do protótipo, 0.845, a base passaria da borda. */
   --s: 0.843;
 }
 .celular-saas {
