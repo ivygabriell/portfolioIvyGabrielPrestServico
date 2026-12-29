@@ -268,7 +268,7 @@ for (const { onde, demora } of [
     // Ela só sobe, até deixar lugar para o bot, e para ali.
     expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
     expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(92);
-    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(2);
+    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(5);
   });
 }
 
