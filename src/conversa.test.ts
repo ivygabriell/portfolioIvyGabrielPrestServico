@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 // O link da conversa (R-05). O número é falso: o DDD 00 não existe.
 import { expect, it } from 'vitest';
-import { linkDaConversa } from './conversa';
+import { lerLink, linkDaConversa } from './conversa';
 
 const NUMERO = '5500900000000';
 
@@ -24,4 +25,11 @@ it.each([
     hash: '',
     partes: [['text', mensagem]],
   });
+});
+
+it('R-05: outro link do WhatsApp na página não vira a ação principal', () => {
+  document.body.innerHTML = '<a href="https://wa.me/?text=outro">Outro</a>';
+  expect(lerLink(document)).toBeUndefined();
+  document.body.insertAdjacentHTML('beforeend', '<a href="#nossa" data-conversa="">Vamos</a>');
+  expect(lerLink(document)).toBe('#nossa');
 });

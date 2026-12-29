@@ -143,6 +143,7 @@ it('R-05: aceita um número sem o nono dígito, como o de um telefone fixo', () 
 it.each([
   ['com letras', `${PARTES.join('')}a`],
   ['sem o código do país', [DDD, COMECO, FIM].join('')],
+  ['com o zero da operadora antes do DDD', `${PAIS} 099 3000-${FIM}`],
   ['sem o código do país, com o DDD 55', [PAIS, COMECO, FIM].join('')],
   ['com o código de outro país', ['1', '202', '555', '0100'].join('')],
   ['com zeros no lugar do "+"', `00${PARTES.join('')}`],

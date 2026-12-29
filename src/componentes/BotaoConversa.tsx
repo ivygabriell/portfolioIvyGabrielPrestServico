@@ -20,6 +20,7 @@ export function AcaoConversa({ className, children }: Props) {
     <a
       className={className}
       href={link}
+      data-conversa=""
       target="_blank"
       rel="noopener noreferrer"
       onClick={fecharMenu}

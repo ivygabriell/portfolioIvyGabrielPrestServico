@@ -17,12 +17,13 @@ const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9]\\.)(?!(?:9{9,}|2147483647)(?![0-9]
 const DEPOIS = '(?![A-Za-z0-9])';
 const CELULAR = `9${SEP}(?:\\d{4}${SEP}\\d{4}|\\d{2}${SEP}\\d{3}${SEP}\\d{3})`;
 const ANO = '(?:19|20)\\d{2}';
-const FIXO = `(?!${ANO}${SEP}${ANO})[2-5]\\d{3}${SEP}\\d{4}`;
+const NAO_ANOS = `(?!${ANO}${SEP}${ANO})`;
+const FIXO = `${NAO_ANOS}[2-5]\\d{3}${SEP}\\d{4}`;
 
 const TELEFONES = [
   `${ANTES}(?:55${SEP})?(?:\\(\\s?)?(?:0?[xX]{2}\\s?\\(?)?0?${DDD}\\s?\\)?/?${SEP}(?:${CELULAR}|${FIXO})${DEPOIS}`,
   // Com o código do país, qualquer número de oito dígitos: o WhatsApp ainda mostra celular sem o nono.
-  `${ANTES}55${SEP}\\(?${DDD}\\)?${SEP}[2-9]\\d{3}${SEP}\\d{4}${DEPOIS}`,
+  `${ANTES}55\\s?\\)?${SEP}(?:\\(\\s?)?${DDD}\\s?\\)?${SEP}${NAO_ANOS}[2-9]${SEP}\\d{3}${SEP}\\d{4}${DEPOIS}`,
   // Sem DDD, também junto, como num campo "numero" ao lado do "ddd".
   `${ANTES}9\\s?\\d{4}[\\s.\\-\\u2010-\\u2015\\u2212]?\\d{4}${DEPOIS}`,
   // Qualquer país, com o "+" na frente.
@@ -162,10 +163,11 @@ export function lerTermos(conteudo) {
  * @returns {Achado[]}
  */
 export function acharNoTexto(texto, termos) {
-  // NFKC iguala dígitos de largura inteira e espaços especiais. As quebras de linha ficam.
+  // NFKC iguala dígitos de largura inteira e espaços especiais, e \p{Cf} são as marcas invisíveis.
+  // As quebras de linha ficam.
   const normal = decodificar(texto)
     .normalize('NFKC')
-    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '')
+    .replace(/\p{Cf}/gu, '')
     // O {" "} do JSX é um espaço, e o recuo de uma linha vale por um só.
     .replace(/\{(["'`])[ \t]+\1\}/g, ' ')
     .replace(/[ \t]+/g, ' ')

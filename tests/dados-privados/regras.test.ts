@@ -99,6 +99,28 @@ it.each(['90000', '99123', '2000', '5000', '6000', '7000', '8000', '9000'])(
   },
 );
 
+// Montados em pedaços, para este arquivo não disparar a verificação.
+it.each([
+  ['com os dois códigos entre parênteses', ['(55) (62) 8', '123-', '0000']],
+  ['com o código do país entre parênteses', ['(55) 62 8', '123-', '0000']],
+  ['com espaço dentro dos parênteses', ['55 ( 62 ) 8', '123-', '0000']],
+  ['com o primeiro dígito separado por ponto', ['55 62 8.', '123.', '0000']],
+  ['com o primeiro dígito separado por espaço', ['55 (62) 8 ', '123 ', '0000']],
+  ['com uma marca invisível no meio', ['55 62 98123', '\u200e', '0000']],
+  ['com cada parte isolada por marcas', ['55 \u206662\u2069 \u206698123\u2069-', '0000']],
+])('R-01: acusa o número com o código do país %s', (_, partes) => {
+  const whatsapp = partes.join('');
+  expect(decidirVersao({ whatsapp, temFoto: false }).whatsapp).toMatch(/^5562/);
+  expect(tipos(whatsapp)).toContain('telefone');
+});
+
+it.each(['55 12 2020 2024', '55 62 2023-2024'])(
+  'aceita anos depois de dois números: %s',
+  (texto) => {
+    expect(tipos(texto)).toEqual([]);
+  },
+);
+
 it('aceita o número falso dos testes, que tem um DDD que não existe', () => {
   expect(tipos("const NUMERO = '5500900000000';")).toEqual([]);
 });

@@ -9,13 +9,14 @@ function lerSite(siteUrl) {
 
 /**
  * O número do WhatsApp só com os dígitos, com o código do país, como o link pede, ou undefined se
- * não for um número brasileiro: 55, DDD e oito dígitos, ou nove, começando por 9.
+ * não for um número brasileiro: 55, DDD e oito dígitos, ou nove, começando por 9. DDD não tem zero;
+ * o 00, que não existe, é o dos testes.
  * @param {string} texto
  */
 function lerNumero(texto) {
   // \p{Cf}: as marcas invisíveis que vêm junto de um número copiado do celular.
   const digitos = texto.replace(/[\s().\p{Pd}\p{Cf}]/gu, '').replace(/^\+/, '');
-  return /^55\d{2}(?:9\d{8}|[2-9]\d{7})$/.test(digitos) ? digitos : undefined;
+  return /^55(?:00|[1-9]{2})(?:9\d{8}|[2-9]\d{7})$/.test(digitos) ? digitos : undefined;
 }
 
 /**
