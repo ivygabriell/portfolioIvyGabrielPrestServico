@@ -1,0 +1,270 @@
+// @vitest-environment jsdom
+// O tocador (R-22), com um áudio falso: o jsdom não tem Web Audio. O som de verdade é medido em
+// tests/tela/som.spec.ts.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { criarTocador, type Tocador } from './tocador';
+
+/** Um trecho da fita que o tocador mandou sair, e quando ele o apagou. */
+interface Saida {
+  inicio: number;
+  trecho: number;
+  duracao: number;
+  fim?: number;
+  ligada: boolean;
+}
+
+class ContextoFalso {
+  state: AudioContextState = 'suspended';
+  currentTime = 10;
+  destination = {};
+  saidas: Saida[] = [];
+  /** Sem a permissão do navegador, o resume fica esperando. */
+  liberado = true;
+  private esperando: (() => void)[] = [];
+
+  resume() {
+    if (this.liberado) this.state = 'running';
+    return this.liberado
+      ? Promise.resolve()
+      : new Promise<void>((pronto) => this.esperando.push(pronto));
+  }
+  liberar() {
+    this.liberado = true;
+    this.state = 'running';
+    this.esperando.splice(0).forEach((pronto) => pronto());
+  }
+  suspend() {
+    this.state = 'suspended';
+    return Promise.resolve();
+  }
+  createGain() {
+    const no = {
+      gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} },
+      saida: undefined as Saida | undefined,
+      connect: (destino: object) => destino,
+      disconnect() {
+        if (no.saida) no.saida.ligada = false;
+      },
+    };
+    return no;
+  }
+  createBufferSource() {
+    const saida: Saida = { inicio: 0, trecho: 0, duracao: 0, ligada: true };
+    return {
+      connect: (volume: { saida?: Saida }) => {
+        volume.saida = saida;
+        return volume;
+      },
+      addEventListener() {},
+      start: (inicio: number, trecho: number, duracao: number) => {
+        Object.assign(saida, { inicio, trecho, duracao });
+        this.saidas.push(saida);
+      },
+      stop: (fim: number) => {
+        saida.fim = fim;
+      },
+    };
+  }
+}
+
+const FITA = {} as AudioBuffer;
+let contexto: ContextoFalso;
+let criados: number;
+let tocador: Tocador;
+let entregarFita: (fita: AudioBuffer) => void;
+let gravacoes: number;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['performance'] });
+  contexto = new ContextoFalso();
+  criados = 0;
+  gravacoes = 0;
+  tocador = criarTocador({
+    criarContexto: () => {
+      criados += 1;
+      return contexto as unknown as AudioContext;
+    },
+    gravar: () => {
+      gravacoes += 1;
+      return new Promise((pronta) => (entregarFita = pronta));
+    },
+  });
+});
+afterEach(() => {
+  esconder(false);
+  vi.useRealTimers();
+});
+
+/** Deixa as promessas já cumpridas andarem. */
+const assentar = async () => {
+  for (let vez = 0; vez < 10; vez += 1) await Promise.resolve();
+};
+async function comFita() {
+  tocador.preparar();
+  entregarFita(FITA);
+  await assentar();
+}
+function esconder(hidden: boolean) {
+  Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+}
+
+it('R-22: preparar grava a fita uma vez só, sem abrir o áudio', async () => {
+  await comFita();
+  tocador.preparar();
+  expect(gravacoes).toBe(1);
+  expect(criados).toBe(0);
+});
+
+it('R-22: o primeiro toque da visita já sai, mesmo com o áudio ainda parado', async () => {
+  await comFita();
+  tocador.tocar('passo');
+  await assentar();
+  expect(contexto.saidas).toHaveLength(1);
+});
+
+it('R-22: um toque antes de a fita ficar pronta sai assim que ela chega', async () => {
+  tocador.tocar('passo');
+  await assentar();
+  expect(contexto.saidas).toHaveLength(0);
+  vi.advanceTimersByTime(290);
+  entregarFita(FITA);
+  await assentar();
+  expect(contexto.saidas).toHaveLength(1);
+});
+
+it('R-22: o som que não saiu em 0,3 segundo não sai atrasado', async () => {
+  tocador.tocar('passo');
+  vi.advanceTimersByTime(310);
+  entregarFita(FITA);
+  await assentar();
+  expect(contexto.saidas).toHaveLength(0);
+});
+
+it('R-22: o clique que esperou a página ocupada por mais de 0,3 segundo fica mudo', async () => {
+  await comFita();
+  vi.advanceTimersByTime(1000);
+  const doClique = performance.now() - 310;
+  tocador.tocar('passo', 0, doClique);
+  await assentar();
+  expect(contexto.saidas).toHaveLength(0);
+});
+
+it('R-22: de dois toques à espera do áudio, só sai o último', async () => {
+  await comFita();
+  contexto.liberado = false;
+  tocador.tocar('abre');
+  tocador.tocar('fecha');
+  contexto.liberar();
+  await assentar();
+  expect(contexto.saidas).toHaveLength(1);
+});
+
+it('R-22: um som novo apaga o anterior em até 30 milésimos', async () => {
+  await comFita();
+  tocador.tocar('servico', 0);
+  await assentar();
+  contexto.currentTime = 10.1;
+  tocador.tocar('servico', 1);
+  const [primeiro, segundo] = contexto.saidas;
+  expect(primeiro?.fim).toBeLessThanOrEqual((segundo?.inicio ?? 0) + 0.03);
+  expect(segundo?.fim).toBeUndefined();
+});
+
+it('R-22: cada posição tem o seu trecho, e depois da última volta à primeira', async () => {
+  await comFita();
+  for (const posicao of [0, 1, 4, 5]) tocador.tocar('servico', posicao);
+  await assentar();
+  tocador.tocar('servico', 0);
+  tocador.tocar('servico', 1);
+  tocador.tocar('servico', 5);
+  const [primeira, segunda, sexta] = contexto.saidas.slice(-3).map(({ trecho }) => trecho);
+  expect(segunda).not.toBe(primeira);
+  expect(sexta).toBe(primeira);
+});
+
+it('R-22: nenhum som passa de 0,6 segundo', async () => {
+  await comFita();
+  tocador.tocar('comeca');
+  await assentar();
+  expect(contexto.saidas[0]?.duracao).toBeLessThanOrEqual(0.6);
+});
+
+it('R-22: desligar faz o som de desligar, e depois nada mais sai', async () => {
+  await comFita();
+  tocador.alternar();
+  await assentar();
+  expect(tocador.ligado()).toBe(false);
+  expect(contexto.saidas).toHaveLength(1);
+  tocador.tocar('passo');
+  await assentar();
+  expect(contexto.saidas).toHaveLength(1);
+});
+
+it('R-22: ligar de novo já faz som, e avisa quem acompanha', async () => {
+  await comFita();
+  const estados: boolean[] = [];
+  const parar = tocador.acompanhar(() => estados.push(tocador.ligado()));
+  tocador.alternar();
+  tocador.alternar();
+  parar();
+  tocador.alternar();
+  await assentar();
+  expect(estados).toEqual([false, true]);
+});
+
+it('R-22: desligado, um toque qualquer não abre o áudio', () => {
+  tocador.alternar();
+  const antes = criados;
+  contexto.state = 'suspended';
+  tocador.acordar();
+  expect(criados).toBe(antes);
+  expect(contexto.state).toBe('suspended');
+});
+
+it('R-22: com a aba escondida o áudio para, e volta com ela', async () => {
+  await comFita();
+  tocador.tocar('passo');
+  await assentar();
+  esconder(true);
+  tocador.conferirAba();
+  expect(contexto.state).toBe('suspended');
+  esconder(false);
+  tocador.conferirAba();
+  expect(contexto.state).toBe('running');
+});
+
+it('R-22: o som cortado pela troca de aba não termina na volta', async () => {
+  await comFita();
+  tocador.tocar('passo');
+  await assentar();
+  esconder(true);
+  tocador.conferirAba();
+  expect(contexto.saidas[0]?.ligada).toBe(false);
+});
+
+it('R-22: o toque à espera do áudio não sai depois de a aba se esconder', async () => {
+  await comFita();
+  contexto.liberado = false;
+  tocador.tocar('passo');
+  esconder(true);
+  tocador.conferirAba();
+  contexto.liberar();
+  await assentar();
+  expect(contexto.saidas).toHaveLength(0);
+});
+
+it('R-22: voltar à aba sem ter tocado em nada não abre o áudio', () => {
+  tocador.conferirAba();
+  expect(criados).toBe(0);
+});
+
+it('R-22: sem suporte a áudio, ou se a gravação falhar, o toque é mudo e sem erro', async () => {
+  const semAudio = criarTocador({
+    criarContexto: () => undefined,
+    gravar: () => Promise.reject(new Error('sem áudio')),
+  });
+  semAudio.tocar('passo');
+  semAudio.alternar();
+  await assentar();
+  expect(semAudio.ligado()).toBe(false);
+});

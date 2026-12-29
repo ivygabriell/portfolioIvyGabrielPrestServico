@@ -2,6 +2,7 @@ import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { AcaoConversa, BotaoConversa } from '../componentes/BotaoConversa';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
+import { BotaoDeSom } from './BotaoDeSom';
 import { BotaoDeTema } from './BotaoDeTema';
 import { inicioDe } from './inicio-de';
 import { secaoAtual } from './secao-atual';
@@ -66,14 +67,15 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
         IVY
       </a>
       {/* No celular, os ajustes ficam antes do Menu; no computador, depois dele. Cada largura tem os
-          seus, para o Tab seguir a ordem da tela. O botão de som entra antes do de tema, nos dois. */}
+          seus, para o Tab seguir a ordem da tela. O do som vem antes do do tema, nos dois. */}
       <div className="cabecalho-ajustes cabecalho-so-celular">
+        <BotaoDeSom nome={textos.som} />
         <BotaoDeTema nome={textos.temaEscuro} />
       </div>
       <nav className="cabecalho-menu" aria-label={textos.leitor.menu}>
         {/* O navegador abre, fecha com Esc e com o toque fora, devolve o foco e anuncia o estado.
             https://developer.mozilla.org/docs/Web/API/Popover_API/Using */}
-        <button type="button" popoverTarget="cabecalho-lista">
+        <button type="button" popoverTarget="cabecalho-lista" data-som="menu">
           {textos.botaoDoMenu}
           <span className="cabecalho-barras" aria-hidden="true" />
         </button>
@@ -104,9 +106,12 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
           {curto}
         </LinkDeIdioma>
         <div className="cabecalho-ajustes">
+          <BotaoDeSom nome={textos.som} />
           <BotaoDeTema nome={textos.temaEscuro} />
         </div>
-        <AcaoConversa className="botao">{textos.comecar}</AcaoConversa>
+        <AcaoConversa className="botao" data-som="comeca">
+          {textos.comecar}
+        </AcaoConversa>
       </div>
     </header>
   );
