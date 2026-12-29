@@ -99,6 +99,14 @@
   --lugar: 4;
 }
 
+/* Aqui, o apoio ocupa três linhas na Figtree e, em inglês, só duas na reserva: sem a altura das três,
+   a chegada da fonte empurraria a página. */
+@media (max-width: 362px) {
+  .placa h2 + p {
+    min-height: 3.6em;
+  }
+}
+
 @media (min-width: 900px) {
   .chamada {
     padding-top: 70px;
