@@ -166,16 +166,19 @@ for (const width of [700, 1050])
     );
   });
 
+// Uma medida por teste: no Firefox do CI, cada uma leva vários segundos.
 for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const])
-  test(`R-14: o axe não acusa nada em nenhuma categoria, no tema ${tema}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
-    await page.goto('/');
-    await esperarReact(page);
-    for (const aba of await abas(page).all()) {
-      await aba.click();
+  for (const { id } of LISTA) {
+    const nome = pt.trabalhos.categorias[id];
+    test(`R-14: o axe não acusa nada em ${nome}, no tema ${tema}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+      await page.goto('/');
+      await esperarReact(page);
+      await abas(page).filter({ hasText: nome }).click();
+      await expect(categorias(page)).toHaveText([nome]);
       expect(await violacoesDoAxe(page)).toEqual([]);
-    }
-  });
+    });
+  }
 
 bancada.describe('na bancada', () => {
   bancada.use({ nomeDaBancada: 'dos-trabalhos' });
