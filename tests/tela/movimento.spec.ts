@@ -68,6 +68,20 @@ function compararLinhas(
 const esperarEspera = (page: Page) =>
   expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
 
+/**
+ * Quantas animações ainda vão acabar. Os fluxos de Serviços se repetem sem fim, e a transição de uma
+ * tela que o navegador pulou, por content-visibility, fica congelada.
+ */
+const entradasEmCurso = () =>
+  document
+    .getAnimations()
+    .filter(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.getComputedTiming().endTime !== Infinity &&
+        effect.target?.checkVisibility({ contentVisibilityAuto: true }),
+    ).length;
+
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
     .locator('main h2, .servicos-item h3, footer .logo, footer ul')
@@ -147,9 +161,7 @@ for (const { caminho, textos } of PAGINAS) {
     const [partesAntes, tudoAntes] = [await lugares(partes), await lugares(tudo)];
     await rolarAteOFim(page);
     expect(await lugares(partes)).toEqual(partesAntes);
-    await expect
-      .poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 })
-      .toBe(0);
+    await expect.poll(() => page.evaluate(entradasEmCurso), { timeout: 5000 }).toBe(0);
     expect(await lugares(tudo)).toEqual(tudoAntes);
     await page.evaluate(() => {
       Element.prototype.animate = () => {
