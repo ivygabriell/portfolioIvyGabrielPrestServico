@@ -15,6 +15,7 @@ import {
   sonsPedidos,
 } from './apoio/escuta';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
+import { SAIDA_DE_AUDIO } from './apoio/motores';
 import { expect, test } from './apoio/tela';
 
 const botaoDeSom = (page: Page) => page.getByRole('button', { name: /^(Som|Sound)$/ });
@@ -68,32 +69,36 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   });
 }
 
-test('R-22: o primeiro toque da visita já é ouvido', async ({ page }) => {
+test('R-22: o primeiro toque da visita já é ouvido', { tag: SAIDA_DE_AUDIO }, async ({ page }) => {
   await page.goto('/');
   await logo(page).click();
   await expect.poll(() => sonsOuvidos(page)).toBe(1);
 });
 
-test('R-22: cada clique faz o som dele, uma vez, e todos são ouvidos', async ({ page }) => {
-  await page.goto('/');
-  await esperarFita(page);
-  await logo(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
-  await esperarSilencio(page);
-  await page.locator('.topo .botao').click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(2);
-  await esperarSilencio(page);
-  await botaoDeTema(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(3);
-  await esperarSilencio(page);
-  await botaoDeTema(page).press('Enter');
-  await expect.poll(() => sonsOuvidos(page)).toBe(4);
-  await esperarSilencio(page);
-  expect(await sonsPedidos(page)).toEqual(['passo', 'comeca', 'escuro', 'claro']);
-  expect(await sonsOuvidos(page)).toBe(4);
-});
+test(
+  'R-22: cada clique faz o som dele, uma vez, e todos são ouvidos',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    await logo(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarSilencio(page);
+    await page.locator('.topo .botao').click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(2);
+    await esperarSilencio(page);
+    await botaoDeTema(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(3);
+    await esperarSilencio(page);
+    await botaoDeTema(page).press('Enter');
+    await expect.poll(() => sonsOuvidos(page)).toBe(4);
+    await esperarSilencio(page);
+    expect(await sonsPedidos(page)).toEqual(['passo', 'comeca', 'escuro', 'claro']);
+    expect(await sonsOuvidos(page)).toBe(4);
+  },
+);
 
-test('R-22: o bot tocado faz o som dele', async ({ page, guarda }) => {
+test('R-22: o bot tocado faz o som dele', { tag: SAIDA_DE_AUDIO }, async ({ page, guarda }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await guarda.abrir404(page, '/nao-existe/');
   await esperarFita(page);
@@ -102,49 +107,61 @@ test('R-22: o bot tocado faz o som dele', async ({ page, guarda }) => {
   expect(await sonsPedidos(page)).toEqual(['bot']);
 });
 
-test('R-22: rolar a página inteira, devagar ou rápido, é silêncio', async ({ page }) => {
-  await page.goto('/');
-  await esperarFita(page);
-  await logo(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
-  await rolarTudo(page, 100);
-  await rolarTudo(page, 2000);
-  await esperarSilencio(page);
-  expect(await sonsPedidos(page)).toEqual(['passo']);
-  expect(await sonsOuvidos(page)).toBe(1);
-});
+test(
+  'R-22: rolar a página inteira, devagar ou rápido, é silêncio',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    await logo(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await rolarTudo(page, 100);
+    await rolarTudo(page, 2000);
+    await esperarSilencio(page);
+    expect(await sonsPedidos(page)).toEqual(['passo']);
+    expect(await sonsOuvidos(page)).toBe(1);
+  },
+);
 
-test('R-22: em cliques seguidos, um som apaga o anterior', async ({ page }) => {
-  await page.goto('/');
-  await esperarFita(page);
-  await logo(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
-  await page.locator('.topo .botao').evaluate(async (botao: HTMLElement) => {
-    for (let vez = 0; vez < 6; vez += 1) {
-      botao.click();
-      await new Promise((pronto) => setTimeout(pronto, 90));
-    }
-  });
-  expect(await sonsPedidos(page)).toEqual(['passo', ...Array<string>(6).fill('comeca')]);
-  expect(Math.max(...(await sobras(page)))).toBeLessThanOrEqual(0.03);
-});
+test(
+  'R-22: em cliques seguidos, um som apaga o anterior',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    await logo(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await page.locator('.topo .botao').evaluate(async (botao: HTMLElement) => {
+      for (let vez = 0; vez < 6; vez += 1) {
+        botao.click();
+        await new Promise((pronto) => setTimeout(pronto, 90));
+      }
+    });
+    expect(await sonsPedidos(page)).toEqual(['passo', ...Array<string>(6).fill('comeca')]);
+    expect(Math.max(...(await sobras(page)))).toBeLessThanOrEqual(0.03);
+  },
+);
 
-test('R-22: desligado, nenhum clique é ouvido; ligado de novo, volta', async ({ page }) => {
-  await page.goto('/');
-  await esperarFita(page);
-  await botaoDeSom(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
-  await esperarSilencio(page);
-  await logo(page).click();
-  await page.locator('.topo .botao').click();
-  await botaoDeTema(page).click();
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
-  await expect.poll(() => silencioAgora(page)).toBeGreaterThan(0.6);
-  expect(await sonsPedidos(page)).toEqual(['desliga']);
-  await botaoDeSom(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(2);
-  expect(await sonsPedidos(page)).toEqual(['desliga', 'liga']);
-});
+test(
+  'R-22: desligado, nenhum clique é ouvido; ligado de novo, volta',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    await botaoDeSom(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarSilencio(page);
+    await logo(page).click();
+    await page.locator('.topo .botao').click();
+    await botaoDeTema(page).click();
+    await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+    await expect.poll(() => silencioAgora(page)).toBeGreaterThan(0.6);
+    expect(await sonsPedidos(page)).toEqual(['desliga']);
+    await botaoDeSom(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(2);
+    expect(await sonsPedidos(page)).toEqual(['desliga', 'liga']);
+  },
+);
 
 test('R-22: a escolha não é guardada: a página aberta de novo volta com som', async ({ page }) => {
   await page.goto('/');
@@ -154,22 +171,26 @@ test('R-22: a escolha não é guardada: a página aberta de novo volta com som',
   await expect(botaoDeSom(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('R-22: com a aba escondida o áudio é suspenso, e volta com ela', async ({ page }) => {
-  await page.goto('/');
-  await esperarFita(page);
-  await logo(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
-  // O Playwright não esconde a aba de verdade.
-  const esconder = (hidden: boolean) =>
-    page.evaluate((hidden) => {
-      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
-      document.dispatchEvent(new Event('visibilitychange'));
-    }, hidden);
-  await esconder(true);
-  await expect.poll(async () => (await audio(page)).estado).toBe('suspended');
-  await esconder(false);
-  await expect.poll(async () => (await audio(page)).estado).toBe('running');
-});
+test(
+  'R-22: com a aba escondida o áudio é suspenso, e volta com ela',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    await logo(page).click();
+    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    // O Playwright não esconde a aba de verdade.
+    const esconder = (hidden: boolean) =>
+      page.evaluate((hidden) => {
+        Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+    await esconder(true);
+    await expect.poll(async () => (await audio(page)).estado).toBe('suspended');
+    await esconder(false);
+    await expect.poll(async () => (await audio(page)).estado).toBe('running');
+  },
+);
 
 test('R-22: todo som da fita se ouve, sem estourar, e acaba antes de 0,6 segundo', async ({
   page,
@@ -201,7 +222,7 @@ test('R-22: sem suporte a áudio, a página responde igual e sem erro', async ({
   await expect(botaoDeSom(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
-test.describe('no menu do celular', () => {
+test.describe('no menu do celular', { tag: SAIDA_DE_AUDIO }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/');
