@@ -23,7 +23,7 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
 
 const EM_PORTUGUES = [
   'Serviços → Serviços',
-  'IA → IA na sua operação',
+  'IA → Sua empresa pode usar IA. Eu te ajudo a descobrir como.',
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
   'Trabalhos → Trabalhos',
@@ -32,7 +32,7 @@ const EM_PORTUGUES = [
 ];
 const EM_INGLES = [
   'Services → Services',
-  'AI → AI in your operation',
+  "AI → Your company can use AI. I'll help you find out how.",
   'How it works → How it works',
   'Custom built → Custom built',
   'Work → Work',
