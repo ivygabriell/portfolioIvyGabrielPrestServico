@@ -18,7 +18,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 - Proteções primeiro: o que entra num repositório público não se desfaz.
 - A página não encontrada vem antes das seções: é pequena e exercita cabeçalho, botão, bot e idioma de uma vez.
 - A conta da rolagem (T15) vem separada do desenho dela (T16), que é a parte de maior risco.
-- Uma Builder por vez. A partir da T10, as seções são independentes e duas podem correr juntas; só `src/paginas/Inicio.tsx` é comum, com uma linha por seção.
+- Uma Builder para cada tarefa pronta que não colide, sem número fixo. As seções são independentes; só `src/paginas/Inicio.tsx` é comum, com uma linha por seção.
 
 ## Task List
 
@@ -82,7 +82,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T26 · Aparelhos e telas vivas: medir, escolher e fazer a base | #56 | Padrão | M | R-07, R-15 | T23 |
 | T30 · Movimento comum: títulos, botão e entrada dos blocos | #57 | Padrão | M | R-21, R-14 | T25 |
 | T31 · Som de clique: a fita, o botão e o ouvinte da página | #61 | Padrão | M | R-22, R-14 | T30 |
-| T32 · Fotos locais: as duas fotos, as silhuetas e a trava da produção | #64 | Profundo | S | R-01, R-02, R-07, R-11 | T24, T31 |
+| T32 · Fotos locais: as duas fotos, as silhuetas e a trava da produção | #64 | Profundo | S | R-01, R-02, R-07, R-11 | T24 |
 | T11 e T12 · Topo, na branch do PR #47 | #13 e #14 | Padrão | M | R-07, R-01 | T24, T25, T26, T30, T31, T32 |
 | T28 · Abertura com o nome | #59 | Padrão | S | R-19, R-15 | T11 e T12 |
 | T29 · IA na sua operação | #60 | Padrão | M | R-20 | T24, T25, T30, T31 |
@@ -96,7 +96,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T21 · Conferir a página inteira | #23 | Padrão | M | R-14, R-15 | todas as seções |
 | T22 · README e documentação | #24 | Básico | M | sem R-xx aplicável | T21 |
 
-T24, T25, T26, T30, T31 e T32 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
+Correm juntas todas as tarefas prontas: as dependências já estão na `main`, e os arquivos não se cruzam com os de uma tarefa aberta. A T32 só depende da T24. As seções abrem todas juntas quando as dependências de cada uma entrarem.
 
 **Paradas:** nenhuma no meio, por pedido da pessoa em 2026-12-28. Só um desvio do plano para o trabalho. No fim, ela vê, ouve e aprova o site inteiro. A publicação pede outra aprovação.
 
