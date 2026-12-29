@@ -119,6 +119,7 @@ jobs:
       # os testes de cada tamanho é o job tela, com as partes somadas.
       - run: npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob
         timeout-minutes: 12
+      # Os dois artefatos são públicos, e o primeiro sai também na execução verde: sem dado privado.
       # O que rodou nesta parte, para o job tela somar. Rodar de novo troca o da tentativa anterior.
       - uses: actions/upload-artifact@v7
         with:
@@ -127,7 +128,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 3
-      # O artefato é público. O trace de uma falha se abre com npx playwright show-trace.
+      # O trace de uma falha se abre com npx playwright show-trace.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -156,6 +157,7 @@ jobs:
 
   # O check que a proteção da main exige. Roda sempre, até com a execução cancelada: um job pulado
   # contaria como verde. Passa só se as três partes do motor passaram e nenhum teste se perdeu.
+  # Depois de 3 dias, os artefatos das partes somem: para rodar de novo, só "Re-run all jobs".
   tela:
     name: Testes de tela (${{ matrix.motor }})
     needs: [partes-chromium, partes-firefox, partes-webkit]

@@ -98,6 +98,27 @@ it('o check de cada navegador roda sempre e exige as partes dele', () => {
   );
 });
 
+it.each([
+  ['verify', 'Testes, tipos e build'],
+  ['privado', 'Dados privados'],
+  ['vulnerabilidades', 'Vulnerabilidades'],
+  ['lighthouse', 'Lighthouse'],
+])('o job %s tem o nome de check que a proteção da main exige', (job, nome) => {
+  expect(jobDe(job)).toMatch(new RegExp(`^ {2}${job}:\\n {4}name: ${nome}\\n`));
+});
+
+it('os artefatos têm nome próprio por parte e somem em 3 dias', () => {
+  const envios = jobDe('partes-chromium').split('- uses: actions/upload-artifact@v7\n').slice(1);
+  expect(envios).toHaveLength(2);
+  const [relatorio, falha] = envios;
+  expect(relatorio).toContain('name: parte-${{ env.TELA_MOTOR }}-${{ matrix.parte }}\n');
+  expect(relatorio).toContain('retention-days: 3\n');
+  expect(falha).toContain(
+    'name: tela-${{ env.TELA_MOTOR }}-${{ matrix.parte }}-${{ github.run_attempt }}\n',
+  );
+  expect(falha).toContain('retention-days: 3\n');
+});
+
 it('nenhum outro job espera, pula um passo ou aceita a falha dele', () => {
   // As exceções: o resumo das partes e o relatório de uma falha que já aconteceu.
   const semExcecoes = ci

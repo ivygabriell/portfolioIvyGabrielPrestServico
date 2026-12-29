@@ -5,37 +5,43 @@
 import { readFileSync } from 'node:fs';
 
 type Suite = {
+  title: string;
   specs?: {
-    id: string;
     title: string;
+    file: string;
+    line: number;
+    column: number;
     tests: { projectName: string; results: { status: string }[] }[];
   }[];
   suites?: Suite[];
 };
 type Relatorio = { config: { projects: { name: string }[] }; suites: Suite[] };
-type Teste = { projeto: string; chave: string; nome: string; rodou: boolean };
+type Teste = { projeto: string; nome: string; rodou: boolean };
 
 const ler = (arquivo: string): Relatorio => JSON.parse(readFileSync(arquivo, 'utf8'));
 
-const testesDe = ({ specs = [], suites = [] }: Suite): Teste[] => [
-  ...specs.flatMap(({ id, title, tests }) =>
+/**
+ * Os testes da suíte, com os títulos dos describe no nome. O nome faz as vezes do id: o relator json
+ * junta os projetos num spec e guarda só o id do primeiro que rodou.
+ */
+const testesDe = ({ specs = [], suites = [] }: Suite, describes: string[] = []): Teste[] => [
+  ...specs.flatMap(({ title, file, line, column, tests }) =>
     tests.map(({ projectName, results }) => ({
       projeto: projectName,
-      chave: `${projectName} ${id}`,
-      nome: `${projectName}, ${title}`,
+      nome: `${projectName}, ${[`${file}:${line}:${column}`, ...describes, title].join(' › ')}`,
       rodou: results.some(({ status }) => status !== 'skipped'),
     })),
   ),
-  ...suites.flatMap(testesDe),
+  ...suites.flatMap((suite) => testesDe(suite, [...describes, suite.title])),
 ];
+
+const testesDoRelatorio = ({ suites }: Relatorio) => suites.flatMap((suite) => testesDe(suite));
 
 const [arquivoDaLista, arquivoDosQueRodaram] = process.argv.slice(2);
 if (!arquivoDaLista || !arquivoDosQueRodaram) throw new Error('Faltam os dois relatórios.');
 const lista = ler(arquivoDaLista);
-const esperados = lista.suites.flatMap(testesDe);
-const rodaram = ler(arquivoDosQueRodaram)
-  .suites.flatMap(testesDe)
-  .filter(({ rodou }) => rodou);
+const esperados = testesDoRelatorio(lista);
+const rodaram = testesDoRelatorio(ler(arquivoDosQueRodaram)).filter(({ rodou }) => rodou);
 
 const erros: string[] = [];
 console.log('Testes que rodaram em cada projeto, somadas as partes:');
@@ -46,10 +52,10 @@ for (const { name } of lista.config.projects) {
   if (total === 0) erros.push(`${name} não tem nenhum teste`);
 }
 
-const faltam = new Map(esperados.map(({ chave, nome }) => [chave, nome]));
-for (const { chave, nome } of rodaram)
-  if (!faltam.delete(chave)) erros.push(`fora da lista ou repetido: ${nome}`);
-for (const nome of faltam.values()) erros.push(`não rodou: ${nome}`);
+const faltam = new Set(esperados.map(({ nome }) => nome));
+for (const { nome } of rodaram)
+  if (!faltam.delete(nome)) erros.push(`fora da lista ou repetido: ${nome}`);
+for (const nome of faltam) erros.push(`não rodou: ${nome}`);
 
 for (const erro of erros) console.error(`Falhou: ${erro}.`);
 process.exitCode = erros.length === 0 ? 0 : 1;

@@ -7,19 +7,32 @@ import { expect, it } from 'vitest';
 
 const PROJETOS = ['celular', 'desktop'];
 
-/** Um relatório JSON do Playwright com os testes pedidos, no formato [projeto, id, status]. */
+/**
+ * Um relatório JSON do Playwright, a partir de [projeto, título, status]. Como no de verdade, um spec
+ * junta os testes de todos os projetos e guarda o id do primeiro que rodou.
+ */
 const relatorio = (testes: string[][]) => ({
   config: { projects: PROJETOS.map((name) => ({ name })) },
   suites: [
     {
+      title: 'menu.spec.ts',
       specs: [],
       suites: [
         {
-          specs: testes.map(([projectName, id, status]) => ({
-            id,
-            title: `teste ${id}`,
-            tests: [{ projectName, results: status ? [{ status }] : [] }],
-          })),
+          title: 'em /en/',
+          specs: Object.entries(Object.groupBy(testes, ([, titulo]) => titulo ?? '')).map(
+            ([title, doSpec = []]) => ({
+              id: `id-${doSpec[0]?.[0]}-${title}`,
+              title,
+              file: 'menu.spec.ts',
+              line: 7,
+              column: 3,
+              tests: doSpec.map(([projectName, , status]) => ({
+                projectName,
+                results: status ? [{ status }] : [],
+              })),
+            }),
+          ),
         },
       ],
     },
@@ -41,46 +54,63 @@ function somar(todos: string[][], rodaram: string[][]) {
 }
 
 const LISTA = [
-  ['celular', 'a'],
-  ['desktop', 'a'],
+  ['celular', 'abre'],
+  ['desktop', 'abre'],
 ];
 
 it('passa quando cada teste da lista rodou uma vez, e mostra a soma', () => {
   const { codigo, saida } = somar(LISTA, [
-    ['celular', 'a', 'passed'],
-    ['desktop', 'a', 'passed'],
+    ['celular', 'abre', 'passed'],
+    ['desktop', 'abre', 'passed'],
   ]);
   expect(saida).toContain('desktop: 1 de 1');
   expect(codigo).toBe(0);
 });
 
 it('falha quando falta o teste de uma parte', () => {
-  const { codigo, saida } = somar(LISTA, [['celular', 'a', 'passed']]);
-  expect(saida).toContain('não rodou: desktop, teste a');
+  const { codigo, saida } = somar(LISTA, [['celular', 'abre', 'passed']]);
+  expect(saida).toContain('não rodou: desktop, menu.spec.ts:7:3 › em /en/ › abre');
+  expect(codigo).toBe(1);
+});
+
+it('quando falta o primeiro projeto, acusa só o que não rodou', () => {
+  const { codigo, saida } = somar(LISTA, [['desktop', 'abre', 'passed']]);
+  expect(saida).toContain('não rodou: celular, menu.spec.ts:7:3 › em /en/ › abre');
+  expect(saida.match(/Falhou:/g)).toHaveLength(1);
+  expect(codigo).toBe(1);
+});
+
+it('falha quando rodou um teste de outro navegador, fora da lista', () => {
+  const { codigo, saida } = somar(LISTA, [
+    ['celular', 'abre', 'passed'],
+    ['desktop', 'abre', 'passed'],
+    ['firefox-desktop', 'abre', 'passed'],
+  ]);
+  expect(saida).toContain('fora da lista ou repetido: firefox-desktop, menu.spec.ts:7:3');
   expect(codigo).toBe(1);
 });
 
 it('falha quando o teste foi pulado', () => {
   const { codigo, saida } = somar(LISTA, [
-    ['celular', 'a', 'passed'],
-    ['desktop', 'a', 'skipped'],
+    ['celular', 'abre', 'passed'],
+    ['desktop', 'abre', 'skipped'],
   ]);
-  expect(saida).toContain('não rodou: desktop, teste a');
+  expect(saida).toContain('não rodou: desktop, menu.spec.ts:7:3 › em /en/ › abre');
   expect(codigo).toBe(1);
 });
 
 it('falha quando o mesmo teste rodou em duas partes', () => {
   const { codigo, saida } = somar(LISTA, [
-    ['celular', 'a', 'passed'],
-    ['desktop', 'a', 'passed'],
-    ['desktop', 'a', 'passed'],
+    ['celular', 'abre', 'passed'],
+    ['desktop', 'abre', 'passed'],
+    ['desktop', 'abre', 'passed'],
   ]);
-  expect(saida).toContain('fora da lista ou repetido: desktop, teste a');
+  expect(saida).toContain('fora da lista ou repetido: desktop, menu.spec.ts:7:3 › em /en/ › abre');
   expect(codigo).toBe(1);
 });
 
 it('falha quando um tamanho não tem nenhum teste, nem na lista', () => {
-  const { codigo, saida } = somar([['celular', 'a']], [['celular', 'a', 'passed']]);
+  const { codigo, saida } = somar([['celular', 'abre']], [['celular', 'abre', 'passed']]);
   expect(saida).toContain('desktop não tem nenhum teste');
   expect(codigo).toBe(1);
 });
