@@ -4,6 +4,7 @@ import { mirar, olho } from '../../src/movimento/contas';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
@@ -30,20 +31,22 @@ const animacoes = (page: Page) => page.evaluate(() => document.getAnimations().l
 const lugares = (page: Page) =>
   page.evaluate(() => {
     const partes =
-      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, #servicos';
+      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, .topo-marca, #servicos';
     return [...document.querySelectorAll(partes)]
       .map((parte) => parte.getBoundingClientRect())
       .map(({ x, y }) => [Math.round(x), Math.round(y)])
       .concat([[0, document.body.scrollHeight]]);
   });
 
-/** Os textos e botões que o desenho do topo cobre: o disco, o bot e a etiqueta. */
+/** Os textos e botões que o desenho do topo cobre: o disco, o bot, a tela, a etiqueta e a marca. */
 const cobertos = (page: Page) =>
   page.evaluate(() => {
     const cruza = (a: DOMRect, b: DOMRect) =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const daTela = (seletor: string) => [...document.querySelectorAll(seletor)];
-    const desenho = daTela('.topo .bot svg, .topo-disco, .topo-etiqueta');
+    const desenho = daTela(
+      '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-marca, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
+    );
     const textos =
       '.topo-linha, .topo-palavra, .topo-apoio, .topo .botao-linha, .topo button, header a, header button, #servicos h2';
     return daTela(textos)
@@ -385,10 +388,69 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(Math.abs((await altura('.topo-entra i:first-child')) - meio)).toBeLessThan(10);
     });
 
+    test('R-07: cada serviço mostra só a tela dele, inteira, e a marca de exemplo', async ({
+      page,
+    }) => {
+      await semMovimento(page);
+      await page.goto(caminho);
+      const aVista = page.locator('.topo-tela').filter({ visible: true });
+      await expect(aVista).toHaveClass('topo-tela topo-tela-ia');
+      await expect(page.locator('.topo-marca')).toHaveText(topo.marca);
+      const telas = ['ia', 'auto', 'sistema', 'atendimento', 'site'];
+      for (const [i, nome] of nomes.entries()) {
+        await botao(page, nome).click();
+        await expect(aVista).toHaveClass(`topo-tela topo-tela-${telas[i]}`);
+        await expect(aVista).toHaveCSS('opacity', '1');
+        await expect(aVista.locator('.tela').getByText(/./).first()).toBeVisible();
+      }
+    });
+
+    test('R-07: a passagem mostra os cinco, volta à frase do começo e não recomeça', async ({
+      page,
+      guarda,
+    }) => {
+      await page.clock.install();
+      await page.goto(caminho);
+      await page.evaluate(() => document.fonts.ready);
+      const frase = page.locator('.topo-entra');
+      const vistas: (string | null)[] = [];
+      // Sem o relógio parado, a passagem levaria 20 s. Cada volta é de menos de um passo.
+      await expect(async () => {
+        await page.clock.runFor(1700);
+        const agora = await frase.textContent();
+        if (agora !== (vistas.at(-1) ?? topo.frase[0])) vistas.push(agora);
+        expect(vistas).toHaveLength(6);
+      }).toPass({ intervals: [50], timeout: 25_000 });
+      expect(vistas).toEqual([...servicos.map(({ palavra }) => palavra), topo.frase[0]]);
+      await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(0);
+      await page.clock.runFor(30_000);
+      await expect(frase).toHaveText(topo.frase[0]);
+      // O que a passagem inteira pediu também passa pela guarda.
+      expect(await guarda.recolher()).toEqual([]);
+    });
+
+    test('R-07, R-14: chegar aos botões pelo teclado para a passagem', async ({
+      page,
+      browserName,
+    }) => {
+      await page.clock.install();
+      await page.goto(caminho);
+      const frase = page.locator('.topo-entra');
+      await expect(async () => {
+        await page.clock.runFor(1700);
+        await expect(frase).toHaveText(ia.palavra, { timeout: 100 });
+      }).toPass({ intervals: [50], timeout: 15_000 });
+      await page.locator('.topo .botao').focus();
+      await page.keyboard.press(tab(browserName));
+      await expect(botao(page, ia.nome)).toBeFocused();
+      await page.clock.runFor(30_000);
+      await expect(frase).toHaveText(ia.palavra);
+    });
+
     test.describe('sem JavaScript', () => {
       test.use({ javaScriptEnabled: false });
 
-      test('R-07: aparece a frase do começo, com a foto e sem os botões, que não fariam nada', async ({
+      test('R-07: aparece a frase do começo, com a foto e a tela da IA, sem os botões, que não fariam nada', async ({
         page,
       }) => {
         await page.goto(caminho);
@@ -396,6 +458,9 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         await expect(page.locator('.topo-palavra')).toBeVisible();
         await expect(page.getByRole('img', { name: topo.foto })).toBeVisible();
         await expect(page.locator('.topo .bot')).toBeVisible();
+        await expect(page.locator('.topo-tela').filter({ visible: true })).toHaveClass(
+          'topo-tela topo-tela-ia',
+        );
         await expect(page.locator('.topo-escolha')).toBeHidden();
       });
     });
@@ -467,6 +532,28 @@ test('R-14: com movimento reduzido, a escolha troca tudo sem animar', async ({ p
   await expect(page.locator('.topo-sai')).toBeHidden();
   expect(await animacoes(page)).toBe(0);
   await expect(page.locator('.topo .bot')).not.toHaveAttribute('style', /--altura: [1-9]/);
+});
+
+test('R-07: só a foto da tela escolhida é pedida', async ({ page }) => {
+  await semMovimento(page);
+  const fotos: string[] = [];
+  page.on('request', (pedido) => {
+    if (pedido.url().includes('/telas/')) fotos.push(new URL(pedido.url()).pathname);
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(fotos).toEqual([]);
+  await botao(page, 'Site').click();
+  await expect.poll(() => fotos.length).toBeGreaterThan(0);
+});
+
+// Quem recarrega ou volta de outra página continua onde estava.
+test('recarregar no meio da página não a leva de volta ao topo', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
 });
 
 test('no papel, a palavra sai na cor do texto, e os botões não saem', async ({ page }) => {
