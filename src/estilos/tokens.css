@@ -38,8 +38,8 @@
 
 /* O tema escuro, duas vezes: o do aparelho, enquanto ninguém escolhe, e o do botão. O CSS não junta
    uma condição de tela com um seletor, e o light-dark() ainda falta em navegadores em uso. Mude os
-   dois juntos: o tests/tela/tema.spec.ts compara. */
-@media (prefers-color-scheme: dark) {
+   dois juntos: o tests/tela/tema.spec.ts compara. Só na tela: no papel, a letra clara não se lê. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-tema]) {
     color-scheme: dark;
     --papel: #1b1613;
@@ -54,16 +54,18 @@
     --sol: inline;
   }
 }
-:root[data-tema='escuro'] {
-  color-scheme: dark;
-  --papel: #1b1613;
-  --areia: #2e2621;
-  --tinta: #fbf7f0;
-  --cinza: #bdb0a4;
-  --superficie: #2e2621;
-  --sobre-tinta: #1b1613;
-  --tinta-tocada: #e3d9cd;
-  --laranja-na-areia: var(--laranja);
-  --lua: none;
-  --sol: inline;
+@media screen {
+  :root[data-tema='escuro'] {
+    color-scheme: dark;
+    --papel: #1b1613;
+    --areia: #2e2621;
+    --tinta: #fbf7f0;
+    --cinza: #bdb0a4;
+    --superficie: #2e2621;
+    --sobre-tinta: #1b1613;
+    --tinta-tocada: #e3d9cd;
+    --laranja-na-areia: var(--laranja);
+    --lua: none;
+    --sol: inline;
+  }
 }

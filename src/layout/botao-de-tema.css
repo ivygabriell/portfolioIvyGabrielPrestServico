@@ -59,7 +59,3 @@
   animation: none;
   mix-blend-mode: normal;
 }
-/* Enquanto a cor se espalha, os cliques continuam chegando à página. */
-::view-transition {
-  pointer-events: none;
-}

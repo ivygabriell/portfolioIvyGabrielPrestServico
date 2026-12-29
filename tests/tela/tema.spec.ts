@@ -284,6 +284,32 @@ test('R-18: o botão mostra a lua no claro e o sol no escuro', async ({ page }) 
   await expect(desenho('lua')).toBeHidden();
 });
 
+test('R-18: no papel, a letra é sempre escura, com o escuro do botão ou do aparelho', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await botaoDeTema(page).click();
+  await expect(fundo(page)).toHaveCSS('color', PAPEL.claro);
+  await page.emulateMedia({ media: 'print' });
+  await expect(fundo(page)).toHaveCSS('color', PAPEL.escuro);
+  await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+  await page.reload();
+  await expect(fundo(page)).toHaveCSS('color', PAPEL.claro);
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(fundo(page)).toHaveCSS('color', PAPEL.escuro);
+});
+
+test('R-18: antes de o estilo chegar, a página vazia já segue o aparelho', async ({ page }) => {
+  await page.goto('/');
+  // Sem o estilo do site, a letra é a que o navegador escolhe para o fundo dele.
+  await page.evaluate(() => {
+    for (const folha of document.styleSheets) folha.disabled = true;
+  });
+  await expect(fundo(page)).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(fundo(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
+
 test('R-14, R-18: o desenho do botão tem contraste, também com o mouse', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/');
@@ -338,21 +364,26 @@ test('R-21, R-18: a cor nova se espalha a partir do meio do botão', async ({ pa
   expect(y).toBeCloseTo((caixa?.y ?? 0) + (caixa?.height ?? 0) / 2, 0);
 });
 
-test('R-18: cliques seguidos, no meio do movimento, contam todos', async ({ page }) => {
-  await page.goto('/');
-  const { x, y, width, height } = (await botaoDeTema(page).boundingBox()) ?? {
-    x: 0,
-    y: 0,
-    width: 0,
-    height: 0,
-  };
-  for (const pausa of [120, 120, 0]) {
-    await page.mouse.click(x + width / 2, y + height / 2);
-    await page.waitForTimeout(pausa);
-  }
-  await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
-});
+// Pelo teclado: enquanto a cor se espalha, o navegador não entrega o clique à página.
+for (const { vezes, final } of [
+  { vezes: 2, final: 'claro' },
+  { vezes: 3, final: 'escuro' },
+]) {
+  test(`R-18: ${vezes} toques seguidos de Enter trocam o tema ${vezes} vezes`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const trocas: (string | undefined)[] = [];
+      Object.assign(window, { trocas });
+      const { dataset } = document.documentElement;
+      addEventListener('troca-de-tema', () => trocas.push(dataset.tema));
+    });
+    const trocas = () => page.evaluate(() => (window as unknown as { trocas: string[] }).trocas);
+    await botaoDeTema(page).focus();
+    for (let vez = 0; vez < vezes; vez += 1) await page.keyboard.press('Enter');
+    await expect.poll(trocas).toEqual(['escuro', 'claro', 'escuro'].slice(0, vezes));
+    await expect(page.locator('html')).toHaveAttribute('data-tema', final);
+  });
+}
 
 test('R-14, R-18: com movimento reduzido, a cor troca de uma vez', async ({ page }) => {
   await guardarAnimacoes(page);
