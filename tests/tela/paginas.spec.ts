@@ -86,6 +86,60 @@ test('R-14: o axe acusa um erro posto de propósito em inglês', async ({ page }
   expect(await violacoesDoAxe(page)).toEqual([expect.stringContaining('button-name')]);
 });
 
+test('R-14: o axe acusa um contraste ruim num bloco abaixo da dobra', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.styleSheets[0]?.insertRule('.rodape li a { color: #ccc !important; }');
+  });
+  await expect(page.getByRole('contentinfo')).not.toBeInViewport();
+  expect(await violacoesDoAxe(page)).toEqual([expect.stringContaining('color-contrast')]);
+});
+
+test('R-14: o axe falha se um bloco fica preso, escondido', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const preso = document.createElement('p');
+    preso.dataset.espera = '';
+    document.body.append(preso);
+  });
+  await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
+});
+
+test('R-14: o axe falha se um título fica preso, com as letras separadas', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const preso = document.createElement('p');
+    preso.dataset.separado = '';
+    document.body.append(preso);
+  });
+  await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
+});
+
+test('R-14: rolar para medir com o axe não faz girar o botão sob o ponteiro', async ({ page }) => {
+  await page.goto('/');
+  const botao = page.locator('.topo .botao');
+  await botao.hover();
+  await expect(botao).not.toHaveAttribute('data-separado');
+  await botao.evaluate((alvo) => {
+    alvo.addEventListener('pointerenter', () => (alvo.dataset.chegadas = 'sim'));
+  });
+  await violacoesDoAxe(page);
+  await expect(botao).not.toHaveAttribute('data-chegadas');
+});
+
+test('R-14: medir com o axe não muda a posição, o foco nem fecha o menu', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await page.evaluate(() => scrollTo(0, 40));
+  await botaoDoMenu(page).click();
+  await botaoDoMenu(page).focus();
+  const antes = await page.evaluate(() => scrollY);
+  await violacoesDoAxe(page);
+  await expect(page.locator('#cabecalho-lista')).toBeVisible();
+  await expect(botaoDoMenu(page)).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(antes);
+});
+
 test('/en sem a barra leva à página em inglês', async ({ page }) => {
   const resposta = await page.goto('/en');
   expect(resposta?.status()).toBe(200);
