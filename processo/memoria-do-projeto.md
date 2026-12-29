@@ -2,11 +2,11 @@
 
 Desenho que vale (2026-12-28): o protótipo `site-servicos/viva/`, no computador da pessoa, fora do Git. Ela aprovou a copy completa, IA e Automação no topo, o item "IA" no menu, telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e o som só de clique. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. Os worktrees deles foram fechados em 2026-12-28; o do topo tinha ajustes sem commit, guardados como `wip` na branch. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
 
-Estado (2026-12-27): T01 a T10 (#3 a #12) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, cabeçalho, menu, idioma, aviso de "Pedir orçamento", bots e página não encontrada. As seções começam na T11. Nada publicado.
+Estado (2026-12-29): T01 a T10 (#3 a #12), T23 (#53) e T24 (#54) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, menu e rodapé com sete seções, idioma, "Vamos começar" com o WhatsApp e a trava do número, bots e página não encontrada. Faltam o tema, as telas vivas, as fotos, o movimento e o som; depois, as seções. Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
-- Todas as sessões usam `claude-opus-5-6`. Em 2026-12-27 ela pediu para iniciar todas as tarefas: neste plano, até quatro Builders correm juntas, e os comandos pesados entram numa fila (`lockf`), um por vez, para não pesar o computador dela.
+- Todas as sessões usam `claude-opus-5-6`. Em 2026-12-29 ela confirmou: o máximo de tarefas ao mesmo tempo, desde que não deem conflito. O "até quatro" que estava aqui foi escrito pela Lead, e não por ela.
 - Sem proteção da `main` nem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
 - React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
 - Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`, que o Git ignora. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
@@ -15,8 +15,9 @@ Decisões da pessoa:
 
 Pendências:
 - Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
-- Da pessoa, antes de publicar: ouvir os sons também num celular.
-- Da Lead: seguir o `tasks/plan.md` até o fim, sem parar, como a pessoa pediu em 2026-12-28. Só um desvio do plano ou a publicação esperam por ela. As tarefas comuns (T23 a T32) vão uma por vez; as seções, até quatro juntas.
+- Da pessoa, antes de publicar: ouvir os sons também num celular e tocar em "Vamos começar" para conferir se abre a conversa certa. O build valida o formato do número, não um dígito trocado.
+- Da Lead: a `SPEC.md` e a `SPEC-desenho-novo.md` ainda citam `BotaoOrcamento`, `src/orcamento.ts` e o chat. Corrigir quando as fotos (T32) entrarem, porque mudam os mesmos trechos.
+- Da Lead: seguir o `tasks/plan.md` até o fim, sem parar, como a pessoa pediu em 2026-12-28. Só um desvio do plano ou a publicação esperam por ela. A cada merge, abra todas as tarefas prontas que não colidem, inclusive bugs. Em 2026-12-29 ela pediu para não receber mais pedidos de aprovação até o código estar todo pronto.
 - Da pessoa, antes de publicar: os trabalhos que ficam e onde o site de cada um mora. Os doze do protótipo são exemplos.
 - Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
@@ -29,6 +30,7 @@ Aprendizados:
 - Em Sob medida, a pessoa recusou duas rodadas em que quem visita escolhia algo. Ela quer que a seção explique sozinha: o serviço nasce do contexto.
 - O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
 - CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
+- O repouso do computador corta as respostas das Builders. Depois de cada repouso, retome as sessões e peça um commit a cada fatia verde.
 - Teste que gera o site roda numa cópia (`copiarProjeto()`). Na raiz, dois builds disputam a `dist-ssr/` e falham ao acaso.
 - Um check só está pronto quando um teste prova que ele bloqueia. Na T05, a revisão achou isso trocando o código de saída.
 - Antes de abrir seções em paralelo, feche o que elas dividem. O contrato dos bots (#42) nasceu disso, e a revisão achou nos exemplos dele erros que as seções copiariam.
@@ -41,6 +43,8 @@ Tarefas (issue · trilha · sessão · passagens · retrabalho):
 - #8 a #10 (T06 a T08) · Padrão · Builder · nenhuma · sem registro
 - #11 (T09) · Padrão · Builder · nenhuma · dividida em dois PRs (#38 e #39)
 - #12 (T10) · Padrão, com segurança · Builder · o computador reiniciou; retomada na mesma branch · ajuste depois da revisão: um teste antigo tinha ficado mais fraco
+- #53 (T23) · Padrão · Builder · nenhuma · ajustes depois do CI e da revisão: menu a 900 px e título a 320 px
+- #54 (T24) · Profundo · Builder · parada várias vezes pelo repouso do computador, na mesma sessão · ajuste depois da revisão: DDD na produção e busca do número de verdade no `check:privado`
 - #42 (movimento dos bots) · Padrão · Builder · nenhuma · ajuste depois da revisão, no contrato escrito e em testes
 
 ---

@@ -23,7 +23,7 @@ O que vale só aqui. A Lead preenche e mantém esta seção; as regras do métod
   - Build: `npm run build`; metas de carregamento, `npm run lhci` depois dele
   - Servidor local: `npm run dev`, que gera o site e o abre como ele será servido
   - Worktree sem o Orca: `<cópia do método>/modelos/nova-tarefa.sh <tipo> <slug>` e `<cópia do método>/modelos/remover-tarefa.sh <tipo> <slug>`
-- **Sessões:** todas usam `claude-opus-5-6`, inclusive as personas e os subagentes; da tabela de modelos do harness da Lead, vale só o esforço. Uma sessão de construção por vez, para não pesar o computador da pessoa.
+- **Sessões:** todas usam `claude-opus-5-6`, inclusive as personas e os subagentes; da tabela de modelos do harness da Lead, vale só o esforço. Uma sessão para cada tarefa pronta que não colide com outra aberta, sem número fixo, até o primeiro aviso de cota (pedido da pessoa, 2026-12-29). Os comandos pesados entram numa fila (`lockf`), um por vez, para não pesar o computador dela.
 - **Ajustes de aprovação** combinados com a pessoa em 2026-12-24, no lugar da lista do aprovo do núcleo 01:
   - **O que espera o ok dela:** publicar, gastar dinheiro ou mexer em contas; dados pessoais, chaves e segurança; o desenho, os textos ou as metas de qualidade; o que não se desfaz com `git revert` e as regras do projeto. A aprovação do plano ou da issue cobre as tarefas dele, menos a publicação. O resto a Lead integra sozinha, com o CI verde e a revisão da trilha, e lista no resumo por marco.
   - **O que vale como aprovação:** um ok claro na conversa com a Lead, sem frase exata, ou o portão do Orca resolvido com a resposta dela. A Lead registra na issue ou no PR, com a data e o que cobre. Comentário, rótulo ou review no GitHub não valem sozinhos.
