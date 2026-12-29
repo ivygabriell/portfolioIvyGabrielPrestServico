@@ -224,7 +224,7 @@ it('R-01: não aceita um domínio só porque termina em .com', () => {
 });
 
 it.each(['package-lock.json', 'processo/textos.md'])('não acusa nada em %s', (arquivo) => {
-  expect(acharNoTexto(readFileSync(arquivo, 'utf8'), [])).toEqual([]);
+  expect(acharNoTexto(readFileSync(arquivo, 'utf8'), [], [], arquivo)).toEqual([]);
 });
 
 it('conta as linhas de milhares de achados sem travar', () => {
