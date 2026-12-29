@@ -13,6 +13,8 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 | Seções            | sete                                           | nove, com Trabalhos e IA na sua operação    | R-17, R-20             |
 | Abertura          | nenhuma                                        | o nome em tela cheia, por 2 segundos        | R-19                   |
 | Tema              | só claro                                       | claro e escuro                              | R-18                   |
+| Sob medida        | uma chave entre pronta e sob medida            | o pronto ao lado de algo que se constrói    | R-10                   |
+| Movimento         | só os bots                                     | títulos, menu e blocos também               | R-21                   |
 | Telas de exemplo  | desenho simples                                | dentro de notebook, celular ou tablet       | R-07, R-08, R-10, R-17 |
 | Chat com IA       | a pessoa faria depois                          | fora                                        | R-05                   |
 
@@ -22,6 +24,8 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 - **Botão.** Com número, é um link comum para o WhatsApp, e por isso funciona sem JavaScript. Sem número, só na prévia, mostra o aviso. O ponto único continua em `src/orcamento.ts`, que muda de nome.
 - **Tema.** As cores saem de propriedades CSS, e `prefers-color-scheme` escolhe o tema antes da primeira pintura, sem script em linha. O botão põe um atributo no `<html>`, que vale até a página fechar. Nada é guardado.
 - **Abertura (R-19).** Um script externo pequeno, carregado antes da primeira pintura, decide se ela aparece, porque a política de conteúdo não aceita script em linha. O texto da página já está no HTML por baixo. Se ela piorar o LCP além da meta, quem muda é a abertura, não a meta.
+- **Movimento (R-21).** O HTML já traz os títulos inteiros. O script separa as letras só na hora de animar e devolve o texto normal no fim. O estado escondido só existe depois que o script roda, para nada sumir sem ele. A base comum vem antes das seções; cada seção só a usa.
+- **Sob medida (R-10).** A cena é uma lista de animações que termina no estado parado do CSS. Por isso, sem movimento ou sem script, vale o desenho final.
 - **Telas de exemplo.** Os desenhos são SVG grandes, com texto. Se forem para o JavaScript, o limite de 90 KB corre risco: a junção de teste das quatro seções antigas já dava 76 KB. A primeira tarefa mede as opções e escolhe uma que mantenha o texto na fonte do site, a política de conteúdo sem `unsafe-inline` e a página dentro das metas. A escolha vira um registro em `processo/decisoes/`.
 
 ## Riscos
@@ -35,7 +39,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Limites que mudam
 
-- **Sempre:** o desenho sai das capturas de `processo/telas/`; na dúvida, do protótipo `categorias/`.
+- **Sempre:** o desenho sai das capturas de `processo/telas/`; na dúvida, do protótipo `aprovada/`.
 - **Pergunte antes:** o que mude um texto ou um desenho aprovado.
 - **Nunca:** o número do WhatsApp ou a foto no repositório, nos testes ou nas capturas; afrouxar os 90 KB ou o LCP para um desenho caber.
 
@@ -47,9 +51,9 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Em aberto, com a pessoa
 
-- **Movimento:** como as letras dos títulos se formam, como o menu abre e como os blocos entram. Três versões no protótipo `movimento/`. As issues das seções esperam essa escolha, porque ela entra no aceite de todas.
+- **Inglês novo de Sob medida:** as linhas marcadas em `processo/textos-desenho-novo.md`. Só segura a T17.
 - **Só para publicar:** os trabalhos que ficam e o site de cada um, o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Pronto quando
 
-Os critérios `[auto]` de R-01 a R-20 passam no CI, nas duas línguas e nos dois temas, e a pessoa aprova cada seção comparada com as capturas. Publicar continua sendo outra entrega, com aprovação própria.
+Os critérios `[auto]` de R-01 a R-21 passam no CI, nas duas línguas e nos dois temas, e a pessoa aprova cada seção comparada com as capturas. Publicar continua sendo outra entrega, com aprovação própria.
