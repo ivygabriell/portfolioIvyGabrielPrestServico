@@ -95,7 +95,7 @@ test('R-07: acusa um aparelho vazio', async ({ page, guarda }) => {
     document.body.append(vazio);
   });
   expect(await guarda.recolher()).toEqual(['aparelho sem tela: 1 em /']);
-  await page.locator('.aparelho').evaluate((vazio) => vazio.remove());
+  await page.locator('body > .aparelho').evaluate((vazio) => vazio.remove());
 });
 
 // O Playwright responde no lugar do outro domínio: o teste não sai para a rede.
