@@ -24,7 +24,7 @@ function classeDoDia(dia: number) {
 function Calendario({ textos }: { textos: Textos }) {
   return (
     <span className="tela-detalhe tela-cartao tela-suporte-bloco tela-suporte-agenda">
-      <b className="tela-suporte-titulo">{textos.agenda}</b>
+      <b className="tela-subtitulo">{textos.agenda}</b>
       <span className="tela-suporte-calendario">
         {textos.dias.map((dia, i) => (
           <small key={i}>{dia}</small>
@@ -76,7 +76,7 @@ function OQueFoiFeito({ textos }: { textos: Textos }) {
   ] as const;
   return (
     <span className="tela-cortada tela-cartao tela-suporte-bloco">
-      <b className="tela-suporte-titulo">{textos.feito}</b>
+      <b className="tela-subtitulo">{textos.feito}</b>
       {itens.map((item) => (
         <ItemDaLista {...item} key={item.nome} />
       ))}
