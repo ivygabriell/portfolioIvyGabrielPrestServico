@@ -69,6 +69,15 @@ it.each([pt, en])('R-05: sem o link, cada ação pede o aviso uma vez, em $lang'
   expect(semRepetir(pedidos)).toEqual(['BUTTON 1']);
 });
 
+it.each([undefined, 'https://example.com/'])(
+  'R-22: cada "Vamos começar" tem o som dele, com o link %s',
+  async (link) => {
+    await abrir(link, <Inicio textos={pt} />);
+    const comecar = acoes(pt.comecar).filter((acao) => acao.textContent === pt.comecar);
+    expect(semRepetir(comecar.map((acao) => acao.dataset.som))).toEqual(['comeca']);
+  },
+);
+
 it('R-05: com o link, o toque não pede o aviso', async () => {
   await abrir('#conversa', <Inicio textos={pt} />);
   const pedido = vi.fn();

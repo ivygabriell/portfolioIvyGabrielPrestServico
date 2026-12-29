@@ -1,7 +1,8 @@
 // O tema em uso (R-18). As cores e a escolha pelo aparelho estão no src/estilos/tokens.css. Aqui fica
 // só a troca pelo botão: um atributo no <html>, que vale até a página fechar. Nada é guardado.
 
-const TROCA = 'troca-de-tema';
+/** O sinal, na janela, de que o botão trocou o tema. O aparelho não o manda. */
+export const TROCA_DE_TEMA = 'troca-de-tema';
 /** O tempo e a curva com que a cor nova se espalha, no protótipo. */
 const ESPALHAR = { duration: 560, easing: 'cubic-bezier(0.6, 0, 0.15, 1)' };
 
@@ -16,10 +17,10 @@ export function temaEscuro(): boolean {
 export function acompanharTema(avisar: () => void): () => void {
   const aparelho = aparelhoNoEscuro();
   aparelho.addEventListener('change', avisar);
-  addEventListener(TROCA, avisar);
+  addEventListener(TROCA_DE_TEMA, avisar);
   return () => {
     aparelho.removeEventListener('change', avisar);
-    removeEventListener(TROCA, avisar);
+    removeEventListener(TROCA_DE_TEMA, avisar);
   };
 }
 
@@ -30,7 +31,7 @@ function trocar() {
   const papel = getComputedStyle(raiz).getPropertyValue('--papel');
   for (const barra of document.querySelectorAll('meta[name="theme-color"]'))
     barra.setAttribute('content', papel);
-  dispatchEvent(new Event(TROCA));
+  dispatchEvent(new Event(TROCA_DE_TEMA));
 }
 
 /** Troca o tema. A cor nova se espalha a partir do botão, se o navegador souber e a pessoa quiser. */

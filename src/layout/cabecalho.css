@@ -88,10 +88,9 @@
   }
 
   @media (max-width: 899px) and (scripting: enabled) {
+    /* 68 px, e mais só se a pessoa aumentar o espaço entre as letras (WCAG 1.4.12). */
     .cabecalho {
-      height: 68px;
       gap: 8px;
-      padding-block: 0;
     }
     .cabecalho-menu {
       flex-basis: auto;
@@ -110,6 +109,13 @@
       font-weight: 700;
       font-size: 16px;
       transition: scale 0.15s;
+    }
+    /* Na tela mais estreita, para a linha caber também com mais espaço entre as letras: em duas
+       linhas, a lista aberta cobriria o botão. */
+    @media (max-width: 359px) {
+      .cabecalho-menu > button {
+        padding: 0 12px;
+      }
     }
     .cabecalho-menu > button:active {
       scale: 0.95;
@@ -220,7 +226,7 @@
   .cabecalho {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    height: 80px;
+    min-height: 80px;
     padding-block: 0;
   }
   .cabecalho .logo {
@@ -238,6 +244,8 @@
     .cabecalho-menu ul:not(:popover-open) {
       position: static;
       flex-direction: row;
+      /* Só quebra com mais espaço entre as letras: no normal, os sete links cabem. */
+      flex-wrap: wrap;
       min-width: 0;
       padding: 0;
       background: none;
