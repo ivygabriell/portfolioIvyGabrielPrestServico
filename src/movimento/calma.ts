@@ -1,0 +1,60 @@
+import { parteAVista, rolouRapido } from './contas';
+
+/** Quanto tempo depois da última rolagem rápida a página conta como calma. */
+const ACALMAR = 170;
+/** Os avisos de rolagem mais juntos que isto contam como um só. */
+const INTERVALO = 8;
+
+/**
+ * Começa uma cena que anda sozinha, uma vez, quando ela está à vista e a rolagem acalmou. Quem
+ * passa direto não gasta a cena. Com movimento reduzido ela não começa: o desenho parado, no CSS,
+ * já é o final. Chame num efeito; a volta desliga.
+ */
+export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): () => void {
+  const fim = new AbortController();
+  const { signal } = fim;
+  const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
+  let naTela = false;
+  let ultimaRapida = -Infinity;
+  let anterior = { y: scrollY, quando: performance.now() };
+  let espera: ReturnType<typeof setTimeout> | undefined;
+
+  const observador = new IntersectionObserver((entradas) => {
+    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
+    conferir();
+  });
+
+  function desligar() {
+    fim.abort();
+    observador.disconnect();
+    clearTimeout(espera);
+  }
+
+  function conferir() {
+    clearTimeout(espera);
+    if (!naTela || document.hidden || reduzido.matches) return;
+    const falta = ultimaRapida + ACALMAR - performance.now();
+    if (falta > 0) {
+      espera = setTimeout(conferir, falta);
+      return;
+    }
+    if (parteAVista(cena.getBoundingClientRect(), innerHeight) < visivel) return;
+    desligar();
+    comecar();
+  }
+
+  function rolar() {
+    const quando = performance.now();
+    const ms = quando - anterior.quando;
+    if (ms < INTERVALO) return;
+    if (rolouRapido(scrollY - anterior.y, ms, innerHeight)) ultimaRapida = quando;
+    anterior = { y: scrollY, quando };
+    conferir();
+  }
+
+  observador.observe(cena);
+  addEventListener('scroll', rolar, { signal, passive: true });
+  document.addEventListener('visibilitychange', conferir, { signal });
+  reduzido.addEventListener('change', conferir, { signal });
+  return desligar;
+}

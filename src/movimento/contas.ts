@@ -92,3 +92,15 @@ export function escala(amasso: number) {
   const parte = limitar(amasso, 0.18);
   return { x: 1 + parte * 0.8, y: 1 - parte };
 }
+
+/** Se a página rolou depressa demais para alguém ver: mais de 1,6 tela por segundo. */
+export function rolouRapido(distancia: number, ms: number, alturaDaTela: number) {
+  // Depois de uma pausa, a distância é de agora, e não de todo o tempo parado.
+  return (Math.abs(distancia) / Math.min(ms, 200)) * 1000 > alturaDaTela * 1.6;
+}
+
+/** Quanto da cena está à vista, de 0 a 1. A mais alta que a tela está inteira quando a ocupa toda. */
+export function parteAVista({ top, bottom, height }: DOMRectReadOnly, alturaDaTela: number) {
+  const maximo = Math.min(height, alturaDaTela);
+  return maximo > 0 ? (Math.min(bottom, alturaDaTela) - Math.max(top, 0)) / maximo : 0;
+}
