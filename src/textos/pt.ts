@@ -17,7 +17,7 @@ export const pt = {
     quem: 'Sobre mim',
     duvidas: 'Dúvidas',
   },
-  pedirOrcamento: 'Pedir orçamento',
+  comecar: 'Pedir orçamento',
   aviso: 'Aqui vai abrir o chat de orçamento com IA.',
   rodape: { cidade: 'Anápolis - GO', direitos: '© 2026 Ivy Gabriel' },
   leitor: {

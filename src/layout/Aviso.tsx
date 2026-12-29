@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DURACAO_DO_AVISO, PEDIDO } from '../orcamento';
+import { DURACAO_DO_AVISO, PEDIDO } from '../conversa';
 import './aviso.css';
 
 /** A região existe vazia desde o começo: o leitor de tela só anuncia o que muda dentro dela. */

@@ -133,7 +133,7 @@ it(
     const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
     expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
     expect(saida).toContain('src/erro.ts');
-    expect(saida).toContain('src/orcamento.ts');
+    expect(saida).toContain('src/conversa.ts');
   },
 );
 

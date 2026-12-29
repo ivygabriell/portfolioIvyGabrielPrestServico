@@ -45,7 +45,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const duvidas = (page: Page) =>
     page.getByRole('banner').getByRole('link', { name: textos.secoes.duvidas });
 
-  const pedir = (parte: Locator) => parte.getByRole('button', { name: textos.pedirOrcamento });
+  const pedir = (parte: Locator) => parte.getByRole('button', { name: textos.comecar });
 
   test.describe(`em ${caminho}`, () => {
     test.beforeEach(async ({ page, viewport }) => {

@@ -1,5 +1,5 @@
 /** O sinal que o src/layout/Aviso.tsx espera. */
-export const PEDIDO = 'pedir-orcamento';
+export const PEDIDO = 'comecar-conversa';
 /** Quanto o aviso fica à vista, em milissegundos. */
 export const DURACAO_DO_AVISO = 2800;
 
@@ -15,7 +15,7 @@ const ACOES = {
 export const ACAO: keyof typeof ACOES = 'aviso';
 
 /** O ponto único: todo botão chama só isto. */
-export function pedirOrcamento() {
+export function comecarConversa() {
   // O menu do celular fica por cima de tudo e cobriria o aviso, venha o toque dele ou da página.
   document.querySelector<HTMLElement>('[popover]')?.hidePopover?.();
   ACOES[ACAO]();

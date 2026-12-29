@@ -36,8 +36,8 @@ export function escrever(pasta: string, arquivo: string, conteudo: string) {
 
 /** Troca a ação do botão "Pedir orçamento", como o chat fará. */
 export function ligarChat(pasta: string) {
-  const original = readFileSync(join(pasta, 'src/orcamento.ts'), 'utf8');
-  escrever(pasta, 'src/orcamento.ts', original.replace("= 'aviso'", "= 'chat'"));
+  const original = readFileSync(join(pasta, 'src/conversa.ts'), 'utf8');
+  escrever(pasta, 'src/conversa.ts', original.replace("= 'aviso'", "= 'chat'"));
 }
 
 /** Roda o comando na pasta, sem herdar AMBIENTE nem SITE_URL de quem roda os testes. */

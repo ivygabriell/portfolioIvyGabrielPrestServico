@@ -1,5 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
-import { BotaoOrcamento } from '../componentes/BotaoOrcamento';
+import { BotaoConversa } from '../componentes/BotaoConversa';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
 import { inicioDe } from './inicio-de';
@@ -84,8 +84,8 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
               {nomeDoIdioma}
             </LinkDeIdioma>
           </li>
-          <li className="cabecalho-so-celular cabecalho-pedir">
-            <BotaoOrcamento texto={textos.pedirOrcamento} />
+          <li className="cabecalho-so-celular cabecalho-comecar">
+            <BotaoConversa texto={textos.comecar} />
           </li>
         </ul>
       </nav>
@@ -97,7 +97,7 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
         >
           {curto}
         </LinkDeIdioma>
-        <BotaoOrcamento texto={textos.pedirOrcamento} />
+        <BotaoConversa texto={textos.comecar} />
       </div>
     </header>
   );

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// O ponto único de "Pedir orçamento" (R-05): a ação é trocada só em src/orcamento.ts, como o chat
+// O ponto único de "Pedir orçamento" (R-05): a ação é trocada só em src/conversa.ts, como o chat
 // fará, e a página inteira tem de seguir.
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -9,9 +9,9 @@ import { en } from '../textos/en';
 import { pt } from '../textos/pt';
 
 const outraAcao = vi.hoisted(() => vi.fn());
-vi.mock('../orcamento', async (original) => ({
-  ...(await original<typeof import('../orcamento')>()),
-  pedirOrcamento: outraAcao,
+vi.mock('../conversa', async (original) => ({
+  ...(await original<typeof import('../conversa')>()),
+  comecarConversa: outraAcao,
 }));
 
 it.each([pt, en])(
@@ -22,7 +22,7 @@ it.each([pt, en])(
     await act(async () => raiz.render(<Inicio textos={textos} />));
 
     const chamadas = [...document.querySelectorAll('button')]
-      .filter((botao) => botao.textContent === textos.pedirOrcamento)
+      .filter((botao) => botao.textContent === textos.comecar)
       .map((botao) => {
         outraAcao.mockClear();
         botao.click();

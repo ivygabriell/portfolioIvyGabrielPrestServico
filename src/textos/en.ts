@@ -16,7 +16,7 @@ export const en: Textos = {
     quem: 'About me',
     duvidas: 'Questions',
   },
-  pedirOrcamento: 'Request a quote',
+  comecar: 'Request a quote',
   aviso: 'The AI quote chat will open here.',
   rodape: { cidade: 'Anápolis, Brazil', direitos: '© 2026 Ivy Gabriel' },
   leitor: {

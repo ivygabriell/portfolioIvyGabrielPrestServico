@@ -48,13 +48,13 @@
 .cabecalho-direita {
   display: none;
 }
-.cabecalho-pedir .botao {
+.cabecalho-comecar .botao {
   width: 100%;
   margin-top: 10px;
   padding: 0 22px;
 }
 @media (scripting: none) {
-  .cabecalho-pedir {
+  .cabecalho-comecar {
     display: none;
   }
 }

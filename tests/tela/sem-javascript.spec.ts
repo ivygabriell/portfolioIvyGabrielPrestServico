@@ -48,12 +48,12 @@ for (const { caminho, outro, textos } of [
 
     test('R-05: "Pedir orçamento", que não faria nada, não aparece', async ({ page }) => {
       await page.goto(caminho);
-      const botoes = page.locator('button', { hasText: textos.pedirOrcamento });
+      const botoes = page.locator('button', { hasText: textos.comecar });
       await expect(botoes).toHaveCount(4);
       await expect(botoes.filter({ visible: true })).toHaveCount(0);
       // Nem deixa um item vazio na lista do menu. O papel só acha o item à vista.
       const itens = page.getByRole('banner').getByRole('listitem');
-      await expect(itens.filter({ hasText: textos.pedirOrcamento })).toHaveCount(0);
+      await expect(itens.filter({ hasText: textos.comecar })).toHaveCount(0);
     });
 
     test('R-03: o link de idioma fica à vista e leva à outra língua', async ({ page }) => {

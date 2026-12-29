@@ -1,4 +1,4 @@
-import { DURACAO_DO_AVISO } from '../../src/orcamento';
+import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
@@ -50,7 +50,7 @@ test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', asyn
         ms === duracao ? 0 : original(acao, ms);
       Object.assign(window, { setTimeout: semOAviso });
     }, DURACAO_DO_AVISO);
-    await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
+    await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await violacoesDoAxe(page)).toEqual([]);
     await expect(page.getByText(textos.aviso)).toBeVisible();

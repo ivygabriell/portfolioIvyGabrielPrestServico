@@ -1,6 +1,6 @@
 // "Pedir orçamento" e o aviso, nas duas línguas (R-05), com o relógio da página parado.
 import type { Page } from '@playwright/test';
-import { DURACAO_DO_AVISO } from '../../src/orcamento';
+import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
@@ -9,8 +9,7 @@ import { expect, test } from './apoio/tela';
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
 
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
-  const botoes = (page: Page) =>
-    page.getByRole('button', { name: textos.pedirOrcamento, exact: true });
+  const botoes = (page: Page) => page.getByRole('button', { name: textos.comecar, exact: true });
   const doMenu = (page: Page) => page.getByRole('navigation').locator(botoes(page));
   const aviso = (page: Page) => page.getByRole('status').getByText(textos.aviso, { exact: true });
 

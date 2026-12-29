@@ -12,7 +12,7 @@ function lerSite(siteUrl) {
  * @param {object} dados
  * @param {string} [dados.ambiente] AMBIENTE: "producao", "previa" ou nada, que é prévia.
  * @param {string} [dados.siteUrl] SITE_URL.
- * @param {string} dados.acao O que "Pedir orçamento" faz (src/orcamento.ts).
+ * @param {string} dados.acao O que "Pedir orçamento" faz (src/conversa.ts).
  * @param {boolean} dados.temFoto
  * @returns {{ producao: boolean, site: string | undefined }}
  */
@@ -24,7 +24,7 @@ export function decidirVersao({ ambiente = 'previa', siteUrl, acao, temFoto }) {
   const site = siteUrl ? lerSite(siteUrl) : undefined;
   const problemas = [];
   if (producao && acao !== 'chat')
-    problemas.push(`falta o chat: a ação em src/orcamento.ts ainda é "${acao}".`);
+    problemas.push(`falta o chat: a ação em src/conversa.ts ainda é "${acao}".`);
   if (producao && !temFoto)
     problemas.push('falta a foto: privado/foto.webp não existe ou está vazio.');
   if (producao && !siteUrl) problemas.push('falta o endereço do site: defina SITE_URL.');
