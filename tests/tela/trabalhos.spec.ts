@@ -157,11 +157,13 @@ for (const width of [700, 1050])
         };
       }),
     );
-    expect(medidas).toEqual(Array(TOTAL).fill({
+    expect(medidas).toEqual(
+      Array(TOTAL).fill({
         selo: ['rgb(27, 22, 19)', 'rgba(0, 0, 0, 0)'],
         textoNaLarguraToda: true,
         semVazio: true,
-      }));
+      }),
+    );
   });
 
 test('R-14: o axe não acusa nada em nenhuma categoria, nos dois temas', async ({ page }) => {
