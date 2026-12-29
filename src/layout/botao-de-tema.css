@@ -1,56 +1,8 @@
-.botao-de-tema {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--areia);
-  transition:
-    scale 0.15s,
-    background 0.2s,
-    color 0.2s;
-}
-/* Só com mouse, como no .botao. */
-@media (hover: hover) {
-  .botao-de-tema:hover {
-    background: var(--tinta);
-    color: var(--papel);
-  }
-}
-.botao-de-tema:active {
-  scale: 0.95;
-}
-/* Como o do .botao: só no alto contraste, e sem tirar o do foco. */
-.botao-de-tema:not(:focus-visible) {
-  outline: 1px solid transparent;
-}
-.botao-de-tema svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .botao-de-tema-lua {
   display: var(--lua);
 }
 .botao-de-tema-sol {
   display: var(--sol);
-}
-@media (min-width: 900px) {
-  .botao-de-tema {
-    width: 46px;
-    height: 46px;
-  }
-}
-/* Sem JavaScript, vale o tema do aparelho. */
-@media (scripting: none) {
-  .botao-de-tema {
-    display: none;
-  }
 }
 
 /* A troca de tema: a página nova aparece por cima da antiga, num círculo que o tema.ts anima. */
