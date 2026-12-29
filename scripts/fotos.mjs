@@ -52,6 +52,25 @@ function apagarFundo(pontos) {
 }
 
 /**
+ * Os pontos da foto inteira, em pé, em sRGB e sem o fundo quase transparente, ou nada se ela não
+ * serve. R-01: o erro do sharp fica aqui, porque pode trazer dado do arquivo para um log.
+ * @param {import('sharp').Sharp} imagem
+ * @param {Medidas} medidas
+ */
+async function lerFoto(imagem, { largura, altura, semFundo }) {
+  try {
+    const { format, autoOrient } = await imagem.metadata();
+    if (format !== 'webp' || autoOrient.width !== largura || autoOrient.height !== altura) return;
+    const { data, info } = await imagem.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const temVazio = apagarFundo(data);
+    if (semFundo && !temVazio) return;
+    return { data, raw: { width: info.width, height: info.height, channels: info.channels } };
+  } catch {
+    return;
+  }
+}
+
+/**
  * A foto em cada largura servida. O sharp tira os metadados e converte a cor para sRGB, que é o
  * padrão dele: https://sharp.pixelplumbing.com/api-output/#tobuffer
  * @param {Buffer} foto
@@ -61,29 +80,23 @@ export async function converterFoto(foto, medidas) {
   const { largura, altura, larguras, semFundo } = medidas;
   // Só aqui: sem foto, o build não o abre.
   const { default: sharp } = await import('sharp');
-  const imagem = sharp(foto, { autoOrient: true, limitInputPixels: largura * altura });
-  try {
-    const { format, autoOrient } = await imagem.metadata();
-    if (format !== 'webp' || autoOrient.width !== largura || autoOrient.height !== altura)
-      throw new Error('fora das medidas');
-    // Já em pé e em sRGB, e antes de redimensionar, que misturaria o fundo com a borda.
-    const { data, info } = await imagem.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const temVazio = apagarFundo(data);
-    if (semFundo && !temVazio) throw new Error('com fundo');
-    const raw = { width: info.width, height: info.height, channels: info.channels };
-    return await Promise.all(
-      larguras.map(async (width) => ({
-        arquivo: arquivoDaFoto(medidas, width),
-        bytes: await sharp(data, { raw }).resize({ width }).webp().toBuffer(),
-      })),
-    );
-  } catch {
-    // R-01: o erro do sharp fica aqui, porque pode trazer dado do arquivo para um log.
+  const lida = await lerFoto(
+    sharp(foto, { autoOrient: true, limitInputPixels: largura * altura }),
+    medidas,
+  );
+  if (!lida) {
     const fundo = semFundo ? ', com fundo transparente' : '';
     throw new Error(
       `${original(medidas)} não serve: precisa ser um WebP inteiro, de ${largura} × ${altura} px${fundo}.`,
     );
   }
+  // O fundo já saiu: ao mudar de tamanho, ele se misturaria com a borda.
+  return Promise.all(
+    larguras.map(async (width) => ({
+      arquivo: arquivoDaFoto(medidas, width),
+      bytes: await sharp(lida.data, { raw: lida.raw }).resize({ width }).webp().toBuffer(),
+    })),
+  );
 }
 
 /**
@@ -97,7 +110,8 @@ export async function gravarFotos(saida, achadas) {
     // R-02: copiada para privado/, ela passaria pela trava da produção.
     if (foto.equals(readFileSync(join('public', arquivoDaFoto(medidas, medidas.largura)))))
       throw new Error(`${original(medidas)} é a silhueta de public/: ponha a foto no lugar.`);
-    for (const { arquivo, bytes } of await converterFoto(foto, medidas)) {
+    const convertidas = await converterFoto(foto, medidas);
+    for (const { arquivo, bytes } of convertidas) {
       writeFileSync(join(saida, arquivo), bytes);
       console.log(`Foto ${arquivo}: ${bytes.length} bytes`);
     }

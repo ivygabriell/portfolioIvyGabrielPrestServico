@@ -151,10 +151,12 @@ it('a foto guardada de lado, com a posição no EXIF, sai em pé', async () => {
 
 const inteira = () => comMetadados(FOTO_DO_TOPO);
 it.each<[string, () => Promise<Buffer>]>([
-  ['de outro formato', () => pintar(FOTO_DO_TOPO).jpeg().toBuffer()],
+  ['em PNG', () => pintar(FOTO_DO_TOPO).png().toBuffer()],
+  ['em JPEG', () => pintar(FOTO_DO_TOPO).jpeg().toBuffer()],
   ['que não é imagem', async () => Buffer.from('uma foto de mentira')],
   ['cortada no meio', async () => (await inteira()).subarray(0, -200)],
   ['menor que o pedido', () => pintar({ largura: 838, altura: 964 }).webp().toBuffer()],
+  ['mais baixa que o pedido', () => pintar({ largura: 839, altura: 963 }).webp().toBuffer()],
   ['grande demais', () => pintar({ largura: 4000, altura: 4000 }).webp().toBuffer()],
   ['com fundo', () => pintarComFundo(FOTO_DO_TOPO).webp().toBuffer()],
   [
@@ -172,6 +174,15 @@ it.each<[string, () => Promise<Buffer>]>([
   expect(erro.message).toBe(RECUSA_DO_TOPO);
   // O erro do sharp não vai junto: o Node o escreveria no log.
   expect(erro.cause).toBeUndefined();
+});
+
+it('um erro nas medidas do projeto não culpa a foto', async () => {
+  const original = await pintar(FOTO_DO_TOPO).webp().toBuffer();
+  const erro = await converterFoto(original, { ...FOTO_DO_TOPO, larguras: [0] }).catch(
+    (motivo) => motivo,
+  );
+  expect(erro).toBeInstanceOf(Error);
+  expect(erro.message).not.toContain('não serve');
 });
 
 it('R-11: a foto de frente pode ter fundo', async () => {

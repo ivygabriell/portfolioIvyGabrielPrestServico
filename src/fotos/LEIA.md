@@ -21,7 +21,7 @@ A foto de verdade só existe em `privado/`, no computador da pessoa, e só entra
 ```
 
 - `textos` é o de Sobre mim, na língua da página.
-- O queixo fica a 543 dos 652 px. A etiqueta com o nome fica abaixo dele.
+- O queixo fica a 543 dos 652 px. A etiqueta com o nome fica abaixo dele. O enquadramento completo está em `processo/telas/README.md`.
 - Ela só é pedida perto da tela.
 
 ## Nas duas
