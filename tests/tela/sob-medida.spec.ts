@@ -44,15 +44,22 @@ for (const { caminho, textos } of PAGINAS) {
     page,
   }) => {
     await abrirNaEspera(page, caminho);
-    await mostrarParte(page, 1);
-    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
-    const fins = await cena(page).evaluate((elemento) => {
+    // As partes que acabam saem da lista: ela é lida na página, assim que a cena começa.
+    const leitura = await cena(page).evaluateHandle((elemento) => {
       const fim = (animacao: Animation) => Number(animacao.effect?.getComputedTiming().endTime);
-      return {
-        relogio: elemento.getAnimations().map(fim),
-        partes: elemento.getAnimations({ subtree: true }).map(fim),
-      };
+      const { promise, resolve } = Promise.withResolvers<{ relogio: number[]; partes: number[] }>();
+      new MutationObserver((_, observador) => {
+        if (elemento.getAttribute('data-cena') !== 'constroi') return;
+        observador.disconnect();
+        resolve({
+          relogio: elemento.getAnimations().map(fim),
+          partes: elemento.getAnimations({ subtree: true }).map(fim),
+        });
+      }).observe(elemento, { attributeFilter: ['data-cena'] });
+      return { promise };
     });
+    await mostrarParte(page, 1);
+    const fins = await leitura.evaluate(({ promise }) => promise);
     expect(fins.relogio).toHaveLength(1);
     // As linhas, as duas cotas, os aparelhos, as partes do site, as falas e os motivos.
     expect(fins.partes.length).toBeGreaterThan(30);
@@ -205,9 +212,17 @@ test('R-10: "Ver de novo" no meio da cena recomeça do início', async ({ page }
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
 });
 
-test('R-10: no papel, a marca some junto com os aparelhos', async ({ page }) => {
-  await page.goto('/');
+test('R-10: no papel, mesmo na espera, os motivos têm cor, e a marca some com os aparelhos', async ({
+  page,
+}) => {
+  await abrirNaEspera(page);
+  await expect(page.locator('.medida-marca')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
+  // O primeiro ícone tem a cor do cartão que se constrói.
+  const cobalto = await page
+    .locator('.medida-construido')
+    .evaluate((cartao) => getComputedStyle(cartao).backgroundColor);
+  await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('background-color', cobalto);
   await expect(page.locator('.medida-marca')).toBeHidden();
   await expect(desenho(page)).toBeHidden();
   await expect(page.locator('.medida-motivos')).toBeVisible();
@@ -256,6 +271,7 @@ test('R-10: com movimento reduzido, tudo aparece pronto e "Ver de novo" some', a
   await desenho(page).scrollIntoViewIfNeeded();
   await expect(desenho(page)).toBeInViewport();
   expect(await opacidades(page)).toEqual(['1', '1', '1']);
+  await expect(page.locator('.medida-marca')).toBeVisible();
   await expect(page.locator('.medida-repetir')).toBeHidden();
 });
 
@@ -266,6 +282,7 @@ test.describe('sem JavaScript', () => {
     await page.goto('/');
     expect(await opacidades(page)).toEqual(['1', '1', '1']);
     await expect(page.locator('#medida').getByRole('heading', { level: 3 })).toHaveCount(5);
+    await expect(page.locator('.medida-marca')).toBeVisible();
     await expect(page.locator('.medida-repetir')).toBeHidden();
   });
 });

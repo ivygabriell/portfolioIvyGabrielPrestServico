@@ -104,6 +104,20 @@ it('R-10: a cena começa com 45% do cartão à vista', () => {
   expect(estado()).toBe('constroi');
 });
 
+it('R-10: parar a rolagem depois do fim não traz a cena de volta', async () => {
+  vi.useFakeTimers();
+  avisar(medida, false);
+  avisar(desenho, true);
+  avisar(cartao, true);
+  expect(estado()).toBe('constroi');
+  relogios.at(-1)?.terminar();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(estado()).toBeUndefined();
+  rolarAte(1);
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(estado()).toBeUndefined();
+});
+
 it('R-10: com menos de 45% à vista, a cena espera enquanto a pessoa rola', () => {
   vi.useFakeTimers();
   mostrarDoCartao(0.2);
