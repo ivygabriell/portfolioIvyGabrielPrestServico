@@ -9,7 +9,7 @@
   padding: 0 30px;
   border-radius: 28px;
   background: var(--laranja);
-  color: var(--tinta);
+  color: var(--tinta-fixa);
   font-weight: 700;
   font-size: 17px;
   text-decoration: none;
@@ -23,7 +23,7 @@
 @media (hover: hover) {
   .botao:hover {
     background: var(--tinta);
-    color: #fff;
+    color: var(--sobre-tinta);
     transform: translateY(-2px);
   }
 }

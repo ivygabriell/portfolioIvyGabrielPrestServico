@@ -1,18 +1,19 @@
 // Gera os scripts do navegador, o estilo e o HTML de cada página e grava tudo em dist/, ou na
-// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL e WHATSAPP
-// decidem a versão.
+// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL, WHATSAPP
+// e FOTOS decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { decidirVersao } from './ambiente.mjs';
+import { gravarFotos, procurarFotos, temConteudo } from './fotos.mjs';
 
 const [, , PASTA] = process.argv;
 const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
-const FOTO = 'privado/foto.webp';
 const NUMERO_DO_WHATSAPP = 'privado/whatsapp.txt';
 // Meta do CONSTRAINTS.md: 90 KB comprimidos com gzip.
 const MAXIMO_DE_JAVASCRIPT = 90_000;
@@ -24,15 +25,12 @@ if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
 // O build apaga a pasta de saída. Só o dist/ é dele: outra, só se ainda não existir.
 if (PASTA !== undefined && existsSync(SAIDA))
   throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
-
-/**
- * Só um arquivo com conteúdo conta. Se a foto é mesmo uma imagem, a trava não confere.
- * @param {string} caminho
- */
-function temConteudo(caminho) {
-  const arquivo = statSync(caminho, { throwIfNoEntry: false });
-  return arquivo !== undefined && arquivo.isFile() && arquivo.size > 0;
-}
+// R-01: o Git responde 1 quando não ignora o arquivo. Fora do projeto, ou sem o Git, é outro número.
+// O arquivo não precisa existir: https://git-scm.com/docs/git-check-ignore
+if (spawnSync('git', ['check-ignore', '--quiet', join(SAIDA, 'index.html')]).status === 1)
+  throw new Error(
+    `a pasta de saída ${PASTA ?? 'dist'} fica no projeto e o Git não a ignora: as fotos e o número iriam junto.`,
+  );
 
 /**
  * O número como a pessoa o escreveu. A variável vale mais que o arquivo, mesmo vazia: assim um
@@ -103,14 +101,16 @@ try {
   // O React publicado é sempre o de produção, mesmo que quem chama use outro NODE_ENV.
   process.env.NODE_ENV = 'production';
 
+  const fotos = procurarFotos(process.env.FOTOS);
   const versao = decidirVersao({
     ambiente: process.env.AMBIENTE,
     siteUrl: process.env.SITE_URL,
     whatsapp: lerWhatsapp(),
-    temFoto: temConteudo(FOTO),
+    fotosQueFaltam: fotos.faltam,
   });
   const { gerarPaginas } = await carregarGerador();
   const { arquivos, ...enderecos } = await gerarArquivos();
+  await gravarFotos(SAIDA, fotos.achadas);
   const paginas = await gerarPaginas(enderecos, versao);
   for (const [arquivo, html] of paginas) {
     const destino = join(SAIDA, arquivo);

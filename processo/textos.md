@@ -17,6 +17,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
 | Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
+| Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 
 ## Topo
 
@@ -36,6 +37,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Tela do site | sua empresa · Sua empresa na internet. · Fale com a gente | your company · Your company online. · Get in touch |
 | Tela da automação | Pedido chega · Estoque confere · Cliente é avisado | Order comes in · Stock is checked · Customer is told |
 | Tela da IA | Quais contratos vencem este mês? · Dois. O primeiro vence no dia 12. · contratos.pdf | Which contracts expire this month? · Two. The first expires on the 12th. · contracts.pdf |
+| Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços
 

@@ -33,11 +33,11 @@
 }
 .bot-mostarda {
   --corpo: var(--mostarda);
-  --olhos: var(--tinta);
+  --olhos: var(--tinta-fixa);
 }
 .bot-laranja {
   --corpo: var(--laranja);
-  --olhos: var(--tinta);
+  --olhos: var(--tinta-fixa);
 }
 .bot-verde {
   --corpo: var(--verde);

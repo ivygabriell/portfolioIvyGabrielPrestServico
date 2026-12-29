@@ -54,11 +54,11 @@
 /* É um link: aparece também sem JavaScript, ao contrário do botão do aviso. */
 .nao-encontrada .botao {
   background: var(--tinta);
-  color: #fff;
+  color: var(--sobre-tinta);
 }
 @media (hover: hover) {
   .nao-encontrada .botao:hover {
-    background: #3a312b;
+    background: var(--tinta-tocada);
   }
 }
 

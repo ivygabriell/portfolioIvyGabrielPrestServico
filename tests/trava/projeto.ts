@@ -21,7 +21,7 @@ export function copiarProjeto(): string {
   return pasta;
 }
 
-export function escrever(pasta: string, arquivo: string, conteudo: string) {
+export function escrever(pasta: string, arquivo: string, conteudo: string | Buffer) {
   mkdirSync(dirname(join(pasta, arquivo)), { recursive: true });
   writeFileSync(join(pasta, arquivo), conteudo);
 }
@@ -35,10 +35,17 @@ export const NUMERO_DE_PRODUCAO = ['55', '11', '90000', '0000'].join('');
 export function rodar(
   pasta: string,
   [comando = '', ...argumentos]: string[],
-  ambiente: { AMBIENTE?: string; SITE_URL?: string; WHATSAPP?: string } = {},
+  ambiente: { AMBIENTE?: string; SITE_URL?: string; WHATSAPP?: string; FOTOS?: string } = {},
 ) {
-  const deFora = { AMBIENTE: undefined, SITE_URL: undefined, WHATSAPP: undefined };
-  const env = { ...process.env, ...deFora, ...ambiente };
+  const deFora = {
+    AMBIENTE: undefined,
+    SITE_URL: undefined,
+    WHATSAPP: undefined,
+    FOTOS: undefined,
+  };
+  // Sem as GIT_*, que um gancho define: a cópia não alcança o repositório de verdade.
+  const daqui = Object.entries(process.env).filter(([nome]) => !nome.startsWith('GIT_'));
+  const env = { ...Object.fromEntries(daqui), ...deFora, ...ambiente };
   const { status, stdout, stderr } = spawnSync(comando, argumentos, {
     cwd: pasta,
     env,
