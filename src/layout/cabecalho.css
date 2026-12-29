@@ -73,8 +73,7 @@
   @media (scripting: enabled) {
     .cabecalho-menu ul {
       position: absolute;
-      /* Logo abaixo do botão, também quando o cabeçalho cresce. */
-      inset: calc(100% - 6px) var(--lado) auto auto;
+      inset: 62px var(--lado) auto auto;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -110,6 +109,13 @@
       font-weight: 700;
       font-size: 16px;
       transition: scale 0.15s;
+    }
+    /* Na tela mais estreita, para a linha caber também com mais espaço entre as letras: em duas
+       linhas, a lista aberta cobriria o botão. */
+    @media (max-width: 359px) {
+      .cabecalho-menu > button {
+        padding: 0 12px;
+      }
     }
     .cabecalho-menu > button:active {
       scale: 0.95;

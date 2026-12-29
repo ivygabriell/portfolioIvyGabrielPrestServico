@@ -2,6 +2,7 @@
 // (R-14), e sem ele, com o desenho aprovado.
 // https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
 import type { Page } from '@playwright/test';
+import { abrirMenu, botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
 /** Uma folha construída por script: a CSP do site não a barra. */
@@ -67,6 +68,18 @@ for (const caminho of ['/', '/en/']) {
     await page.evaluate(() => document.fonts.ready);
     await espacar(page);
     expect(await errosDoCabecalho(page, LARGURAS)).toEqual([]);
+  });
+
+  test(`R-14: em ${caminho}, com o espaçamento da WCAG, o menu aberto não cobre o botão que o fecha`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(caminho);
+    await page.evaluate(() => document.fonts.ready);
+    await espacar(page);
+    await abrirMenu(page);
+    await botaoDoMenu(page).click({ timeout: 2000 });
+    await expect(page.locator('#cabecalho-lista')).toBeHidden();
   });
 
   test(`R-04: em ${caminho}, com o espaçamento normal, o cabeçalho é uma linha de 68 ou 80 px`, async ({
