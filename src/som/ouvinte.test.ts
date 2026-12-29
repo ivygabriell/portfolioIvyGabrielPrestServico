@@ -9,9 +9,12 @@ let pedidos: string[];
 let acordadas: number;
 let conferidas: number;
 let parar: () => void;
+/** A preferência de tema do aparelho. */
+let aparelho: EventTarget;
 
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', () => new EventTarget());
+  aparelho = new EventTarget();
+  vi.stubGlobal('matchMedia', () => aparelho);
   pedidos = [];
   acordadas = 0;
   conferidas = 0;
@@ -112,6 +115,11 @@ it('R-22: o tema faz o som do lado para que foi', () => {
   expect(pedidos).toEqual(['escuro', 'claro']);
 });
 
+it('R-22: o aparelho que troca o tema sozinho não faz som', () => {
+  aparelho.dispatchEvent(new Event('change'));
+  expect(pedidos).toEqual([]);
+});
+
 const MENU =
   '<button id="menu" data-som="menu" popovertarget="lista"></button><ul id="lista" popover><a href="#x"></a></ul><p>fora</p><button id="fora"></button>';
 /** O jsdom não tem popover: diz aqui se a lista está aberta. */
@@ -182,12 +190,13 @@ it('R-22: o Esc que fecha o menu faz o som de fechar', () => {
   expect(pedidos).toEqual(['fecha']);
 });
 
-it('R-22: rolar e passar o mouse não pedem som', () => {
+it('R-22: rolar e passar o mouse não pedem som nem acordam o áudio', () => {
   pagina('<a href="#x">a</a>');
   const link = document.querySelector('a');
-  for (const nome of ['scroll', 'wheel', 'pointermove', 'mouseover', 'touchmove'])
+  for (const nome of ['scroll', 'wheel', 'pointermove', 'pointerover', 'mouseover', 'touchmove'])
     link?.dispatchEvent(new Event(nome, { bubbles: true }));
   expect(pedidos).toEqual([]);
+  expect(acordadas).toBe(0);
 });
 
 it('R-22: o gesto acorda o áudio antes do clique, e a troca de aba é avisada', () => {

@@ -6,14 +6,17 @@ import { abrirMenu, botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
 /** Uma folha construída por script: a CSP do site não a barra. */
-const espacar = (page: Page) =>
-  page.evaluate(() => {
+async function espacar(page: Page) {
+  await page.evaluate(() => {
     const folha = new CSSStyleSheet();
     folha.replaceSync(
       '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }',
     );
     document.adoptedStyleSheets = [folha];
   });
+  // 0,12 da letra de 16 px. Sem isto, a folha barrada deixaria o teste passar sem medir nada.
+  await expect(page.locator('body')).toHaveCSS('letter-spacing', '1.92px');
+}
 
 /** O que do cabeçalho sai da tela ou fica por cima de outra parte, em cada largura. */
 async function errosDoCabecalho(page: Page, larguras: number[]) {
@@ -54,7 +57,7 @@ async function errosDoCabecalho(page: Page, larguras: number[]) {
 }
 
 const LARGURAS = [
-  320, 360, 899, 900, 935, 970, 1000, 1060, 1061, 1100, 1150, 1200, 1240, 1241, 1280, 1440,
+  320, 360, 899, 900, 935, 970, 1000, 1024, 1060, 1061, 1100, 1150, 1200, 1240, 1241, 1280, 1440,
 ];
 
 // Sem isto, a lista do menu ainda estaria se fechando ao mudar a largura.

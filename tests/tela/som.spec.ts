@@ -181,7 +181,8 @@ test('R-22: todo som da fita se ouve, sem estourar, e acaba antes de 0,6 segundo
   expect(fita).toHaveLength(34);
   expect(Math.min(...fita.map(({ volume }) => volume))).toBeGreaterThan(0.05);
   expect(Math.max(...fita.map(({ volume }) => volume))).toBeLessThan(1);
-  expect(Math.max(...fita.map(({ fim }) => fim))).toBeLessThan(0.6);
+  // O lugar de cada som tem 0,55 s, e ele se cala antes do fim: o eco não passa para o seguinte.
+  expect(Math.max(...fita.map(({ fim }) => fim))).toBeLessThan(0.53);
   // O do tema é o clique de um interruptor: curto, sem a cauda de uma nota.
   const doTema = fita.filter((_, i) => /^(escuro|claro)$/.test(TRECHOS[i]?.som ?? ''));
   expect(doTema).toHaveLength(2);
@@ -212,6 +213,8 @@ test.describe('no menu do celular', () => {
     await botaoDoMenu(page).click();
     await expect(page.locator('#cabecalho-lista')).toBeHidden();
     await expect.poll(() => sonsPedidos(page)).toEqual(['abre', 'fecha']);
+    await esperarSilencio(page);
+    expect(await sonsPedidos(page)).toEqual(['abre', 'fecha']);
   });
 
   test('R-22: fechar com Esc ou com o toque fora também faz um som', async ({ page }) => {
@@ -221,6 +224,8 @@ test.describe('no menu do celular', () => {
     await abrirMenu(page);
     await page.mouse.click(5, 600);
     await expect.poll(() => sonsPedidos(page)).toEqual(['abre', 'fecha', 'abre', 'fecha']);
+    await esperarSilencio(page);
+    expect(await sonsPedidos(page)).toEqual(['abre', 'fecha', 'abre', 'fecha']);
   });
 
   test('R-22: escolher um item faz só o som dele', async ({ page }) => {

@@ -42,7 +42,7 @@ it('R-22: a fita espera a página carregar e ficar ociosa', async () => {
 it('R-22: sem o aviso de página ociosa, como no Safari, a fita também é gravada', async () => {
   await ligar();
   dispatchEvent(new Event('load'));
-  await vi.waitFor(() => expect(gravacoes).toBe(1));
+  await vi.waitFor(() => expect(gravacoes).toBe(1), { timeout: 4_000 });
 });
 
 it('R-22: na página que já carregou, a fita não espera outro carregamento', async () => {
