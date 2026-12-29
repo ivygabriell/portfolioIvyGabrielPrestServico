@@ -84,6 +84,26 @@ function lerRegras(arquivo) {
 }
 
 /**
+ * O caminho com uma barra só no início. Com duas, ou com a barra invertida, que o navegador lê como
+ * barra, o redirecionamento levaria a outro site.
+ * @param {string} caminho
+ */
+function comUmaBarraNoInicio(caminho) {
+  return caminho.replace(/^[/\\]*/, '/');
+}
+
+/** @param {string} arquivo */
+function ehArquivo(arquivo) {
+  try {
+    return statSync(arquivo, { throwIfNoEntry: false })?.isFile() ?? false;
+  } catch (erro) {
+    // Um nome que o sistema não aceita, de tão longo, não existe no dist/.
+    if (erro instanceof Error && 'code' in erro && erro.code === 'ENAMETOOLONG') return false;
+    throw erro;
+  }
+}
+
+/**
  * O arquivo do dist/ que responde ao caminho, ou undefined.
  * @param {string} dist
  * @param {string} caminho
@@ -97,7 +117,7 @@ function acharArquivo(dist, caminho) {
   }
   const arquivo = join(dist, nome.endsWith('/') ? `${nome}index.html` : nome);
   const dentro = arquivo.startsWith(dist + sep) && !nome.includes('\0');
-  return dentro && statSync(arquivo, { throwIfNoEntry: false })?.isFile() ? arquivo : undefined;
+  return dentro && ehArquivo(arquivo) ? arquivo : undefined;
 }
 
 /**
@@ -124,7 +144,8 @@ export function criarServidor(pasta) {
   if (!existsSync(dist)) throw new Error('falta o dist/: rode npm run build antes.');
 
   return createServer((pedido, resposta) => {
-    const [caminho = '/', ...busca] = (pedido.url ?? '/').split('?');
+    const [pedida = '/', ...busca] = (pedido.url ?? '/').split('?');
+    const caminho = comUmaBarraNoInicio(pedida);
     for (const regra of cabecalhos)
       if (regra.padrao.test(caminho))
         for (const { key, value } of regra.headers) resposta.setHeader(key, value);

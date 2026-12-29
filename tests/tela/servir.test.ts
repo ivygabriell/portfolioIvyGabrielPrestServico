@@ -1,5 +1,6 @@
 // O servidor dos testes de tela, com um vercel.json e um dist/ de mentira em cada teste.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,6 +10,7 @@ import { criarServidor } from '../../scripts/servir.mjs';
 const REGRA = { source: '/(.*)', headers: [{ key: 'X-Teste', value: 'um' }] };
 
 let pasta: string;
+let porta: number;
 let fechar = () => {};
 
 beforeEach(() => {
@@ -36,9 +38,9 @@ async function servir(config: object = { trailingSlash: true, headers: [REGRA] }
   const servidor = criar(config);
   await new Promise<void>((pronto) => servidor.listen(0, '127.0.0.1', pronto));
   fechar = () => servidor.close();
-  const { port } = servidor.address() as AddressInfo;
+  porta = (servidor.address() as AddressInfo).port;
   return (caminho: string, headers = {}) =>
-    fetch(`http://127.0.0.1:${port}${caminho}`, { redirect: 'manual', headers });
+    fetch(`http://127.0.0.1:${porta}${caminho}`, { redirect: 'manual', headers });
 }
 
 it('serve a página de cada pasta', async () => {
@@ -167,6 +169,47 @@ it('não entrega arquivo de fora do dist/', async () => {
 it('responde 404 num endereço mal escrito, sem cair', async () => {
   const pedir = await servir();
   expect((await pedir('/%.js')).status).toBe(404);
+});
+
+it('responde 404 num endereço longo demais e atende o pedido seguinte', async () => {
+  const pedir = await servir();
+  const longo = await pedir(`/en/${'a'.repeat(300)}/`);
+  const seguinte = await pedir('/en/');
+  expect([longo.status, seguinte.status]).toEqual([404, 200]);
+});
+
+/** Para onde o servidor manda o navegador que pediu este endereço, escrito sem nenhum ajuste. */
+async function destinoDe(endereco: string) {
+  await servir();
+  const location = await new Promise<string | undefined>((pronto, falhou) => {
+    // O fetch trocaria a barra invertida pela comum antes de pedir.
+    get({ host: '127.0.0.1', port: porta, path: endereco, agent: false }, (resposta) => {
+      resposta.resume();
+      pronto(resposta.headers.location);
+    }).on('error', falhou);
+  });
+  return new URL(location ?? '', 'http://site.test/').href;
+}
+
+it('com barras repetidas no início, fica no próprio site com uma só', async () => {
+  expect(await destinoDe('///example.com/a?b=1')).toBe('http://site.test/example.com/a/?b=1');
+});
+
+it('com a barra invertida no início, que o navegador lê como barra, fica no próprio site', async () => {
+  expect(await destinoDe('/\\example.com/a')).toBe('http://site.test/example.com/a/');
+});
+
+it('com o endereço de outro site no lugar do caminho, fica no próprio site', async () => {
+  expect(await destinoDe('http://example.com/a')).toBe('http://site.test/http://example.com/a/');
+});
+
+it('com as barras do início codificadas, fica no próprio site', async () => {
+  expect(await destinoDe('/%2f%2Fexample.com/a')).toBe('http://site.test/%2f%2Fexample.com/a/');
+});
+
+it('serve a página de um endereço com barras repetidas no início', async () => {
+  const pedir = await servir();
+  expect(await (await pedir('//en/')).text()).toBe('home');
 });
 
 it('aceita a chave git, que não muda a resposta', () => {
