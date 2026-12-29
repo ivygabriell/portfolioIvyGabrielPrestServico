@@ -180,6 +180,24 @@ test.describe('com todas as telas da lista', () => {
     expect(await tela?.evaluate((elemento) => elemento.isConnected)).toBe(true);
   });
 
+  for (const [peca, seletor] of [
+    ['o menu', '.tela-menu'],
+    ['a busca', '.tela-busca'],
+    ['o terceiro indicador', '.tela-indicadores > :nth-child(3)'],
+  ])
+    test(`R-15: ${peca} aparece na tela grande e sai da pequena`, async ({
+      page,
+      abrirBancada,
+    }) => {
+      await abrirBancada();
+      // A tela do sistema, nas duas línguas.
+      const visiveis = page.locator(`.tela-sistema ${seletor}`).filter({ visible: true });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(visiveis).toHaveCount(2);
+      await page.setViewportSize({ width: 360, height: 800 });
+      await expect(visiveis).toHaveCount(0);
+    });
+
   // O React não recebe o clique dado dentro de uma ilha que ele não assumiu.
   test('R-07: o clique em cima do aparelho chega à seção', async ({ page, abrirBancada }) => {
     await abrirBancada();
