@@ -116,6 +116,30 @@ const textosSemEspaco = (page: Page) =>
     });
   });
 
+/** O texto e as linhas dele com cada fonte: a do Firefox na espera, a reserva e a que chega. */
+const linhasPorFonte = (page: Page, seletor: string) =>
+  page.evaluate(async (alvo) => {
+    const textos = [...document.querySelectorAll(alvo)];
+    const contar = async (fonte: string) => {
+      await Promise.all(
+        [400, 700, 800].map((peso) => document.fonts.load(`${peso} 20px ${fonte}`)),
+      );
+      document.body.style.setProperty('font-family', fonte, 'important');
+      return textos.map((parte) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(parte);
+        const altura = texto.getBoundingClientRect().height;
+        const linhas = Math.round(altura / parseFloat(getComputedStyle(parte).lineHeight));
+        return `${innerWidth} px: ${parte.textContent} em ${linhas}`;
+      });
+    };
+    return {
+      arial: await contar('Arial'),
+      reserva: await contar("'Figtree reserva'"),
+      figtree: await contar('Figtree'),
+    };
+  }, seletor);
+
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const { etapas, foto, titulo, faixa, promessas } = textos.quem;
 
@@ -370,6 +394,38 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       );
       expect(tracos).toEqual([true, true, true, true]);
     });
+
+    for (const javaScriptEnabled of [true, false]) {
+      test.describe(`com a fonte chegando, JavaScript ${javaScriptEnabled}`, () => {
+        test.use({ javaScriptEnabled, contextOptions: { reducedMotion: 'reduce' } });
+
+        test('R-15: nenhum texto muda de número de linhas', async ({ page }) => {
+          await page.goto(caminho);
+          for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280]) {
+            await page.setViewportSize({ width, height: 720 });
+            const { arial, reserva, figtree } = await linhasPorFonte(
+              page,
+              '#quem :is(h2, h3, p, li > span)',
+            );
+            expect.soft(arial).toEqual(figtree);
+            expect.soft(reserva).toEqual(figtree);
+          }
+        });
+
+        // Os dois lados de onde as promessas passam a caber numa linha, e celulares comuns.
+        test('R-15: as promessas não mudam de número de linhas em nenhum celular', async ({
+          page,
+        }) => {
+          await page.goto(caminho);
+          for (const width of [375, 380, 385, 390, 395, 412, 419, 420]) {
+            await page.setViewportSize({ width, height: 720 });
+            const { arial, reserva, figtree } = await linhasPorFonte(page, '.sobre-promessas span');
+            expect.soft(arial).toEqual(figtree);
+            expect.soft(reserva).toEqual(figtree);
+          }
+        });
+      });
+    }
 
     test.describe('sem JavaScript', () => {
       test.use({ javaScriptEnabled: false });

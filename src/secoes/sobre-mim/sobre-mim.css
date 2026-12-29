@@ -241,6 +241,15 @@
   stroke-linejoin: round;
 }
 
+/* No celular, cada promessa quebraria ou não conforme a fonte, e a página andaria quando a Figtree
+   chega. Com a medida do computador, as linhas são as mesmas na Arial, na reserva e na Figtree. De
+   420 px em diante, todas cabem numa linha. */
+@media (max-width: 419px) {
+  .sobre-promessas span {
+    max-width: 10.5em;
+  }
+}
+
 @media (min-width: 600px) {
   .sobre-painel {
     --objeto: 29cqw;
