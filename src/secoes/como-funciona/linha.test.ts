@@ -1,7 +1,7 @@
 // A conta da linha (R-09), só com números. Cada passagem de etapa ocupa 1000 px de rolagem, numa
 // tela de 1000 px. Os pontos são os do protótipo aprovado: o chão fica em y = 600.
 import { expect, it } from 'vitest';
-import { linhaNaRolagem } from './linha';
+import { DESENHOS, cameraEm, enquadrar, linhaNaRolagem } from './linha';
 
 const em = (rolado: number) => linhaNaRolagem({ topo: -rolado, altura: 1000, percurso: 3000 });
 
@@ -43,7 +43,7 @@ it.each([
   },
 );
 
-it('R-09: no meio da passagem para o Orçamento, o bot está em cima da folha', () => {
+it('R-09: no meio da passagem para a Proposta, o bot está em cima da folha', () => {
   const { desenhado, bot, etapa, avanco } = em(500);
   expect(desenhado).toEqual([1, expect.closeTo(0.5), 0, 0]);
   // Metade de 2015,6: 320 no chão, 540 subindo e 147,8 no alto da folha.
@@ -72,12 +72,12 @@ it('R-09: a passagem começa e acaba devagar', () => {
   expect(em(690).avanco).toBeCloseTo(0.84375);
 });
 
-it('R-09: o texto do Orçamento acende quando a linha chega à folha', () => {
+it('R-09: o texto da Proposta acende quando a linha chega à folha', () => {
   expect(em(310).textos).toBe(1);
   expect(em(313).textos).toBe(2);
 });
 
-it('R-09: a folha do Orçamento se enche antes de a linha a fechar', () => {
+it('R-09: a folha da Proposta se enche antes de a linha a fechar', () => {
   expect(em(683).figuras).toBe(1);
   expect(em(687).figuras).toBe(2);
 });
@@ -114,7 +114,7 @@ it('R-09: fora dos limites, fica no começo ou no fim', () => {
 // Uma tela de 640 px em que o percurso não é o triplo da altura.
 const naTelaBaixa = (topo: number) => linhaNaRolagem({ topo, altura: 640, percurso: 2500 });
 
-it('R-09: em outra tela, a parada do Orçamento segue o percurso', () => {
+it('R-09: em outra tela, a parada da Proposta segue o percurso', () => {
   const { desenhado, avanco } = naTelaBaixa(-800);
   expect(desenhado).toEqual([1, 1, 0, 0]);
   expect(avanco).toBe(1);
@@ -135,4 +135,90 @@ it('R-09: em outra tela, a chegada segue a altura dela', () => {
 it('R-09: sem percurso para rolar, a linha fica na primeira etapa', () => {
   const semPercurso = linhaNaRolagem({ topo: 0, altura: 1000, percurso: 0 });
   expect(semPercurso).toEqual(em(0));
+});
+
+it('R-09: na rolagem, os quatro pedaços se emendam no chão, da borda da tela ao fim', () => {
+  const pontas = DESENHOS.map(({ inteiro }) => [
+    inteiro.slice(1).split('L')[0],
+    inteiro.split('L').at(-1),
+  ]);
+  expect(pontas).toEqual([
+    ['-1200 600', '930 600'],
+    ['930 600', '1930 600'],
+    ['1930 600', '2930 600'],
+    ['2930 600', '3900 600'],
+  ]);
+});
+
+const COMPUTADOR = {
+  largura: 1280,
+  altura: 800,
+  lado: 40,
+  titulo: 100,
+  textos: 130,
+  pronto: 28,
+  bot: 56,
+};
+const CELULAR = {
+  largura: 360,
+  altura: 780,
+  lado: 20,
+  titulo: 80,
+  textos: 82,
+  pronto: 44,
+  bot: 42,
+};
+
+it('R-09: no computador, o chão fica logo acima dos textos e da linha de quem já tem algo', () => {
+  const { chao, escala } = enquadrar(COMPUTADOR);
+  // 800 menos os textos (22 + 130), a linha (28) e o que há embaixo dela (102).
+  expect(chao).toBe(518);
+  // A figura mais alta e o bot em cima dela cabem até os 118 px do título.
+  expect(chao - 540 * escala - 56).toBeCloseTo(118);
+});
+
+it('R-09: no computador, a câmera leva cada etapa mais para a direita', () => {
+  const { camera, escala } = enquadrar(COMPUTADOR);
+  const esquerdas = [180, 1250, 2180, 3240].map((x, i) => (camera[i] ?? 0) + x * escala);
+  const sobra = 1200 - 680 * escala;
+  expect(esquerdas).toEqual([
+    expect.closeTo(40),
+    expect.closeTo(40 + sobra / 3),
+    expect.closeTo(40 + (2 * sobra) / 3),
+    expect.closeTo(40 + sobra),
+  ]);
+});
+
+it('R-09: no celular, toda etapa para na margem, e a figura cabe na largura', () => {
+  const { camera, escala } = enquadrar(CELULAR);
+  expect(escala).toBeCloseTo(320 / 780);
+  const esquerdas = [180, 1250, 2180, 3240].map((x, i) => (camera[i] ?? 0) + x * escala);
+  expect(esquerdas).toEqual(Array(4).fill(expect.closeTo(20)));
+});
+
+it('R-09: no celular alto, a sobra fica dividida, e o texto não encosta na linha de baixo', () => {
+  const { chao } = enquadrar(CELULAR);
+  expect(chao).toBeLessThan(780 - 22 - 82 - 44 - 168);
+  expect(chao).toBeGreaterThan(80 + 12 + 42 + 540 * (320 / 780));
+});
+
+it('R-14: um título mais alto empurra o desenho para baixo', () => {
+  const { chao, escala } = enquadrar({ ...COMPUTADOR, titulo: 180 });
+  expect(chao - 540 * escala - 56).toBeCloseTo(192);
+});
+
+it.each([
+  { nome: 'na tela comum', medidas: COMPUTADOR, cabe: true },
+  { nome: 'no celular', medidas: CELULAR, cabe: true },
+  { nome: 'na tela baixa demais', medidas: { ...COMPUTADOR, altura: 400 }, cabe: false },
+  { nome: 'com o texto grande demais', medidas: { ...CELULAR, textos: 330 }, cabe: false },
+])('R-14: $nome, o desenho que rola cabe: $cabe', ({ medidas, cabe }) => {
+  expect(enquadrar(medidas).cabe).toBe(cabe);
+});
+
+it('R-09: entre duas etapas, a câmera anda junto com a linha', () => {
+  const camera = [0, -100, -300, -600];
+  expect([0, 0.5, 1, 2.25, 3].map((avanco) => cameraEm(camera, avanco))).toEqual([
+    0, -50, -100, -375, -600,
+  ]);
 });

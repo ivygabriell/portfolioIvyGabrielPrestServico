@@ -41,6 +41,11 @@ it('R-09: embaixo das etapas, a linha de quem já tem algo pronto', () => {
   ]);
 });
 
+it('R-05: a seção tem o seu "Vamos começar"', () => {
+  abrir(pt);
+  expect(textosDe('.botao')).toEqual(['Vamos começar']);
+});
+
 it('R-09: cada desenho mostra a sua etapa, com a figura e a linha na mesma janela', () => {
   abrir(pt);
   const janelas = [160, 1160, 2160, 3160].map((x) => `${x} 40 680 580`);

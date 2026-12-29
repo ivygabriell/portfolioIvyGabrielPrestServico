@@ -56,16 +56,21 @@ const PEDACOS: readonly (readonly Ponto[])[] = [
   [[2930, 600], ...VOLTA, [3900, 600]],
 ];
 
+const desenhar = (pontos: readonly Ponto[]) =>
+  `M${pontos.map(([x, y]) => `${+x.toFixed(1)} ${+y.toFixed(1)}`).join('L')}`;
+
 /**
- * O desenho de cada etapa pronta: a janela do <svg> e o d do <path>. A linha vai só de uma borda à
- * outra da janela, no chão: a que passasse dela, mesmo cortada, contaria como sobra da página.
+ * O desenho de cada etapa: a janela do <svg> e o d do <path>. Parado, o traco vai só de uma borda à
+ * outra da janela, no chão: a linha que passasse dela, mesmo cortada, contaria como sobra da página.
+ * Na rolagem, vale o inteiro, que se emenda no da etapa seguinte.
  */
 export const DESENHOS = PEDACOS.map((pontos, i) => {
   const esquerda = 160 + 1000 * i;
   const naJanela: Ponto[] = [[esquerda, 600], ...pontos.slice(1, -1), [esquerda + 680, 600]];
   return {
     janela: `${esquerda} 40 680 580`,
-    traco: `M${naJanela.map(([x, y]) => `${+x.toFixed(1)} ${+y.toFixed(1)}`).join('L')}`,
+    traco: desenhar(naJanela),
+    inteiro: desenhar(pontos),
   };
 });
 
@@ -139,4 +144,53 @@ export function linhaNaRolagem({ topo, altura, percurso }: Rolagem) {
     /** De 0, na primeira etapa, a 3, na última: move a câmera. */
     avanco: pronta + passagem,
   };
+}
+
+/** Onde fica a borda esquerda da figura e do texto de cada etapa. O CSS usa as mesmas medidas. */
+const ESQUERDAS = [180, 1250, 2180, 3240];
+/** Abaixo disso, a figura não se lê e o texto de uma etapa alcança o da outra. */
+const MENOR_ESCALA = 0.26;
+
+interface Palco {
+  largura: number;
+  altura: number;
+  /** A margem lateral da página. */
+  lado: number;
+  /** Do alto da tela ao pé do título. */
+  titulo: number;
+  /** A altura do maior texto de etapa. */
+  textos: number;
+  /** A altura da linha de quem já tem algo pronto. */
+  pronto: number;
+  /** O tamanho do bot. */
+  bot: number;
+}
+
+/** Onde o desenho fica e de que tamanho, para nada cobrir o título, os textos nem o botão. */
+export function enquadrar({ largura, altura, lado, titulo, textos, pronto, bot }: Palco) {
+  const celular = largura < 900;
+  // Embaixo da linha de quem já tem algo há a margem e, no celular, o botão. Em cima dela, um vão.
+  const chaoMaisBaixo = altura - 22 - textos - pronto - (celular ? 168 : 102);
+  const respiro = altura < 681 ? 74 : 92;
+  const alto = Math.max(celular ? respiro : 118, titulo + 12);
+  const util = largura - 2 * lado;
+  const escala = Math.min(util / (celular ? 780 : 1250), (chaoMaisBaixo - alto - bot) / 540, 0.95);
+  // No celular alto sobra espaço: 60% dele fica em cima do desenho.
+  const folga = chaoMaisBaixo - alto - 540 * escala - bot;
+  const passo = celular ? 0 : Math.max(0, util - 680 * escala) / 3;
+  return {
+    escala,
+    /** Do alto da tela ao chão da linha. */
+    chao: celular ? chaoMaisBaixo - 0.4 * folga : chaoMaisBaixo,
+    /** Quanto o desenho anda para o lado, em pixels, com cada etapa pronta. */
+    camera: ESQUERDAS.map((x, i) => lado + passo * i - x * escala),
+    cabe: escala >= MENOR_ESCALA,
+  };
+}
+
+/** Onde a câmera está com esse avanço, de 0 a 3. */
+export function cameraEm(camera: readonly number[], avanco: number) {
+  const de = Math.floor(avanco);
+  const daqui = camera[de] ?? 0;
+  return daqui + ((camera[de + 1] ?? daqui) - daqui) * (avanco - de);
 }
