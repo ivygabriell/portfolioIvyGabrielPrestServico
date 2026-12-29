@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { Idioma } from '../../textos/tipos';
+import { App } from './App';
 import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
 import { Cafe } from './Cafe';
@@ -9,6 +10,7 @@ import { Ia } from './Ia';
 import { Integra } from './Integra';
 import { Oficina } from './Oficina';
 import { Painel } from './Painel';
+import { Pousada } from './Pousada';
 import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
@@ -20,6 +22,7 @@ import { Suporte } from './Suporte';
 
 /** As telas prontas, em ordem alfabética. O nome é o do arquivo .textos.ts da tela. */
 export const TELAS = {
+  app: App,
   atendimento: Atendimento,
   auto: Auto,
   cafe: Cafe,
@@ -29,6 +32,7 @@ export const TELAS = {
   integra: Integra,
   oficina: Oficina,
   painel: Painel,
+  pousada: Pousada,
   producao: Producao,
   pronto: Pronto,
   robo: Robo,

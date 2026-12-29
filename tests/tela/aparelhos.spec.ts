@@ -221,7 +221,7 @@ test.describe('com todas as telas da lista', () => {
   test('R-15: a letra do código em outra tela é acusada', async ({ page, abrirBancada }) => {
     await abrirBancada();
     await page
-      .locator('.tela-suporte-titulo')
+      .locator('.tela-suporte .tela-subtitulo')
       .first()
       .evaluate((titulo) => titulo.classList.add('tela-segue-codigo'));
     expect(await fontesDe(page, FORA_DO_CODIGO)).toContain(LARGURA_FIXA);

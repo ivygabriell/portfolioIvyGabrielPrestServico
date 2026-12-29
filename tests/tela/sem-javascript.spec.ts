@@ -30,7 +30,7 @@ for (const { caminho, outro, textos } of [
         // A do leitor de tela e a que se vê.
         `${topo.frase.join(' ')} ${topo.frase.join(' ')}`,
         secoes.servicos,
-        ia.rotulo,
+        ia.titulo,
         secoes.como,
         secoes.medida,
         secoes.trabalhos,
