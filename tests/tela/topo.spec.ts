@@ -557,6 +557,8 @@ test('recarregar no meio da página não a leva de volta ao topo', async ({ page
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+  // O WebKit só guarda o lugar um pouco depois de a rolagem parar.
+  await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
   await page.reload();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
 });
