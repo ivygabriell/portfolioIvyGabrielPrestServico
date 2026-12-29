@@ -6,6 +6,10 @@ import { expect, test } from './apoio/bancada';
 
 test.use({ nomeDaBancada: 'dos-aparelhos' });
 
+const TOTAL_DE_TEXTOS = Object.values(TEXTOS_DAS_TELAS).flatMap(({ ia, atendimento }) => [
+  ...Object.values(ia),
+  ...Object.values(atendimento),
+]).length;
 const LARGURAS = [320, 360, 768, 1280, 1920];
 
 /** Quanto o desenho de cada quadro foge da largura do lugar, em pixels. */
@@ -21,10 +25,11 @@ const folgas = (page: Page) =>
     }),
   );
 
-/** Os textos que passam da borda da tela do aparelho, que os cortaria. */
-const cortados = (page: Page) =>
-  page.locator('.tela').evaluateAll((telas) =>
-    telas.flatMap((tela) => {
+/** Quantos textos a tela mostra e os que passam da borda dela, que os cortaria. */
+const medirTextos = (page: Page) =>
+  page.locator('.tela').evaluateAll((telas) => {
+    let medidos = 0;
+    const cortados = telas.flatMap((tela) => {
       const borda = tela.getBoundingClientRect();
       const textos = document.createTreeWalker(tela, NodeFilter.SHOW_TEXT);
       const achados: string[] = [];
@@ -37,12 +42,14 @@ const cortados = (page: Page) =>
           right <= borda.right + 0.5 &&
           top >= borda.top - 0.5 &&
           bottom <= borda.bottom + 0.5;
-        if (width > 0 && !dentro)
-          achados.push(`${innerWidth} px: ${textos.currentNode.textContent}`);
+        if (width === 0) continue;
+        medidos += 1;
+        if (!dentro) achados.push(`${innerWidth} px: ${textos.currentNode.textContent}`);
       }
       return achados;
-    }),
-  );
+    });
+    return { medidos, cortados };
+  });
 
 test('R-14: o leitor de tela ignora os aparelhos, nada neles recebe foco, e o axe não acusa', async ({
   page,
@@ -76,7 +83,10 @@ test('R-15: nenhum texto passa da borda da tela do aparelho, de 320 a 1920 px', 
   await abrirBancada();
   for (const width of LARGURAS) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await cortados(page)).toEqual([]);
+    const { medidos, cortados } = await medirTextos(page);
+    expect(cortados).toEqual([]);
+    // As duas telas nas duas línguas e o exemplo, que perde o menu na tela pequena.
+    expect(medidos, `${width} px`).toBeGreaterThanOrEqual(TOTAL_DE_TEXTOS);
   }
 });
 
@@ -159,6 +169,25 @@ test('R-07: o clique em cima do aparelho chega à seção', async ({ page, abrir
   await expect(page.getByRole('button')).toHaveText(/^1 cliques/);
 });
 
+test('R-15: o aparelho longe da tela não é montado, e a página não pula quando ele é', async ({
+  page,
+  abrirBancada,
+}) => {
+  await abrirBancada();
+  const altura = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const montado = (seletor: string) =>
+    page
+      .locator(seletor)
+      .first()
+      .evaluate((parte) => parte.checkVisibility({ contentVisibilityAuto: true }));
+  const antes = await altura();
+  expect(await montado('.tela-ia-pergunta')).toBe(true);
+  expect(await montado('.tela-exemplo-produto')).toBe(false);
+  await page.locator('.bancada-fim').scrollIntoViewIfNeeded();
+  await expect.poll(() => montado('.tela-exemplo-produto')).toBe(true);
+  expect(await altura()).toBe(antes);
+});
+
 test('R-15: a foto só é buscada perto da tela', async ({ page, abrirBancada }) => {
   const buscadas: string[] = [];
   page.on('request', (pedido) => {
@@ -167,9 +196,9 @@ test('R-15: a foto só é buscada perto da tela', async ({ page, abrirBancada })
   await abrirBancada();
   await page.waitForLoadState('networkidle');
   expect(buscadas).toEqual([]);
-  const foto = page.locator('.bancada-fim img');
-  await foto.scrollIntoViewIfNeeded();
-  await expect(foto).toHaveJSProperty('naturalWidth', 420);
+  // Rola até a seção: o WebKit não rola até uma parte de uma tela que ainda não foi montada.
+  await page.locator('.bancada-fim').scrollIntoViewIfNeeded();
+  await expect(page.locator('.bancada-fim img')).toHaveJSProperty('naturalWidth', 420);
   expect(buscadas).toEqual(['/telas/foto-luminaria.webp']);
 });
 
