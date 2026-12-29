@@ -1,0 +1,4 @@
+.botao-de-som[aria-pressed='true'] .botao-de-som-mudo,
+.botao-de-som[aria-pressed='false'] .botao-de-som-ondas {
+  display: none;
+}

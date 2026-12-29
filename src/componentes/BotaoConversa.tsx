@@ -6,15 +6,17 @@ import './botao.css';
 interface Props {
   className: string;
   children: ReactNode;
+  /** O som do clique (src/som/LEIA.md). Sem ele, o toque curto. */
+  'data-som'?: 'comeca';
   ref?: RefCallback<HTMLElement>;
 }
 
 /** A ação principal, com qualquer aparência: o link da conversa ou, sem o número, o aviso. */
-export function AcaoConversa({ className, children, ref }: Props) {
+export function AcaoConversa({ className, children, 'data-som': som, ref }: Props) {
   const link = useContext(LinkDaConversa);
   if (link === undefined)
     return (
-      <button type="button" className={className} onClick={pedirAviso} ref={ref}>
+      <button type="button" className={className} data-som={som} onClick={pedirAviso} ref={ref}>
         {children}
       </button>
     );
@@ -23,6 +25,7 @@ export function AcaoConversa({ className, children, ref }: Props) {
       className={className}
       href={link}
       data-conversa=""
+      data-som={som}
       target="_blank"
       rel="noopener noreferrer"
       onClick={fecharMenu}
@@ -44,7 +47,7 @@ export function IconeConversa() {
 /** O botão "Vamos começar", com o ícone. O do cabeçalho, no computador, não tem ícone. */
 export function BotaoConversa({ texto }: { texto: string }) {
   return (
-    <AcaoConversa className="botao" ref={letrasQueGiram}>
+    <AcaoConversa className="botao" data-som="comeca" ref={letrasQueGiram}>
       <IconeConversa />
       {texto}
     </AcaoConversa>

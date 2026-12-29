@@ -34,7 +34,8 @@ export const pt = {
   mensagem: 'Olá, Ivy! Quero marcar uma conversa sobre a minha empresa.',
   aviso: 'Aqui abre o WhatsApp com a mensagem pronta.',
   rodape: { whatsapp: 'WhatsApp', cidade: 'Anápolis - GO', direitos: '© 2026 Ivy Gabriel' },
-  // Também só do leitor de tela, mas está em processo/textos.md.
+  // Também só do leitor de tela, mas estão em processo/textos.md.
+  som: 'Som',
   temaEscuro: 'Tema escuro',
   leitor: {
     logo: 'Ivy Gabriel, início',

@@ -15,7 +15,6 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Botão do som (leitor de tela) | Som | Sound |
 | Etiqueta da foto no topo | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
 | Abertura | IVY GABRIEL | IVY GABRIEL |
 
