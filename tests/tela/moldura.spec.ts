@@ -224,16 +224,19 @@ const apoios = (page: Page) =>
       .map((parte) => parte.textContent),
   );
 
-const apoiosDe = ({ topo, servicos, duvidas, orcamento }: Textos) => [
-  topo.usos[0],
-  ...[servicos, duvidas, orcamento].map(({ apoio }) => apoio),
+/** O apoio de cada seção que tem um. A ordem e os outros textos são do teste de cada seção. */
+const apoiosDe = (textos: Textos) => [
+  textos.topo.usos[0],
+  ...Object.entries(textos).flatMap(([nome, parte]) =>
+    nome !== 'naoEncontrada' && typeof parte === 'object' && 'apoio' in parte ? [parte.apoio] : [],
+  ),
 ];
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
   await page.goto('/');
-  expect(await apoios(page)).toEqual(apoiosDe(pt));
+  expect(await apoios(page)).toEqual(expect.arrayContaining(apoiosDe(pt)));
   await page.goto('/en/');
-  expect(await apoios(page)).toEqual(apoiosDe(en));
+  expect(await apoios(page)).toEqual(expect.arrayContaining(apoiosDe(en)));
 });
 
 /**

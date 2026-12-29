@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { errosDosLugares, lugaresDe } from './apoio/acoes';
 import { violacoesDoAxe } from './apoio/axe';
 import { NUMERO, expect, test } from './apoio/com-numero';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
@@ -41,9 +42,11 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   test.describe(`com o número, em ${caminho}`, () => {
     test('R-05: toda ação à vista leva à conversa, na língua da página', async ({ page }) => {
       await page.goto(caminho);
-      // Topo, chamada final e rodapé; no computador, também o cabeçalho.
-      const quantas = (await botaoDoMenu(page).isVisible()) ? 3 : 4;
-      expect(await destinos(page)).toEqual(Array(quantas).fill([CONVERSA, textos.mensagem]));
+      const noCabecalho = (await botaoDoMenu(page).isVisible()) ? [] : ['cabecalho'];
+      const lugares = await vamos(page).or(doRodape(page)).evaluateAll(lugaresDe);
+      const hoje = [...noCabecalho, 'topo', 'orcamento', 'rodape'];
+      expect(errosDosLugares(lugares, hoje)).toEqual([]);
+      expect(await destinos(page)).toEqual(lugares.map(() => [CONVERSA, textos.mensagem]));
     });
 
     test('R-05: o toque abre a conversa em outra aba, e a página fica onde estava', async ({
@@ -108,7 +111,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(caminho);
       await abrirMenu(page);
-      await expect(vamos(page)).toHaveCount(3);
+      const lugares = await vamos(page).evaluateAll(lugaresDe);
+      expect(errosDosLugares(lugares, ['menu', 'topo', 'orcamento'])).toEqual([]);
       for (const botao of await vamos(page).all()) {
         const { x = -1, width = 999, height = 0 } = (await botao.boundingBox()) ?? {};
         expect(x).toBeGreaterThanOrEqual(0);
@@ -123,8 +127,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       test('R-05: toda ação aparece, cabe na tela e leva à conversa', async ({ page }) => {
         await page.goto(caminho);
         const acoes = vamos(page).or(doRodape(page));
-        // Fim do menu, topo, chamada final e rodapé.
-        await expect(acoes).toHaveCount(4);
+        const lugares = await acoes.evaluateAll(lugaresDe);
+        expect(errosDosLugares(lugares, ['menu', 'topo', 'orcamento', 'rodape'])).toEqual([]);
         for (const acao of await acoes.all()) {
           await expect(acao).toHaveAttribute('href', new RegExp(`^${CONVERSA}\\?text=`));
           const { x = -1, width = 999 } = (await acao.boundingBox()) ?? {};
