@@ -30,6 +30,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
 - **Topo em inglês:** a letra do título pode ser menor que na captura, só nessa língua, se a frase não couber. A construção mede e registra aqui.
 - **Título das seções em telas de até 340 px:** a letra desce de 34 px para até 32 px, a 320 px, para "AI in your operation" caber numa linha com a fonte do site. Ajuste aprovado pela Lead em 2026-12-29.
+- **Botão Menu em telas de menos de 360 px:** a margem interna, dos lados, é de 12 px, e não de 20 px, para o cabeçalho caber com o botão do som, inclusive com o espaçamento de texto da WCAG. Ajuste aprovado pela Lead em 2026-12-29.
 - **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" rolando:** o parágrafo da etapa que a linha ainda não alcançou fica com 90% de opacidade, e não 50% como na captura de 1280 px. Com 50%, o contraste é 2,2:1; o mínimo é 4,5:1 (R-14). Ajuste aprovado pela Lead em 2026-12-29.
 - **Escala do gráfico do painel:** os números são 2700, 1800 e 900, e não 2250, 1500 e 750 como no protótipo, em que a coluna de 2.980 parecia valer 2.500. O alto do gráfico vale 3600. Ajuste aprovado pela Lead em 2026-12-29.

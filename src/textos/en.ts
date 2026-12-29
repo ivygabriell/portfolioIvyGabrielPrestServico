@@ -31,6 +31,7 @@ export const en: Textos = {
   mensagem: "Hi, Ivy! I'd like to book a conversation about my company.",
   aviso: 'WhatsApp will open here with the message ready.',
   rodape: { whatsapp: 'WhatsApp', cidade: 'Anápolis, Brazil', direitos: '© 2026 Ivy Gabriel' },
+  som: 'Sound',
   temaEscuro: 'Dark theme',
   leitor: {
     logo: 'Ivy Gabriel, home',

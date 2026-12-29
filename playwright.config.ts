@@ -2,7 +2,7 @@
 // vercel.json. Rode npm run build antes.
 // https://playwright.dev/docs/test-configuration e https://playwright.dev/docs/test-webserver
 import { defineConfig } from '@playwright/test';
-import { escolherMotores } from './tests/tela/apoio/motores';
+import { escolherMotores, foraDoMotor } from './tests/tela/apoio/motores';
 
 const TAMANHOS = {
   celular: { width: 360, height: 640 },
@@ -36,6 +36,7 @@ export default defineConfig({
   projects: escolherMotores(process.env.TELA_MOTOR).flatMap((motor) =>
     Object.entries(TAMANHOS).map(([tamanho, viewport]) => ({
       name: `${motor}-${tamanho}`,
+      grepInvert: foraDoMotor(motor),
       use: { browserName: motor, viewport },
     })),
   ),
