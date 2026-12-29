@@ -14,8 +14,8 @@ async function espacar(page: Page) {
     );
     document.adoptedStyleSheets = [folha];
   });
-  // 0,12 da letra de 16 px. Sem isto, a folha barrada deixaria o teste passar sem medir nada.
-  await expect(page.locator('body')).toHaveCSS('letter-spacing', '1.92px');
+  // 0,12 da letra de 17 px. Sem isto, a folha barrada deixaria o teste passar sem medir nada.
+  await expect(page.locator('body')).toHaveCSS('letter-spacing', '2.04px');
 }
 
 /** O que do cabeçalho sai da tela ou fica por cima de outra parte, em cada largura. */

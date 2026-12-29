@@ -227,6 +227,10 @@ test.describe('no menu do celular', { tag: SAIDA_DE_AUDIO }, () => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/');
     await esperarFita(page);
+    // Um toque mudo abre o áudio. A frio, o som de abrir ainda esperaria por ele, e o de fechar, que
+    // vem logo, tomaria o lugar dele, como manda o R-22.
+    await page.mouse.click(5, 600);
+    await expect.poll(async () => (await audio(page)).estado).toBe('running');
   });
 
   test('R-22: abrir e fechar pelo botão fazem um som cada', async ({ page }) => {
