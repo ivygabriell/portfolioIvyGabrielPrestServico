@@ -90,6 +90,11 @@ it('a imagem dos navegadores é a da versão do Playwright instalado', () => {
   );
 });
 
+// Sem o ipc, o Chromium cai de vez em quando; com outro usuário, o Firefox não abre.
+it('o contêiner usa o usuário do executor e a memória compartilhada da máquina', () => {
+  expect(jobDe('partes-chromium')).toContain('\n      options: --user 1001 --ipc=host\n');
+});
+
 it('a configuração de fontes vale só nas partes dos testes de tela', () => {
   expect(ci.split('FONTCONFIG_FILE')).toHaveLength(2);
   expect(jobDe('partes-chromium')).toContain('FONTCONFIG_FILE');
