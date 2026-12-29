@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { tab } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
@@ -63,12 +64,6 @@ const defeitos = (page: Page) =>
     }
     return achados;
   });
-
-/** Espera o React ligar a página: antes disso, o clique não abre nada. */
-const esperarReact = (page: Page) =>
-  page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
 
 for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]) {
   const [primeira, segunda] = duvidas.itens;

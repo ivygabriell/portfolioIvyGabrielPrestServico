@@ -1,6 +1,7 @@
 // R-15: os cabeçalhos que chegam ao navegador. A CSP é cobrada em guarda.spec.ts, que prova que ela
 // está ligada, e em servir.test.ts, que prende o texto.
 import type { Page } from '@playwright/test';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const ESPERADOS = {
@@ -15,11 +16,7 @@ async function conferir(page: Page, caminho: string) {
   expect(daPagina?.headers()).toMatchObject(ESPERADOS);
   expect((await doScript).headers()).toMatchObject(ESPERADOS);
   // A marca que o React deixa no elemento prova que o script rodou com o nosniff.
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector('h1') ?? {}).some((nome) =>
-      nome.startsWith('__reactFiber$'),
-    ),
-  );
+  await esperarReact(page);
 }
 
 test('R-15: em português, a página e o script têm os cabeçalhos, e o script roda', async ({
