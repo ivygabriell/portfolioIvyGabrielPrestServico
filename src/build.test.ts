@@ -12,7 +12,8 @@ const temporaria = mkdtempSync(join(tmpdir(), 'site-'));
 const SAIDA = join(temporaria, 'site');
 
 beforeAll(() => {
-  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined };
+  // Vazio, e não ausente: sem isto, o build leria o número de verdade no computador da pessoa.
+  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined, WHATSAPP: '' };
   execFileSync(process.execPath, ['scripts/build.mjs', SAIDA], { stdio: 'pipe', env });
 }, 60_000);
 afterAll(() => {

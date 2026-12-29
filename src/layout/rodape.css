@@ -37,6 +37,24 @@
   color: var(--cinza);
   font-size: 16px;
 }
+.rodape-conversa {
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.rodape-conversa .icone-conversa {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -4px;
+}
+/* Sem o número e sem JavaScript, ele não faria nada. */
+@media (scripting: none) {
+  button.rodape-conversa {
+    display: none;
+  }
+}
 .rodape-alfinete {
   width: 18px;
   height: 18px;
@@ -61,8 +79,18 @@
     flex-wrap: wrap;
     gap: 0 clamp(18px, 2.2vw, 32px);
   }
+  /* Numa linha só dele: perto de 1300 px, caber ao lado dos links dependeria da fonte, e a chegada
+     da Figtree empurraria a página. */
   .rodape p {
+    flex-basis: 100%;
+    justify-content: flex-end;
     gap: 4px 24px;
-    margin: 0 0 0 auto;
+    margin: 0;
+  }
+}
+@media (min-width: 1400px) {
+  .rodape p {
+    flex-basis: auto;
+    margin-left: auto;
   }
 }

@@ -19,13 +19,7 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Botão do som (leitor de tela) | Som | Sound |
 | Etiqueta da foto no topo | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
 | Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
-| Ação principal, em todo lugar | Vamos começar | Let's get started |
-| Linha embaixo do botão, no topo | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
-| Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
 | Abertura | IVY GABRIEL | IVY GABRIEL |
-| Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
-| Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
-| Rodapé, antes da cidade | WhatsApp | WhatsApp |
 
 ## Topo
 

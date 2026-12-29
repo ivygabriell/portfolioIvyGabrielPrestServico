@@ -1,5 +1,10 @@
 .botao {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* Um link com display flex ocuparia a linha inteira. */
+  width: fit-content;
   height: 52px;
   padding: 0 30px;
   border-radius: 28px;
@@ -7,6 +12,7 @@
   color: var(--tinta);
   font-weight: 700;
   font-size: 17px;
+  text-decoration: none;
   white-space: nowrap;
   transition:
     transform 0.2s var(--saida),
@@ -28,16 +34,35 @@
 .botao:not(:focus-visible) {
   outline: 1px solid transparent;
 }
+.icone-conversa {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.botao-linha {
+  margin-top: 12px;
+  color: var(--cinza);
+  font-size: 15px;
+  line-height: 1.35;
+}
 
 @media (min-width: 900px) {
+  .botao-linha {
+    font-size: 16px;
+  }
   .botao {
     height: 56px;
     font-size: 18px;
   }
 }
-/* Sem JavaScript, ele não faria nada. */
+/* Sem o número e sem JavaScript, ele não faria nada. O link da conversa continua à vista. */
 @media (scripting: none) {
-  .botao {
+  button.botao {
     display: none;
   }
 }

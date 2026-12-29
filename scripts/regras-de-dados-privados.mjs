@@ -9,7 +9,8 @@ import { createHash } from 'node:crypto';
 
 // Até três espaços, pontos ou hífens, também os tipográficos, e uma quebra de linha no meio.
 const SEP = '[\\s.\\-\\u2010-\\u2015\\u2212]{0,3}';
-const DDD = '(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])';
+/** Os DDDs que existem. O scripts/ambiente.mjs usa a mesma lista. */
+export const DDD = '(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])';
 // Antes e depois: nem letra nem dígito, para não acusar hash; nem ponto decimal. A vírgula não
 // conta, porque separa colunas de CSV, nem a letra de um "\n" escrito em código. Só noves é
 // z-index, e 2147483647 é o maior inteiro de 32 bits: nenhum dos dois é telefone.
@@ -17,10 +18,15 @@ const ANTES = '(?<!(?<!\\\\)[A-Za-z0-9]|[0-9]\\.)(?!(?:9{9,}|2147483647)(?![0-9]
 const DEPOIS = '(?![A-Za-z0-9])';
 const CELULAR = `9${SEP}(?:\\d{4}${SEP}\\d{4}|\\d{2}${SEP}\\d{3}${SEP}\\d{3})`;
 const ANO = '(?:19|20)\\d{2}';
-const FIXO = `(?!${ANO}${SEP}${ANO})[2-5]\\d{3}${SEP}\\d{4}`;
+const NAO_ANOS = `(?!${ANO}${SEP}${ANO})`;
+const FIXO = `${NAO_ANOS}[2-5]\\d{3}${SEP}\\d{4}`;
 
 const TELEFONES = [
   `${ANTES}(?:55${SEP})?(?:\\(\\s?)?(?:0?[xX]{2}\\s?\\(?)?0?${DDD}\\s?\\)?/?${SEP}(?:${CELULAR}|${FIXO})${DEPOIS}`,
+  // Com o código do país, qualquer número de oito dígitos: o WhatsApp ainda mostra celular sem o nono.
+  `${ANTES}55\\s?\\)?${SEP}(?:\\(\\s?)?${DDD}\\s?\\)?${SEP}${NAO_ANOS}[2-9]${SEP}\\d{3}${SEP}\\d{4}${DEPOIS}`,
+  // O mesmo, sem o 55. Os parênteses do DDD separam um telefone de um número qualquer.
+  `\\(\\s?0?${DDD}\\s?\\)${SEP}[6-9]${SEP}\\d{3}${SEP}\\d{4}${DEPOIS}`,
   // Sem DDD, também junto, como num campo "numero" ao lado do "ddd".
   `${ANTES}9\\s?\\d{4}[\\s.\\-\\u2010-\\u2015\\u2212]?\\d{4}${DEPOIS}`,
   // Qualquer país, com o "+" na frente.
@@ -155,15 +161,35 @@ export function lerTermos(conteudo) {
 }
 
 /**
+ * O que procura o número de verdade, de privado/whatsapp.txt, escrito de qualquer jeito: os oito
+ * últimos dígitos, com até seis sinais ou marcas de HTML entre eles. Um por linha com número.
+ * @param {string} conteudo
+ */
+export function lerNumeros(conteudo) {
+  return conteudo
+    .normalize('NFKC')
+    .split('\n')
+    .map((linha) => linha.replace(/\D/g, '').slice(-8))
+    .filter((digitos) => digitos.length === 8)
+    .map(
+      (digitos) =>
+        new RegExp([...digitos].join('(?:</?[A-Za-z][^<>]{0,80}>|[^\\p{L}\\p{N}]){0,6}'), 'gu'),
+    );
+}
+
+/**
  * @param {string} texto
  * @param {RegExp[]} termos os de lerTermos
+ * @param {RegExp[]} [numeros] os de lerNumeros
  * @returns {Achado[]}
  */
-export function acharNoTexto(texto, termos) {
-  // NFKC iguala dígitos de largura inteira e espaços especiais. As quebras de linha ficam.
-  const normal = decodificar(texto)
+export function acharNoTexto(texto, termos, numeros = []) {
+  // NFKC iguala dígitos de largura inteira e espaços especiais, e \p{Cf} são as marcas invisíveis.
+  // As quebras de linha ficam.
+  const legivel = decodificar(texto)
     .normalize('NFKC')
-    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '')
+    .replace(/\p{Cf}/gu, '');
+  const normal = legivel
     // O {" "} do JSX é um espaço, e o recuo de uma linha vale por um só.
     .replace(/\{(["'`])[ \t]+\1\}/g, ' ')
     .replace(/[ \t]+/g, ' ')
@@ -179,6 +205,7 @@ export function acharNoTexto(texto, termos) {
   };
 
   for (const { tipo, expressao } of REGRAS) acusar(tipo, normal, expressao);
+  for (const numero of numeros) acusar('número do WhatsApp', legivel, numero);
   const dobrado = semAcento(normal);
   for (const termo of termos) acusar('termo da lista privada', dobrado, termo);
   return achados;

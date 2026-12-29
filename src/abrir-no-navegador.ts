@@ -5,14 +5,17 @@
 import { act } from 'react';
 import { vi } from 'vitest';
 import { builtinEnvironments } from 'vitest/runtime';
-import { gerarPaginas } from './gerar';
+import { gerarPaginas, type Versao } from './gerar';
 
 /** Gera o HTML, abre num navegador simulado, roda o script e conta o que o React fez. */
-export async function abrirNoNavegador(arquivo: string, rodarScript: () => Promise<unknown>) {
+export async function abrirNoNavegador(
+  arquivo: string,
+  rodarScript: () => Promise<unknown>,
+  versao?: Versao,
+) {
   if (typeof window !== 'undefined') throw new Error('gere o HTML no ambiente Node, sem window');
-  const html = (await gerarPaginas({ pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' })).get(
-    arquivo,
-  );
+  const arquivos = { pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' };
+  const html = (await gerarPaginas(arquivos, versao)).get(arquivo);
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
 
   await builtinEnvironments.jsdom.setup(globalThis, { jsdom: { html } });

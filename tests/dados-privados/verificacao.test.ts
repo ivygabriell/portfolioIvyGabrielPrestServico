@@ -3,6 +3,7 @@
 import { chmodSync, readFileSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { montarLink } from '../../src/conversa';
 import {
   CHAVE,
   EMAIL,
@@ -163,6 +164,109 @@ it('só dá a dica que se aplica ao achado', () => {
   expect(dicas).toBe(
     'Telefone ou preço: se for alarme falso, corrija a regra com um teste; não use --no-verify.\n',
   );
+});
+
+// O número do WhatsApp nos dois lugares em que ele poderia escapar: copiado do privado/whatsapp.txt e
+// do link de uma página gerada.
+it.each([
+  ['só com os dígitos, como no privado/whatsapp.txt', (numero: string) => `${numero}\n`],
+  ['no link da conversa', (numero: string) => `<a href="${montarLink(numero, 'Olá, Ivy!')}">`],
+])('R-01: recusa o número do WhatsApp %s, no arquivo e no commit', (_, escrito) => {
+  const numero = `55${TELEFONE.replace(/\D/g, '')}`;
+  const repo = novo();
+  repo.escrever('nota.md', escrito(numero));
+  repo.git('add', 'nota.md');
+  const noDisco = repo.verificar();
+  const commit = repo.commit('põe');
+  rmSync(join(repo.pasta, 'nota.md'));
+  repo.commit('tira');
+  const noCommit = repo.verificar();
+  expect(noDisco.saida).toContain('telefone em nota.md:1');
+  expect(noCommit.saida).toContain(`telefone em nota.md:1 (commit ${commit})`);
+  expect([noDisco.codigo, noCommit.codigo]).toEqual([1, 1]);
+  expect(noDisco.saida + noCommit.saida).not.toContain(numero);
+});
+
+// O número de verdade, no computador da pessoa: qualquer jeito de o escrever, também os que a regra
+// geral não reconhece. Em pedaços, para este arquivo não disparar a verificação.
+const [A, B] = ['8123', '4567'];
+const DE_VERDADE = `+55 (11) 9${A}-${B}\n`;
+const FORMATOS: [string, string][] = [
+  ['sem o 55 e sem o nono dígito', `11 ${A} ${B}`],
+  ['com letra colada', `tel${A}${B}x`],
+  ['com sublinhado', `11_9${A}_${B}`],
+  ['com vírgula', `11,9${A},${B}`],
+  ['numa lista de código', `[${[...A, ...B].map((digito) => `'${digito}'`).join(', ')}]`],
+  [
+    'numa lista de código, um por linha',
+    `[\n${[A, B].map((parte) => `  '${parte}',\n`).join('')}]`,
+  ],
+  ['com negrito em Markdown', `9**${A}**-${B}`],
+  ['com negrito em HTML', `9<b>${A}</b>-<b>${B}</b>`],
+  ['em pares', '55 11 98 12 34 56 7'],
+  ['no meio de um desenho', `<path d="M${A} ${B}z">`],
+];
+
+/** A saída sem os códigos do Git, que são letras e dígitos ao acaso. */
+const semCodigos = (saida: string) => saida.replace(/(?:commit|objeto) [0-9a-f]+/g, '');
+
+it('R-01: com privado/whatsapp.txt, acha o número de verdade em qualquer formato, sem o mostrar', () => {
+  const repo = novo();
+  FORMATOS.forEach(([, texto], i) => repo.escrever(`formato-${i}.md`, `um\n${texto}\n`));
+  repo.escrever(`docs/${A}_${B}.md`, 'limpo');
+  const posto = repo.commit(`põe ${A}/${B}`);
+  repo.git('rm', '--quiet', 'formato-0.md');
+  repo.commit('tira');
+
+  const semOArquivo = repo.verificar();
+  repo.escrever('privado/whatsapp.txt', DE_VERDADE);
+  const { codigo, saida } = repo.verificar();
+
+  const achado = 'número do WhatsApp em';
+  const perdidos = FORMATOS.filter(([, texto], i) => {
+    const linha = texto.startsWith('[\n') ? 3 : 2;
+    return !saida.includes(`${achado} formato-${i}.md:${linha} (commit ${posto})`);
+  });
+  expect(perdidos.map(([formato]) => formato)).toEqual([]);
+  // O formato-0.md saiu num commit posterior; o formato-1.md ainda está no disco.
+  expect(saida).not.toMatch(/formato-0\.md:2$/m);
+  expect(saida).toMatch(/formato-1\.md:2$/m);
+  expect(saida).toContain(`${achado} mensagem do commit:1 (commit ${posto})`);
+  expect(saida).toContain(`${achado} nome do arquivo`);
+  expect(codigo).toBe(1);
+  expect(semCodigos(saida)).not.toMatch(new RegExp(`${A}|${B}`));
+  // Sem o arquivo, como no CI, só a regra geral.
+  expect(semOArquivo.saida).not.toContain('WhatsApp');
+});
+
+it('R-01: numa worktree, procura o número que está na pasta principal', () => {
+  const repo = novo();
+  repo.escrever('privado/whatsapp.txt', DE_VERDADE);
+  repo.git('worktree', 'add', '--quiet', 'privado/worktree', '-b', 'outra');
+  repo.escrever('privado/worktree/leia.md', `${A}_${B}`);
+  const { codigo, saida } = repo.verificar({}, 'privado/worktree');
+  expect(saida).toContain('número do WhatsApp em leia.md:1');
+  expect(codigo).toBe(1);
+});
+
+it('R-01: com o número de verdade guardado, um projeto limpo passa', () => {
+  const repo = novo();
+  repo.escrever('privado/whatsapp.txt', DE_VERDADE);
+  repo.escrever('nota.md', `${A} e ${B}, ${A}......${B.slice(0, 3)}`);
+  repo.git('add', 'nota.md');
+  const { codigo, saida } = repo.verificar();
+  expect(saida).toContain('nada acusado');
+  expect(saida).not.toContain('whatsapp.txt');
+  expect(codigo).toBe(0);
+});
+
+it('R-01: avisa quando privado/whatsapp.txt não tem um número, em vez de não procurar calado', () => {
+  const repo = novo();
+  repo.escrever('privado/whatsapp.txt', 'a combinar\n');
+  const { codigo, saida } = repo.verificar();
+  expect(saida).toContain('Aviso: privado/whatsapp.txt não tem um número');
+  expect(saida).not.toContain('a combinar');
+  expect(codigo).toBe(0);
 });
 
 it('R-01: numa worktree, confere os termos da pasta principal sem repeti-los', () => {

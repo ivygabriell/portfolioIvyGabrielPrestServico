@@ -1,3 +1,4 @@
+import { AcaoConversa, IconeConversa } from '../componentes/BotaoConversa';
 import type { Textos } from '../textos/tipos';
 import './rodape.css';
 
@@ -25,6 +26,10 @@ export function Rodape({ textos }: { textos: Textos }) {
         </ul>
       </nav>
       <p>
+        <AcaoConversa className="rodape-conversa">
+          <IconeConversa />
+          {textos.rodape.whatsapp}
+        </AcaoConversa>
         <span>
           <Alfinete />
           {textos.rodape.cidade}
