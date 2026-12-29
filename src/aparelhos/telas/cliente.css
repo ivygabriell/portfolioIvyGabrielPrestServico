@@ -1,0 +1,151 @@
+.tela-cliente-ola {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 22px 14px;
+}
+.tela-cliente-ola b {
+  font-weight: 800;
+  font-size: 29px;
+  letter-spacing: -0.04em;
+}
+.tela-cliente-ola .tela-inicial {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+
+.tela-cliente-pedido {
+  margin: 0 18px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--tela-cobalto);
+  color: #fff;
+}
+.tela-cliente-entrega {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tela-cliente-entrega .tela-selo {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  color: var(--tela-cobalto);
+}
+.tela-cliente-entrega b {
+  font-size: 18px;
+}
+.tela-cliente-entrega small {
+  color: inherit;
+  font-size: 15px;
+}
+.tela-cliente-etapas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+.tela-cliente-etapas > span {
+  height: 7px;
+  border-radius: 4px;
+  background: #fff;
+}
+.tela-cliente-etapas > :last-child {
+  background: #ffffff4d;
+}
+
+.tela-cliente-atalhos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 18px 18px 0;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-align: center;
+}
+.tela-cliente-atalho {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 6px;
+  border-radius: 20px;
+}
+.tela-cliente-atalho .tela-icone {
+  width: 27px;
+  height: 27px;
+}
+.tela-cliente-laranja {
+  background: var(--tela-laranja);
+}
+.tela-cliente-mostarda {
+  background: var(--tela-mostarda);
+}
+.tela-cliente-verde {
+  background: var(--tela-verde);
+  color: #fff;
+}
+.tela-cliente-azul {
+  background: #8fa5ee;
+}
+
+.tela-cliente-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 20px 22px 10px;
+  color: var(--tela-cobalto);
+  font-weight: 600;
+}
+.tela-cliente-titulo b {
+  color: var(--tela-tinta);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.tela-cliente-produtos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 18px;
+}
+.tela-cliente-produto {
+  padding: 10px 10px 13px;
+}
+.tela-cliente-foto {
+  width: 100%;
+  height: 136px;
+  margin-bottom: 9px;
+  border-radius: 14px;
+}
+.tela-cliente-produto b {
+  font-size: 17px;
+}
+.tela-cliente-produto small {
+  font-size: 15px;
+}
+
+.tela-cliente-abas {
+  display: grid;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 11px 10px 30px;
+  border-top: 1px solid #e9dfd2;
+  background: #fff;
+  color: var(--tela-cinza);
+  font-weight: 600;
+  font-size: 12.5px;
+  text-align: center;
+}
+.tela-cliente-abas .tela-icone {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 3px;
+}
+.tela-cliente-abas > :first-child {
+  color: var(--tela-cobalto);
+}
