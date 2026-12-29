@@ -352,4 +352,8 @@
   .sobre-painel .bot {
     display: none;
   }
+  /* O fundo dos ícones não imprime, e o traço branco sumiria. */
+  .sobre-promessas svg {
+    stroke: var(--tinta);
+  }
 }

@@ -8,7 +8,10 @@ function subir(foto: HTMLImageElement) {
   // Quem vem pelo menu salta até aqui, e só então o navegador pede a foto: sem ela, subiria o vazio.
   if (!foto.complete) {
     subida.pause();
-    const seguir = () => subida.play();
+    // Cancelada na espera, por movimento reduzido, impressão ou tela girada, ela não recomeça.
+    const seguir = () => {
+      if (subida.playState === 'paused') subida.play();
+    };
     foto.addEventListener('load', seguir, { once: true });
     foto.addEventListener('error', seguir, { once: true });
   }

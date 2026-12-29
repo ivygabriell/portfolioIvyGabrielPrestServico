@@ -17,6 +17,6 @@ export const TEXTOS = {
     arquivo: 'orders',
     testes: 'Tests passing',
     entregue: 'Delivered',
-    pronto: ['Live', 'Team trained', 'Code is yours'],
+    pronto: ['Live', 'Team trained', 'You own the code'],
   },
 } as const;

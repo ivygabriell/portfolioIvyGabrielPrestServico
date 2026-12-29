@@ -108,7 +108,9 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Faixa | O que você pode esperar de mim | What you can expect from me |
 | Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · I agree everything before we start · I send updates every week |
 | Descrição da foto | Foto de Ivy Gabriel | Photo of Ivy Gabriel |
-| Nos objetos das etapas | Me conta · como é hoje? · agora · Pedidos · Agendar · pedidos · Testes passando · Entregue · No ar · Equipe treinada · Código seu | How does it · work today? · now · Orders · Book · orders · Tests passing · Delivered · Live · Team trained · Code is yours |
+| Nos objetos das etapas | Me conta · como é hoje? · agora · Pedidos · Agendar · pedidos · Testes passando · Entregue · No ar · Equipe treinada · Código seu | How does it · work today? · now · Orders · Book · orders · Tests passing · Delivered · Live · Team trained · You own the code |
+
+O inglês da linha "Nos objetos das etapas" foi aprovado pela Lead em 2026-12-29, e não pela pessoa.
 
 ## Dúvidas
 

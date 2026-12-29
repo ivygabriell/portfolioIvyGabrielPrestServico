@@ -364,6 +364,14 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         );
       expect(pintadas).toEqual(['1', '1', '1', '1']);
       await expect(page.locator('.sobre-objeto:visible, .sobre .bot:visible')).toHaveCount(0);
+      // O fundo dos ícones não imprime: o traço branco sumiria no papel.
+      const tracos = await page.locator('.sobre-promessas li').evaluateAll((itens) =>
+        itens.map((item) => {
+          const icone = item.querySelector('svg');
+          return icone && getComputedStyle(icone).stroke === getComputedStyle(item).color;
+        }),
+      );
+      expect(tracos).toEqual([true, true, true, true]);
     });
 
     test.describe('sem JavaScript', () => {

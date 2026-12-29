@@ -21,7 +21,7 @@ let raiz: Root;
 interface Subida {
   foto: Element;
   de: unknown;
-  parada: boolean;
+  estado: AnimationPlayState;
 }
 let subidas: Subida[];
 
@@ -68,13 +68,17 @@ beforeEach(async () => {
   vi.stubGlobal('IntersectionObserver', ObservadorDeMentira);
   subidas = [];
   Element.prototype.animate = function animar(quadros) {
-    const subida = { foto: this, de: [quadros].flat()[0]?.transform, parada: false };
+    const de = [quadros].flat()[0]?.transform;
+    const subida: Subida = { foto: this, de, estado: 'running' };
     subidas.push(subida);
     return {
       finished: new Promise(() => {}),
-      cancel() {},
-      pause: () => (subida.parada = true),
-      play: () => (subida.parada = false),
+      get playState() {
+        return subida.estado;
+      },
+      cancel: () => (subida.estado = 'idle'),
+      pause: () => (subida.estado = 'paused'),
+      play: () => (subida.estado = 'running'),
     } as unknown as Animation;
   };
   vi.stubGlobal('innerHeight', ALTURA_DA_TELA);
@@ -390,16 +394,25 @@ it('R-21: a foto espera escondida e sobe uma vez, quando 30% do painel aparece',
   expect(daFoto().dataset.espera).toBeUndefined();
   await porNaTela(0);
   await porNaTela(1);
-  expect(subidas).toEqual([{ foto: daFoto(), de: 'translateY(60%)', parada: false }]);
+  expect(subidas).toEqual([{ foto: daFoto(), de: 'translateY(60%)', estado: 'running' }]);
 });
 
 it('R-21: a foto que ainda não chegou só sobe quando chega', async () => {
   carregada(false);
   await porNaTela(0);
   await porNaTela(1);
-  expect(subidas.map(({ parada }) => parada)).toEqual([true]);
+  expect(subidas.map(({ estado }) => estado)).toEqual(['paused']);
   daFoto().dispatchEvent(new Event('load'));
-  expect(subidas.map(({ parada }) => parada)).toEqual([false]);
+  expect(subidas.map(({ estado }) => estado)).toEqual(['running']);
+});
+
+it('R-14, R-21: a foto que chega depois de a pessoa reduzir o movimento não sobe', async () => {
+  carregada(false);
+  await porNaTela(0);
+  await porNaTela(1);
+  preferencia.dispatchEvent(new Event('change'));
+  daFoto().dispatchEvent(new Event('load'));
+  expect(subidas.map(({ estado }) => estado)).toEqual(['idle']);
 });
 
 it('R-21: a foto que falha não fica fora do lugar', async () => {
@@ -407,7 +420,7 @@ it('R-21: a foto que falha não fica fora do lugar', async () => {
   await porNaTela(0);
   await porNaTela(1);
   daFoto().dispatchEvent(new Event('error'));
-  expect(subidas.map(({ parada }) => parada)).toEqual([false]);
+  expect(subidas.map(({ estado }) => estado)).toEqual(['running']);
 });
 
 it('R-21: a foto que já está à vista quando a página liga não se move', async () => {
