@@ -2,6 +2,7 @@
 // telas, para as fotos das telas novas não se misturarem com a do exemplo.
 import { Aparelho } from '../../../src/aparelhos/Aparelho';
 import { Ilha } from '../../../src/aparelhos/Ilha';
+import { BotaoDeTema } from '../../../src/layout/BotaoDeTema';
 import { Documento } from '../../../src/paginas/Documento';
 import { pt } from '../../../src/textos/pt';
 import { ExemploDeTela } from './exemplo-de-tela';
@@ -11,6 +12,9 @@ import './pagina-dos-exemplos.css';
 export function Pagina() {
   return (
     <Documento textos={pt}>
+      <header>
+        <BotaoDeTema nome={pt.temaEscuro} />
+      </header>
       <main>
         <h1>Bancada dos exemplos</h1>
         <ExemploDeTroca idioma="pt-BR" />

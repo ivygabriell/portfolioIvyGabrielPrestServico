@@ -62,7 +62,7 @@ Regras do desenho:
 - Só `<span>`, `<b>`, `<small>`, `<svg>` e `<Foto>`. Nada de título, link, botão ou tabela de verdade: a tela pode ficar dentro de um botão.
 - Todo texto com letra vem do arquivo de textos. Só o que não muda com a língua, como `9:41`, pode ficar no desenho.
 - Toda classe da tela começa com `tela-<nome>`; a do quadro, com `quadro-`; a do lugar no quadro, com `notebook-` ou `celular-`. As peças comuns (`Cabeca`, `Botao`, `Etiqueta`, `Selo`, `Icone`, `Foto`, `BarraDoCelular`) estão em `pecas.tsx`, com os ícones e as cores que o protótipo usa. Um ajuste de uma peça para uma tela só fica no CSS da tela.
-- As cores são as `--tela-*` ou um valor fixo, nunca as do site, que mudam no tema escuro.
+- As cores são as `--tela-*` ou um valor fixo, nunca as do site. A ilha leva a classe `sempre-claro`, e a tela fica clara também no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 
 ## O que uma seção não pode fazer

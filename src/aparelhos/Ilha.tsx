@@ -21,7 +21,7 @@ interface Props {
 export const Ilha = memo(
   function Ilha({ children }: Props) {
     return (
-      <span className="aparelho" aria-hidden="true">
+      <span className="aparelho sempre-claro" aria-hidden="true">
         <Suspense>{import.meta.env.SSR ? children : <SoNoHtml />}</Suspense>
       </span>
     );

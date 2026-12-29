@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Aparelho } from '../../../src/aparelhos/Aparelho';
 import { TELAS, type NomeDaTela } from '../../../src/aparelhos/telas';
+import { BotaoDeTema } from '../../../src/layout/BotaoDeTema';
 import { Documento } from '../../../src/paginas/Documento';
 import { pt } from '../../../src/textos/pt';
 import './pagina-dos-aparelhos.css';
@@ -18,6 +19,9 @@ export function Pagina() {
   const [cliques, contar] = useState(0);
   return (
     <Documento textos={pt}>
+      <header>
+        <BotaoDeTema nome={pt.temaEscuro} />
+      </header>
       <main data-telas={NOMES.join(' ')}>
         <h1>Bancada dos aparelhos</h1>
         {/* Como numa seção: quem recebe o clique é o botão, e o desenho fica por cima dele. */}

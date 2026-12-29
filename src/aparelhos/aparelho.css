@@ -1,4 +1,4 @@
-/* As cores das telas são delas: não mudam com o tema do site. */
+/* As cores das telas são delas. O .sempre-claro, da ilha, cuida do resto: a letra e o tema. */
 .aparelho {
   --tela-fundo: #f7f2ea;
   --tela-tinta: #1b1613;
@@ -11,8 +11,6 @@
   --tela-verde: #1e7a57;
 
   display: block;
-  color: var(--tela-tinta);
-  color-scheme: light;
   forced-color-adjust: none;
   /* O React não recebe o clique dado dentro da ilha: ele passa para o que está atrás. */
   pointer-events: none;

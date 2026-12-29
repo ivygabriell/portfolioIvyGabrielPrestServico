@@ -1,6 +1,7 @@
 // Os aparelhos com telas vivas (R-07, R-15), em duas páginas de teste que não vão para o visitante: a
 // de todas as telas da lista e a dos exemplos do contrato.
 import { globSync, readFileSync } from 'node:fs';
+import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
 import {
@@ -108,29 +109,25 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
       await expect(page.locator('.aparelho').filter({ visible: true })).toHaveCount(0);
     });
 
-    test('R-18: as telas ficam claras também no tema escuro', async ({ page, abrirBancada }) => {
+    test('R-18: as telas ficam claras no tema escuro, do aparelho e do botão', async ({
+      page,
+      abrirBancada,
+    }) => {
+      const fundo = page.locator('body');
+      const [claro, escuro] = ['rgb(251, 247, 240)', 'rgb(27, 22, 19)'];
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await abrirBancada();
+      await expect(fundo).toHaveCSS('background-color', claro);
       const noClaro = await cores(page);
-      await page.emulateMedia({ colorScheme: 'dark' });
-      // O tema escuro ainda não existe: todas as cores do site, trocadas, fazem o papel dele.
-      const trocadas = await page.evaluate(() => {
-        const raiz = document.documentElement;
-        const nomes = [...document.styleSheets]
-          .flatMap((folha) => [...folha.cssRules])
-          .filter((regra) => regra instanceof CSSStyleRule && raiz.matches(regra.selectorText))
-          .flatMap((regra) => [...(regra as CSSStyleRule).style])
-          .filter((nome) => nome.startsWith('--'))
-          .filter((nome) =>
-            CSS.supports('color', getComputedStyle(raiz).getPropertyValue(nome).trim()),
-          );
-        for (const nome of nomes) raiz.style.setProperty(nome, 'red');
-        return nomes;
-      });
-      expect(trocadas).toEqual(
-        expect.arrayContaining(['--papel', '--areia', '--tinta', '--cinza']),
-      );
-      expect(await cores(page)).toEqual(noClaro);
       expect(noClaro.join()).toContain(' light: rgb(247, 242, 234)');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect(fundo).toHaveCSS('background-color', escuro);
+      expect(await cores(page)).toEqual(noClaro);
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(fundo).toHaveCSS('background-color', claro);
+      await page.getByRole('button', { name: pt.temaEscuro }).click();
+      await expect(fundo).toHaveCSS('background-color', escuro);
+      expect(await cores(page)).toEqual(noClaro);
     });
   });
 }
