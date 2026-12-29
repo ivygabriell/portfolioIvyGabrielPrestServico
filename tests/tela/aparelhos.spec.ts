@@ -168,6 +168,47 @@ test.describe('com todas as telas da lista', () => {
     for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
   });
 
+  test('R-15: o que é detalhe na oficina e na produção some no celular e aparece no computador', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const oficina = page.locator('.tela-oficina').first();
+    const producao = page.locator('.tela-producao').first();
+    const detalhes = [
+      oficina.locator('.tela-oficina-patio > :nth-child(3)'),
+      oficina.locator('.tela-oficina-falta'),
+      producao.locator('.tela-producao-etapas'),
+    ];
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(oficina.locator('.tela-oficina-patio > :nth-child(2)')).toBeVisible();
+    await expect(producao.locator('.tela-producao-grafico')).toBeVisible();
+    for (const detalhe of detalhes) await expect(detalhe).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const detalhe of detalhes) await expect(detalhe).toBeVisible();
+  });
+
+  test('R-15: cada hora da produção fica embaixo do ponto dela no gráfico', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const grafico = page.locator('.tela-producao-grafico').first();
+    await grafico.scrollIntoViewIfNeeded();
+    const desvios = await grafico.evaluate((lugar) => {
+      const linha = lugar.querySelector<SVGPathElement>('.tela-producao-linha');
+      const escala = linha?.getScreenCTM();
+      const pontos = linha?.getAttribute('d')?.match(/[\d.]+(?= )/g) ?? [];
+      return [...lugar.querySelectorAll('.tela-producao-horas > span')].map((hora, i) => {
+        const { left, width } = hora.getBoundingClientRect();
+        const doPonto = Number(pontos[i]) * (escala?.a ?? NaN) + (escala?.e ?? NaN);
+        return Math.abs(left + width / 2 - doPonto);
+      });
+    });
+    expect(desvios).toHaveLength(7);
+    expect(Math.max(...desvios)).toBeLessThan(1);
+  });
+
   test('R-15: o trecho de código usa a letra de largura fixa do sistema', async ({
     page,
     abrirBancada,
@@ -307,17 +348,33 @@ test.describe('os fluxos da automação', () => {
     page,
     abrirBancada,
   }) => {
-    const tempos = async () => (await animacoes(page)).flat().map(({ tempo }) => tempo);
+    // Alguns quadros: o navegador pode ler o tempo um pouco à frente do ponto em que a pausa se firma.
+    const FOLGA = 100;
+    /** O tempo de cada fluxo, depois que a pausa ou a retomada se firmou. */
+    const tempos = async () => {
+      await fluxos(page).evaluateAll(async (todos) => {
+        await Promise.all(
+          todos.flatMap((fluxo) => fluxo.getAnimations().map((anda) => anda.ready)),
+        );
+      });
+      return (await animacoes(page)).flat().map(({ tempo }) => tempo);
+    };
+    /** O quanto o fluxo que mais voltou andou para trás. */
+    const recuo = (antes: number[], depois: number[]) =>
+      Math.max(...antes.map((tempo, i) => tempo - (depois[i] ?? -Infinity)));
     await abrirBancada();
     await por(page, 'fluxos-andando');
-    await expect.poll(async () => Math.min(...(await tempos()))).toBeGreaterThan(200);
+    // Longe do começo: voltar a ele passa muito da folga.
+    await expect.poll(async () => Math.min(...(await tempos()))).toBeGreaterThan(5 * FOLGA);
+    const andando = await tempos();
     await por(page, 'fluxos-pausados');
-    expect(await estados(page)).toEqual(quatro(['paused']));
     const parados = await tempos();
+    expect(await estados(page)).toEqual(quatro(['paused']));
+    expect(recuo(andando, parados)).toBeLessThan(FOLGA);
     await tirar(page, 'fluxos-pausados');
+    const retomados = await tempos();
     expect(await estados(page)).toEqual(quatro(['running']));
-    for (const [i, tempo] of (await tempos()).entries())
-      expect(tempo).toBeGreaterThanOrEqual(parados[i] ?? Infinity);
+    expect(recuo(parados, retomados)).toBeLessThan(FOLGA);
   });
 
   test('R-14: com menos movimento, os fluxos ficam completos', async ({ page, abrirBancada }) => {
