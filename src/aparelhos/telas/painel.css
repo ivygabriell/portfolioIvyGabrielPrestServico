@@ -1,0 +1,179 @@
+.tela-painel {
+  display: flex;
+}
+.tela-painel-graficos {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 16px;
+  min-height: 0;
+}
+.tela-painel-graficos > span {
+  padding: 16px;
+}
+.tela-painel-titulo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tela-painel-titulo span {
+  margin-left: auto;
+  padding: 5px 12px;
+  border: 1px solid var(--tela-borda);
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+/* Um desenho de 760 × 404 que encolhe inteiro, com a letra junto: 1em são 14 das medidas dele. */
+.tela-painel-dias {
+  container-type: inline-size;
+}
+.tela-painel-grafico {
+  position: relative;
+  color: var(--tela-cinza);
+  font-weight: 600;
+  font-size: calc(100cqw * 14 / 760);
+  line-height: 1;
+  white-space: nowrap;
+}
+.tela-painel-grafico svg,
+.tela-painel-rosca svg {
+  display: block;
+  width: 100%;
+}
+.tela-painel-linhas {
+  stroke: #ede6dc;
+}
+.tela-painel-coluna {
+  fill: #e4d8c8;
+}
+.tela-painel-maior {
+  fill: var(--tela-laranja);
+}
+.tela-painel-escala > span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+}
+.tela-painel-escala > :nth-child(1) {
+  top: calc(100% * 92.5 / 404);
+}
+.tela-painel-escala > :nth-child(2) {
+  top: calc(100% * 185 / 404);
+}
+.tela-painel-escala > :nth-child(3) {
+  top: calc(100% * 277.5 / 404);
+}
+.tela-painel-escala > :nth-child(4) {
+  top: calc(100% * 370 / 404);
+}
+/* Cada dia fica no meio da coluna dele. */
+.tela-painel-semana {
+  display: grid;
+  position: absolute;
+  bottom: 0.3em;
+  left: calc(100% * 47 / 760);
+  grid-template-columns: repeat(7, 1fr);
+  width: calc(100% * 700 / 760);
+  text-align: center;
+}
+.tela-painel-balao {
+  position: absolute;
+  top: calc(100% * 15.7 / 404);
+  left: calc(100% * 597 / 760);
+  padding: 0.71em 1.2em;
+  border-radius: 0.71em;
+  background: var(--tela-tinta);
+  color: #fff;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.tela-painel-rosca {
+  position: relative;
+  width: 146px;
+  margin: 0 auto 8px;
+  text-align: center;
+}
+.tela-painel-rosca path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 20;
+}
+.tela-painel-rosca b,
+.tela-painel-rosca span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  line-height: 1;
+}
+.tela-painel-rosca b {
+  top: 49px;
+  font-weight: 800;
+  font-size: 33px;
+}
+.tela-painel-rosca span {
+  top: 86px;
+  color: var(--tela-cinza);
+  font-weight: 600;
+  font-size: 13px;
+}
+.tela-painel-canal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid #f1eadf;
+}
+.tela-painel-canal::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: currentcolor;
+}
+.tela-painel-canal > * {
+  color: var(--tela-tinta);
+}
+.tela-painel-canal b {
+  margin-left: auto;
+}
+
+@container tela (max-width: 960px) {
+  .tela-painel-graficos {
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+}
+/* Na tela pequena, os números ficam do lado do gráfico. */
+@container tela (max-width: 680px) {
+  .tela-painel-principal {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 196px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tela-painel-principal > .tela-cabeca {
+    grid-column: 1 / 3;
+  }
+  .tela-painel-principal > .tela-indicadores {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .tela-painel-principal > .tela-indicadores b {
+    font-size: 25px;
+  }
+  .tela-painel-graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tela-painel-graficos > span {
+    padding: 14px;
+  }
+  .tela-painel-graficos > .tela-painel-canais {
+    display: none;
+  }
+}
