@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { errosDosLugares, lugaresDe } from './apoio/acoes';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -23,7 +24,9 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     });
 
     test('R-05: cada ação mostra o aviso, sem mexer na rolagem nem no foco', async ({ page }) => {
-      await expect(botoes(page)).toHaveCount((await botaoDoMenu(page).isVisible()) ? 2 : 3);
+      const noCabecalho = (await botaoDoMenu(page).isVisible()) ? [] : ['cabecalho'];
+      const lugares = await botoes(page).evaluateAll(lugaresDe);
+      expect(errosDosLugares(lugares, [...noCabecalho, 'topo', 'orcamento'])).toEqual([]);
       for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
         await botao.focus();
         const antes = await rolagem(page);
