@@ -216,6 +216,8 @@ test('R-10: com o desenho inteiro na tela, "Ver de novo" não rola a página', a
   const repetir = page.locator('.medida-repetir');
   await repetir.evaluate((botao) => botao.scrollIntoView({ block: 'end' }));
   await expect(desenho(page)).toBeInViewport({ ratio: 1 });
+  // O Playwright também rola até o botão, e no WebKit isso anda 1 px. Aqui, ele rola antes da medida.
+  await repetir.hover();
   const antes = await page.evaluate(() => scrollY);
   await repetir.click();
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
