@@ -14,6 +14,7 @@ import {
   type Page,
   type Response,
 } from '@playwright/test';
+import { FOTO_DE_FRENTE, FOTO_DO_TOPO, arquivoDaFoto } from '../../../src/fotos/medidas.mjs';
 
 export { expect };
 
@@ -57,20 +58,39 @@ const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
 /** R-01: no computador da pessoa, o build lê o número de verdade, e uma falha o poria no log. */
 export function recusarNumeroReal(html: string) {
   if (html.includes('https://wa.me/'))
-    throw new Error('o dist/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build');
+    throw new Error(
+      'o dist/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
+}
+
+/** R-01: idem, com as fotos. As silhuetas de public/ são as únicas que uma captura pode mostrar. */
+export function recusarFotoReal(pastaDoSite: string) {
+  const arquivos = [FOTO_DO_TOPO, FOTO_DE_FRENTE].flatMap((medidas) =>
+    medidas.larguras.map((largura) => arquivoDaFoto(medidas, largura)),
+  );
+  const trocada = (arquivo: string) =>
+    !readFileSync(`${pastaDoSite}/${arquivo}`).equals(readFileSync(`public/${arquivo}`));
+  if (arquivos.some(trocada))
+    throw new Error(
+      'o dist/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
 }
 
 interface Apoio {
   guarda: Guarda;
-  /** A página que a guarda confere no lugar da de dist/, para um teste provar que ela bloqueia. */
+  /** De onde a guarda lê o site gerado. Outra pasta, só para um teste provar que ela bloqueia. */
+  pastaDoSite: string;
+  /** Idem, a página que ela confere no lugar da que está na pasta. */
   htmlPronto: string | undefined;
 }
 
 export const test = base.extend<Apoio>({
+  pastaDoSite: ['dist', { option: true }],
   htmlPronto: [undefined, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled, htmlPronto }, usar) => {
-      recusarNumeroReal(htmlPronto ?? readFileSync('dist/index.html', 'utf8'));
+    async ({ context, baseURL, javaScriptEnabled, pastaDoSite, htmlPronto }, usar) => {
+      recusarNumeroReal(htmlPronto ?? readFileSync(`${pastaDoSite}/index.html`, 'utf8'));
+      recusarFotoReal(pastaDoSite);
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();

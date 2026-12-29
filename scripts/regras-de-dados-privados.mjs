@@ -1,7 +1,8 @@
 // R-01: o que não entra no repositório público. Regras puras, sem disco nem Git.
 // Nenhuma devolve o dado achado, só o tipo e a linha.
 // Limites: não vê DDD ausente em número fixo, e-mail escrito por extenso ("arroba"), texto
-// dentro de imagem, conteúdo comprimido de PDF nem "$" seguido de número inteiro.
+// dentro de imagem, conteúdo comprimido de PDF, "$" seguido de número inteiro nem imagem escrita em
+// hexadecimal ou em lista de números.
 import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 
@@ -252,6 +253,14 @@ function temMetadados(bytes) {
 }
 
 /**
+ * As silhuetas são WebP sem perda (VP8L), e a foto que o build converte sai com perda (VP8 ou VP8X).
+ * @param {string} caminho
+ * @param {Buffer} bytes
+ */
+const fotoNoLugarDaSilhueta = (caminho, bytes) =>
+  /^public\/foto[^/]*\.webp$/i.test(caminho) && bytes.toString('latin1', 12, 16) !== 'VP8L';
+
+/**
  * @param {string} caminho
  * @param {Buffer} bytes
  * @param {string} lista no formato do shasum: soma, dois espaços e caminho
@@ -267,5 +276,7 @@ export function conferirBinario(caminho, bytes, lista) {
         : 'binário fora da lista',
     );
   if (temMetadados(bytes)) problemas.push('metadados no binário');
+  // Mesmo na lista: quem troca a silhueta pela foto troca a soma também.
+  if (fotoNoLugarDaSilhueta(caminho, bytes)) problemas.push('foto no lugar da silhueta');
   return problemas;
 }

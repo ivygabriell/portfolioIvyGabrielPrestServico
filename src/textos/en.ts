@@ -51,6 +51,7 @@ export const en: Textos = {
         'contracts.pdf',
       ],
     },
+    foto: 'Foto de Ivy Gabriel de perfil',
   },
   servicos: {
     apoio: 'Which of these do you hear at your company?',

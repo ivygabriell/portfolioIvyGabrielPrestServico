@@ -1,5 +1,7 @@
 // Violações de propósito: provam, em cada motor, que a guarda de apoio/tela.ts acusa.
-import { expect, recusarNumeroReal, test } from './apoio/tela';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, recusarFotoReal, recusarNumeroReal, test } from './apoio/tela';
 
 test('acusa um script em linha, que a CSP bloqueia', async ({ page, guarda }) => {
   await page.goto('/');
@@ -152,9 +154,55 @@ test.describe('sem número do WhatsApp no site gerado', () => {
 
 test('diz como gerar o site sem o número, e não o repete', () => {
   expect(() => recusarNumeroReal('<a href="https://wa.me/123?text=oi">')).toThrow(
-    /^o dist\/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build$/,
+    /^o dist\/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
   );
 });
+
+const SERVIDAS = [
+  'foto-topo-480.webp',
+  'foto-topo-640.webp',
+  'foto-topo-839.webp',
+  'foto-756.webp',
+];
+/** Um site de mentira numa pasta do teste, com as silhuetas e, se pedida, uma imagem trocada. */
+function montarSite(pasta: string, trocada?: string) {
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, 'index.html'), '<p>Um site de mentira.</p>');
+  for (const arquivo of SERVIDAS) copyFileSync(`public/${arquivo}`, join(pasta, arquivo));
+  if (trocada) writeFileSync(join(pasta, trocada), 'uma foto de mentira');
+  return pasta;
+}
+
+// R-01: a foto de verdade iria para a captura e para o trace, que o CI guarda. O teste para antes de a
+// página abrir.
+test.describe('com uma foto no lugar da silhueta', () => {
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName), 'foto-756.webp')),
+  });
+  // Só passa se a guarda falhar sozinha. O par logo abaixo prova que o motivo é a foto.
+  test.fail('falha qualquer teste', async () => {});
+});
+
+test.describe('com as silhuetas, na mesma pasta de mentira', () => {
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName))),
+  });
+  test('deixa o teste rodar', async () => {});
+});
+
+test('confere o dist/, se ninguém pede outra pasta', ({ pastaDoSite }) => {
+  expect(pastaDoSite).toBe('dist');
+});
+
+for (const trocada of SERVIDAS)
+  test(`recusa a ${trocada} que não é a silhueta e diz como gerar o site sem ela`, () => {
+    const pasta = montarSite(test.info().outputPath('site'), trocada);
+    expect(() => recusarFotoReal(pasta)).toThrow(
+      /^o dist\/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
+    );
+  });
 
 // A leitura da primeira página nunca termina: só a troca de documento a interrompe.
 test('lê de novo quando a página navega no meio da leitura', async ({ page }) => {

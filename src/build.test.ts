@@ -12,8 +12,9 @@ const temporaria = mkdtempSync(join(tmpdir(), 'site-'));
 const SAIDA = join(temporaria, 'site');
 
 beforeAll(() => {
-  // Vazio, e não ausente: sem isto, o build leria o número de verdade no computador da pessoa.
-  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined, WHATSAPP: '' };
+  // Sem estes dois, o build leria o número e as fotos de verdade no computador da pessoa.
+  const semDados = { WHATSAPP: '', FOTOS: 'silhueta' };
+  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined, ...semDados };
   execFileSync(process.execPath, ['scripts/build.mjs', SAIDA], { stdio: 'pipe', env });
 }, 60_000);
 afterAll(() => {
@@ -125,4 +126,13 @@ it('R-02: toda página gravada sem AMBIENTE traz noindex', () => {
       'noindex',
   );
   expect({ total: paginas.length, semMarca }).toEqual({ total: 4, semMarca: [] });
+});
+
+// No computador da pessoa, as fotos existem: um teste não pode copiá-las para a pasta temporária.
+it('R-01: as imagens com nome de foto são as silhuetas de public/', () => {
+  const fotos = globSync('foto-*.webp', { cwd: SAIDA });
+  const trocadas = fotos.filter(
+    (arquivo) => !readFileSync(join(SAIDA, arquivo)).equals(readFileSync(join('public', arquivo))),
+  );
+  expect({ total: fotos.length, trocadas }).toEqual({ total: 4, trocadas: [] });
 });
