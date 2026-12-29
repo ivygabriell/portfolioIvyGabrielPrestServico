@@ -7,6 +7,7 @@ import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect as naBancada, test as bancada } from './apoio/bancada';
 import { tab } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
@@ -20,12 +21,6 @@ const categorias = (dentro: Page | Locator) =>
 const cartoes = (dentro: Page | Locator) => dentro.locator('.trabalho').filter({ visible: true });
 const caso = (page: Page, nome: 'pt' | 'en' | 'sem-endereco') =>
   page.locator(`[data-caso="${nome}"]`);
-
-/** Espera o React ligar a página: antes disso, o clique não troca nada. */
-const esperarReact = (page: Page) =>
-  page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
 
 /**
  * Escolhe cada categoria e diz o que ficou cortado ou coberto. Sem movimento, a tela já está no fim
