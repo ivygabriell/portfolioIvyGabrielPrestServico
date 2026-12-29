@@ -343,16 +343,15 @@ for (const [caminho, width] of [
   ['/en/', 1024] as const,
   ['/en/', 1061] as const,
 ]) {
-  // Falta o botão de som, de 46 px. Ele entra ao lado do de tema, com 8 px de espaço, e o menu fica a
-  // 12 px dos vizinhos.
-  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha e sobra lugar para o botão de som`, async ({
+  // O menu fica a 12 px, ou mais, de cada vizinho.
+  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha, com o botão de som`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(caminho);
     const { quebrados, livre } = await folgaDoMenu(page);
     expect(quebrados).toEqual([]);
-    expect(livre).toBeGreaterThanOrEqual(46 + 8 + 2 * 12);
+    expect(livre).toBeGreaterThanOrEqual(2 * 12);
   });
 }
 

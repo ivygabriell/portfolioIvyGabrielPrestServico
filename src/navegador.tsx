@@ -3,6 +3,7 @@ import { LinkDaConversa, lerLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { Previa, lerPrevia } from './previa';
+import { ligarSom } from './som';
 import type { Textos } from './textos/tipos';
 
 /** Liga o React. O endereço errado é qualquer um: quem diz qual é a página é o HTML pronto. */
@@ -16,4 +17,5 @@ export function ligar(textos: Textos) {
       </Previa>
     </LinkDaConversa>,
   );
+  ligarSom();
 }

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { TELAS, type NomeDaTela } from '../../aparelhos/telas';
 import { Previa } from '../../previa';
+import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
@@ -228,6 +229,22 @@ it('R-17: na produção, só aparecem os trabalhos com endereço e as categorias
 it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', async () => {
   await act(async () => raiz.render(<Trabalhos textos={pt} lista={EXEMPLOS} />));
   expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
+});
+
+it('R-22: a aba e o trabalho tocam o som deles, com a nota da posição, e a aba escolhida, o toque curto', async () => {
+  const pedidos: string[] = [];
+  const parar = ouvirPagina({
+    acordar: () => {},
+    conferirAba: () => {},
+    tocar: (som, posicao) => pedidos.push(`${som} ${posicao ?? ''}`.trim()),
+  });
+  await montar();
+  await escolher('Sistemas');
+  await escolher('Painéis');
+  await escolher('Sistemas');
+  await act(async () => cartao('Pedidos')?.click());
+  parar();
+  expect(pedidos).toEqual(['passo', 'aba 2', 'aba 0', 'trabalho 1']);
 });
 
 it('R-22: as abas e os cartões levam a marca do som deles', async () => {

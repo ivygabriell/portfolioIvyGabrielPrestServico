@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import './botao-de-ajuste.css';
 import './botao-de-tema.css';
 import { acompanharTema, temaEscuro, trocarTema } from './tema';
 
@@ -10,7 +11,8 @@ export function BotaoDeTema({ nome }: { nome: string }) {
   return (
     <button
       type="button"
-      className="botao-de-tema"
+      className="botao-de-ajuste botao-de-tema"
+      data-som="proprio"
       aria-label={nome}
       aria-pressed={escuro}
       onClick={({ currentTarget }) => trocarTema(currentTarget)}
