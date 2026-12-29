@@ -287,14 +287,14 @@ it('R-14: a pausa vale no mesmo instante, sem andar mais um quadro', () => {
   expect(pedidas.map(({ tempo }) => tempo)).toEqual([138, 138, 138]);
 });
 
-it('R-14: sem o aviso de que a pessoa soltou, a entrada segue sozinha em 1 segundo', () => {
+it('R-14: sem o aviso de que a pessoa soltou, a entrada segue sozinha em 600 ms', () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const lista = montar(LISTA);
   blocosEmSequencia(lista);
   avisar(0);
   avisar(1);
   apertar(lista);
-  vi.advanceTimersByTime(999);
+  vi.advanceTimersByTime(599);
   expect(estados()).toEqual(['paused', 'paused', 'paused']);
   vi.advanceTimersByTime(1);
   expect(estados()).toEqual(['running', 'running', 'running']);
