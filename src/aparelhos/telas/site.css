@@ -1,0 +1,30 @@
+/* A largura quebra a frase depois de "feitos" e de "made". */
+.tela-site .tela-pagina-chamada > b {
+  max-width: 7em;
+}
+.tela-site-foto {
+  flex: none;
+  width: 122px;
+  height: 118px;
+  border-radius: 13px;
+}
+.tela-site-mais {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--tela-mostarda);
+}
+
+@container tela (max-width: 960px) {
+  .tela-site-foto {
+    width: 92px;
+    height: 92px;
+  }
+  .tela-site-mais {
+    width: 32px;
+    height: 32px;
+  }
+}

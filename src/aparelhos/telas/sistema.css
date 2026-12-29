@@ -1,0 +1,54 @@
+.tela-sistema {
+  display: flex;
+}
+.tela-sistema-lista {
+  flex: 1;
+}
+.tela-sistema-filtros {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--tela-linha);
+  color: var(--tela-cinza);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tela-sistema-filtros b {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--tela-tinta);
+  color: #fff;
+}
+.tela-sistema-filtros > span {
+  padding: 8px 12px;
+}
+.tela-sistema-filtros > .tela-sistema-filtrar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  border: 1px solid var(--tela-borda);
+  border-radius: 10px;
+  color: var(--tela-tinta);
+}
+.tela-sistema-data .tela-icone {
+  opacity: 0.5;
+}
+
+/* A lista não cabe inteira, e continua para baixo da tela. */
+@container tela (max-width: 960px) {
+  .tela-sistema-principal {
+    padding-bottom: 0;
+  }
+  .tela-tabela > span > .tela-sistema-data {
+    display: none;
+  }
+}
+@container tela (max-width: 680px) {
+  .tela-sistema-filtros > .tela-detalhe,
+  .tela-tabela > span > .tela-sistema-itens {
+    display: none;
+  }
+}

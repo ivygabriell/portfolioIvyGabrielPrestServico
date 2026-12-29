@@ -124,6 +124,15 @@ it('R-07: no aplicativo da equipe, as visitas feitas têm o certo, e a atual, o 
   ]);
 });
 
+it('R-07: na rotina da loja, o andamento conta os itens feitos da lista', () => {
+  const lugar = montar(<Aparelho tela="rotina" idioma="pt-BR" />);
+  const itens = lugar.querySelectorAll('.tela-lista-do-dia > span');
+  const feitos = lugar.querySelectorAll('.tela-lista-do-dia > .tela-item-feito');
+  expect(lugar.querySelector('.tela-rotina-andamento')?.textContent).toBe(
+    `${feitos.length} de ${itens.length}`,
+  );
+});
+
 it('R-15: o exemplo do contrato traz a foto, que carrega só perto da tela', () => {
   const lugar = montar(
     <Ilha>
