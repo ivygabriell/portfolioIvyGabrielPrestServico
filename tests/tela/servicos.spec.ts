@@ -14,14 +14,16 @@ const esperarReact = (page: Page) =>
   );
 
 /**
- * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela. O
- * aparelho lento demora a pintar o primeiro quadro depois do clique.
+ * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela e a
+ * altura da seção. O aparelho lento demora a pintar o primeiro quadro depois do clique.
  */
 const alturasNaTroca = (page: Page, qual: number, demora: number) =>
   frases(page)
     .nth(qual)
     .evaluate(async (botao: HTMLButtonElement, demora) => {
       const alturas: number[] = [];
+      const daSecao = new Set<number>();
+      const secao = botao.closest('section') ?? botao;
       botao.click();
       // O React responde ao clique aqui.
       await Promise.resolve();
@@ -30,8 +32,9 @@ const alturasNaTroca = (page: Page, qual: number, demora: number) =>
       while (performance.now() - livre < 900) {
         await new Promise((pronto) => requestAnimationFrame(pronto));
         alturas.push(Math.round(botao.getBoundingClientRect().top));
+        daSecao.add(Math.round(secao.getBoundingClientRect().height));
       }
-      return alturas;
+      return { alturas, daSecao: [...daSecao] };
     }, demora);
 
 /** Leva a frase a essa distância do alto da tela e espera os blocos entrarem. */
@@ -44,6 +47,12 @@ const levar = async (page: Page, qual: number, distancia: number) => {
       distancia,
     );
   await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+  // Enquanto entra, o bloco ainda está abaixo do lugar dele.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.servicos-item')].every(
+      (item) => item.getAnimations().length === 0,
+    ),
+  );
 };
 /** Como num navegador que não segura a rolagem sozinho: https://caniuse.com/css-overflow-anchor */
 const semAncora = (page: Page) =>
@@ -163,6 +172,29 @@ for (const { caminho, textos } of [
       expect(achados).toEqual([]);
     });
 
+    for (const { como, regra } of [
+      { como: 'com o texto de sempre', regra: '* {}' },
+      { como: 'com o texto mais espaçado', regra: ESPACADO },
+    ]) {
+      test(`R-08, R-15: a 320 px, ${como}, a ação e a pausa dos fluxos cabem no cartão`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto(caminho);
+        await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), regra);
+        const sobras = await page
+          .locator('.servicos-aberto .servicos-painel')
+          .evaluate((cartao) => {
+            // O texto acaba 20 px antes da borda. A linha dos botões cresce com eles: não serve de medida.
+            const fim = cartao.getBoundingClientRect().right - 20;
+            const botoes = cartao.querySelectorAll('.servicos-acoes > *');
+            return [...botoes].map((botao) => fim - botao.getBoundingClientRect().right);
+          });
+        expect(sobras).toHaveLength(2);
+        expect(Math.min(...sobras), `${sobras}`).toBeGreaterThanOrEqual(-1);
+      });
+    }
+
     for (const { i, cor, colorScheme } of [
       { i: 1, cor: 'verde', colorScheme: 'light' },
       { i: 2, cor: 'mostarda', colorScheme: 'dark' },
@@ -191,7 +223,8 @@ for (const { onde, demora } of [
     await esperarReact(page);
     await semAncora(page);
     await levar(page, 10, 90);
-    const alturas = await alturasNaTroca(page, 10, demora);
+    const { alturas, daSecao } = await alturasNaTroca(page, 10, demora);
+    expect(Math.max(...daSecao) - Math.min(...daSecao), `${daSecao}`).toBeLessThanOrEqual(1);
     // Ela só sobe, até deixar lugar para o bot, e para ali.
     expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
     expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(92);

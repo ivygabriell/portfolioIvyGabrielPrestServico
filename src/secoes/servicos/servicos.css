@@ -10,16 +10,25 @@
   /* Só anima depois da primeira escolha: o Safari animaria as medidas também quando o estilo
      chega, e empurraria a página na abertura. */
   --troca: 0s;
+  /* Uma linha com 0fr, ou menor que o espaço em volta do serviço, sai da conta das frações: a lista
+     inteira encolheria no começo da troca, e a frase escolhida pularia. Por isso, quase zero aqui e
+     o mínimo zero em cada linha. */
+  --fechada: 0.0001fr;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows:
-    auto var(--l1, 0fr) auto var(--l2, 0fr) auto var(--l3, 0fr) auto var(--l4, 0fr)
-    auto var(--l5, 0fr) auto var(--l6, 0fr) auto var(--l7, 0fr) auto var(--l8, 0fr) auto var(
-      --l9,
-      0fr
-    )
-    auto var(--l10, 0fr) auto var(--l11, 0fr);
+    auto minmax(0, var(--l1, var(--fechada)))
+    auto minmax(0, var(--l2, var(--fechada)))
+    auto minmax(0, var(--l3, var(--fechada)))
+    auto minmax(0, var(--l4, var(--fechada)))
+    auto minmax(0, var(--l5, var(--fechada)))
+    auto minmax(0, var(--l6, var(--fechada)))
+    auto minmax(0, var(--l7, var(--fechada)))
+    auto minmax(0, var(--l8, var(--fechada)))
+    auto minmax(0, var(--l9, var(--fechada)))
+    auto minmax(0, var(--l10, var(--fechada)))
+    auto minmax(0, var(--l11, var(--fechada)));
   transition: grid-template-rows var(--troca) var(--saida);
 }
 .servicos-lista[data-em-uso] {
@@ -280,6 +289,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+@media (max-width: 359px) {
+  .servicos-acoes {
+    flex-wrap: wrap;
+  }
+  .servicos-acoes .botao {
+    padding: 0 16px;
+  }
 }
 /* Claro também no tema escuro, como as telas. */
 .servicos-acoes .botao {
