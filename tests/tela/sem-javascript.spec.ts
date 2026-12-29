@@ -10,10 +10,10 @@ for (const { caminho, outro, textos } of [
   { caminho: '/', outro: '/en/', textos: pt },
   { caminho: '/en/', outro: '/', textos: en },
 ]) {
-  const { topo, secoes, servicos, quem, duvidas, orcamento } = textos;
+  const { topo, secoes, servicos, ia, quem, duvidas, orcamento } = textos;
 
   test.describe(`sem JavaScript, em ${caminho}`, () => {
-    test('R-14: os textos das sete seções estão à vista', async ({ page }) => {
+    test('R-14: os textos das nove seções estão à vista', async ({ page }) => {
       await page.goto(caminho);
       const textosDaPagina = page.getByRole('main').locator(':is(h1, h2, p):visible');
       await expect(textosDaPagina).toHaveText([
@@ -21,8 +21,10 @@ for (const { caminho, outro, textos } of [
         topo.usos[0] ?? '',
         secoes.servicos,
         servicos.apoio,
+        ia.rotulo,
         secoes.como,
         secoes.medida,
+        secoes.trabalhos,
         secoes.quem,
         quem.apoio,
         secoes.duvidas,
@@ -37,6 +39,8 @@ for (const { caminho, outro, textos } of [
       await expect(botaoDoMenu(page)).toBeHidden();
       const links = page.getByRole('banner').locator('nav a[href^="#"]:visible');
       await expect(links).toHaveText(Object.values(secoes));
+      // Sem animação: já estão no lugar.
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
       await links.last().click();
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await expect(page.locator('#duvidas:target')).toHaveCount(1);

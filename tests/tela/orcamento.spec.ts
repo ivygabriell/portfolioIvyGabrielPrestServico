@@ -50,7 +50,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       page,
     }) => {
       await page.setViewportSize({ width: 568, height: 320 });
-      await botaoDoMenu(page).click();
+      await abrirMenu(page);
       await expect(doMenu(page)).not.toBeInViewport({ ratio: 1 });
       await doMenu(page).scrollIntoViewIfNeeded();
       await expect(doMenu(page)).toBeInViewport({ ratio: 1 });

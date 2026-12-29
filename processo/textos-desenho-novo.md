@@ -15,11 +15,6 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel · IA, automações, sistemas e sites para empresas | Ivy Gabriel · AI, automation, systems and websites for companies |
-| Descrição | Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp. | I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp. |
-| Pular | Ir para o conteúdo | Skip to content |
-| Botão do menu | Menu | Menu |
-| Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 | Botão do som (leitor de tela) | Som | Sound |
 | Etiqueta da foto no topo | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
@@ -30,7 +25,7 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Abertura | IVY GABRIEL | IVY GABRIEL |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
-| Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
+| Rodapé, antes da cidade | WhatsApp | WhatsApp |
 
 ## Topo
 
@@ -65,7 +60,6 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Rótulo | IA na sua operação | AI in your operation |
 | Título | Sua empresa pode usar IA. Eu te ajudo a descobrir como. | Your company can use AI. I'll help you find out how. |
 | Blocos da cena | Pedidos · Clientes · Agenda · Estoque · Vendas · Mensagens · Finanças · Entregas | Orders · Customers · Calendar · Stock · Sales · Messages · Finance · Deliveries |
 | Texto | Muitas empresas ainda não sabem como aproveitar a IA da melhor maneira. Analiso sua operação e mostro onde ela faz sentido. | Many companies still don't know how to make the most of AI. I look at your operation and show you where it makes sense. |

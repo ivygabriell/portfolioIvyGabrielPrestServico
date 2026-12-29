@@ -2,21 +2,24 @@
 // O que só o leitor de tela lê, e não está lá, fica em "leitor".
 export const pt = {
   lang: 'pt-BR',
-  titulo: 'Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas',
-  descricao: 'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa.',
+  titulo: 'Ivy Gabriel · IA, automações, sistemas e sites para empresas',
+  descricao:
+    'Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp.',
   pular: 'Ir para o conteúdo',
   botaoDoMenu: 'Menu',
-  // As chaves são os id das seções; o nome é também o título de cada uma.
+  // As chaves são os id das seções; o nome é também o título de cada uma, menos o da IA.
   secoes: {
     servicos: 'Serviços',
+    ia: 'IA',
     como: 'Como funciona',
     medida: 'Sob medida',
-    quem: 'Quem faz',
+    trabalhos: 'Trabalhos',
+    quem: 'Sobre mim',
     duvidas: 'Dúvidas',
   },
   pedirOrcamento: 'Pedir orçamento',
   aviso: 'Aqui vai abrir o chat de orçamento com IA.',
-  rodape: '© 2026 Ivy Gabriel',
+  rodape: { cidade: 'Anápolis - GO', direitos: '© 2026 Ivy Gabriel' },
   leitor: {
     logo: 'Ivy Gabriel, início',
     menu: 'Seções',
@@ -86,6 +89,7 @@ export const pt = {
       ia: 'Vence no dia 12.',
     },
   },
+  ia: { rotulo: 'IA na sua operação' },
   como: [
     { nome: 'Conversa', texto: 'Você conta o problema, do seu jeito.' },
     { nome: 'Orçamento', texto: 'Você vê o que será feito e o valor, antes de começar.' },

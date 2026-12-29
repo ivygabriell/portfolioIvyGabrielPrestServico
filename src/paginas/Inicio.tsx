@@ -20,8 +20,10 @@ export function Inicio({ textos }: { textos: Textos }) {
       <main id="conteudo" tabIndex={-1}>
         <Topo textos={textos.topo} pedir={pedirOrcamento} />
         <Secao id="servicos" titulo={secoes.servicos} apoio={textos.servicos.apoio} />
+        <Secao id="ia" titulo={textos.ia.rotulo} />
         <Secao id="como" titulo={secoes.como} />
         <Secao id="medida" titulo={secoes.medida} />
+        <Secao id="trabalhos" titulo={secoes.trabalhos} />
         <Secao id="quem" titulo={secoes.quem} apoio={textos.quem.apoio} />
         <Secao id="duvidas" titulo={secoes.duvidas} apoio={textos.duvidas.apoio} />
         <Secao id="orcamento" titulo={orcamento.titulo} apoio={orcamento.apoio}>

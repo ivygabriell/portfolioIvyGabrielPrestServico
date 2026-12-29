@@ -1,6 +1,14 @@
 import type { Textos } from '../textos/tipos';
 import './rodape.css';
 
+function Alfinete() {
+  return (
+    <svg className="rodape-alfinete" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21c5-5.5 7-8.5 7-11.5a7 7 0 0 0-14 0C5 12.5 7 15.5 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+    </svg>
+  );
+}
+
 export function Rodape({ textos }: { textos: Textos }) {
   return (
     <footer className="rodape">
@@ -16,7 +24,13 @@ export function Rodape({ textos }: { textos: Textos }) {
           ))}
         </ul>
       </nav>
-      <p>{textos.rodape}</p>
+      <p>
+        <span>
+          <Alfinete />
+          {textos.rodape.cidade}
+        </span>
+        <span>{textos.rodape.direitos}</span>
+      </p>
     </footer>
   );
 }
