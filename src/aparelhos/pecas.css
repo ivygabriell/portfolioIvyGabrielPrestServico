@@ -29,8 +29,17 @@
 .tela-selo-cobalto {
   background: var(--tela-cobalto);
 }
+.tela-selo-laranja {
+  background: var(--tela-laranja);
+}
 .tela-selo-mostarda {
   background: var(--tela-mostarda);
+}
+.tela-selo-tinta {
+  background: var(--tela-tinta);
+}
+.tela-selo-verde {
+  background: var(--tela-verde);
 }
 
 .tela small {
@@ -66,9 +75,25 @@
   font-size: 13px;
   white-space: nowrap;
 }
+.tela-etiqueta-cobalto {
+  background: #dce3fa;
+  color: #1c3699;
+}
+.tela-etiqueta-laranja {
+  background: #ffd9cc;
+  color: #8a2205;
+}
 .tela-etiqueta-mostarda {
   background: #fbe3a6;
   color: #5a3f00;
+}
+.tela-etiqueta-neutra {
+  background: #efe6da;
+  color: #4b4138;
+}
+.tela-etiqueta-verde {
+  background: #d3e9de;
+  color: #125039;
 }
 
 .tela-cabeca {

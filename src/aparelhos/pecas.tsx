@@ -2,15 +2,43 @@
 import type { ReactNode } from 'react';
 import './pecas.css';
 
-/** Traços num quadro de 24 × 24. */
+/** Traços num quadro de 24 × 24: todos os que as telas do protótipo usam. */
 const ICONES = {
   agenda: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M8 15h2M14 15h2',
+  ajuda:
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.5h.01',
+  ajuste: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  baixa: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  barras: 'M4 20h16M7 16v-5M12 16V6M17 16V9',
+  busca: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.5 16.5L21 21',
+  caixa: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  caixas: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  caminhao:
+    'M3 6h11v10H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  carta: 'M3 6h18v13H3zM3 7l9 7 9-7',
+  cartao: 'M3 6h18v12H3zM3 10h18M7 15h4',
   casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  chave: 'M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5L15 12l-3-3z',
+  codigo: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',
   envia: 'M4 12l16-8-6 16-3-6.5zM11 13.5L20 4',
+  escudo: 'M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-4.5',
+  estrela: 'M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
   faisca: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5',
+  fala: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
+  filtro: 'M4 6h16M7 12h10M10 18h4',
+  folha: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5',
   fone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z',
+  foto: 'M4 7h4l2-2.5h4L16 7h4v12H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  gente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7',
+  hora: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2',
   lido: 'M2 13l4 4 8-9M11 16l1 1 8-9',
   mais: 'M12 5v14M5 12h14',
+  ok: 'M5 12.5l4.5 4.5L19 7',
+  pontos: 'M5 12h.01M12 12h.01M19 12h.01',
+  raio: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  recarregar: 'M19 9A7.5 7.5 0 0 0 5.5 7.5M5 3.5v4h4M5 15a7.5 7.5 0 0 0 13.5 1.5M19 20.5v-4h-4',
+  seta: 'M9 6l6 6-6 6',
   sino: 'M6 17v-6a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',
   voltar: 'M15 6l-6 6 6 6',
   wifi: 'M4 10a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M12 17.5h.01',
@@ -27,7 +55,7 @@ export function Icone({ nome }: { nome: NomeDoIcone }) {
 
 interface PropsDoSelo {
   icone: NomeDoIcone;
-  cor: 'cobalto' | 'mostarda';
+  cor: 'cobalto' | 'laranja' | 'mostarda' | 'tinta' | 'verde';
 }
 
 /** O quadrado colorido com um ícone. */
@@ -45,7 +73,7 @@ export function Botao({ children }: { children: ReactNode }) {
 }
 
 interface PropsDaEtiqueta {
-  cor: 'mostarda';
+  cor: 'cobalto' | 'laranja' | 'mostarda' | 'neutra' | 'verde';
   children: ReactNode;
 }
 
