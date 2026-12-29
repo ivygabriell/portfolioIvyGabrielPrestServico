@@ -224,9 +224,9 @@ const apoios = (page: Page) =>
       .map((parte) => parte.textContent),
   );
 
-const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
+const apoiosDe = ({ topo, servicos, duvidas, orcamento }: Textos) => [
   topo.usos[0],
-  ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
+  ...[servicos, duvidas, orcamento].map(({ apoio }) => apoio),
 ];
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {

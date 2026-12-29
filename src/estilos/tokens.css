@@ -22,6 +22,11 @@
   --areia: #efe6da;
   --tinta: #1b1613;
   --cinza: #655a51;
+  /* A letra de uma opção não escolhida. Só para letra grande, de 24 px ou mais, ou de 18,7 px em
+     negrito: no papel claro, dá 3,7:1. */
+  --apagado: #8a7e73;
+  /* A linha que separa. É enfeite: nunca o único sinal de alguma coisa. */
+  --fio: #dccfbf;
   --superficie: #fff;
   --sobre-tinta: #fff;
   /* O fundo de tinta com o mouse em cima. */
@@ -46,6 +51,8 @@
     --areia: #2e2621;
     --tinta: #fbf7f0;
     --cinza: #bdb0a4;
+    --apagado: #93877c;
+    --fio: #453b34;
     --superficie: #2e2621;
     --sobre-tinta: #1b1613;
     --tinta-tocada: #e3d9cd;
@@ -61,6 +68,8 @@
     --areia: #2e2621;
     --tinta: #fbf7f0;
     --cinza: #bdb0a4;
+    --apagado: #93877c;
+    --fio: #453b34;
     --superficie: #2e2621;
     --sobre-tinta: #1b1613;
     --tinta-tocada: #e3d9cd;
