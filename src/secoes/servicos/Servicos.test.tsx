@@ -46,6 +46,7 @@ beforeEach(async () => {
   // Nem animações: aqui, cada uma já acabou.
   Element.prototype.animate = () =>
     ({ finished: Promise.resolve(), cancel() {} }) as unknown as Animation;
+  Element.prototype.getAnimations = () => [];
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Servicos textos={pt} />));
@@ -144,6 +145,28 @@ it('R-08: sem movimento, a frase que sairia por cima volta para a tela na hora',
   await act(async () => Observador.mostrar(true));
   await abrir(10);
   expect(rolagens).toEqual([-370]);
+});
+
+it('R-08: se o movimento é interrompido, a frase volta para a tela quando a lista para', async () => {
+  await mostrarFluxos();
+  await abrir(10);
+  await act(async () => Observador.mostrar(false));
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, -300, 100, 40),
+  );
+  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+  expect(rolagens).toEqual([-370]);
+});
+
+it('R-08: quem rola no meio da troca não é puxado de volta', async () => {
+  await mostrarFluxos();
+  await abrir(10);
+  dispatchEvent(new Event('wheel'));
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, -300, 100, 40),
+  );
+  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+  expect(rolagens).toEqual([]);
 });
 
 it('R-08: montar a seção não rola a página de quem recarregou', () => {

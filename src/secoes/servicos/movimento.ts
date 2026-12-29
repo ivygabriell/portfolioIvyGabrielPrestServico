@@ -17,10 +17,13 @@ const FOLGA = 70;
 export function ligarServicos(lista: HTMLElement) {
   let distancia = 0;
   let saida: { y: number; quando: number } | undefined;
+  let acompanhando = false;
+  const fim = new AbortController();
 
   const frase = () => lista.querySelector<HTMLElement>('.servicos-aberto h3') ?? lista;
   /** O serviço de cima, ao fechar, pode levar a frase para fora da tela. */
   function acompanhar() {
+    if (!acompanhando) return;
     const { top } = frase().getBoundingClientRect();
     if (top < FOLGA) scrollBy({ top: top - FOLGA, behavior: 'instant' });
   }
@@ -41,8 +44,11 @@ export function ligarServicos(lista: HTMLElement) {
         const passou = agora - saida.quando;
         por((saida.y - frase().offsetTop) * (1 - suaviza(passou / VIAGEM)));
         acompanhar();
-        if (passou >= TROCA) saida = undefined;
-        return saida !== undefined;
+        // Num aparelho lento, a transição do estilo começa bem depois do clique.
+        if (passou < TROCA || lista.getAnimations().length > 0) return true;
+        saida = undefined;
+        acompanhando = false;
+        return false;
       },
       terminar() {
         saida = undefined;
@@ -51,18 +57,37 @@ export function ligarServicos(lista: HTMLElement) {
     },
   });
 
+  // Se o movimento foi interrompido, a lista ainda termina de abrir sozinha.
+  lista.addEventListener(
+    'transitionend',
+    ({ target }) => {
+      if (target !== lista) return;
+      acompanhar();
+      acompanhando = false;
+    },
+    { signal: fim.signal },
+  );
+  // Quem rola no meio da troca vai para onde quer.
+  for (const gesto of ['wheel', 'touchmove'])
+    addEventListener(gesto, () => (acompanhando = false), { signal: fim.signal, passive: true });
+
   return {
     sair() {
       saida = { y: frase().offsetTop + distancia, quando: performance.now() };
     },
     chegar() {
       if (!saida) return;
+      acompanhando = true;
       bots[0]?.pular(560);
       acordar();
       // Sem movimento, a troca já terminou aqui.
       if (!saida) acompanhar();
     },
-    desligar,
+    desligar() {
+      acompanhando = false;
+      fim.abort();
+      desligar();
+    },
   };
 }
 

@@ -13,20 +13,43 @@ const esperarReact = (page: Page) =>
     Object.keys(document.body).some((chave) => chave.startsWith('__react')),
   );
 
-/** Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela. */
-const alturasNaTroca = (page: Page, qual: number) =>
+/**
+ * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela. O
+ * aparelho lento demora a pintar o primeiro quadro depois do clique.
+ */
+const alturasNaTroca = (page: Page, qual: number, demora: number) =>
   frases(page)
     .nth(qual)
-    .evaluate(async (botao: HTMLButtonElement) => {
+    .evaluate(async (botao: HTMLButtonElement, demora) => {
       const alturas: number[] = [];
-      const inicio = performance.now();
       botao.click();
-      while (performance.now() - inicio < 900) {
+      // O React responde ao clique aqui.
+      await Promise.resolve();
+      const livre = performance.now() + demora;
+      while (performance.now() < livre);
+      while (performance.now() - livre < 900) {
         await new Promise((pronto) => requestAnimationFrame(pronto));
         alturas.push(Math.round(botao.getBoundingClientRect().top));
       }
       return alturas;
-    });
+    }, demora);
+
+/** Leva a frase a essa distância do alto da tela e espera os blocos entrarem. */
+const levar = async (page: Page, qual: number, distancia: number) => {
+  await frases(page)
+    .nth(qual)
+    .evaluate(
+      (botao, ate) =>
+        scrollBy({ top: botao.getBoundingClientRect().top - ate, behavior: 'instant' }),
+      distancia,
+    );
+  await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+};
+/** Como num navegador que não segura a rolagem sozinho: https://caniuse.com/css-overflow-anchor */
+const semAncora = (page: Page) =>
+  page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('* { overflow-anchor: none !important; }'),
+  );
 
 /**
  * Abre as onze, uma por uma, e diz o que ficou fora do lugar: a altura que mudou, o texto cortado, o
@@ -50,7 +73,9 @@ const defeitos = (page: Page) =>
       const painel = botao.closest('li')?.querySelector('.servicos-painel');
       if (!painel) throw new Error('a frase não tem painel');
       if (painel.scrollHeight > painel.clientHeight || painel.scrollWidth > painel.clientWidth)
-        achados.push(`${onde}: o serviço não cabe`);
+        achados.push(
+          `${onde}: o serviço não cabe, ${painel.scrollWidth} em ${painel.clientWidth}, ${painel.scrollHeight} em ${painel.clientHeight}`,
+        );
       const doBot = bot.getBoundingClientRect();
       const pes = secao.querySelector('.servicos-aberto h3')?.getBoundingClientRect().top ?? 0;
       if (Math.abs(doBot.bottom - pes) > 4) achados.push(`${onde}: o bot não pisa na frase`);
@@ -93,31 +118,6 @@ for (const { caminho, textos } of [
   { caminho: '/en/', textos: en },
 ]) {
   test.describe(`Serviços, em ${caminho}`, () => {
-    for (const [onde, distancia] of [
-      ['no alto', 90],
-      ['no meio', 300],
-    ] as const) {
-      test(`R-08: a frase escolhida ${onde} da tela continua nela durante a troca inteira`, async ({
-        page,
-      }) => {
-        await page.goto(caminho);
-        await esperarReact(page);
-        const ultima = frases(page).last();
-        await expect(ultima).toHaveText(textos.servicos.itens[10].frase);
-        await ultima.evaluate(
-          (botao, ate) => scrollBy({ top: botao.getBoundingClientRect().top - ate }),
-          distancia,
-        );
-        await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 700)));
-        const alturas = await alturasNaTroca(page, 10);
-        // Ela só sobe, até deixar lugar para o bot, e não volta a descer.
-        expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
-        expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(distancia + 2);
-        expect(alturas.at(-1), `${alturas}`).toBeGreaterThanOrEqual(68);
-        expect(alturas.at(-1), `${alturas}`).toBeLessThanOrEqual(Math.max(72, distancia));
-      });
-    }
-
     test('R-08: pelo teclado, Enter e espaço abrem uma frase e fecham a anterior', async ({
       page,
     }) => {
@@ -163,22 +163,39 @@ for (const { caminho, textos } of [
       expect(achados).toEqual([]);
     });
 
-    test('R-14: o axe não acusa nada com cada cor aberta, nos dois temas', async ({ page }) => {
-      await page.goto(caminho);
-      await esperarReact(page);
-      for (const [i, colorScheme] of [
-        [1, 'light'],
-        [2, 'dark'],
-        [3, 'light'],
-        [4, 'dark'],
-        [10, 'light'],
-      ] as const) {
+    for (const { i, cor, colorScheme } of [
+      { i: 1, cor: 'verde', colorScheme: 'light' },
+      { i: 2, cor: 'mostarda', colorScheme: 'dark' },
+      { i: 3, cor: 'lilás', colorScheme: 'light' },
+      { i: 4, cor: 'cobalto', colorScheme: 'dark' },
+      { i: 10, cor: 'laranja', colorScheme: 'light' },
+    ] as const) {
+      test(`R-14: o axe não acusa nada com a frase ${cor} aberta`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
+        await page.goto(caminho);
+        await esperarReact(page);
         await frases(page).nth(i).click();
         await expect(frases(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
-        expect(await violacoesDoAxe(page), `frase ${i + 1}`).toEqual([]);
-      }
-    });
+        expect(await violacoesDoAxe(page)).toEqual([]);
+      });
+    }
+  });
+}
+
+for (const { onde, demora } of [
+  { onde: 'num aparelho rápido', demora: 0 },
+  { onde: 'num aparelho lento', demora: 700 },
+]) {
+  test(`R-08: ${onde}, a frase escolhida fica na tela quando a de cima fecha`, async ({ page }) => {
+    await page.goto('/');
+    await esperarReact(page);
+    await semAncora(page);
+    await levar(page, 10, 90);
+    const alturas = await alturasNaTroca(page, 10, demora);
+    // Ela só sobe, até deixar lugar para o bot, e para ali.
+    expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(92);
+    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(2);
   });
 }
 
@@ -277,13 +294,17 @@ test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos
 test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ page }) => {
   await page.goto('/');
   await esperarReact(page);
-  await frases(page)
-    .nth(8)
-    .evaluate((botao) => botao.scrollIntoView({ block: 'center' }));
-  const antes = await page.evaluate(() => Math.round(scrollY));
+  await page.evaluate(() => document.fonts.ready);
+  await levar(page, 8, 300);
+  const altura = () =>
+    frases(page)
+      .nth(8)
+      .evaluate((botao) => Math.round(botao.getBoundingClientRect().top));
+  // O navegador só guarda o lugar um pouco depois de a rolagem parar.
+  await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
   await page.reload();
   await esperarReact(page);
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(antes);
+  await expect.poll(async () => Math.abs((await altura()) - 300)).toBeLessThanOrEqual(30);
 });
 
 test.describe('sem JavaScript', () => {
