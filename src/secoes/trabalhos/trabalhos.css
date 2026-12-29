@@ -157,7 +157,6 @@
   transition: transform 0.3s var(--saida);
 }
 .trabalho-texto {
-  position: relative;
   padding: 14px 68px 16px 16px;
 }
 .trabalho-selo {
@@ -391,8 +390,18 @@
     display: grid;
     grid-template-columns: 47% minmax(0, 1fr);
 
+    /* A seta vem depois do texto, embaixo e à direita, e nunca por cima dele. */
     .trabalho-texto {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       padding: 18px 18px 18px 20px;
+    }
+    .trabalho-seta {
+      position: static;
+      flex: none;
+      align-self: flex-end;
+      margin-top: auto;
     }
     .trabalho-tela {
       border-radius: 20px 0 0 20px;

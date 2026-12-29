@@ -122,7 +122,8 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
               >
                 <div className="trabalhos-barra sempre-claro">
                   <span className="trabalhos-endereco" aria-hidden="true">
-                    {textos.secoes.trabalhos} / <span>{nomes[id]}</span>
+                    {`${textos.secoes.trabalhos} / `}
+                    <span>{nomes[id]}</span>
                   </span>
                   <span className="trabalhos-contagem">
                     {trabalhos.length === 1
