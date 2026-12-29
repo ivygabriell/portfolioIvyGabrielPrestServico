@@ -36,6 +36,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Tela do site | sua empresa · Sua empresa na internet. · Fale com a gente | your company · Your company online. · Get in touch |
 | Tela da automação | Pedido chega · Estoque confere · Cliente é avisado | Order comes in · Stock is checked · Customer is told |
 | Tela da IA | Quais contratos vencem este mês? · Dois. O primeiro vence no dia 12. · contratos.pdf | Which contracts expire this month? · Two. The first expires on the 12th. · contracts.pdf |
+| Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços
 

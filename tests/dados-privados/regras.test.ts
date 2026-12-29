@@ -88,12 +88,16 @@ const DDDS = Array.from({ length: 89 }, (_, i) => String(i + 11)).filter(
   (ddd) => !/0$|^(?:2[3569]|36|39|5[26789]|7[268])$/.test(ddd),
 );
 
-// O número de verdade é um dos que a geração do site aceita: nenhum deles pode passar por aqui.
+// O número de verdade é um dos que a geração do site aceita, e a regra acusa quase todos. O limite:
+// escapam oito dígitos que parecem dois anos, como 2020 2024, e os separados em grupos raros. Por
+// isso o check:privado também procura o próprio número, quando privado/whatsapp.txt existe.
 it.each(['90000', '99123', '2000', '5000', '6000', '7000', '8000', '9000'])(
   'R-01: acusa, em qualquer DDD, o número que o site aceita e que começa por %s',
   (comeco) => {
     const numeros = DDDS.map((ddd) => ['55', ddd, comeco, '0000'].join(''));
-    const aceitos = numeros.map((whatsapp) => decidirVersao({ whatsapp, temFoto: false }).whatsapp);
+    const aceitos = numeros.map(
+      (whatsapp) => decidirVersao({ whatsapp, fotosQueFaltam: [] }).whatsapp,
+    );
     expect(aceitos).toEqual(numeros);
     expect(numeros.filter((numero) => !tipos(numero).includes('telefone'))).toEqual([]);
   },
@@ -110,7 +114,7 @@ it.each([
   ['com cada parte isolada por marcas', ['55 \u206662\u2069 \u206698123\u2069-', '0000']],
 ])('R-01: acusa o número com o código do país %s', (_, partes) => {
   const whatsapp = partes.join('');
-  expect(decidirVersao({ whatsapp, temFoto: false }).whatsapp).toMatch(/^5562/);
+  expect(decidirVersao({ whatsapp, fotosQueFaltam: [] }).whatsapp).toMatch(/^5562/);
   expect(tipos(whatsapp)).toContain('telefone');
 });
 
