@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
 import { abrirMenu, tab } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 /** Segue cada link de seção da lista e diz a que título ele levou e se o título está na tela. */
@@ -270,9 +271,7 @@ test('R-03: um texto de apoio escondido de vez é acusado', async ({ page }) => 
 test('R-03: um texto de apoio que não está na página é acusado', async ({ page }) => {
   await page.goto('/');
   // Só depois de o React ligar a página: antes, ele acusaria a falta no console.
-  await page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
+  await esperarReact(page);
   await page.locator('#duvidas h2 + p').evaluate((parte) => parte.remove());
   expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
 });
