@@ -2,7 +2,7 @@
 
 Desenho que vale (2026-12-28): o protótipo `site-servicos/viva/`, no computador da pessoa, fora do Git. Ela aprovou a copy completa, IA e Automação no topo, o item "IA" no menu, telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e o som só de clique. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. Os worktrees deles foram fechados em 2026-12-28; o do topo tinha ajustes sem commit, guardados como `wip` na branch. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
 
-Estado (2026-12-29): T01 a T10 (#3 a #12), T23 (#53) e T24 (#54) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, menu e rodapé com sete seções, idioma, "Vamos começar" com o WhatsApp e a trava do número, bots e página não encontrada. Faltam o tema, as telas vivas, as fotos, o movimento e o som; depois, as seções. Nada publicado.
+Estado (2026-12-29): T01 a T10 (#3 a #12), T23 a T26 (#53 a #56) e T32 (#64) integradas, com os cabeçalhos de segurança (#33), o movimento dos bots por seção (#42) e o servidor de testes (#43). Prontos: identidade, menu e rodapé com sete seções, idioma, "Vamos começar" com o WhatsApp e a trava do número, bots, página não encontrada, tema claro e escuro, fotos pelo build e a base das telas vivas. Em construção: movimento (#57) e a divisão dos testes de tela no CI (#76). Faltam o som e as seções. Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
@@ -16,10 +16,11 @@ Decisões da pessoa:
 Pendências:
 - Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
 - Da pessoa, antes de publicar: ouvir os sons também num celular e tocar em "Vamos começar" para conferir se abre a conversa certa. O build valida o formato do número, não um dígito trocado.
-- Da Lead: a `SPEC.md` e a `SPEC-desenho-novo.md` ainda citam `BotaoOrcamento`, `src/orcamento.ts` e o chat. Corrigir quando as fotos (T32) entrarem, porque mudam os mesmos trechos.
 - Da Lead: seguir o `tasks/plan.md` até o fim, sem parar, como a pessoa pediu em 2026-12-28. Só um desvio do plano ou a publicação esperam por ela. A cada merge, abra todas as tarefas prontas que não colidem, inclusive bugs. Em 2026-12-29 ela pediu para não receber mais pedidos de aprovação até o código estar todo pronto.
 - Da pessoa, antes de publicar: os trabalhos que ficam e onde o site de cada um mora. Os doze do protótipo são exemplos.
-- Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
+- Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número e as fotos nunca entram no repositório.
+- Com as fotos reais, no computador da pessoa: conferir o enquadramento, o LCP e se sobrou fundo no recorte da foto do topo. E decidir de onde a produção tira as fotos; a Lead sugeriu montar o site no computador dela e enviar pronto.
+- Da pessoa, no fim: ver o primeiro "4" da página não encontrada no escuro, que fica apagado (2,69:1). É só desenho.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
 - Na primeira prévia hospedada, conferir com `curl -I`: `/en/nao-existe/` responde 404 em inglês; a CSP, o `nosniff` e o `Referrer-Policy` chegam às duas 404; `/en/nao-existe` vai para a barra final e depois 404; o que `/api/x/` e `//example.com/a` devolvem. Aceito: um endereço que começa com `/api` recebe a 404 da Vercel.
 
@@ -28,6 +29,9 @@ Aprendizados:
 - O teste de som mede a saída de áudio de verdade, e não só se o som foi pedido.
 - Som de rolagem e de cena foi tentado mais de uma vez, e a pessoa o achou com defeito: o número de sons mudava com a velocidade da rolagem. Ficou só o som de clique. Não proponha som de cena de novo.
 - Em Sob medida, a pessoa recusou duas rodadas em que quem visita escolhia algo. Ela quer que a seção explique sozinha: o serviço nasce do contexto.
+- As instruções de cada tarefa apontam para o harness, sem copiar as regras dele (pedido da pessoa, 2026-12-29).
+- As revisões também disputam a fila dos comandos pesados: com seis ao mesmo tempo, uma Builder esperou 27 minutos. Dê prazo a quem mede desempenho.
+- Um teste com número ímpar de cliques passou com dois deles perdidos. Conte os eventos, e não só o estado final.
 - O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
 - CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
 - O repouso do computador corta as respostas das Builders. Depois de cada repouso, retome as sessões e peça um commit a cada fatia verde.
@@ -45,6 +49,11 @@ Tarefas (issue · trilha · sessão · passagens · retrabalho):
 - #12 (T10) · Padrão, com segurança · Builder · o computador reiniciou; retomada na mesma branch · ajuste depois da revisão: um teste antigo tinha ficado mais fraco
 - #53 (T23) · Padrão · Builder · nenhuma · ajustes depois do CI e da revisão: menu a 900 px e título a 320 px
 - #54 (T24) · Profundo · Builder · parada várias vezes pelo repouso do computador, na mesma sessão · ajuste depois da revisão: DDD na produção e busca do número de verdade no `check:privado`
+- #43 (servidor de testes) · Básico · Builder · nenhuma · sem retrabalho
+- #55 (T25) · Padrão · Builder · reinício do aplicativo · ajuste depois da revisão, no teste de cliques e na impressão
+- #56 (T26) · Padrão · Builder · reinício do aplicativo · duas rodadas de ajuste depois da revisão; PR com perto de 2.000 linhas, exceção registrada
+- #64 (T32) · Profundo · Builder · reinício do aplicativo · ajuste depois da revisão: fundo recuperável no recorte e erro nosso que culpava a foto
+- As três correram juntas, sem colisão além do `bancada.ts`. O consumo de cada sessão não foi medido.
 - #42 (movimento dos bots) · Padrão · Builder · nenhuma · ajuste depois da revisão, no contrato escrito e em testes
 
 ---
