@@ -118,7 +118,7 @@ test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page
 for (const { caminho, textos } of PAGINAS) {
   const { etapas, pronto } = textos.como;
 
-  test(`R-09, R-06: em ${caminho}, com a etapa parada, nada se cobre, de 320 a 1920 px`, async ({
+  test(`R-09, R-06: em ${caminho}, parada ou de passagem, nada se cobre, de 320 a 1920 px`, async ({
     page,
   }) => {
     await abrirRolando(page, caminho);
@@ -141,6 +141,10 @@ for (const { caminho, textos } of PAGINAS) {
         await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('.botao')).toBeInViewport({ ratio: 0.99 });
+      }
+      for (const passagem of [0.5, 1.5, 2.5]) {
+        await irAte(page, passagem);
+        expect(await cobertos(page), `${width}x${height}, passagem ${passagem}`).toEqual([]);
       }
     }
   });
@@ -240,6 +244,43 @@ test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ p
     expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
   }
 });
+
+/** O alto de uma seção em relação ao da tela, depois de a página voltar e o script a ligar. */
+const ondeEsta = async (page: Page, id: string) => {
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  return page.locator(id).evaluate((parte) => parte.getBoundingClientRect().top);
+};
+const recarregar = (page: Page) => page.reload();
+const irEVoltar = async (page: Page) => {
+  await page.goto('/en/');
+  await page.goBack();
+};
+
+for (const { volta, voltar } of [
+  { volta: 'recarregar', voltar: recarregar },
+  { volta: 'voltar pelo histórico', voltar: irEVoltar },
+]) {
+  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava`, async ({ page }) => {
+    await abrirRolando(page);
+    for (const etapas of [1, 2]) {
+      await irAte(page, etapas);
+      const antes = await ondeEsta(page, '#como');
+      await voltar(page);
+      await expect
+        .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
+        .toBeLessThan(2);
+    }
+  });
+
+  test(`R-15: ${volta} na seção de baixo deixa a pessoa onde estava`, async ({ page }) => {
+    await abrirRolando(page);
+    await page.locator('#medida').evaluate((parte) => {
+      scrollTo({ top: parte.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+    });
+    await voltar(page);
+    await expect.poll(async () => Math.abs(await ondeEsta(page, '#medida'))).toBeLessThan(2);
+  });
+}
 
 test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo antes', async ({
   page,

@@ -15,6 +15,7 @@ let quadros: FrameRequestCallback[];
 let avisarTela: ((entradas: object[]) => void)[];
 let avisarMedida: () => void;
 const rolarPor = vi.fn();
+const rolarPara = vi.fn();
 
 const secao = () => document.querySelector('section') ?? document.body;
 const rolando = () => secao().hasAttribute('data-rolando');
@@ -26,12 +27,16 @@ beforeEach(() => {
   quadros = [];
   avisarTela = [];
   rolarPor.mockClear();
+  rolarPara.mockClear();
+  history.replaceState(null, '');
   permitido = Object.assign(new EventTarget(), { matches: true });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('matchMedia', (consulta: string) =>
     consulta.includes('no-preference') ? permitido : new EventTarget(),
   );
   vi.stubGlobal('scrollBy', rolarPor);
+  vi.stubGlobal('scrollTo', rolarPara);
+  vi.stubGlobal('scrollY', 0);
   vi.stubGlobal('requestAnimationFrame', (quadro: FrameRequestCallback) => quadros.push(quadro));
   vi.stubGlobal('cancelAnimationFrame', () => {});
   vi.stubGlobal(
@@ -133,6 +138,48 @@ it('R-15: a seção que cresce acima da tela não tira do lugar o que a pessoa v
   await montar();
   // 3.800 px no lugar de 700.
   expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
+});
+
+it('R-15: a página recarregada volta para onde estava, sem somar o que a seção cresceu', async () => {
+  await montar();
+  vi.stubGlobal('scrollY', 4500);
+  dispatchEvent(new Event('pagehide'));
+  await act(async () => raiz.unmount());
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+  // O navegador já repôs o que coube na página ainda baixa.
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000 + innerHeight);
+  vi.stubGlobal('scrollY', 2000);
+  topo = -1000;
+  rolarPor.mockClear();
+  await montar();
+  expect(rolarPara.mock.lastCall?.[0]).toMatchObject({ top: 4500 });
+  expect(rolarPor).not.toHaveBeenCalled();
+});
+
+it.each(['beforeunload', 'pagehide'])('R-15: no %s, a rolagem fica anotada', async (saida) => {
+  await montar();
+  vi.stubGlobal('scrollY', 4500);
+  dispatchEvent(new Event(saida));
+  expect(history.state).toEqual({ rolagem: 4500 });
+});
+
+it('R-15: quem rolou a página recarregada antes do script fica onde está', async () => {
+  history.replaceState({ rolagem: 4500 }, '');
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000 + innerHeight);
+  vi.stubGlobal('scrollY', 1200);
+  topo = -700;
+  await montar();
+  expect(rolarPara).not.toHaveBeenCalled();
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
+});
+
+it('R-14: a barra do navegador que some não faz a seção sem espaço tentar de novo', async () => {
+  alturaDaTela = 400;
+  await montar();
+  const tentar = vi.spyOn(secao(), 'toggleAttribute');
+  vi.stubGlobal('innerHeight', 900);
+  await act(async () => dispatchEvent(new Event('resize')));
+  expect(tentar).not.toHaveBeenCalled();
 });
 
 it('R-15: antes de a pessoa chegar à seção, a página não rola sozinha', async () => {

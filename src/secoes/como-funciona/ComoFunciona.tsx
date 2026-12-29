@@ -6,6 +6,7 @@ import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
 import { Figura } from './figuras';
 import { DESENHOS } from './linha';
+import { anotarRolagemAoSair, rolagemAnotada } from './pagina';
 import { acompanharPermissao, prenderNaRolagem } from './rolar';
 import './como-funciona.css';
 
@@ -18,13 +19,25 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   const palco = useRef<HTMLDivElement>(null);
   const [rolando, setRolando] = useState(false);
 
-  useEffect(() => acompanharPermissao(setRolando), []);
+  const janela = useRef<HTMLSpanElement>(null);
+  // Só a primeira vez que a seção cresce vem da página que acabou de abrir.
+  const anotada = useRef<number>(undefined);
+
+  useEffect(() => {
+    if (!janela.current) return;
+    const fim = new AbortController();
+    anotada.current = rolagemAnotada();
+    anotarRolagemAoSair(fim.signal);
+    acompanharPermissao(janela.current, setRolando, fim.signal);
+    return () => fim.abort();
+  }, []);
   // Antes de a página ser pintada: a troca não pisca.
   useLayoutEffect(() => {
     const secao = palco.current?.closest('section');
     if (!rolando || !secao) return;
     const ficarParada = () => setRolando(false);
-    const soltar = prenderNaRolagem(secao, ficarParada);
+    const soltar = prenderNaRolagem(secao, ficarParada, anotada.current);
+    anotada.current = undefined;
     if (!soltar) ficarParada();
     return soltar;
   }, [rolando]);
@@ -32,6 +45,7 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   return (
     <Secao id="como" titulo={textos.secoes.como}>
       <div className="como-palco" ref={palco}>
+        <span className="como-janela" ref={janela} aria-hidden="true" />
         <div className="como-camera">
           <ol className="como-etapas">
             {DESENHOS.map(({ janela, traco, inteiro }, i) => (

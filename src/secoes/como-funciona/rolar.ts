@@ -2,38 +2,36 @@
 // desenho cabe; nos outros casos, a seção fica como saiu do build, com as quatro etapas prontas.
 import { animarBots } from '../../movimento/bots';
 import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
+import { segurarPagina } from './pagina';
 
 const PERMITIDO = '(prefers-reduced-motion: no-preference)';
 
-/** Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. */
-export function acompanharPermissao(avisar: (pode: boolean) => void) {
-  const fim = new AbortController();
-  const { signal } = fim;
+/**
+ * Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. A janela é um elemento
+ * da altura da tela com a barra do navegador à vista: a barra que some no meio da rolagem não conta.
+ */
+export function acompanharPermissao(
+  janela: Element,
+  avisar: (pode: boolean) => void,
+  signal: AbortSignal,
+) {
   const permitido = matchMedia(PERMITIDO);
   const conferir = () => avisar(permitido.matches);
+  const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
+  let ultimo = tamanho();
   conferir();
   permitido.addEventListener('change', conferir, { signal });
   // A janela que cresceu pode voltar a ter espaço.
-  addEventListener('resize', conferir, { signal });
-  return () => fim.abort();
+  addEventListener(
+    'resize',
+    () => {
+      if (tamanho() === ultimo) return;
+      ultimo = tamanho();
+      conferir();
+    },
+    { signal },
+  );
 }
-
-/**
- * Lembra o que a pessoa está vendo antes de a altura da seção mudar. O que devolve se chama depois, e
- * repõe a página no lugar. O Safari não segura a rolagem sozinho, e quem abre um link para uma seção
- * de baixo pararia no meio desta.
- */
-function segurarPagina(secao: Element) {
-  const antes = secao.getBoundingClientRect();
-  return () => {
-    const { top, bottom } = secao.getBoundingClientRect();
-    if (antes.top >= 0) return;
-    if (antes.bottom < innerHeight / 2) rolarPor(bottom - antes.bottom);
-    // Ela encolheu com a pessoa dentro: volta ao começo das etapas prontas.
-    else if (bottom < antes.bottom) rolarPor(top);
-  };
-}
-const rolarPor = (top: number) => scrollBy({ top, behavior: 'instant' });
 
 const achar = (dentro: Element, seletor: string) => {
   const parte = dentro.querySelector<HTMLElement>(seletor);
@@ -44,22 +42,29 @@ const achar = (dentro: Element, seletor: string) => {
 /**
  * Liga a linha à rolagem. Chame com o bot e a linha inteira já na página, antes de ela ser pintada.
  * Devolve o desligar ou, se o desenho não cabe nesta tela, nada. Se deixar de caber depois, avisa.
+ * A rolagem anotada é a de antes de a página recarregar.
  */
-export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
+export function prenderNaRolagem(
+  secao: HTMLElement,
+  naoCabeMais: () => void,
+  anotada: number | undefined,
+) {
   const palco = achar(secao, '.como-palco');
   const camera = achar(secao, '.como-camera');
   const cabeca = achar(secao, '.secao-cabeca');
+  const janela = achar(secao, '.como-janela');
   const pronto = achar(secao, '.como-pronto');
   const bot = achar(secao, '.bot');
   const itens = [...secao.querySelectorAll('li')];
   const linhas = [...secao.querySelectorAll<SVGPathElement>('.como-linha')];
   const titulo = achar(cabeca, 'h2');
 
-  function medir() {
+  /** Mede a tela, põe o desenho no lugar e devolve onde ele ficou. */
+  function posicionar() {
     const medidas = {
       largura: palco.clientWidth,
       altura: palco.clientHeight,
-      visivel: cabeca.clientHeight,
+      visivel: janela.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
       titulo: titulo.offsetTop + titulo.offsetHeight,
       pronto: pronto.offsetHeight,
@@ -77,9 +82,9 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
     return novo;
   }
 
-  const repor = segurarPagina(secao);
+  const repor = segurarPagina(secao, anotada);
   secao.toggleAttribute('data-rolando', true);
-  let quadro = medir();
+  let quadro = posicionar();
   if (!quadro.cabe) {
     secao.toggleAttribute('data-rolando', false);
     return undefined;
@@ -109,7 +114,7 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   }
 
   function refazer() {
-    quadro = medir();
+    quadro = posicionar();
     if (!quadro.cabe) return naoCabeMais();
     ultimoTopo = undefined;
     desenhar();

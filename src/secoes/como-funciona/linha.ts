@@ -173,8 +173,9 @@ interface Palco {
 /** Onde o desenho fica e de que tamanho, para nada cobrir o título, os textos nem o botão. */
 export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pronto, bot }: Palco) {
   const celular = largura < 900;
-  // Embaixo da linha de quem já tem algo há a margem e, no celular, o botão. Em cima dela, um vão.
-  const chaoMaisBaixo = altura - 22 - textos - pronto - (celular ? 168 : 102);
+  // Embaixo da linha de quem já tem algo ficam os 76 px dela até o pé da tela; no celular, 152 px, que
+  // levam o botão. São os "bottom" do .como-pronto no CSS. O resto, 26 e 16 px, é o vão em cima dela.
+  const chaoMaisBaixo = altura - 22 - textos - pronto - (celular ? 152 + 16 : 76 + 26);
   const respiro = altura < 681 ? 74 : 92;
   const alto = Math.max(celular ? respiro : 118, titulo + 12);
   const util = largura - 2 * lado;
