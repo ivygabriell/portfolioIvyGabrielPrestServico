@@ -4,10 +4,14 @@
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { copiarProjeto, NUMERO, escrever, rodar } from './projeto';
+import { copiarProjeto, NUMERO, NUMERO_DE_PRODUCAO, escrever, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
-const PRODUCAO = { AMBIENTE: 'producao', SITE_URL: 'https://example.com', WHATSAPP: NUMERO };
+const PRODUCAO = {
+  AMBIENTE: 'producao',
+  SITE_URL: 'https://example.com',
+  WHATSAPP: NUMERO_DE_PRODUCAO,
+};
 
 let pasta: string;
 beforeEach(() => {
@@ -101,10 +105,10 @@ it('R-02: a produção para sem SITE_URL e não deixa dist/', () => {
 
 it('R-02: a produção sai com o número de privado/whatsapp.txt', () => {
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
-  escrever(pasta, 'privado/whatsapp.txt', `${NUMERO}\n`);
+  escrever(pasta, 'privado/whatsapp.txt', `${NUMERO_DE_PRODUCAO}\n`);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect(passou, saida).toBe(true);
-  expect(readFileSync(join(pasta, 'dist/index.html'), 'utf8')).toContain(NUMERO);
+  expect(readFileSync(join(pasta, 'dist/index.html'), 'utf8')).toContain(NUMERO_DE_PRODUCAO);
 });
 
 it('R-01: o número sai só no HTML, e não nos scripts, no nome dos arquivos nem no log', () => {
@@ -120,7 +124,7 @@ it('R-01: o número sai só no HTML, e não nos scripts, no nome dos arquivos ne
 
 it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', () => {
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
-  escrever(pasta, 'privado/whatsapp.txt', NUMERO);
+  escrever(pasta, 'privado/whatsapp.txt', NUMERO_DE_PRODUCAO);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: '' });
   expect(passou).toBe(false);
   expect(saida).toContain('falta o número do WhatsApp');
@@ -140,7 +144,8 @@ it.each([
 it('R-02: um AMBIENTE desconhecido para o build', () => {
   const { passou, saida } = rodar(pasta, BUILD, { AMBIENTE: 'production' });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain('AMBIENTE desconhecido: "production"');
+  expect(saida).toContain('AMBIENTE desconhecido');
+  expect(saida).not.toContain('production"');
 });
 
 it('um build que falha no meio não deixa dist/ nem o gerador', () => {
