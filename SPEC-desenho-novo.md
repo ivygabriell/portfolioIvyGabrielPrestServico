@@ -23,7 +23,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 ## Como cada parte funciona
 
 - **Número do WhatsApp.** O build lê a variável `WHATSAPP` ou, no computador da pessoa, `privado/whatsapp.txt`, que o Git ignora. O número aparece no HTML publicado, porque é assim que o link funciona, mas não entra no repositório, nos testes nem nas capturas. Os testes usam um número falso que o `check:privado` aceite.
-- **Botão.** Com número, é um link comum para o WhatsApp, e por isso funciona sem JavaScript. Sem número, só na prévia, mostra o aviso. O ponto único continua em `src/orcamento.ts`, que muda de nome.
+- **Botão.** Com número, é um link comum para o WhatsApp, e por isso funciona sem JavaScript. Sem número, só na prévia, mostra o aviso. O ponto único é o `src/conversa.ts`.
 - **Tema.** As cores saem de propriedades CSS, e `prefers-color-scheme` escolhe o tema antes da primeira pintura, sem script em linha. O botão põe um atributo no `<html>`, que vale até a página fechar. Nada é guardado.
 - **Abertura (R-19).** Um script externo pequeno, carregado antes da primeira pintura, decide se ela aparece, porque a política de conteúdo não aceita script em linha. O texto da página já está no HTML por baixo. Se ela piorar o LCP além da meta, quem muda é a abertura, não a meta.
 - **Movimento (R-21).** O HTML já traz os títulos inteiros. O script separa as letras só na hora de animar e devolve o texto normal no fim. O estado escondido só existe depois que o script roda, para nada sumir sem ele. A base comum vem antes das seções; cada seção só a usa.

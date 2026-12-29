@@ -213,7 +213,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` O leitor de tela lê a frase do começo uma vez só, e os cinco serviços nos botões.
   - [ ] `[auto]` A troca de palavra não empurra o resto da página.
   - [ ] `[auto]` De 320 a 1920 px, nem a tela, nem a etiqueta, nem o bot cobrem o rosto, e nada passa da borda da página.
-  - [ ] `[auto]` A foto tem descrição na língua da página e não desloca o resto ao carregar.
+  - [ ] `[auto]` A foto tem descrição, em português também na página em inglês (decisão da pessoa, 2026-12-28), e não desloca o resto ao carregar.
   - [ ] `[manual]` Com a foto real, no computador da pessoa, o LCP medido fica dentro do `CONSTRAINTS.md`. O CI mede só com a silhueta.
 - **Dependências:** R-01, R-02, R-03, R-05, R-06. **Telas:** topo.
 - **Peso:** valor alto; esforço M; risco médio, por ser o que carrega primeiro.
