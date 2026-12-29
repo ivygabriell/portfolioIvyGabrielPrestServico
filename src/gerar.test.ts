@@ -154,39 +154,28 @@ it('R-15: a página em inglês pede o estilo, a fonte e o ícone no topo', async
   ]);
 });
 
-/** Cada seção da página, na ordem: o id, o título e o apoio. */
+// O título e o apoio de cada uma são do teste na pasta dela. A do topo não tem id.
+const SECOES = [
+  '',
+  'servicos',
+  'ia',
+  'como',
+  'medida',
+  'trabalhos',
+  'quem',
+  'duvidas',
+  'orcamento',
+];
+
 const secoes = (pagina: Document) =>
-  [...pagina.querySelectorAll('main > section')].map(
-    (secao) =>
-      `${secao.id}: ${[...secao.querySelectorAll('h1, h2, h1 + p, h2 + p')].map((parte) => parte.textContent).join(' | ')}`,
-  );
+  [...pagina.querySelectorAll('main > section')].map((secao) => secao.id);
 
 it('R-03: a página em português tem as nove seções, na ordem aprovada', async () => {
-  expect(secoes(await lerPagina('index.html'))).toEqual([
-    ': Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
-    'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
-    'ia: IA na sua operação',
-    'como: Como funciona',
-    'medida: Sob medida',
-    'trabalhos: Trabalhos',
-    'quem: Sobre mim | Uma pessoa só, do começo ao fim.',
-    'duvidas: Dúvidas | O que se pergunta antes de contratar.',
-    'orcamento: Traga o problema. | O primeiro passo é uma conversa.',
-  ]);
+  expect(secoes(await lerPagina('index.html'))).toEqual(SECOES);
 });
 
 it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async () => {
-  expect(secoes(await lerPagina('en/index.html'))).toEqual([
-    ': I build the app your company needs. | For your team or your customers to use on their phones.',
-    'servicos: Services | Which of these do you hear at your company?',
-    'ia: AI in your operation',
-    'como: How it works',
-    'medida: Custom built',
-    'trabalhos: Work',
-    'quem: About me | One person, from start to finish.',
-    'duvidas: Questions | What people ask before hiring.',
-    'orcamento: Bring the problem. | The first step is a conversation.',
-  ]);
+  expect(secoes(await lerPagina('en/index.html'))).toEqual(SECOES);
 });
 
 function semAprovacao(pagina: Document, textos: Textos): string[] {

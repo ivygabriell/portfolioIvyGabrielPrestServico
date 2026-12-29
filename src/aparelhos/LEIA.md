@@ -62,6 +62,13 @@ Regras do desenho:
 - Só `<span>`, `<b>`, `<small>`, `<svg>` e `<Foto>`. Nada de título, link, botão ou tabela de verdade: a tela pode ficar dentro de um botão.
 - Todo texto com letra vem do arquivo de textos. Só o que não muda com a língua, como `9:41`, pode ficar no desenho.
 - Toda classe da tela começa com `tela-<nome>`; a do quadro, com `quadro-`; a do lugar no quadro, com `notebook-` ou `celular-`. As peças comuns (`Cabeca`, `Botao`, `Etiqueta`, `Selo`, `Icone`, `Foto`, `BarraDoCelular`) estão em `pecas.tsx`, com os ícones e as cores que o protótipo usa. Um ajuste de uma peça para uma tela só fica no CSS da tela.
+- As peças das telas de sistema, também em `pecas.tsx`:
+  - `Menu`: o menu do lado. É um detalhe: some na tela pequena.
+  - `Cabeca` com `busca`: o campo de busca no alto, também um detalhe. O `icone` troca o da ação.
+  - `Indicadores`: os três cartões de número, cada um com a linha da série. O terceiro é um detalhe.
+  - `Pessoa`: o nome, o apoio e o círculo com a inicial, que o CSS tira do nome.
+  - `Marca`: o nome da empresa com o símbolo dela.
+  - Só no CSS: `tela-principal`, a coluna ao lado do menu, e `tela-tabela`, em que cada filho é uma linha e a primeira traz os nomes das colunas.
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site. A ilha leva a classe `sempre-claro`, e a tela fica clara também no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 
@@ -117,7 +124,7 @@ Uma parte pode ter as duas.
 
 ## Fora da lista de telas
 
-Um desenho de uma seção só usa a ilha direto. Os textos seguem a mesma regra: um arquivo `.textos.ts` ao lado do desenho, que exporta `TEXTOS`, e as linhas em `processo/textos.md`. O teste da página recusa o que não estiver lá.
+Um desenho de uma seção só usa a ilha direto. Os textos seguem a mesma regra: um arquivo `.textos.ts` ao lado do desenho, que exporta `TEXTOS`, e as linhas em `processo/textos.md`: as de um desenho em `src/secoes/<seção>/` vão no fim da parte da seção, e as de uma tela em `telas/`, na tabela comum, "Dentro das telas de exemplo". O teste da página recusa o que não estiver lá.
 
 ```tsx
 <Ilha>{import.meta.env.SSR && <ExemploDeTela />}</Ilha>
