@@ -86,23 +86,139 @@ interface PropsDaCabeca {
   titulo: string;
   apoio: string;
   acao: string;
+  /** O ícone da ação. */
+  icone?: NomeDoIcone;
+  /** O campo de busca, que some na tela pequena. */
+  busca?: { texto: string; atalho: string };
 }
 
-/** O alto de uma tela de notebook: o título, os avisos e a ação. */
-export function Cabeca({ titulo, apoio, acao }: PropsDaCabeca) {
+/** O alto de uma tela de notebook: o título, a busca, os avisos e a ação. */
+export function Cabeca({ titulo, apoio, acao, icone = 'mais', busca }: PropsDaCabeca) {
   return (
     <span className="tela-cabeca">
       <span className="tela-cabeca-texto">
         <b>{titulo}</b>
         <span>{apoio}</span>
       </span>
+      {busca && (
+        <span className="tela-detalhe tela-busca">
+          <Icone nome="busca" />
+          {busca.texto}
+          <span className="tela-busca-atalho">{busca.atalho}</span>
+        </span>
+      )}
       <span className="tela-avisos">
         <Icone nome="sino" />
       </span>
       <Botao>
-        <Icone nome="mais" />
+        <Icone nome={icone} />
         {acao}
       </Botao>
+    </span>
+  );
+}
+
+interface PropsDaMarca {
+  nome: string;
+  icone: NomeDoIcone;
+  cor: PropsDoSelo['cor'];
+}
+
+/** O nome da empresa da tela, com o símbolo dela. */
+export function Marca({ nome, icone, cor }: PropsDaMarca) {
+  return (
+    <span className="tela-marca">
+      <Selo icone={icone} cor={cor} />
+      {nome}
+    </span>
+  );
+}
+
+interface PropsDaPessoa {
+  nome: string;
+  apoio: string;
+  cor: 'areia' | 'azul' | 'lilas' | 'mostarda' | 'rosa' | 'verde';
+}
+
+/** Uma pessoa ou empresa numa lista. A inicial no círculo sai do nome, pelo CSS. */
+export function Pessoa({ nome, apoio, cor }: PropsDaPessoa) {
+  return (
+    <span className="tela-pessoa">
+      <span className={`tela-inicial tela-inicial-${cor}`} data-inicial={nome.charAt(0)} />
+      <span>
+        <b>{nome}</b>
+        <small>{apoio}</small>
+      </span>
+    </span>
+  );
+}
+
+interface PropsDoMenu {
+  marca: PropsDaMarca;
+  itens: { icone: NomeDoIcone; nome: string; quantos?: number }[];
+  /** O nome do item aberto. */
+  atual: string;
+  usuario: { nome: string; papel: string };
+}
+
+/** O menu do lado de uma tela de notebook, que some na tela pequena. */
+export function Menu({ marca, itens, atual, usuario }: PropsDoMenu) {
+  return (
+    <span className="tela-detalhe tela-menu">
+      <Marca {...marca} />
+      <span className="tela-menu-itens">
+        {itens.map(({ icone, nome, quantos }) => (
+          <span key={nome} className={nome === atual ? 'tela-menu-atual' : undefined}>
+            <Icone nome={icone} />
+            {nome}
+            {quantos && <small>{quantos}</small>}
+          </span>
+        ))}
+      </span>
+      <span className="tela-menu-usuario">
+        <Pessoa nome={usuario.nome} apoio={usuario.papel} cor="azul" />
+        <Icone nome="pontos" />
+      </span>
+    </span>
+  );
+}
+
+/** A linha de uma série num quadro de 110 × 38: o maior valor no alto, e o menor embaixo. */
+function tracar(serie: number[]) {
+  const [menor, maior] = [Math.min(...serie), Math.max(...serie)];
+  const pontos = serie.map((valor, i) => {
+    const x = (i * 110) / (serie.length - 1);
+    const y = 32 - ((valor - menor) / (maior - menor)) * 28;
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  });
+  return `M${pontos.join('L')}`;
+}
+
+export interface DadosDoIndicador {
+  nome: string;
+  valor: string;
+  apoio: string;
+  /** O apoio conta uma melhora, e fica verde. */
+  melhora?: boolean;
+  cor: 'cobalto' | 'laranja' | 'mostarda' | 'verde';
+  serie: number[];
+}
+
+/** Os três números do alto de uma tela. O terceiro some na tela pequena. */
+export function Indicadores({ itens }: { itens: DadosDoIndicador[] }) {
+  return (
+    <span className="tela-indicadores">
+      {itens.map(({ nome, valor, apoio, melhora, cor, serie }, i) => (
+        <span key={nome} className={`tela-cartao ${i === 2 ? 'tela-detalhe' : ''}`}>
+          <small>{nome}</small>
+          <b>{valor}</b>
+          <span className={melhora ? 'tela-melhora' : undefined}>{apoio}</span>
+          <svg className={`tela-serie tela-serie-${cor}`} viewBox="0 -2 110 40">
+            <path className="tela-serie-area" d={`${tracar(serie)}V38H0Z`} />
+            <path className="tela-serie-linha" d={tracar(serie)} />
+          </svg>
+        </span>
+      ))}
     </span>
   );
 }
