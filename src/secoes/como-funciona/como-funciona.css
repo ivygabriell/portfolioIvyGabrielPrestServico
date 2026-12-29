@@ -102,10 +102,14 @@
   }
 }
 /* Nestas larguras, um texto tinha uma linha a mais, ou a menos, só até a Figtree chegar, e a troca
-   empurrava a página. Os limites deixam as mesmas linhas na reserva, na Arial e na Figtree. */
+   empurrava a página. Os limites deixam as mesmas linhas na reserva, na Arial e na Figtree, com folga:
+   no Linux, a largura de cada letra é arredondada. O texto da Conversa mede 19em, o limite de todos. */
+.como-etapas li:first-child p {
+  max-width: 17.5em;
+}
 @media (max-width: 379px) {
   .como-pronto {
-    max-width: 19em;
+    max-width: 17em;
   }
   [data-rolando] .como-etapas p {
     max-width: 283px;
