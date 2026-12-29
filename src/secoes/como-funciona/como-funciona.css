@@ -197,8 +197,8 @@
     font-size: clamp(38px, 4.2vw, 64px);
   }
 
-  /* O que a linha ainda não alcançou. No protótipo o texto também fica em 0,5; aqui, em 0,86, o
-     menor valor que passa de 4,5:1 de contraste no tema claro. */
+  /* O que a linha ainda não alcançou. No protótipo o texto também fica em 0,5; aqui, em 0,9, para
+     passar de 4,5:1 de contraste no tema claro. */
   [data-rolando] .como-etapas :is(h3, p) {
     transition: opacity 0.35s;
   }
@@ -206,7 +206,7 @@
     opacity: 0.5;
   }
   [data-rolando] li:not([data-acesa]) p {
-    opacity: 0.86;
+    opacity: 0.9;
   }
 
   /* A figura se enche: o fundo aparece, e as partes crescem uma depois da outra. */
