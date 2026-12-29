@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
-import { comDesenhos, desenhos } from './das-telas';
+import { chaveDaSecao, comDesenhos, desenhos } from './das-telas';
 import { folhas } from './folhas';
 import { copiarProjeto, escrever, rodar } from '../trava/projeto';
 
@@ -69,6 +69,12 @@ it('R-03: o texto do desenho de uma seção vem logo depois dos textos dela', ()
 it('R-03: o desenho de uma seção que o site ainda não usa também é cobrado', () => {
   const todos = [{ secao: 'nova', textos: 'desenho novo' }];
   expect(folhas(comDesenhos({ topo: 'frase' }, todos))).toEqual(['frase', 'desenho novo']);
+});
+
+it('os textos de uma seção com dois nomes exportados falham, e o erro diz quais', () => {
+  expect(() => chaveDaSecao('src/secoes/topo/pt.ts', { topo: {}, outro: {} })).toThrow(
+    'src/secoes/topo/pt.ts exporta topo, outro',
+  );
 });
 
 let pasta: string;

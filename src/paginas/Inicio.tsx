@@ -1,6 +1,7 @@
 import type { Textos } from '../textos/tipos';
 // Primeiro: ele traz o estilo base, e o das outras partes vem depois.
 import { Documento } from './Documento';
+// Antes do layout e das seções: o estilo de cada parte ajusta o do botão.
 import '../componentes/botao.css';
 import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';

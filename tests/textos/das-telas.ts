@@ -17,9 +17,19 @@ export interface Desenho {
   textos: unknown;
 }
 
+/** A chave da seção: o único nome que o pt.ts dela exporta. */
+export function chaveDaSecao(arquivo: string, textos: object): string {
+  const [chave, ...outras] = Object.keys(textos);
+  if (chave === undefined || outras.length > 0)
+    throw new Error(
+      `${arquivo} exporta ${Object.keys(textos).join(', ') || 'nada'}: exporte só os textos da seção, num nome só.`,
+    );
+  return chave;
+}
+
 function secaoDe(arquivo: string): string | undefined {
-  const dona = Object.keys(secoes).find((pt) => arquivo.startsWith(pt.replace(/pt\.ts$/, '')));
-  return dona && Object.keys(secoes[dona] ?? {})[0];
+  const dona = Object.entries(secoes).find(([pt]) => arquivo.startsWith(pt.replace(/pt\.ts$/, '')));
+  return dona && chaveDaSecao(...dona);
 }
 
 export const desenhos = (idioma: Idioma): Desenho[] =>
