@@ -38,11 +38,9 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
     return { x: left + width / 2, y: top + height / 2 };
   }
 
-  function avancar(_dt: number, agora: number) {
-    if (cena.dataset.cena !== 'procura') return false;
-    inicio ??= agora;
-    const ms = agora - inicio;
-    // A cada quadro: a largura da tela pode mudar no meio.
+  /** Põe o bot onde ele está neste momento da cena. */
+  function posicionar(ms: number) {
+    // Mede sempre: a largura da tela pode mudar no meio.
     const lugares: [Lugar, Lugar, Lugar, Lugar] = [
       emCima(primeiro, vago),
       emCima(segundo, vago),
@@ -52,6 +50,14 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
     const { x, y, ...novo } = noPercurso(ms, lugares, innerHeight * 0.3);
     cena.style.setProperty('--ia-x', `${x.toFixed(1)}px`);
     cena.style.setProperty('--ia-y', `${y.toFixed(1)}px`);
+    return novo;
+  }
+
+  function avancar(_dt: number, agora: number) {
+    if (cena.dataset.cena !== 'procura') return false;
+    inicio ??= agora;
+    const ms = agora - inicio;
+    const novo = posicionar(ms);
     // Estica ao sair e achata ao cair.
     if (novo.noAr !== passo.noAr) bot?.amassar(novo.noAr ? -3 : 5);
     passo = novo;
@@ -68,7 +74,8 @@ export function ligarCena(cena: HTMLElement, { blocos, vago }: Paradas): () => v
   const [bot] = vida.bots;
 
   function comecar() {
-    passo = { parada: 0, noAr: true };
+    // Antes da marca: o primeiro quadro só vem depois, e até lá o bot apareceria no lugar vago.
+    passo = posicionar(0);
     cena.dataset.cena = 'procura';
     vida.acordar();
   }

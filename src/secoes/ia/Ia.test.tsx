@@ -104,6 +104,14 @@ it('R-20: ao chegar à tela, o bot procura e termina no encaixe', () => {
   expect(estado()).toBe('encaixou');
 });
 
+it('R-20: o bot já começa no alto, sem passar um quadro no lugar vago', () => {
+  porNaTela(false);
+  porNaTela(true);
+  expect(estado()).toBe('procura');
+  // Nenhum quadro correu ainda. O jsdom não tem medidas: sobra a altura da queda.
+  expect(cena().style.getPropertyValue('--ia-y')).toBe(`${(-0.3 * innerHeight).toFixed(1)}px`);
+});
+
 it('R-20: a cena que sai da tela no meio fica pronta', () => {
   porNaTela(false);
   porNaTela(true);
