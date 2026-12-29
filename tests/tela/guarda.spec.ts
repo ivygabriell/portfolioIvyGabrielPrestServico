@@ -1,5 +1,6 @@
 // Violações de propósito: provam, em cada motor, que a guarda de apoio/tela.ts acusa.
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, recusarFotoReal, recusarNumeroReal, test } from './apoio/tela';
 
 test('acusa um script em linha, que a CSP bloqueia', async ({ page, guarda }) => {
@@ -157,19 +158,48 @@ test('diz como gerar o site sem o número, e não o repete', () => {
   );
 });
 
+const SERVIDAS = [
+  'foto-topo-480.webp',
+  'foto-topo-640.webp',
+  'foto-topo-839.webp',
+  'foto-756.webp',
+];
+/** Um site de mentira numa pasta do teste, com as silhuetas e, se pedida, uma imagem trocada. */
+function montarSite(pasta: string, trocada?: string) {
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, 'index.html'), '<p>Um site de mentira.</p>');
+  for (const arquivo of SERVIDAS) copyFileSync(`public/${arquivo}`, join(pasta, arquivo));
+  if (trocada) writeFileSync(join(pasta, trocada), 'uma foto de mentira');
+  return pasta;
+}
+
 // R-01: a foto de verdade iria para a captura e para o trace, que o CI guarda. O teste para antes de a
 // página abrir.
 test.describe('com uma foto no lugar da silhueta', () => {
-  test.use({ fotoPronta: 'uma foto de mentira' });
-  // Só passa se a guarda falhar sozinha. Os outros testes, com as silhuetas, são o par que passa.
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName), 'foto-756.webp')),
+  });
+  // Só passa se a guarda falhar sozinha. O par logo abaixo prova que o motivo é a foto.
   test.fail('falha qualquer teste', async () => {});
 });
 
-for (const trocada of ['foto-topo-480.webp', 'foto-topo-839.webp', 'foto-756.webp'])
+test.describe('com as silhuetas, na mesma pasta de mentira', () => {
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName))),
+  });
+  test('deixa o teste rodar', async () => {});
+});
+
+test('confere o dist/, se ninguém pede outra pasta', ({ pastaDoSite }) => {
+  expect(pastaDoSite).toBe('dist');
+});
+
+for (const trocada of SERVIDAS)
   test(`recusa a ${trocada} que não é a silhueta e diz como gerar o site sem ela`, () => {
-    const ler = (arquivo: string) =>
-      arquivo === trocada ? Buffer.from('uma foto de mentira') : readFileSync(`public/${arquivo}`);
-    expect(() => recusarFotoReal(ler)).toThrow(
+    const pasta = montarSite(test.info().outputPath('site'), trocada);
+    expect(() => recusarFotoReal(pasta)).toThrow(
       /^o dist\/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
     );
   });

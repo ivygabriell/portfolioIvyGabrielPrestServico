@@ -64,11 +64,13 @@ export function recusarNumeroReal(html: string) {
 }
 
 /** R-01: idem, com as fotos. As silhuetas de public/ são as únicas que uma captura pode mostrar. */
-export function recusarFotoReal(ler: (arquivo: string) => Buffer) {
+export function recusarFotoReal(pastaDoSite: string) {
   const arquivos = [FOTO_DO_TOPO, FOTO_DE_FRENTE].flatMap((medidas) =>
     medidas.larguras.map((largura) => arquivoDaFoto(medidas, largura)),
   );
-  if (arquivos.some((arquivo) => !ler(arquivo).equals(readFileSync(`public/${arquivo}`))))
+  const trocada = (arquivo: string) =>
+    !readFileSync(`${pastaDoSite}/${arquivo}`).equals(readFileSync(`public/${arquivo}`));
+  if (arquivos.some(trocada))
     throw new Error(
       'o dist/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
     );
@@ -76,21 +78,19 @@ export function recusarFotoReal(ler: (arquivo: string) => Buffer) {
 
 interface Apoio {
   guarda: Guarda;
-  /** A página que a guarda confere no lugar da de dist/, para um teste provar que ela bloqueia. */
+  /** De onde a guarda lê o site gerado. Outra pasta, só para um teste provar que ela bloqueia. */
+  pastaDoSite: string;
+  /** Idem, a página que ela confere no lugar da que está na pasta. */
   htmlPronto: string | undefined;
-  /** Idem, no lugar de cada foto. */
-  fotoPronta: string | undefined;
 }
 
 export const test = base.extend<Apoio>({
+  pastaDoSite: ['dist', { option: true }],
   htmlPronto: [undefined, { option: true }],
-  fotoPronta: [undefined, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled, htmlPronto, fotoPronta }, usar) => {
-      recusarNumeroReal(htmlPronto ?? readFileSync('dist/index.html', 'utf8'));
-      recusarFotoReal((arquivo) =>
-        fotoPronta === undefined ? readFileSync(`dist/${arquivo}`) : Buffer.from(fotoPronta),
-      );
+    async ({ context, baseURL, javaScriptEnabled, pastaDoSite, htmlPronto }, usar) => {
+      recusarNumeroReal(htmlPronto ?? readFileSync(`${pastaDoSite}/index.html`, 'utf8'));
+      recusarFotoReal(pastaDoSite);
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();

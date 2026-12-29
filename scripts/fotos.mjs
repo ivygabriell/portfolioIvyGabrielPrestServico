@@ -80,6 +80,8 @@ export async function converterFoto(foto, medidas) {
   const { largura, altura, larguras, semFundo } = medidas;
   // Só aqui: sem foto, o build não o abre.
   const { default: sharp } = await import('sharp');
+  // O limite de pixels é uma segunda barreira, sem teste próprio: a conferência das medidas já
+  // recusa a imagem grande demais, antes de a abrir inteira.
   const lida = await lerFoto(
     sharp(foto, { autoOrient: true, limitInputPixels: largura * altura }),
     medidas,
