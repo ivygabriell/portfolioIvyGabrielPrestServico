@@ -1,6 +1,6 @@
-// As páginas de teste, em /bancada/: a do bot, as dos aparelhos e a dos trabalhos. Elas não existem no dist/ nem no
-// servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo
-// mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
+// As páginas de teste, em /bancada/: a do bot, as dos aparelhos e a dos trabalhos. Elas não existem no
+// dist/ nem no servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código
+// passa pelo mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
 // https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

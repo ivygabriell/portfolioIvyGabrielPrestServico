@@ -27,7 +27,10 @@ const cartoes = (telas: NomeDaTela[]) =>
     },
   }));
 
-/** Com 1, 3, 4, 5 e 6 trabalhos. Só as duas últimas têm a cafeteria, que traz uma foto. */
+/**
+ * Com 1, 3, 4, 5 e 6 trabalhos. A cafeteria traz uma foto: em Painéis, ela vem primeiro, para estar
+ * na tela assim que a categoria é escolhida.
+ */
 const TODAS: Categoria[] = [
   { id: 'sistemas', cor: 'mostarda', trabalhos: cartoes(['oficina']) },
   { id: 'aplicativos', cor: 'cobalto', trabalhos: cartoes(['sistema', 'integra', 'app']) },
@@ -35,7 +38,7 @@ const TODAS: Categoria[] = [
   {
     id: 'paineis',
     cor: 'lilas',
-    trabalhos: cartoes(['app', 'rotina', 'site', 'pousada', 'cafe']),
+    trabalhos: cartoes(['cafe', 'app', 'rotina', 'site', 'pousada']),
   },
   {
     id: 'atendimento',
