@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bot, type CorDoBot } from '../../componentes/Bot';
 import { BotaoOrcamento } from '../../componentes/BotaoOrcamento';
 import { animarBots } from '../../movimento/bots';
@@ -20,8 +20,18 @@ const SERVICOS = Object.keys(COR) as Servico[];
 /** No celular, o bot tem menos espaço em cima, e pula menos. */
 const salto = () => (innerWidth < 900 ? 230 : 430);
 
-/** Em letras soltas, para cada uma entrar e sair na sua vez. */
-const emLetras = (palavra: string) => [...palavra].map((letra, k) => <i key={k}>{letra}</i>);
+/** Em letras soltas, para cada uma entrar e sair na sua vez. A linha só quebra entre palavras. */
+const emLetras = (palavra: string) =>
+  palavra.split(' ').map((parte, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="topo-grupo">
+        {[...parte].map((letra, k) => (
+          <i key={k}>{letra}</i>
+        ))}
+      </span>
+    </Fragment>
+  ));
 
 interface Props {
   textos: Textos['topo'];

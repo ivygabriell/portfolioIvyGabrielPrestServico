@@ -29,8 +29,8 @@
 
 .topo h1 {
   position: relative;
+  max-width: 100%;
   font-size: min(13vw, 92px);
-  white-space: nowrap;
 }
 /* A última linha em inglês é um terço mais comprida: menor, a frase continua em três linhas. */
 .topo:lang(en) h1 {
@@ -41,16 +41,19 @@
   width: 100%;
   white-space: normal;
 }
+/* Só quebra com o texto espaçado por quem lê: a folga guarda a linha até a fonte chegar. */
 .topo-linha {
   display: block;
+  margin-right: -12px;
 }
-/* A altura não depende da palavra. Sem o ajuste entre pares de letras, a palavra inteira tem a mesma
+/* A altura não depende da palavra, e só cresce com o texto espaçado por quem lê. Sem o ajuste entre pares de letras, a palavra inteira tem a mesma
    largura que em letras soltas, e a primeira troca não dá um salto. */
 .topo-palavra {
   position: relative;
   display: block;
   width: max-content;
-  height: 1.16em;
+  max-width: calc(100% + 0.06em);
+  min-height: 1.16em;
   margin: 0.07em 0 0.1em -0.06em;
   padding: 0 0.3em;
   border-radius: 0.58em;
@@ -66,10 +69,13 @@
   display: block;
   line-height: 1.08em;
 }
+/* As letras soltas não podem se separar no meio da palavra. */
+.topo-grupo {
+  white-space: nowrap;
+}
 .topo-palavra i {
   display: inline-block;
   font-style: normal;
-  white-space: pre;
 }
 /* Só aparece durante a troca, pela animação das letras. */
 .topo-palavra > .topo-sai {
@@ -77,6 +83,7 @@
   top: 0;
   left: 0.3em;
   visibility: hidden;
+  white-space: nowrap;
 }
 
 /* Duas linhas reservadas: o texto de apoio mais comprido não empurra os botões. */
@@ -120,12 +127,22 @@
   box-shadow: none;
   color: var(--letra);
 }
-/* Só aparecem no alto contraste, que tira o fundo e a sombra: o escolhido tem a borda mais grossa. */
+/* O mostarda quase some no fundo da página: 1,76:1, e o mínimo é 3:1. */
+.topo-mostarda .topo-escolha [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+/* Só aparece no alto contraste, que tira o fundo e a sombra. */
 .topo-escolha button:not(:focus-visible) {
   outline: 1px solid transparent;
 }
-.topo-escolha [aria-pressed='true']:not(:focus-visible) {
-  outline-width: 4px;
+/* A marca é a borda, que fica também com o foco. Todos têm a mesma, para nenhum mudar de largura. */
+@media (forced-colors: active) {
+  .topo-escolha button {
+    border: 4px solid Canvas;
+  }
+  .topo-escolha [aria-pressed='true'] {
+    border-color: ButtonText;
+  }
 }
 /* Sem JavaScript, eles não fariam nada. */
 @media (scripting: none) {

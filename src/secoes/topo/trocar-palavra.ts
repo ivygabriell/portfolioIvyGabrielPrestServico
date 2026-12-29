@@ -25,11 +25,19 @@ export function trocarPalavra(pilula: HTMLElement, larguraAntes: number) {
       easing: SAIDA,
     }),
   );
-  const largura = pilula.animate(
-    [{ width: `${larguraAntes}px` }, { width: `${pilula.getBoundingClientRect().width}px` }],
+  // As duas larguras são lidas antes de a pílula começar a mudar.
+  const larguraDepois = pilula.getBoundingClientRect().width;
+  const daPalavra = [...pilula.querySelectorAll('.topo-entra')].map((palavra) => {
+    const { width } = palavra.getBoundingClientRect();
+    // Com a pílula ainda estreita, a palavra nova quebraria a linha: ela já tem a largura do fim.
+    return palavra.animate([{ width: `${width}px` }, { width: `${width}px` }], 500);
+  });
+  const daPilula = pilula.animate(
+    [{ width: `${larguraAntes}px` }, { width: `${larguraDepois}px` }],
     { duration: 500, easing: SAIDA },
   );
-  const interromper = () => [...saem, ...entram, largura].forEach((animacao) => animacao.cancel());
+  const interromper = () =>
+    [...saem, ...entram, ...daPalavra, daPilula].forEach((animacao) => animacao.cancel());
   const conferir = () => {
     if (reduzido.matches) interromper();
   };

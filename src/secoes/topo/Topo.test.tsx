@@ -155,9 +155,10 @@ it('R-07: uma escolha no meio da troca interrompe a anterior e anima só a nova'
   const { correndo } = comMovimento();
   montar(pt);
   escolher('Sistema');
-  expect(correndo.size).toBe('o aplicativo'.length + 'o sistema'.length + 1);
+  // Cada letra, a palavra e a pílula.
+  expect(correndo.size).toBe('oaplicativo'.length + 'osistema'.length + 2);
   escolher('IA');
-  expect(correndo.size).toBe('o sistema'.length + 'a IA'.length + 1);
+  expect(correndo.size).toBe('osistema'.length + 'aIA'.length + 2);
   desmontar();
   expect(correndo.size).toBe(0);
 });

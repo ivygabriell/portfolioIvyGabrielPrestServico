@@ -63,6 +63,46 @@ const foraDaTela = (page: Page) =>
       .map((parte) => `${innerWidth} px: ${parte.className} passa da borda`),
   );
 
+/** O espaçamento que a WCAG 1.4.12 manda aguentar. A CSP não deixa pôr um <style>. */
+const espacar = (page: Page) =>
+  page.evaluate(() => {
+    const regra = `line-height: 1.5 !important; letter-spacing: 0.12em !important;
+      word-spacing: 0.16em !important`;
+    document.styleSheets[0]?.insertRule(`* { ${regra} }`);
+  });
+
+/** Os textos à vista do topo que passam da tela, cruzam o disco ou são cortados pela pílula. */
+const cortados = (page: Page) =>
+  page.evaluate(() => {
+    const caixaDe = (parte: Element | null) => (parte ?? document.body).getBoundingClientRect();
+    const pilula = caixaDe(document.querySelector('.topo-palavra'));
+    const entra = caixaDe(document.querySelector('.topo-entra'));
+    const disco = caixaDe(document.querySelector('.topo-disco'));
+    const textos = '.topo-linha, .topo-entra, .topo-uso, .topo button';
+    const achados = [...document.querySelectorAll(textos)].flatMap((parte) => {
+      const texto = document.createRange();
+      texto.selectNodeContents(parte);
+      const { left, right, top, bottom } = texto.getBoundingClientRect();
+      const naPilula = parte.matches('.topo-entra');
+      const problemas = {
+        'passa da tela': left < 0 || right > document.documentElement.clientWidth,
+        'cruza o disco':
+          left < disco.right && right > disco.left && top < disco.bottom && bottom > disco.top,
+        'passa da pílula': naPilula && (left < pilula.left || right > pilula.right),
+      };
+      return Object.entries(problemas)
+        .filter(([, tem]) => tem)
+        .map(([problema]) => `${parte.textContent} ${problema}`);
+    });
+    for (const palavra of document.querySelectorAll('.topo-entra .topo-grupo'))
+      if (palavra.getClientRects().length > 1)
+        achados.push(`${palavra.textContent} partida ao meio`);
+    // Na vertical conta a linha, e não a letra, que é mais alta que a pílula também sem espaçamento.
+    if (entra.top < pilula.top - 0.5 || entra.bottom > pilula.bottom + 0.5)
+      achados.push('a pílula corta a linha');
+    return achados;
+  });
+
 for (const { caminho, textos } of [
   { caminho: '/', textos: pt },
   { caminho: '/en/', textos: en },
@@ -169,6 +209,25 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         expect(achados).toEqual([]);
       });
 
+    for (const width of [320, 1280, 1920])
+      test(`R-14: a ${width} px, com o texto espaçado, nada é cortado nem cruza o disco`, async ({
+        page,
+      }) => {
+        await semMovimento(page);
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
+        await page.evaluate(() => document.fonts.ready);
+        await espacar(page);
+        const achados: string[] = [];
+        // A volta ao primeiro: só depois de uma troca a palavra dele fica em letras soltas.
+        for (const nome of [...nomes, nomes[0] ?? '']) {
+          await botao(page, nome).dispatchEvent('click');
+          await expect(botao(page, nome)).toHaveAttribute('aria-pressed', 'true');
+          achados.push(...(await cortados(page)));
+        }
+        expect(achados).toEqual([]);
+      });
+
     test('R-06: o bot fica parado em cima do disco, no meio', async ({ page }) => {
       await semMovimento(page);
       await page.goto(caminho);
@@ -213,10 +272,20 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       }, automacao);
       const { palavra } = textos.topo.servicos.automacao;
       const saiu = textos.topo.servicos.aplicativo.palavra;
-      expect(animadas).toBe(palavra.length + saiu.length + 1);
+      // Cada letra, sem o espaço, a palavra que entra e a pílula.
+      expect(animadas).toBe(`${saiu}${palavra}`.replaceAll(' ', '').length + 2);
+      // A pílula ainda tem a largura antiga, e a palavra nova não quebra a linha dentro dela.
+      const alturaDaPilula = await pilula.evaluate((parte) => parte.clientHeight);
+      const altoDaLetra = await pilula.evaluate((parte) =>
+        parseFloat(getComputedStyle(parte).fontSize),
+      );
+      expect(alturaDaPilula).toBeLessThan(altoDaLetra * 1.2);
       expect(await largura()).toBeCloseTo(antes, 0);
       const altura = (seletor: string) =>
-        page.locator(seletor).evaluate((parte) => parte.getBoundingClientRect().y);
+        page
+          .locator(seletor)
+          .first()
+          .evaluate((parte) => parte.getBoundingClientRect().y);
       const meio = await altura('.topo-palavra');
       // No começo, a que sai está no lugar, e a que entra, embaixo.
       expect(Math.abs((await altura('.topo-sai i:first-child')) - meio)).toBeLessThan(10);
@@ -243,13 +312,28 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
   });
 }
 
-// O alto contraste tira o fundo e a sombra, e pinta o contorno transparente.
-test('R-14: no alto contraste, o botão escolhido tem o contorno mais grosso', async ({ page }) => {
+// O alto contraste tira o fundo e a sombra.
+test('R-14: no alto contraste, o escolhido tem borda, também com o foco', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
   await page.goto('/');
-  await expect(botao(page, 'Aplicativo')).toHaveCSS('outline', /4px/);
-  await expect(botao(page, 'Aplicativo')).toHaveCSS('outline-style', 'solid');
+  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  const corDaBorda = (nome: string) =>
+    botao(page, nome).evaluate((parte) => getComputedStyle(parte).borderTopColor);
+  await botao(page, 'Aplicativo').focus();
+  await expect(botao(page, 'Aplicativo')).toHaveCSS('border-top-width', '4px');
+  expect(await corDaBorda('Aplicativo')).not.toBe(await corDaBorda('Sistema'));
   await expect(botao(page, 'Sistema')).toHaveCSS('outline', /1px/);
-  await expect(botao(page, 'Sistema')).toHaveCSS('outline-style', 'solid');
+});
+
+test('R-14: só o escolhido em mostarda tem contorno, porque a cor some no fundo', async ({
+  page,
+}) => {
+  await semMovimento(page);
+  await page.goto('/');
+  await botao(page, 'Sistema').click();
+  await expect(botao(page, 'Sistema')).toHaveCSS('box-shadow', /rgb\(27, 22, 19\).* 2px inset/);
+  await botao(page, 'Site').click();
+  await expect(botao(page, 'Site')).toHaveCSS('box-shadow', 'none');
 });
 
 test('R-14: com movimento reduzido, a escolha troca tudo sem animar', async ({ page }) => {
