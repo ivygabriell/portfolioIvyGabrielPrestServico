@@ -43,6 +43,10 @@ interface Parte {
 
 /** A tela que mostra outra dentro dela: cada aparelho só diz os textos da tela dona dele. */
 const PARTES: Partial<Record<NomeDaTela, Parte[]>> = {
+  melhora: [
+    { dona: 'melhora', onde: '.tela-melhora-monitor' },
+    { dona: 'sistema', onde: '.notebook' },
+  ],
   saas: [
     { dona: 'saas', onde: '.notebook' },
     { dona: 'entrar', onde: '.celular' },

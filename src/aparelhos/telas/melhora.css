@@ -1,0 +1,118 @@
+.notebook-melhora {
+  --x: 178;
+  --y: 40;
+  --s: 0.722;
+  --largura-da-tela: 660;
+}
+@container quadro (max-width: 470px) {
+  .notebook-melhora {
+    --largura-da-tela: 520;
+  }
+}
+
+/* O corpo do monitor, com a sombra no chão. As medidas são as do quadro de 640 × 400. */
+.tela-melhora-monitor {
+  position: absolute;
+  top: 72px;
+  left: 4px;
+  width: 224px;
+  height: 249px;
+  /* O vidro sobe só dentro do monitor, e o notebook continua na frente. */
+  isolation: isolate;
+  background: radial-gradient(closest-side, #1b161357, #1b161300) 0 231px / 224px 18px no-repeat;
+}
+/* A haste e a base. */
+.tela-melhora-monitor::before {
+  content: '';
+  position: absolute;
+  top: 190px;
+  left: 54px;
+  width: 116px;
+  height: 48px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(#b9ab98 34px, #cdbfae 34px);
+  clip-path: polygon(
+    28px 0,
+    89px 0,
+    93px 34px,
+    112px 34px,
+    115px 36px,
+    116px 39px,
+    116px 100%,
+    0 100%,
+    0 39px,
+    1px 36px,
+    4px 34px,
+    23px 34px
+  );
+}
+/* A caixa, a luz de ligado, a fenda e a moldura do vidro. */
+.tela-melhora-monitor::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 4px;
+  width: 216px;
+  height: 194px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 190px 178px, #4cc38a 3.7px, transparent 4.2px),
+    linear-gradient(#c4b6a3, #c4b6a3) 16px 175px / 34px 5px no-repeat,
+    linear-gradient(#eadfcf, #eadfcf) 0 0 / 100% 10px no-repeat,
+    #ddd0be;
+}
+.tela-melhora-antes {
+  z-index: 1;
+  top: 23px;
+  left: 25px;
+  width: 174px;
+  height: 134px;
+  border-radius: 5px;
+  background: #e4dcd1;
+  box-shadow: 0 0 0 5px #5e544b;
+  font-size: 10.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tela-melhora-titulo {
+  display: block;
+  height: 20px;
+  padding-left: 8px;
+  border-radius: 4px;
+  background: #8e8274;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.tela-melhora-botoes {
+  display: flex;
+  gap: 4px;
+  margin: 6px 6px;
+  font-weight: 600;
+  text-align: center;
+}
+.tela-melhora-botoes > span {
+  width: 37px;
+  border-radius: 2px;
+  background: #cdbfae;
+}
+.tela-melhora-tabela {
+  display: grid;
+  /* Em inglês, o nome da coluna de clientes é mais largo. */
+  grid-template-columns: minmax(31px, auto) minmax(52px, auto) 1fr 37px;
+  width: 162px;
+  margin-left: 6px;
+  background: #f6f1ea;
+  color: #655a51;
+}
+.tela-melhora-tabela > span {
+  height: 16px;
+  padding: 0 3px 0 4px;
+  box-shadow:
+    inset 0 -1px #c9bcab,
+    inset -1px 0 #c9bcab;
+}
+.tela-melhora-tabela > :nth-child(4n) {
+  box-shadow: inset 0 -1px #c9bcab;
+}

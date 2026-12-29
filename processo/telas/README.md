@@ -35,4 +35,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Escala do gráfico do painel:** os números são 2700, 1800 e 900, e não 2250, 1500 e 750 como no protótipo, em que a coluna de 2.980 parecia valer 2.500. O alto do gráfico vale 3600. Ajuste aprovado pela Lead em 2026-12-29.
 - **Pizzaria, em Trabalhos (R-17):** a foto da pizza tem 112 px de altura, e não 150 px como no protótipo. Lá, em português, o campo de escrever ficava cortado embaixo e atrás da barra do celular. Ajuste aprovado pela Lead em 2026-12-29.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
+- **"Ver de novo", em Sob medida:** no protótipo, o botão só repete a cena, e no celular ela podia tocar fora da tela. No site, se o desenho não está inteiro à vista, a página rola só o necessário até ele antes de a cena começar. Ajuste aprovado pela Lead em 2026-12-29.
+- **Começo da cena de Sob medida:** com 45% do cartão à vista, como no protótipo. No site, se a rolagem parar antes disso com parte do desenho na tela, a cena começa depois de 1 segundo, para a planta não ficar vazia. Ajuste aprovado pela Lead em 2026-12-29.
+- **Apoio de Sob medida em telas de menos de 360 px:** a letra desce de 18 px para até 16 px, a 320 px, para o texto ter as mesmas linhas antes e depois de a fonte do site chegar. Correção pedida pela Lead em 2026-12-29.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).
