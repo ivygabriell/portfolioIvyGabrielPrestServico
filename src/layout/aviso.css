@@ -8,8 +8,10 @@
   padding: 12px 20px;
   border-radius: 14px;
   background: var(--tinta);
-  color: #fff;
+  color: var(--sobre-tinta);
   font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
   /* Só aparece no alto contraste, que tira o fundo. */
   outline: 1px solid transparent;
   opacity: 0;

@@ -69,11 +69,14 @@ it('mede as quatro páginas, cinco vezes cada, no perfil de celular, sem enviar 
     '/en/404.html',
   ]);
   expect(collect.numberOfRuns).toBe(5);
-  // Igual, e não só parecido: um throttling mais leve aqui afrouxaria as metas.
+  // Igual, e não só parecido: um throttling mais leve aqui afrouxaria as metas. As duas últimas
+  // chaves só tiram do relatório as três capturas da tela, que guardariam a foto da pessoa (R-01).
   expect(collect.settings).toEqual({
     formFactor: 'mobile',
     throttlingMethod: 'simulate',
     onlyCategories: ['performance'],
+    skipAudits: ['final-screenshot', 'screenshot-thumbnails'],
+    disableFullPageScreenshot: true,
   });
   expect(Object.keys(resto)).toEqual(['assert']);
 });

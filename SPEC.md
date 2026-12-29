@@ -2,9 +2,11 @@
 
 Situação: **aprovada pela pessoa em 2026-12-24**, com a troca de Astro por React, decisão dela. Redigida pela Lead no mesmo dia, a partir dos requisitos aprovados no mesmo dia (`processo/requisitos.md`).
 
+**Mudou em 2026-12-28:** o desenho novo está em [`SPEC-desenho-novo.md`](SPEC-desenho-novo.md). Onde as duas divergem, vale a nova: a ação principal é o WhatsApp, o chat saiu e entraram Trabalhos e o tema escuro.
+
 ## Objective
 
-Uma landing page em português e inglês, em nome de Ivy Gabriel, que leva donos e gestores de empresa a "Pedir orçamento".
+Uma landing page em português e inglês, em nome de Ivy Gabriel, que leva donos e gestores de empresa a clicar em "Vamos começar", que abre o WhatsApp.
 
 - **Requisitos desta versão:** R-01 a R-16.
 - **Desenho:** o registrado em `processo/telas/`. Os textos são os de `processo/textos.md`.
@@ -28,8 +30,6 @@ O Vite gera o HTML das páginas no build, e o React assume a página no navegado
 |---|---|
 | Next.js | Também é React e comum na Vercel, mas traz servidor e mais JavaScript, de que uma página estática não precisa. |
 | React só no navegador, sem HTML pronto | O texto só apareceria depois do JavaScript: pior para buscadores, para rede lenta e para o R-14. |
-
-**E o chat depois?** Entra como mais um componente React, com uma função de servidor na Vercel, onde a chave da IA fica protegida.
 
 ## Tech Stack
 
@@ -75,13 +75,15 @@ src/
   paginas/          Documento, Inicio e NaoEncontrada
   layout/           Cabecalho, Rodape e Aviso
   secoes/           uma pasta por seção: componente, estilo, movimento e teste
-  componentes/      Bot e BotaoOrcamento
+  componentes/      Bot e BotaoConversa
+  aparelhos/        notebook e celular com telas vivas; o contrato está no LEIA.md da pasta
+  fotos/            as duas fotos da pessoa; o contrato está no LEIA.md da pasta
   textos/           pt.ts, en.ts e o tipo que obriga os dois a terem as mesmas chaves
   movimento/        laço de animação, olhos do bot e contas puras, com teste
-  orcamento.ts      o único ponto que decide o que "Pedir orçamento" faz
+  conversa.ts       o único ponto que decide o que "Vamos começar" faz
   estilos/          tokens e base
 public/             fonte, ícone e robots.txt
-privado/            foto e lista do que não se cita; o Git ignora
+privado/            as duas fotos, o número do WhatsApp e a lista do que não se cita; o Git ignora
 scripts/            build, verificações e o servidor de teste
 tests/tela/         Playwright
 vercel.json         cabeçalhos, 404 em inglês e publicação automática desligada
@@ -110,9 +112,9 @@ export function suaviza(avanco: number): number {
 ## Como cada parte funciona
 
 - **Idiomas (R-03):** português em `/`, inglês em `/en/`. O tipo dos textos faz o build falhar se faltar uma chave. O link de idioma leva a seção atual no endereço (`/en/#duvidas`).
-- **Pedir orçamento (R-05):** todo botão chama a função de `src/orcamento.ts`. Hoje ela mostra o aviso; o chat troca essa função.
-- **Trava da produção (R-02):** `AMBIENTE=producao` falha enquanto a ação for "aviso", sem a foto ou sem `SITE_URL`. Qualquer outro build sai com `noindex`.
-- **Foto (R-11):** o build usa `privado/foto.webp` se existir; senão, a silhueta. As capturas de teste usam sempre a silhueta.
+- **Vamos começar (R-05):** todo botão usa o `src/conversa.ts`. Com o número, é um link comum para o WhatsApp; sem ele, só na prévia, mostra o aviso.
+- **Trava da produção (R-02):** `AMBIENTE=producao` falha sem o número do WhatsApp, sem uma das duas fotos ou sem `SITE_URL`. Qualquer outro build sai com `noindex`.
+- **Fotos (R-07, R-11):** o build converte `privado/foto-topo.webp` e `privado/foto.webp`, se existirem, para as larguras servidas; senão, saem as silhuetas. As capturas de teste usam sempre a silhueta. Detalhes na decisão 002.
 - **Dados privados (R-01):** `check:privado` procura telefone, e-mail e chave nos arquivos e nos commits do PR, e recusa imagem fora da lista conhecida. Se `privado/nao-citar.txt` existir, confere também os termos dele, só no computador da pessoa.
 - **Movimento (R-06):** um laço só, que para com a cena fora da tela, com a aba escondida ou após 5 s sem interação. As passagens automáticas do topo e de Quem faz são mudança de conteúdo e terminam sozinhas; qualquer escolha as interrompe.
 - **Como funciona (R-09):** a posição da linha é uma conta pura da rolagem. Assim dá para testar cada ponto sem depender do navegador.
@@ -132,8 +134,6 @@ O site não tem login, banco, formulário nem envio de dados. O que há para pro
 | Arquivo lido como outro tipo; caminho da página revelado a outro site | `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`, nas páginas, nos arquivos e na 404 |
 | Dependência com falha conhecida | osv-scanner no CI; nota 7 ou mais bloqueia |
 | Publicação sem querer | publicação automática desligada e trava da produção |
-
-O chat muda este quadro: terá spec e mapa de riscos próprios.
 
 ## Testing Strategy
 
@@ -173,22 +173,20 @@ Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gera
 
 - **Sempre:** seguir o desenho registrado e os textos aprovados; teste antes do código; começar pelo celular; rodar `check:tarefa` antes de entregar.
 - **Perguntar antes:** dependência nova; mudança de desenho ou de texto; qualquer recurso de outro domínio; mudança no CI ou nas metas.
-- **Nunca:** pôr foto, preço, contato ou chave no repositório; inventar cliente, número, prazo ou garantia; construir o chat; publicar, comprar domínio ou configurar conta sem a aprovação da pessoa; afrouxar meta ou pular teste para passar.
+- **Nunca:** pôr foto, preço, contato ou chave no repositório; inventar cliente, número, prazo ou garantia; publicar, comprar domínio ou configurar conta sem a aprovação da pessoa; afrouxar meta ou pular teste para passar.
 
 ## Success Criteria
 
 - Todos os critérios `[auto]` de R-01 a R-16 passam no CI, nos três navegadores.
 - As metas da tabela passam nas duas línguas.
 - A pessoa comparou cada seção com o protótipo, em 360 e 1280 px, e aprovou.
-- O build de produção se recusa a sair sem o chat, a foto e o endereço.
+- O build de produção se recusa a sair sem o número do WhatsApp, as duas fotos e o endereço.
 
 ## Out of Scope (Deferred)
 
-- Chat de orçamento com IA: a pessoa constrói, com spec própria.
 - Publicação, domínio, plano da Vercel e onde guardar a foto para a produção.
 - Imagem de prévia para redes sociais: pede desenho.
-- Medição de visitas e aviso de privacidade: dependem do chat.
-- Seção de trabalhos: até haver um trabalho de cliente autorizado.
+- Medição de visitas e aviso de privacidade.
 
 ## Open Questions
 

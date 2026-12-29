@@ -51,17 +51,14 @@
   font-size: 18px;
   line-height: 1.35;
 }
-/* É um link: aparece também sem JavaScript, ao contrário do "Pedir orçamento". */
+/* É um link: aparece também sem JavaScript, ao contrário do botão do aviso. */
 .nao-encontrada .botao {
-  display: flex;
-  align-items: center;
   background: var(--tinta);
-  color: #fff;
-  text-decoration: none;
+  color: var(--sobre-tinta);
 }
 @media (hover: hover) {
   .nao-encontrada .botao:hover {
-    background: #3a312b;
+    background: var(--tinta-tocada);
   }
 }
 

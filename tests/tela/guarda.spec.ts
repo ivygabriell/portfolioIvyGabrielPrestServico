@@ -1,5 +1,7 @@
 // Violações de propósito: provam, em cada motor, que a guarda de apoio/tela.ts acusa.
-import { expect, test } from './apoio/tela';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, recusarFotoReal, recusarNumeroReal, test } from './apoio/tela';
 
 test('acusa um script em linha, que a CSP bloqueia', async ({ page, guarda }) => {
   await page.goto('/');
@@ -84,6 +86,18 @@ test('acusa o Cache Storage', async ({ page, guarda }) => {
   await page.evaluate(() => caches.delete('proposito'));
 });
 
+// Uma tela montada depois da abertura, ou depois de um erro de hidratação, sai assim.
+test('R-07: acusa um aparelho vazio', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const vazio = document.createElement('span');
+    vazio.className = 'aparelho';
+    document.body.append(vazio);
+  });
+  expect(await guarda.recolher()).toEqual(['aparelho sem tela: 1 em /']);
+  await page.locator('.aparelho').evaluate((vazio) => vazio.remove());
+});
+
 // O Playwright responde no lugar do outro domínio: o teste não sai para a rede.
 test('acusa uma requisição a outro domínio', async ({ page, guarda }) => {
   await page.route('http://outro-dominio.test/', (rota) => rota.fulfill({ body: 'fora' }));
@@ -137,6 +151,70 @@ test('falha o teste que não a chama', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => console.error('de propósito'));
 });
+
+// R-01: um dist/ com o número de verdade para o teste antes de a página abrir e ir parar num relato.
+test.describe('com um número do WhatsApp no site gerado', () => {
+  test.use({ htmlPronto: '<a href="https://wa.me/1?text=oi">Vamos começar</a>' });
+  // Só passa se a guarda falhar sozinha. O par logo abaixo prova que o motivo é o número.
+  test.fail('falha qualquer teste', async () => {});
+});
+
+test.describe('sem número do WhatsApp no site gerado', () => {
+  test.use({ htmlPronto: '<button type="button">Vamos começar</button>' });
+  test('deixa o teste rodar', async () => {});
+});
+
+test('diz como gerar o site sem o número, e não o repete', () => {
+  expect(() => recusarNumeroReal('<a href="https://wa.me/123?text=oi">')).toThrow(
+    /^o dist\/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
+  );
+});
+
+const SERVIDAS = [
+  'foto-topo-480.webp',
+  'foto-topo-640.webp',
+  'foto-topo-839.webp',
+  'foto-756.webp',
+];
+/** Um site de mentira numa pasta do teste, com as silhuetas e, se pedida, uma imagem trocada. */
+function montarSite(pasta: string, trocada?: string) {
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, 'index.html'), '<p>Um site de mentira.</p>');
+  for (const arquivo of SERVIDAS) copyFileSync(`public/${arquivo}`, join(pasta, arquivo));
+  if (trocada) writeFileSync(join(pasta, trocada), 'uma foto de mentira');
+  return pasta;
+}
+
+// R-01: a foto de verdade iria para a captura e para o trace, que o CI guarda. O teste para antes de a
+// página abrir.
+test.describe('com uma foto no lugar da silhueta', () => {
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName), 'foto-756.webp')),
+  });
+  // Só passa se a guarda falhar sozinha. O par logo abaixo prova que o motivo é a foto.
+  test.fail('falha qualquer teste', async () => {});
+});
+
+test.describe('com as silhuetas, na mesma pasta de mentira', () => {
+  test.use({
+    pastaDoSite: async ({ browserName }, usar) =>
+      usar(montarSite(test.info().outputPath(browserName))),
+  });
+  test('deixa o teste rodar', async () => {});
+});
+
+test('confere o dist/, se ninguém pede outra pasta', ({ pastaDoSite }) => {
+  expect(pastaDoSite).toBe('dist');
+});
+
+for (const trocada of SERVIDAS)
+  test(`recusa a ${trocada} que não é a silhueta e diz como gerar o site sem ela`, () => {
+    const pasta = montarSite(test.info().outputPath('site'), trocada);
+    expect(() => recusarFotoReal(pasta)).toThrow(
+      /^o dist\/ tem uma foto de verdade: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
+    );
+  });
 
 // A leitura da primeira página nunca termina: só a troca de documento a interrompe.
 test('lê de novo quando a página navega no meio da leitura', async ({ page }) => {

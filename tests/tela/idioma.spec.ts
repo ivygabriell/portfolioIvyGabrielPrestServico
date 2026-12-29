@@ -52,7 +52,7 @@ for (const { caminho, outro, lang, textos } of [
       await expect(page).toHaveURL(`${outro}#medida`);
     });
 
-    // No computador, a página acaba antes de Dúvidas chegar ao alto: Quem faz fica acima dela.
+    // No computador, a página acaba antes de Dúvidas chegar ao alto: Sobre mim fica acima dela.
     test('R-03: no fim da página, a escolhida no menu continua valendo', async ({ page }) => {
       await page.goto(`${caminho}#duvidas`);
       await abrirMenu(page);

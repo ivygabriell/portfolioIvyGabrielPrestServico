@@ -6,14 +6,18 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas | Ivy Gabriel — apps, systems, websites, automation and AI for companies |
-| Descrição | Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. | I build apps, systems, websites, automation and AI for your company. |
+| Título da aba | Ivy Gabriel · IA, automações, sistemas e sites para empresas | Ivy Gabriel · AI, automation, systems and websites for companies |
+| Descrição | Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp. | I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp. |
 | Pular | Ir para o conteúdo | Skip to content |
 | Botão do menu | Menu | Menu |
-| Menu | Serviços · Como funciona · Sob medida · Quem faz · Dúvidas | Services · How it works · Custom built · Who's behind it · Questions |
-| Ação principal | Pedir orçamento | Request a quote |
-| Aviso | Aqui vai abrir o chat de orçamento com IA. | The AI quote chat will open here. |
-| Rodapé | © 2026 Ivy Gabriel | © 2026 Ivy Gabriel |
+| Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
+| Ação principal, em todo lugar | Vamos começar | Let's get started |
+| Linha embaixo do botão, no topo | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
+| Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
+| Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
+| Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
+| Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
+| Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 
 ## Topo
 
@@ -33,6 +37,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Tela do site | sua empresa · Sua empresa na internet. · Fale com a gente | your company · Your company online. · Get in touch |
 | Tela da automação | Pedido chega · Estoque confere · Cliente é avisado | Order comes in · Stock is checked · Customer is told |
 | Tela da IA | Quais contratos vencem este mês? · Dois. O primeiro vence no dia 12. · contratos.pdf | Which contracts expire this month? · Two. The first expires on the 12th. · contracts.pdf |
+| Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços
 
@@ -60,6 +65,12 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | | sua empresa · Produtos, endereço e contato | your company · Products, address and contact |
 | | Venda · Estoque · Aviso ao cliente · Pedido 101 | Sale · Stock · Customer notice · Order 101 |
 | | Vence no dia 12. | Expires on the 12th. |
+
+## IA na sua operação
+
+| Onde | Português | Inglês |
+|---|---|---|
+| Rótulo | IA na sua operação | AI in your operation |
 
 ## Como funciona
 
@@ -123,3 +134,13 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Apoio | O endereço pode ter mudado ou estar com erro. | The address may have changed or contain a typo. |
 | Botão | Voltar ao início | Back to home |
 | Idioma | EN (no celular: English) | PT (no celular: Português) |
+
+## Dentro das telas de exemplo
+
+Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas seguem a ordem alfabética dos arquivos de texto. Aqui ficam só as telas de `src/aparelhos/telas/`; o desenho de uma seção, em `src/secoes/<seção>/`, tem as linhas no fim da parte dela. Na linha "o que falta na lista", o português é o do protótipo, e o inglês é uma tradução direta.
+
+| Tela | Português | Inglês |
+|---|---|---|
+| Atendimento | Sua empresa · responde na hora · Oi! Vocês abrem hoje? · Oi! Abrimos, até as 18h. Quer deixar um horário marcado? · Hoje, 15:30, com o Rui · Horário marcado · Mensagem | Your company · replies right away · Hi! Are you open today? · Hi! Yes, until 6 pm. Would you like to book a time? · Today, 3:30 pm, with Rui · Booked · Message |
+| Atendimento, o que falta na lista | Hoje · 14:00 · 15:30 · 17:00 · Ver no mapa · Remarcar · Prontinho. Aviso você uma hora antes. · Perfeito, obrigada! | Today · 2:00 · 3:30 · 5:00 · See on map · Reschedule · All set. I’ll remind you an hour before. · Perfect, thank you! |
+| IA, no topo | Assistente · Lê pedidos, estoque e agenda · Nova pergunta · O que eu preciso comprar esta semana? · Três itens acabam até sexta. · Madeira de pinho · Acaba na quinta · Verniz fosco · Acaba na sexta · Puxadores · Comprar · Montar o pedido · Ver os dados usados | Assistant · Reads orders, stock and calendar · New question · What do I need to buy this week? · Three items run out by Friday. · Pine wood · Runs out on Thursday · Matte varnish · Runs out on Friday · Handles · Buy · Build the order · See the data used |

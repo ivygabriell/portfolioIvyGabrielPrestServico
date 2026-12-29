@@ -1,7 +1,7 @@
 // A página de um endereço errado, nas duas línguas (R-16).
 import type { Page, Response } from '@playwright/test';
 import { mirar, olho } from '../../src/movimento/contas';
-import { DURACAO_DO_AVISO } from '../../src/orcamento';
+import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
@@ -220,10 +220,7 @@ for (const { inicio, outro, textos } of [
       await botaoDoMenu(page).click();
       await expect(link(page, textos.secoes.duvidas)).toBeVisible();
       expect(await violacoesDoAxe(page)).toEqual([]);
-      await page
-        .getByRole('navigation')
-        .getByRole('button', { name: textos.pedirOrcamento })
-        .click();
+      await page.getByRole('navigation').getByRole('button', { name: textos.comecar }).click();
       await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
       await expect(page.getByText(textos.aviso)).toBeVisible();
       expect(await violacoesDoAxe(page)).toEqual([]);

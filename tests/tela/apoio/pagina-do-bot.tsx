@@ -7,7 +7,7 @@ import { Documento } from '../../../src/paginas/Documento';
 import { pt } from '../../../src/textos/pt';
 import './pagina-do-bot.css';
 
-export function PaginaDoBot() {
+export function Pagina() {
   const cena = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (cena.current) return animarBots(cena.current).desligar;

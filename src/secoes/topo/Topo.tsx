@@ -1,18 +1,15 @@
-import { BotaoOrcamento } from '../../componentes/BotaoOrcamento';
+import { BotaoConversa } from '../../componentes/BotaoConversa';
 import type { Textos } from '../../textos/tipos';
 import './topo.css';
 
-interface Props {
-  textos: Textos['topo'];
-  pedir: string;
-}
-
-export function Topo({ textos, pedir }: Props) {
+export function Topo({ textos }: { textos: Textos }) {
+  const { topo, comecar, linhaDoTopo } = textos;
   return (
     <section className="topo">
-      <h1>{textos.frase.join(' ')}</h1>
-      <p className="topo-uso">{textos.usos[0]}</p>
-      <BotaoOrcamento texto={pedir} />
+      <h1>{topo.frase.join(' ')}</h1>
+      <p className="topo-uso">{topo.usos[0]}</p>
+      <BotaoConversa texto={comecar} />
+      <p className="botao-linha">{linhaDoTopo}</p>
     </section>
   );
 }
