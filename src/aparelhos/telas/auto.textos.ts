@@ -85,6 +85,6 @@ export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
     conexoes: 'Connections',
     ajustes: 'Settings',
     usuario: 'Ivy Gabriel',
-    papel: 'Administration',
+    papel: 'Admin',
   },
 };

@@ -9,7 +9,7 @@ interface PropsDoFluxo {
   cor: 'cobalto' | 'laranja' | 'mostarda' | 'verde';
   passos: readonly { nome: string; estado: string }[];
   /** O de cada passo, na mesma ordem. O primeiro é também o do fluxo. */
-  icones: readonly [NomeDoIcone, ...NomeDoIcone[]];
+  icones: readonly [NomeDoIcone, NomeDoIcone, NomeDoIcone, NomeDoIcone];
 }
 
 /** Uma linha da tela. Parada, mostra todos os passos feitos; o andamento é todo do auto.css. */

@@ -1,6 +1,6 @@
 import type { Idioma } from '../../textos/tipos';
 import { Notebook, Quadro } from '../molduras';
-import { Cabeca, Etiqueta, Icone, Menu, Selo } from '../pecas';
+import { Cabeca, Icone, ItemDaLista, Menu } from '../pecas';
 import { TEXTOS } from './segue.textos';
 import './segue.css';
 
@@ -31,15 +31,14 @@ function Etapas({ textos }: { textos: Textos }) {
   } as const;
   return (
     <span className="tela-cortada tela-cartao tela-segue-etapas">
-      {etapas.map(({ nome, apoio, icone, situacao }) => (
-        <span className={`tela-segue-etapa tela-segue-${situacao}`} key={nome}>
-          <Selo icone={icone} cor="verde" />
-          <span>
-            <b>{nome}</b>
-            <small>{apoio}</small>
-          </span>
-          <Etiqueta cor={situacoes[situacao].cor}>{situacoes[situacao].texto}</Etiqueta>
-        </span>
+      {etapas.map(({ situacao, ...etapa }) => (
+        <ItemDaLista
+          {...etapa}
+          cor="verde"
+          etiqueta={situacoes[situacao]}
+          className={`tela-segue-${situacao}`}
+          key={etapa.nome}
+        />
       ))}
     </span>
   );
@@ -48,6 +47,8 @@ function Etapas({ textos }: { textos: Textos }) {
 const PALAVRAS_DA_LINGUAGEM = /^(import|from|export async function|const|await|if|return|})$/;
 /** As linhas que a retomada escreveu, da 6 à 8. */
 const LINHAS_NOVAS = [5, 6, 7];
+/** O corpo da função, da linha 5 à 9. */
+const LINHAS_RECUADAS = [4, 5, 6, 7, 8];
 
 function classeDoTrecho(trecho: string, nomeDaFuncao: string) {
   if (PALAVRAS_DA_LINGUAGEM.test(trecho)) return 'tela-segue-palavra';
@@ -70,7 +71,7 @@ function Codigo({ textos }: { textos: Textos }) {
           key={i}
         >
           <span className="tela-segue-numero">{i + 1}</span>
-          <span className={i > 3 && i < 9 ? 'tela-segue-recuo' : undefined}>
+          <span className={LINHAS_RECUADAS.includes(i) ? 'tela-segue-recuo' : undefined}>
             {linha.map((trecho, j) => (
               <span className={classeDoTrecho(trecho, nomeDaFuncao)} key={j}>
                 {trecho}
@@ -118,7 +119,7 @@ export function Segue({ idioma }: { idioma: Idioma }) {
             <span className="tela-segue-barra" />
             <small>{textos.aproveitadas}</small>
           </span>
-          <span className="tela-segue-colunas">
+          <span className="tela-duas-colunas">
             <Etapas textos={textos} />
             <Codigo textos={textos} />
           </span>

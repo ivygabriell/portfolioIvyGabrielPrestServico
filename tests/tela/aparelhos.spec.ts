@@ -204,6 +204,17 @@ test.describe('os fluxos da automação', () => {
     await por(page);
     expect(await animacao(page)).toEqual([]);
     expect(await feitos(page)).toEqual(['1', '1', '1', '1']);
+    // Os círculos e os fios têm cor: sem a conta dos passos, eles somem.
+    const fundos = await pedido(page)
+      .locator('.tela-auto-passo')
+      .evaluateAll((passos) =>
+        passos.flatMap((passo, i) => [
+          getComputedStyle(passo.querySelector('.tela-auto-bola') ?? passo).backgroundColor,
+          ...(i > 0 ? [getComputedStyle(passo, '::before').backgroundColor] : []),
+        ]),
+      );
+    expect(fundos).toHaveLength(7);
+    expect(fundos).not.toContain('rgba(0, 0, 0, 0)');
   });
 
   test('R-08: andando, um passo puxa o outro, e o estado acompanha', async ({

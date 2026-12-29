@@ -71,7 +71,7 @@ export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
     acessos: 'Access',
     testes: 'Tests',
     usuario: 'Ivy Gabriel',
-    papel: 'Administration',
+    papel: 'Admin',
     arquivo: 'finalize.ts',
     linhas: [
       ['import', '{ createOrder }', 'from', '"./orders"'],

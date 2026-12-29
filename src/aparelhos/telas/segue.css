@@ -11,31 +11,19 @@
   height: 12px;
   margin: 10px 0;
   border-radius: 6px;
-  background:
-    linear-gradient(90deg, var(--tela-verde), #33a077) 0 0 / 62% 100% no-repeat,
-    #efe6da;
+  background: #efe6da;
+}
+.tela-segue-barra::before {
+  content: '';
+  display: block;
+  width: 62%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tela-verde), #33a077);
 }
 
-.tela-segue-colunas {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  min-height: 0;
-}
 .tela-segue-etapas {
   padding: 16px;
-}
-.tela-segue-etapa {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px 0;
-  border-top: 1px solid #f1eadf;
-}
-.tela-segue-etapa .tela-selo {
-  width: 38px;
-  height: 38px;
 }
 .tela-segue-em-obra .tela-selo {
   background: var(--tela-mostarda);
@@ -44,9 +32,6 @@
 .tela-segue-falta .tela-selo {
   background: #e9dfd2;
   color: var(--tela-tinta);
-}
-.tela-segue-etapa .tela-etiqueta {
-  margin-left: auto;
 }
 
 /* A única parte das telas em outra letra: a de largura fixa que o sistema já tem. */
@@ -120,27 +105,8 @@
   color: #7fd0ab;
 }
 
-@container tela (max-width: 960px) {
-  .tela-segue-etapa b {
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .tela-segue-etapa small {
-    font-size: 12px;
-    white-space: nowrap;
-  }
-}
 @container tela (max-width: 680px) {
-  .tela-segue-colunas {
-    grid-template-columns: 1fr;
-  }
   .tela-segue-codigo {
     display: none;
-  }
-  .tela-segue-etapa b {
-    font-size: 17px;
-  }
-  .tela-segue-etapa small {
-    font-size: 14px;
   }
 }

@@ -1,6 +1,6 @@
 import type { Idioma } from '../../textos/tipos';
 import { Notebook, Quadro } from '../molduras';
-import { Cabeca, Etiqueta, Menu, Selo } from '../pecas';
+import { Cabeca, ItemDaLista, Menu, Selo } from '../pecas';
 import { TEXTOS } from './suporte.textos';
 import './suporte.css';
 
@@ -47,45 +47,38 @@ function OQueFoiFeito({ textos }: { textos: Textos }) {
   const itens = [
     {
       nome: textos.copia,
-      quando: textos.quandoCopiou,
+      apoio: textos.quandoCopiou,
       icone: 'caixa',
       cor: 'cobalto',
-      situacao: textos.salva,
+      etiqueta: { texto: textos.salva, cor: 'verde' },
     },
     {
       nome: textos.atualizacao,
-      quando: textos.quandoAtualizou,
+      apoio: textos.quandoAtualizou,
       icone: 'recarregar',
       cor: 'mostarda',
-      situacao: textos.feita,
+      etiqueta: { texto: textos.feita, cor: 'verde' },
     },
     {
       nome: textos.pedido,
-      quando: textos.quandoRespondeu,
+      apoio: textos.quandoRespondeu,
       icone: 'fala',
       cor: 'laranja',
-      situacao: textos.resolvido,
+      etiqueta: { texto: textos.resolvido, cor: 'verde' },
     },
     {
       nome: textos.relatorio,
-      quando: textos.quandoSai,
+      apoio: textos.quandoSai,
       icone: 'barras',
       cor: 'verde',
-      situacao: textos.agendado,
+      etiqueta: { texto: textos.agendado, cor: 'mostarda' },
     },
   ] as const;
   return (
     <span className="tela-cortada tela-cartao tela-suporte-bloco">
       <b className="tela-suporte-titulo">{textos.feito}</b>
-      {itens.map(({ nome, quando, icone, cor, situacao }) => (
-        <span className="tela-suporte-item" key={nome}>
-          <Selo icone={icone} cor={cor} />
-          <span>
-            <b>{nome}</b>
-            <small>{quando}</small>
-          </span>
-          <Etiqueta cor={situacao === textos.agendado ? 'mostarda' : 'verde'}>{situacao}</Etiqueta>
-        </span>
+      {itens.map((item) => (
+        <ItemDaLista {...item} key={item.nome} />
       ))}
     </span>
   );
@@ -133,7 +126,7 @@ export function Suporte({ idioma }: { idioma: Idioma }) {
             </span>
             <b className="tela-detalhe tela-suporte-funcionando">{textos.funcionando}</b>
           </span>
-          <span className="tela-suporte-colunas">
+          <span className="tela-duas-colunas">
             <Calendario textos={textos} />
             <OQueFoiFeito textos={textos} />
           </span>
