@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { Idioma } from '../../textos/tipos';
 import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
+import { Cafe } from './Cafe';
 import { Ia } from './Ia';
 import { Integra } from './Integra';
 import { Painel } from './Painel';
@@ -16,6 +17,7 @@ import { Suporte } from './Suporte';
 export const TELAS = {
   atendimento: Atendimento,
   auto: Auto,
+  cafe: Cafe,
   ia: Ia,
   integra: Integra,
   painel: Painel,
