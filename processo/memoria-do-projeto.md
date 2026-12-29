@@ -1,6 +1,6 @@
 # Memória do site de serviços
 
-Desenho novo (2026-12-28): a pessoa aprovou outra estrutura, com WhatsApp no lugar do chat, Trabalhos, Sobre mim e tema escuro. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois; a ordem nova está no `tasks/plan.md`. Em 2026-12-28 ela aprovou tudo o que está nas specs, com o inglês e os trabalhos de exemplo. Ainda em 2026-12-28 ela escolheu o movimento "Sobe" (R-21) e trocou Sob medida pela cena da planta que se constrói (R-10), e pediu efeitos sonoros, com o site começando com o som ligado (R-22). Depois pôs a própria foto no topo, de perfil e colorida, e deixou a de frente em Sobre mim (R-07, R-11). Protótipo aprovado: `site-servicos/perfil/`, no computador dela, fora do Git. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
+Desenho que vale (2026-12-28): o protótipo `site-servicos/viva/`, no computador da pessoa, fora do Git. Ela aprovou a copy completa, IA e Automação no topo, o item "IA" no menu, telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e o som só de clique. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. Os worktrees deles foram fechados em 2026-12-28; o do topo tinha ajustes sem commit, guardados como `wip` na branch. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
 
 Estado (2026-12-27): T01 a T10 (#3 a #12) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, cabeçalho, menu, idioma, aviso de "Pedir orçamento", bots e página não encontrada. As seções começam na T11. Nada publicado.
 
@@ -16,7 +16,7 @@ Decisões da pessoa:
 Pendências:
 - Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
 - Da pessoa, antes de publicar: ouvir os sons também num celular.
-- Da Lead: seguir o `tasks/plan.md` a partir da T23, uma por vez até a T31, e então parar para a pessoa ver. A T32 (fotos) vem antes do topo.
+- Da Lead: seguir o `tasks/plan.md` até o fim, sem parar, como a pessoa pediu em 2026-12-28. Só um desvio do plano ou a publicação esperam por ela. As tarefas comuns (T23 a T32) vão uma por vez; as seções, até quatro juntas.
 - Da pessoa, antes de publicar: os trabalhos que ficam e onde o site de cada um mora. Os doze do protótipo são exemplos.
 - Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
@@ -24,8 +24,8 @@ Pendências:
 
 Aprendizados:
 - Trocar uma captura exige manter a linha antiga em `scripts/binarios-conhecidos.txt` até o merge. O próximo PR que tocar a lista tira as linhas repetidas mais antigas.
-- Animação e som com regras de início diferentes fazem o som "às vezes sair". Os dois partem do mesmo sinal. O teste mede a saída de áudio de verdade, e não só se o som foi pedido.
-- Som de cena marcado de uma vez continua depois que a cena sai da tela, e a pessoa não sabe de onde vem. Cada som confere, na hora de tocar, se a cena está à vista.
+- O teste de som mede a saída de áudio de verdade, e não só se o som foi pedido.
+- Som de rolagem e de cena foi tentado mais de uma vez, e a pessoa o achou com defeito: o número de sons mudava com a velocidade da rolagem. Ficou só o som de clique. Não proponha som de cena de novo.
 - Em Sob medida, a pessoa recusou duas rodadas em que quem visita escolhia algo. Ela quer que a seção explique sozinha: o serviço nasce do contexto.
 - O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
 - CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
