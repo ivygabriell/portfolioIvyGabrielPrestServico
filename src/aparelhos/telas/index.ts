@@ -7,7 +7,9 @@ import { Cafe } from './Cafe';
 import { Cliente } from './Cliente';
 import { Entrar } from './Entrar';
 import { Ia } from './Ia';
+import { Integra } from './Integra';
 import { Oficina } from './Oficina';
+import { Painel } from './Painel';
 import { Pizza } from './Pizza';
 import { Pousada } from './Pousada';
 import { Producao } from './Producao';
@@ -16,6 +18,8 @@ import { Robo } from './Robo';
 import { Rotina } from './Rotina';
 import { Saas } from './Saas';
 import { Segue } from './Segue';
+import { Sistema } from './Sistema';
+import { Site } from './Site';
 import { Suporte } from './Suporte';
 
 /** As telas prontas, em ordem alfabética. O nome é o do arquivo .textos.ts da tela. */
@@ -27,7 +31,9 @@ export const TELAS = {
   cliente: Cliente,
   entrar: Entrar,
   ia: Ia,
+  integra: Integra,
   oficina: Oficina,
+  painel: Painel,
   pizza: Pizza,
   pousada: Pousada,
   producao: Producao,
@@ -36,6 +42,8 @@ export const TELAS = {
   rotina: Rotina,
   saas: Saas,
   segue: Segue,
+  sistema: Sistema,
+  site: Site,
   suporte: Suporte,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;
 
