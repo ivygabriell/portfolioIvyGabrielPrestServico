@@ -2,11 +2,15 @@ import type { ComponentType } from 'react';
 import type { Idioma } from '../../textos/tipos';
 import { Atendimento } from './Atendimento';
 import { Ia } from './Ia';
+import { Sistema } from './Sistema';
+import { Site } from './Site';
 
 /** As telas prontas, em ordem alfabética. O nome é o do arquivo .textos.ts da tela. */
 export const TELAS = {
   atendimento: Atendimento,
   ia: Ia,
+  sistema: Sistema,
+  site: Site,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;
 
 export type NomeDaTela = keyof typeof TELAS;
