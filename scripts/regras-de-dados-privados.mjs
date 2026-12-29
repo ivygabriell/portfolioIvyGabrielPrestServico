@@ -21,6 +21,8 @@ const FIXO = `(?!${ANO}${SEP}${ANO})[2-5]\\d{3}${SEP}\\d{4}`;
 
 const TELEFONES = [
   `${ANTES}(?:55${SEP})?(?:\\(\\s?)?(?:0?[xX]{2}\\s?\\(?)?0?${DDD}\\s?\\)?/?${SEP}(?:${CELULAR}|${FIXO})${DEPOIS}`,
+  // Com o código do país, qualquer número de oito dígitos: o WhatsApp ainda mostra celular sem o nono.
+  `${ANTES}55${SEP}\\(?${DDD}\\)?${SEP}[2-9]\\d{3}${SEP}\\d{4}${DEPOIS}`,
   // Sem DDD, também junto, como num campo "numero" ao lado do "ddd".
   `${ANTES}9\\s?\\d{4}[\\s.\\-\\u2010-\\u2015\\u2212]?\\d{4}${DEPOIS}`,
   // Qualquer país, com o "+" na frente.

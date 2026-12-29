@@ -2,19 +2,22 @@
 import { expect, it } from 'vitest';
 import { decidirVersao } from '../../scripts/ambiente.mjs';
 
+/** Um número falso: o DDD 00 não existe. */
+const NUMERO = '5500900000000';
 /** Tudo o que a produção exige. Cada teste tira uma coisa. */
 const COMPLETA = {
   ambiente: 'producao',
   siteUrl: 'https://example.com',
-  acao: 'chat',
+  whatsapp: NUMERO,
   temFoto: true,
 };
 const ENDERECO_INVALIDO = /SITE_URL precisa ser só o endereço do site, com https/;
 
 it('R-02: sem AMBIENTE, a versão é de prévia', () => {
-  expect(decidirVersao({ acao: 'aviso', temFoto: false })).toEqual({
+  expect(decidirVersao({ temFoto: false })).toEqual({
     producao: false,
     site: undefined,
+    whatsapp: undefined,
   });
 });
 
@@ -32,12 +35,24 @@ it('R-02: AMBIENTE vazio falha', () => {
   expect(() => decidirVersao({ ...COMPLETA, ambiente: '' })).toThrow('AMBIENTE desconhecido: ""');
 });
 
-it('R-02: a produção com tudo presente sai, com o endereço do site', () => {
-  expect(decidirVersao(COMPLETA)).toEqual({ producao: true, site: 'https://example.com' });
+it('R-02: a produção com tudo presente sai, com o endereço do site e o número', () => {
+  expect(decidirVersao(COMPLETA)).toEqual({
+    producao: true,
+    site: 'https://example.com',
+    whatsapp: NUMERO,
+  });
 });
 
-it('R-02: a produção falha sem o chat', () => {
-  expect(() => decidirVersao({ ...COMPLETA, acao: 'aviso' })).toThrow('falta o chat');
+it.each([
+  ['ausente', undefined],
+  ['vazio', ''],
+  ['só com espaços', ' \n'],
+])('R-02: a produção falha com o número do WhatsApp %s', (_, whatsapp) => {
+  expect(() => decidirVersao({ ...COMPLETA, whatsapp })).toThrow('falta o número do WhatsApp');
+});
+
+it('R-05: a prévia com o número vazio sai sem ele', () => {
+  expect(decidirVersao({ whatsapp: '\n', temFoto: false }).whatsapp).toBeUndefined();
 });
 
 it('R-02: a produção falha sem a foto', () => {
@@ -51,8 +66,8 @@ it('R-02: a produção falha sem SITE_URL', () => {
 });
 
 it('R-02: a mensagem lista tudo o que falta', () => {
-  expect(() => decidirVersao({ ambiente: 'producao', acao: 'aviso', temFoto: false })).toThrow(
-    /falta o chat.*\n.*falta a foto.*\n.*falta o endereço do site/,
+  expect(() => decidirVersao({ ambiente: 'producao', temFoto: false })).toThrow(
+    /falta o número do WhatsApp.*\n.*falta a foto.*\n.*falta o endereço do site/,
   );
 });
 
@@ -91,13 +106,59 @@ it('R-02: SITE_URL com senha falha', () => {
 });
 
 it('R-02: SITE_URL inválida falha também na prévia', () => {
-  expect(() =>
-    decidirVersao({ acao: 'aviso', temFoto: false, siteUrl: 'http://example.com' }),
-  ).toThrow(ENDERECO_INVALIDO);
+  expect(() => decidirVersao({ temFoto: false, siteUrl: 'http://example.com' })).toThrow(
+    ENDERECO_INVALIDO,
+  );
 });
 
 it('R-02: a barra no fim de SITE_URL não muda o endereço', () => {
   expect(decidirVersao({ ...COMPLETA, siteUrl: 'https://example.com/' }).site).toBe(
     'https://example.com',
   );
+});
+
+// Os números falsos são montados aqui: com a pontuação, o check:privado os acusaria.
+const PARTES = ['55', '00', '90000', '0000'] as const;
+const [PAIS, DDD, COMECO, FIM] = PARTES;
+
+it.each([
+  ['só com dígitos', PARTES.join('')],
+  ['com o "+"', `+${PARTES.join('')}`],
+  ['com pontuação', `+${PAIS} (${DDD}) ${COMECO}-${FIM}`],
+  ['com pontos', PARTES.join('.')],
+  ['com a quebra de linha do fim do arquivo', `${PARTES.join('')}\r\n`],
+  [
+    'com as marcas invisíveis e o hífen de quem copia do celular',
+    `\u202a+${PAIS} ${DDD} ${COMECO}\u2011${FIM}\u202c`,
+  ],
+])('R-05: aceita o número %s e guarda só os dígitos', (_, whatsapp) => {
+  expect(decidirVersao({ whatsapp, temFoto: false }).whatsapp).toBe(NUMERO);
+});
+
+it('R-05: aceita um número sem o nono dígito, como o de um telefone fixo', () => {
+  const whatsapp = [PAIS, DDD, '3000', FIM].join('');
+  expect(decidirVersao({ whatsapp, temFoto: false }).whatsapp).toBe(whatsapp);
+});
+
+it.each([
+  ['com letras', `${PARTES.join('')}a`],
+  ['sem o código do país', [DDD, COMECO, FIM].join('')],
+  ['sem o código do país, com o DDD 55', [PAIS, COMECO, FIM].join('')],
+  ['com o código de outro país', ['1', '202', '555', '0100'].join('')],
+  ['com zeros no lugar do "+"', `00${PARTES.join('')}`],
+  ['com um dígito a menos', PARTES.join('').slice(0, -2)],
+  ['com um dígito a mais', `${PARTES.join('')}0`],
+  ['de celular sem começar por 9', [PAIS, DDD, '80000', FIM].join('')],
+  ['duas vezes, um por linha', `${PARTES.join('')}\n${PARTES.join('')}`],
+  ['com um endereço no lugar', `https://example.com/${PARTES.join('')}`],
+])('R-01, R-05: recusa o número %s, também na prévia, sem o repetir', (_, whatsapp) => {
+  let mensagem = '';
+  try {
+    decidirVersao({ whatsapp, temFoto: false });
+  } catch (erro) {
+    mensagem = String(erro);
+  }
+  expect(mensagem).toContain('o número do WhatsApp não é válido');
+  // Nem inteiro nem em pedaços: fora o 55 do exemplo, a mensagem não tem dígito nenhum.
+  expect(mensagem.replace('55', '')).not.toMatch(/\d/);
 });

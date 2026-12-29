@@ -4,10 +4,10 @@
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { copiarProjeto, escrever, ligarChat, rodar } from './projeto';
+import { copiarProjeto, NUMERO, escrever, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
-const PRODUCAO = { AMBIENTE: 'producao', SITE_URL: 'https://example.com' };
+const PRODUCAO = { AMBIENTE: 'producao', SITE_URL: 'https://example.com', WHATSAPP: NUMERO };
 
 let pasta: string;
 beforeEach(() => {
@@ -31,7 +31,6 @@ const robots = () =>
   );
 
 it('R-02, R-16: a produção completa sai, e só as páginas de 404 pedem para não aparecer', () => {
-  ligarChat(pasta);
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou, saida).toBe(true);
@@ -62,26 +61,24 @@ it('R-02: a prévia com o endereço do site continua com noindex em todas as pá
   });
 });
 
-it('R-02: a produção para sem o chat e não deixa dist/', () => {
+it('R-02: a produção para sem o número do WhatsApp e não deixa dist/', () => {
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
-  const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
+  const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain('falta o chat');
+  expect(saida).toContain('falta o número do WhatsApp');
   expect(saida).not.toContain('falta a foto');
 });
 
 it('R-02: a produção para sem a foto e não deixa dist/', () => {
-  ligarChat(pasta);
   // Na máquina da pessoa, a pasta privado/ existe mesmo sem a foto.
   escrever(pasta, 'privado/nao-citar.txt', 'termo inventado');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta a foto');
-  expect(saida).not.toContain('falta o chat');
+  expect(saida).not.toContain('WhatsApp');
 });
 
 it('R-02: uma foto vazia não conta como foto', () => {
-  ligarChat(pasta);
   escrever(pasta, 'privado/foto.webp', '');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou).toBe(false);
@@ -89,7 +86,6 @@ it('R-02: uma foto vazia não conta como foto', () => {
 });
 
 it('R-02: uma pasta com o nome da foto não conta como foto', () => {
-  ligarChat(pasta);
   escrever(pasta, 'privado/foto.webp/arquivo.txt', 'não é a foto');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou).toBe(false);
@@ -97,11 +93,36 @@ it('R-02: uma pasta com o nome da foto não conta como foto', () => {
 });
 
 it('R-02: a produção para sem SITE_URL e não deixa dist/', () => {
-  ligarChat(pasta);
   escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
-  const { passou, saida } = rodar(pasta, BUILD, { AMBIENTE: 'producao' });
+  const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, SITE_URL: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta o endereço do site');
+});
+
+it('R-02: a produção sai com o número de privado/whatsapp.txt', () => {
+  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  escrever(pasta, 'privado/whatsapp.txt', `${NUMERO}\n`);
+  const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
+  expect(passou, saida).toBe(true);
+});
+
+it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', () => {
+  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  escrever(pasta, 'privado/whatsapp.txt', NUMERO);
+  const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: '' });
+  expect(passou).toBe(false);
+  expect(saida).toContain('falta o número do WhatsApp');
+});
+
+it.each([
+  ['da variável', { WHATSAPP: `${NUMERO}7` }],
+  ['do arquivo', {}],
+])('R-01, R-05: um número errado %s para a prévia, sem aparecer no log', (_, ambiente) => {
+  escrever(pasta, 'privado/whatsapp.txt', `${NUMERO}7`);
+  const { passou, saida } = rodar(pasta, BUILD, ambiente);
+  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+  expect(saida).toContain('o número do WhatsApp não é válido');
+  expect(saida).not.toContain(NUMERO.slice(2));
 });
 
 it('R-02: um AMBIENTE desconhecido para o build', () => {
@@ -124,18 +145,12 @@ it('um build que falha no meio não deixa dist/ nem o gerador', () => {
 });
 
 // A conferência de tipos é lenta numa máquina ocupada: limite próprio.
-it(
-  'R-02: npm run build com erro de tipo, como o chat sem a função dele, não deixa o dist/ anterior',
-  { timeout: 60_000 },
-  () => {
-    ligarChat(pasta);
-    escrever(pasta, 'src/erro.ts', "export const numero: number = 'texto';");
-    const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
-    expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-    expect(saida).toContain('src/erro.ts');
-    expect(saida).toContain('src/conversa.ts');
-  },
-);
+it('R-02: npm run build com erro de tipo não deixa o dist/ anterior', { timeout: 60_000 }, () => {
+  escrever(pasta, 'src/erro.ts', "export const numero: number = 'texto';");
+  const { passou, saida } = rodar(pasta, ['npm', 'run', 'build']);
+  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+  expect(saida).toContain('src/erro.ts');
+});
 
 it('recusa uma pasta de saída que já existe e não a apaga', () => {
   escrever(pasta, 'outra/arquivo.txt', 'de quem usa');

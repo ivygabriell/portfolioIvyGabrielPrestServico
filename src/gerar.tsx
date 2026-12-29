@@ -9,9 +9,6 @@ import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
 
-// O build lê daqui a ação do botão: ele só enxerga o TypeScript depois de o Vite o converter.
-export { ACAO } from './conversa';
-
 /** O endereço do que cada página carrega, com o hash que o Vite põe no nome. */
 interface Arquivos {
   /** O script de cada idioma. */
@@ -28,6 +25,8 @@ interface Versao {
   producao: boolean;
   /** O endereço do site, sem a barra do fim. */
   site?: string | undefined;
+  /** O número do WhatsApp, só com dígitos. Sem ele, a ação principal mostra um aviso. */
+  whatsapp?: string | undefined;
 }
 
 /**

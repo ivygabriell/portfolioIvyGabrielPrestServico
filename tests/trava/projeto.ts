@@ -1,15 +1,7 @@
 // Apoio: uma cópia do projeto numa pasta temporária, para o build rodar sem tocar o dist/ nem o
 // privado/ de verdade. A trava não tem atalho para teste: aqui se muda o arquivo, como na vida real.
 import { spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
@@ -34,19 +26,17 @@ export function escrever(pasta: string, arquivo: string, conteudo: string) {
   writeFileSync(join(pasta, arquivo), conteudo);
 }
 
-/** Troca a ação do botão "Pedir orçamento", como o chat fará. */
-export function ligarChat(pasta: string) {
-  const original = readFileSync(join(pasta, 'src/conversa.ts'), 'utf8');
-  escrever(pasta, 'src/conversa.ts', original.replace("= 'aviso'", "= 'chat'"));
-}
+/** Um número falso, que o check:privado aceita: o DDD 00 não existe. */
+export const NUMERO = '5500900000000';
 
-/** Roda o comando na pasta, sem herdar AMBIENTE nem SITE_URL de quem roda os testes. */
+/** Roda o comando na pasta, sem herdar de quem roda os testes o que decide a versão. */
 export function rodar(
   pasta: string,
   [comando = '', ...argumentos]: string[],
-  ambiente: { AMBIENTE?: string; SITE_URL?: string } = {},
+  ambiente: { AMBIENTE?: string; SITE_URL?: string; WHATSAPP?: string } = {},
 ) {
-  const env = { ...process.env, AMBIENTE: undefined, SITE_URL: undefined, ...ambiente };
+  const deFora = { AMBIENTE: undefined, SITE_URL: undefined, WHATSAPP: undefined };
+  const env = { ...process.env, ...deFora, ...ambiente };
   const { status, stdout, stderr } = spawnSync(comando, argumentos, {
     cwd: pasta,
     env,

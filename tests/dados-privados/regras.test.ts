@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { decidirVersao } from '../../scripts/ambiente.mjs';
 import {
   acharNoTexto,
   conferirBinario,
@@ -33,6 +34,9 @@ it.each([
   ['fixo só com dígitos', ['11', '3000', '0000'].join('')],
   ['fixo parecido com o maior inteiro de 32 bits', ['21', '4748', '0000'].join('')],
   ['quebrado em duas linhas', `(11)\n${NUMERO[0]}${NUMERO[1]}-${NUMERO[2]}`],
+  // Uma conta antiga do WhatsApp mostra o celular sem o nono dígito.
+  ['de celular sem o nono dígito, com o código do país', ['55', '11', '8000', '0000'].join('')],
+  ['de celular sem o nono dígito, com espaços', ['55', '11', '8000', '0000'].join(' ')],
   ['de outro país', ['+1 202', '555', '0100'].join('-')],
   ['em link do WhatsApp', ['https://wa.me', '12025550100'].join('/')],
   ['em link de ligação', ['tel', '202-555-0100'].join(':')],
@@ -78,6 +82,25 @@ it.each([
   ['porcentagem', '100%25 e 50% 20%'],
 ])('não confunde %s com telefone', (_, texto) => {
   expect(tipos(texto)).toEqual([]);
+});
+
+const DDDS = Array.from({ length: 89 }, (_, i) => String(i + 11)).filter(
+  (ddd) => !/0$|^(?:2[3569]|36|39|5[26789]|7[268])$/.test(ddd),
+);
+
+// O número de verdade é um dos que a geração do site aceita: nenhum deles pode passar por aqui.
+it.each(['90000', '99123', '2000', '5000', '6000', '7000', '8000', '9000'])(
+  'R-01: acusa, em qualquer DDD, o número que o site aceita e que começa por %s',
+  (comeco) => {
+    const numeros = DDDS.map((ddd) => ['55', ddd, comeco, '0000'].join(''));
+    const aceitos = numeros.map((whatsapp) => decidirVersao({ whatsapp, temFoto: false }).whatsapp);
+    expect(aceitos).toEqual(numeros);
+    expect(numeros.filter((numero) => !tipos(numero).includes('telefone'))).toEqual([]);
+  },
+);
+
+it('aceita o número falso dos testes, que tem um DDD que não existe', () => {
+  expect(tipos("const NUMERO = '5500900000000';")).toEqual([]);
 });
 
 it('R-01: acusa e-mail pessoal', () => {
