@@ -1,0 +1,17 @@
+.tela-robo {
+  background: #f1eee8;
+  color: #5e554b;
+}
+.tela-robo .tela-selo {
+  background: #cfc8bc;
+}
+.tela-robo .tela-conversa-cabeca small {
+  color: #6f665c;
+}
+.tela-robo .tela-conversa-cliente {
+  background: #cfc8bc;
+  color: #3b342d;
+}
+.tela-robo .tela-conversa-escrever b {
+  background: #a79d90;
+}
