@@ -1,5 +1,5 @@
 // Violações de propósito: provam, em cada motor, que a guarda de apoio/tela.ts acusa.
-import { expect, test } from './apoio/tela';
+import { expect, recusarNumeroReal, test } from './apoio/tela';
 
 test('acusa um script em linha, que a CSP bloqueia', async ({ page, guarda }) => {
   await page.goto('/');
@@ -136,6 +136,24 @@ test('falha o teste que não a chama', async ({ page }) => {
   test.fail();
   await page.goto('/');
   await page.evaluate(() => console.error('de propósito'));
+});
+
+// R-01: um dist/ com o número de verdade para o teste antes de a página abrir e ir parar num relato.
+test.describe('com um número do WhatsApp no site gerado', () => {
+  test.use({ htmlPronto: '<a href="https://wa.me/1?text=oi">Vamos começar</a>' });
+  // Só passa se a guarda falhar sozinha. O par logo abaixo prova que o motivo é o número.
+  test.fail('falha qualquer teste', async () => {});
+});
+
+test.describe('sem número do WhatsApp no site gerado', () => {
+  test.use({ htmlPronto: '<button type="button">Vamos começar</button>' });
+  test('deixa o teste rodar', async () => {});
+});
+
+test('diz como gerar o site sem o número, e não o repete', () => {
+  expect(() => recusarNumeroReal('<a href="https://wa.me/123?text=oi">')).toThrow(
+    /^o dist\/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build$/,
+  );
 });
 
 // A leitura da primeira página nunca termina: só a troca de documento a interrompe.

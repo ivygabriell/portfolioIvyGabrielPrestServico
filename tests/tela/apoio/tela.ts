@@ -55,15 +55,22 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
 const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
 
 /** R-01: no computador da pessoa, o build lê o número de verdade, e uma falha o poria no log. */
-function recusarNumeroReal() {
-  if (readFileSync('dist/index.html', 'utf8').includes('https://wa.me/'))
+export function recusarNumeroReal(html: string) {
+  if (html.includes('https://wa.me/'))
     throw new Error('o dist/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build');
 }
 
-export const test = base.extend<{ guarda: Guarda }>({
+interface Apoio {
+  guarda: Guarda;
+  /** A página que a guarda confere no lugar da de dist/, para um teste provar que ela bloqueia. */
+  htmlPronto: string | undefined;
+}
+
+export const test = base.extend<Apoio>({
+  htmlPronto: [undefined, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled }, usar) => {
-      recusarNumeroReal();
+    async ({ context, baseURL, javaScriptEnabled, htmlPronto }, usar) => {
+      recusarNumeroReal(htmlPronto ?? readFileSync('dist/index.html', 'utf8'));
       const site = new URL(baseURL ?? '').origin;
       const avisos: string[] = [];
       const errados = new Set<string>();
