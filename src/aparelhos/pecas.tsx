@@ -255,3 +255,111 @@ export function Foto({ nome, className }: PropsDaFoto) {
     />
   );
 }
+
+interface PropsDaConversa {
+  selo: ReactNode;
+  empresa: string;
+  situacao: string;
+  dia: string;
+  /** O convite no campo de escrever. */
+  mensagem: string;
+  children: ReactNode;
+}
+
+/** Uma conversa no celular inteiro: com quem, as falas do dia e o campo de escrever. */
+export function Conversa({ selo, empresa, situacao, dia, mensagem, children }: PropsDaConversa) {
+  return (
+    <span className="tela-conversa">
+      <BarraDoCelular />
+      <span className="tela-conversa-cabeca">
+        <Icone nome="voltar" />
+        {selo}
+        <span className="tela-conversa-nome">
+          <b>{empresa}</b>
+          <small>{situacao}</small>
+        </span>
+        <Icone nome="fone" />
+      </span>
+      <span className="tela-conversa-falas">
+        <span className="tela-conversa-dia">{dia}</span>
+        {children}
+      </span>
+      <span className="tela-conversa-escrever">
+        <span>
+          <Icone nome="mais" />
+          {mensagem}
+        </span>
+        <b>
+          <Icone nome="envia" />
+        </b>
+      </span>
+    </span>
+  );
+}
+
+interface PropsDaFala {
+  hora: string;
+  children: ReactNode;
+}
+
+/** O que o cliente da empresa escreve, com a marca de lido. */
+export function FalaDoCliente({ hora, children }: PropsDaFala) {
+  return (
+    <span className="tela-conversa-fala tela-conversa-cliente">
+      {children}
+      <small>
+        {hora}
+        <Icone nome="lido" />
+      </small>
+    </span>
+  );
+}
+
+export function FalaDaEmpresa({ hora, children }: PropsDaFala) {
+  return (
+    <span className="tela-conversa-fala tela-conversa-empresa">
+      {children}
+      <small>{hora}</small>
+    </span>
+  );
+}
+
+interface PropsDaPagina {
+  /** Uma <Marca>, ou um desenho no lugar dela. */
+  marca: ReactNode;
+  menu: readonly string[];
+  contato: string;
+  titulo: string;
+  apoio: string;
+  acao: string;
+  /** Uma <Foto> com a classe tela-pagina-foto, atrás do texto, ou um desenho ao lado dele. */
+  imagem: ReactNode;
+  /** Os cartões que sobem por cima do destaque: três em linha, e o terceiro é um detalhe, que some na tela pequena. */
+  children: ReactNode;
+}
+
+/** O começo da página de um site: o menu, o destaque e os cartões. */
+export function PaginaDeSite(props: PropsDaPagina) {
+  return (
+    <span className="tela-pagina">
+      <span className="tela-pagina-topo">
+        {props.marca}
+        <span className="tela-detalhe tela-pagina-menu">
+          {props.menu.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </span>
+        <Botao>{props.contato}</Botao>
+      </span>
+      <span className="tela-pagina-destaque">
+        <span className="tela-pagina-chamada">
+          <b>{props.titulo}</b>
+          <span className="tela-pagina-apoio">{props.apoio}</span>
+          <Botao>{props.acao}</Botao>
+        </span>
+        {props.imagem}
+      </span>
+      <span className="tela-pagina-cartoes">{props.children}</span>
+    </span>
+  );
+}
