@@ -29,6 +29,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(errosDosLugares(lugares, [...noCabecalho, 'topo', 'orcamento'])).toEqual([]);
       for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
         await botao.focus();
+        // O WebKit só rola até o botão um instante depois do foco.
+        await expect(botao).toBeInViewport({ ratio: 1 });
         const antes = await rolagem(page);
         await botao.press('Enter');
         await botao.press('Enter');
