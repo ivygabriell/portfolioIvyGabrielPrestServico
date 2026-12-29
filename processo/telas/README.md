@@ -39,7 +39,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
   - **Letra da frase, até 420 px:** 18,6 px a 320 (eram 20,5), 21,9 a 360 (eram 23), 24,4 a 390 (eram 25) e 26,2 a 412 (eram 26,4). De 430 px em diante, é a do protótipo.
   - **Uma linha a mais em telas de até 899 px:** frases curtas, como "O cliente não acha a gente.", ocupam duas linhas, e não uma, até 719 px; perto de 899 px, as mais longas também. Alguns nomes e explicações ganham uma linha em parte das larguras.
   - **Uma linha a mais no computador:** de 900 a 1200 px, alguns nomes e explicações. De 1200 px em diante, "O que entra em um sistema aparece no outro." ocupa duas linhas, e não uma; de 1260 px em diante, é a única diferença.
-  - Ajuste aprovado pela Lead em 2026-12-29 para telas de até 899 px. A parte do computador espera a confirmação dela.
+  - Ajuste aprovado pela Lead em 2026-12-29.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - **"Ver de novo", em Sob medida:** no protótipo, o botão só repete a cena, e no celular ela podia tocar fora da tela. No site, se o desenho não está inteiro à vista, a página rola só o necessário até ele antes de a cena começar. Ajuste aprovado pela Lead em 2026-12-29.
 - **Começo da cena de Sob medida:** com 45% do cartão à vista, como no protótipo. No site, se a rolagem parar antes disso com parte do desenho na tela, a cena começa depois de 1 segundo, para a planta não ficar vazia. Ajuste aprovado pela Lead em 2026-12-29.
