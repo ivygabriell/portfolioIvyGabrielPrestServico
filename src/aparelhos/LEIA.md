@@ -74,9 +74,6 @@ Regras do desenho:
   - `FalaDoCliente`: o que o cliente da empresa escreve, à direita, com a marca de lido.
   - `FalaDaEmpresa`: a resposta, à esquerda. Ocupa sempre 79% da largura, como no protótipo.
   - `PaginaDeSite`: o começo de um site, com o menu, o destaque e até três cartões. O terceiro some na tela pequena e precisa da marca `tela-detalhe`.
-  - `TituloDoCelular`: o nome da tela e o apoio, no alto de um aplicativo.
-  - `ListaDoDia`: o que há para fazer no dia. Cada item é `feito`, `atual` ou `espera`.
-  - `AcaoDoCelular`: o botão largo preso embaixo.
   - Só no CSS: `tela-subtitulo`, o nome de um cartão ou de uma coluna.
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site. A ilha leva a classe `sempre-claro`, e a tela fica clara também no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
