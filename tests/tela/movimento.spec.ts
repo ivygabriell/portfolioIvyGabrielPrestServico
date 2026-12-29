@@ -73,6 +73,9 @@ async function rolarAteOFim(page: Page) {
     await parte.scrollIntoViewIfNeeded();
     await expect(parte).toBeInViewport({ ratio: 0.6 });
   }
+  // O título da chamada final só sobe quando os bots trazem a placa.
+  await page.locator('.placa').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-placa]')).toHaveCount(0);
   await expect(page.locator('[data-espera]')).toHaveCount(0);
 }
 

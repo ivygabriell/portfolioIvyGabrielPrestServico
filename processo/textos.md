@@ -130,7 +130,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Português | Inglês |
 |---|---|
 | Traga o problema. | Bring the problem. |
-| O primeiro passo é uma conversa. | The first step is a conversation. |
+| São 30 minutos de consultoria gratuita, focados na sua operação. | A free 30-minute consultation, focused on your operation. |
 
 ## Página não encontrada
 
