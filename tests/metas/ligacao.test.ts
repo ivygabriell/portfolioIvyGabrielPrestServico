@@ -31,6 +31,8 @@ it.each([
     [
       'npm ci',
       'npm run build',
+      'echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"',
+      `test "$(for f in sans-serif serif monospace; do fc-match -f '%{family};' $f; done)" = 'Liberation Sans;Liberation Serif;Liberation Mono;'`,
       'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
     ],
   ],
@@ -83,6 +85,11 @@ it('a imagem dos navegadores é a da versão do Playwright instalado', () => {
   expect(jobDe('partes-chromium')).toContain(
     `\n    container: &navegadores\n      image: mcr.microsoft.com/playwright:v${version}-resolute\n`,
   );
+});
+
+it('a configuração de fontes vale só nas partes dos testes de tela', () => {
+  expect(ci.split('FONTCONFIG_FILE')).toHaveLength(2);
+  expect(jobDe('partes-chromium')).toContain('FONTCONFIG_FILE');
 });
 
 it('os testes de cada parte têm limite próprio, dentro do limite do job', () => {

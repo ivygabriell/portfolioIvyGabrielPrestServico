@@ -97,7 +97,7 @@ jobs:
     timeout-minutes: 30 # os 12 dos testes e a folga para baixar a imagem e montar o site
     # Já traz os navegadores e o que eles pedem do sistema: nada vem do apt. A versão é a do
     # package-lock.json, e o resolute é o Ubuntu 26.04, o mesmo do executor. Sem a DejaVu, que o
-    # executor tem: um símbolo (✓, →) ou uma família genérica (sans-serif) pode ter outra largura.
+    # executor tem: um símbolo (✓, →) pode ter outra largura.
     # https://playwright.dev/docs/ci#via-containers
     container: &navegadores
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
@@ -120,6 +120,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # As famílias genéricas usam as fontes Liberation, e o passo seguinte falha se não usarem.
+      - run: echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"
+      - run: test "$(for f in sans-serif serif monospace; do fc-match -f '%{family};' $f; done)" = 'Liberation Sans;Liberation Serif;Liberation Mono;'
       # Sem o relator do playwright.config.ts: uma parte pode não ter teste de um tamanho. Quem conta
       # os testes de cada tamanho é o job tela, com as partes somadas.
       - run: npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob
