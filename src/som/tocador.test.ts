@@ -12,6 +12,7 @@ interface Saida {
   duracao: number;
   fita?: unknown;
   fim?: number;
+  acabar: () => void;
   ligada: boolean;
 }
 
@@ -51,7 +52,7 @@ class ContextoFalso {
     return no;
   }
   createBufferSource() {
-    const saida: Saida = { inicio: 0, trecho: 0, duracao: 0, ligada: true };
+    const saida: Saida = { inicio: 0, trecho: 0, duracao: 0, acabar: () => {}, ligada: true };
     return {
       set buffer(fita: unknown) {
         saida.fita = fita;
@@ -60,7 +61,7 @@ class ContextoFalso {
         volume.saida = saida;
         return volume;
       },
-      addEventListener() {},
+      addEventListener: (_: string, aoAcabar: () => void) => (saida.acabar = aoAcabar),
       start: (inicio: number, trecho: number, duracao: number) => {
         Object.assign(saida, { inicio, trecho, duracao });
         this.saidas.push(saida);
@@ -191,6 +192,17 @@ it('R-22: um som novo apaga o anterior em até 30 milésimos', async () => {
   const [primeiro, segundo] = contexto.saidas;
   expect(primeiro?.fim).toBeLessThanOrEqual((segundo?.inicio ?? 0) + 0.03);
   expect(segundo?.fim).toBeUndefined();
+});
+
+it('R-22: o som que já acabou é solto, e o seguinte não tem o que apagar', async () => {
+  await comFita();
+  tocador.tocar('passo');
+  await assentar();
+  const [primeiro] = contexto.saidas;
+  primeiro?.acabar();
+  tocador.tocar('passo');
+  expect(primeiro).toMatchObject({ ligada: false });
+  expect(primeiro?.fim).toBeUndefined();
 });
 
 it('R-22: cada posição tem o seu trecho, e depois da última volta à primeira', async () => {
