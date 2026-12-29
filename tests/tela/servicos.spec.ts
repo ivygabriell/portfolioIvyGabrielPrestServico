@@ -310,6 +310,23 @@ test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os
     .toBe(true);
 });
 
+test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({ page }) => {
+  await page.goto('/');
+  await esperarReact(page);
+  await fluxos(page).scrollIntoViewIfNeeded();
+  // Um passo a caminho do seguinte: a tela dele é pulada no meio da transição.
+  await page.waitForFunction(() =>
+    document
+      .querySelector('.servicos-cena-auto')
+      ?.getAnimations({ subtree: true })
+      .some((animacao) => animacao instanceof CSSTransition),
+  );
+  await frases(page)
+    .nth(1)
+    .evaluate((botao: HTMLButtonElement) => botao.click());
+  expect(await violacoesDoAxe(page)).toEqual([]);
+});
+
 test('R-08: com movimento reduzido, os fluxos aparecem completos, sem o botão', async ({
   page,
 }) => {
