@@ -110,6 +110,29 @@ it('R-07: o atendimento pronto repete o menu, porque não entende o cliente', ()
   ]);
 });
 
+it('R-07: no aplicativo da equipe, as visitas feitas têm o certo, e a atual, o número', () => {
+  const lugar = montar(<Aparelho tela="app" idioma="pt-BR" />);
+  const visitas = [...lugar.querySelectorAll('.tela-lista-do-dia > span')].map((visita) => [
+    visita.className,
+    visita.querySelector('.tela-item-marca svg') !== null,
+    visita.textContent,
+  ]);
+  expect(visitas).toEqual([
+    ['tela-item-feito', true, 'Padaria SolFoto e assinatura salvas9:00'],
+    ['tela-item-feito', true, 'Mercado LimaFoto e assinatura salvas11:30'],
+    ['tela-item-atual', false, '3Casa NovaRua das Acácias, 12015:00'],
+  ]);
+});
+
+it('R-07: na rotina da loja, o andamento conta os itens feitos da lista', () => {
+  const lugar = montar(<Aparelho tela="rotina" idioma="pt-BR" />);
+  const itens = lugar.querySelectorAll('.tela-lista-do-dia > span');
+  const feitos = lugar.querySelectorAll('.tela-lista-do-dia > .tela-item-feito');
+  expect(lugar.querySelector('.tela-rotina-andamento')?.textContent).toBe(
+    `${feitos.length} de ${itens.length}`,
+  );
+});
+
 it('R-15: o exemplo do contrato traz a foto, que carrega só perto da tela', () => {
   const lugar = montar(
     <Ilha>

@@ -44,14 +44,6 @@
 .tela-suporte-bloco {
   padding: 16px;
 }
-.tela-suporte-titulo {
-  display: block;
-  margin-bottom: 12px;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-}
-
 .tela-suporte-calendario {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -88,7 +80,7 @@
   background: var(--tela-mostarda);
 }
 
-.tela-suporte-titulo + .tela-item {
+.tela-suporte .tela-subtitulo + .tela-item {
   border-top: 0;
 }
 
