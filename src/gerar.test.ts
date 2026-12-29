@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // O HTML de cada página (R-03).
 import { expect, it, vi } from 'vitest';
+import { errosDosLugares, lugaresDe } from '../tests/tela/apoio/acoes';
 import { textosDasTelas } from '../tests/textos/das-telas';
 import { folhas } from '../tests/textos/folhas';
 import { gerarPaginas } from './gerar';
@@ -227,16 +228,19 @@ for (const { arquivo, textos, inicio, outro } of [
   });
 }
 
-/** Para onde vai cada ação principal da página e o "WhatsApp" do rodapé: o número e a mensagem. */
+/** Cada ação principal da página e o "WhatsApp" do rodapé: onde está, o número e a mensagem. */
 function conversas(html: string, comecar: string) {
   const pagina = new DOMParser().parseFromString(html, 'text/html');
-  return [...pagina.querySelectorAll('a, button')]
-    .filter((controle) => [comecar, 'WhatsApp'].includes(controle.textContent))
+  const acoes = [...pagina.querySelectorAll('a, button')].filter((controle) =>
+    [comecar, 'WhatsApp'].includes(controle.textContent),
+  );
+  const destinos = acoes
     .map((controle) => new URL(controle.getAttribute('href') ?? 'about:blank'))
     .map(({ origin, pathname, searchParams }) => [
       `${origin}${pathname}`,
       searchParams.get('text'),
     ]);
+  return { lugares: lugaresDe(acoes), destinos };
 }
 
 const NUMERO = '5500900000000';
@@ -244,18 +248,21 @@ const CONVERSA = ['https://wa.me', NUMERO].join('/');
 const EM_PORTUGUES = 'Olá, Ivy! Quero marcar uma conversa sobre a minha empresa.';
 const EM_INGLES = "Hi, Ivy! I'd like to book a conversation about my company.";
 
+const DA_404 = ['menu', 'cabecalho'];
+const DO_INICIO = [...DA_404, 'topo', 'orcamento', 'rodape'];
+
 // O HTML pronto é o que a pessoa recebe sem JavaScript.
 it.each([
-  ['index.html', 'Vamos começar', EM_PORTUGUES, 5],
-  ['en/index.html', "Let's get started", EM_INGLES, 5],
-  ['404.html', 'Vamos começar', EM_PORTUGUES, 2],
-  ['en/404.html', "Let's get started", EM_INGLES, 2],
+  ['index.html', 'Vamos começar', EM_PORTUGUES, DO_INICIO],
+  ['en/index.html', "Let's get started", EM_INGLES, DO_INICIO],
+  ['404.html', 'Vamos começar', EM_PORTUGUES, DA_404],
+  ['en/404.html', "Let's get started", EM_INGLES, DA_404],
 ])('R-05: em %s, toda ação abre a conversa na língua da página', async (...caso) => {
-  const [arquivo, comecar, mensagem, quantas] = caso;
+  const [arquivo, comecar, mensagem, obrigatorios] = caso;
   const paginas = await gerarPaginas(ARQUIVOS, { producao: false, whatsapp: NUMERO });
-  expect(conversas(paginas.get(arquivo) ?? '', comecar)).toEqual(
-    Array(quantas).fill([CONVERSA, mensagem]),
-  );
+  const { lugares, destinos } = conversas(paginas.get(arquivo) ?? '', comecar);
+  expect(errosDosLugares(lugares, obrigatorios)).toEqual([]);
+  expect(destinos).toEqual(lugares.map(() => [CONVERSA, mensagem]));
 });
 
 it('R-05: sem o número, nenhuma página tem link para o WhatsApp', async () => {
