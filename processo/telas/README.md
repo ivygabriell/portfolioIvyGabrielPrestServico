@@ -4,15 +4,22 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 
 | Tela | Requisitos | Estados | Aprovada em | Onde está o original |
 |---|---|---|---|---|
-| Página inteira, sete seções (`capturas/pagina-360.png`, `capturas/pagina-1280.png`) | R-04 a R-13 | movimento reduzido | 2026-12-24 | protótipo em HTML, no computador da pessoa |
-| Como funciona (`capturas/R-09-como-funciona-rolando-*.png`) | R-09 | no meio da rolagem | 2026-12-24 | idem |
+| Página inteira, nove seções, claro e escuro (`capturas/pagina-{claro,escuro}-{360,1280}.png`) | R-04 a R-13, R-17, R-18, R-20 | movimento reduzido | 2026-12-28 | protótipo em HTML, no computador da pessoa: `site-servicos/categorias/` |
+| Abertura (`capturas/R-19-abertura-*.png`) | R-19 | quatro momentos, na ordem | 2026-12-28 | idem |
+| Topo com cada serviço (`capturas/R-07-topo-*.png`) | R-07 | aplicativo, site, painel e atendimento; o do sistema está na página inteira | 2026-12-28 | idem |
+| Serviços (`capturas/R-08-servicos-abertas-*.png`) | R-08 | cada uma das onze frases aberta | 2026-12-28 | idem |
+| Como funciona (`capturas/R-09-como-funciona-rolando-*.png`) | R-09 | no meio da rolagem | 2026-12-28 | idem |
+| Trabalhos (`capturas/R-17-trabalhos-categorias-*.png`) | R-17 | cada uma das cinco categorias | 2026-12-28 | idem |
 | Página não encontrada (`capturas/R-16-nao-encontrada-*.png`) | R-16, R-03 | parada, pt e en | 2026-12-24 | `nao-encontrada/index.html` e `nao-encontrada/en.html` |
 
 - **O protótipo da página fica fora do repositório**, que é público, porque traz a foto da pessoa. As capturas mostram o lugar da foto vazio.
-- **Seletor de idioma:** as capturas da página são anteriores a ele. O lugar aprovado está no cabeçalho da página não encontrada.
-- **"Quanto tempo leva?":** a resposta aprovada está em `processo/textos.md`.
+- **Pastas vizinhas do protótipo** (`sobre/`, `clean/`, `abertura/`, `ia/`, `vitrine/`, `projetos/`): etapas anteriores, não valem como desenho.
+- **Trabalhos:** a quantidade por categoria varia. O arranjo com 1, 4, 5 ou 6 trabalhos está no R-17 e funciona no protótipo.
+- **Foto em Sobre mim:** o arquivo tem 756 × 652 px, e o queixo fica a 543 px do alto. A foto encosta embaixo e nunca passa das bordas laterais; a etiqueta fica nos 16% de baixo. Em telas de até 599 px, o cartão tem de 400 a 480 px de altura. Corrigido em 2026-12-28, a pedido da pessoa.
+- **Aparelhos:** as telas de exemplo ficam dentro de notebook, celular ou tablet, com moldura fina, sombra suave e poucas informações por tela. Sem logotipo nem marca de fabricante. As telas ficam claras nos dois temas.
+- **Seletor de idioma:** as capturas da página não o mostram. O lugar aprovado está no cabeçalho da página não encontrada.
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
-- **Topo em inglês:** a letra do título é menor que na captura, só nessa língua: 5,7vw no computador e 9,7vw no celular, no lugar de 6,75vw e 13vw. "your company needs." é mais comprida e cobria o disco. O português segue a captura. Ajuste aprovado pela Lead em 2026-12-27.
-- **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. As outras quatro cores passam e não mudam. Ajuste aprovado pela Lead em 2026-12-27.
+- **Topo em inglês:** a letra do título pode ser menor que na captura, só nessa língua, se a frase não couber. A construção mede e registra aqui.
+- **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).

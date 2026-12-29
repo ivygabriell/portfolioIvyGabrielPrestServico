@@ -2,6 +2,8 @@
 
 Situação: **aprovada pela pessoa em 2026-12-24**, com a troca de Astro por React, decisão dela. Redigida pela Lead no mesmo dia, a partir dos requisitos aprovados no mesmo dia (`processo/requisitos.md`).
 
+**Mudou em 2026-12-28:** o desenho novo está em [`SPEC-desenho-novo.md`](SPEC-desenho-novo.md). Onde as duas divergem, vale a nova: a ação principal é o WhatsApp, o chat saiu e entraram Trabalhos e o tema escuro.
+
 ## Objective
 
 Uma landing page em português e inglês, em nome de Ivy Gabriel, que leva donos e gestores de empresa a "Pedir orçamento".
