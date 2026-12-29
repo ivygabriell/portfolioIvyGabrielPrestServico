@@ -3,7 +3,11 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { acharNoTexto, lerTermos } from '../../scripts/regras-de-dados-privados.mjs';
+import {
+  acharNoTexto,
+  EXEMPLOS_ACEITOS,
+  lerTermos,
+} from '../../scripts/regras-de-dados-privados.mjs';
 import { criarRepositorio, EMAIL, type Repositorio } from './repositorio';
 
 const EXEMPLO = ['ivy.techh', 'gmail.com'].join('@');
@@ -92,11 +96,32 @@ it.each(casos)(
   'R-01: $valor, da tela $tela, com mais alguma coisa é acusado',
   ({ tela, valor }) => {
     const preco = emReais(valor);
-    const comMais = ['0', '.000', ',000', ',5', ' 000', ' mil', ' por mês', '/mês', '\n000', '%'];
+    const comMais = [
+      ...['0', '.000', ',000', ',5', ' 000', ' mil', ' por mês', '/mês', '\n000', '%'],
+      // O resto do número colado ao que encerra o texto, também escrito como código.
+      ...["'500", '"500', '`500', '·500', ' ·500', '|500', ' |500', '&#39;500', '%27500', '＇500'],
+      "'mil",
+    ];
     const acusados = comMais.map((resto) => tiposEm(textosDe(tela), `'${preco}${resto}'`));
     expect(acusados).toEqual(comMais.map(() => ['preço']));
   },
 );
+
+it('R-01: a lista da trava é só a que a pessoa aprovou, com os arquivos de cada dado', () => {
+  const comuns = [
+    'processo/textos.md',
+    'processo/textos-desenho-novo.md',
+    'scripts/regras-de-dados-privados.mjs',
+  ];
+  expect(EXEMPLOS_ACEITOS).toEqual([
+    { tipo: 'e-mail', texto: EXEMPLO, arquivos: [TELA, ...comuns] },
+    ...casos.map(({ tela, valor }) => ({
+      tipo: 'preço',
+      texto: emReais(valor),
+      arquivos: [textosDe(tela), ...comuns],
+    })),
+  ]);
+});
 
 it.each([
   ['a mais que o aprovado', 'sistema', '341,00'],
@@ -140,7 +165,8 @@ beforeAll(() => {
   repo.escrever(textosDe('site'), `'${emReais('75')}'\n'${emReais('76')}'\n`);
   commits.posto = repo.commit('põe');
   rmSync(join(repo.pasta, 'apagado.md'));
-  commits.mensagem = repo.commit(`tira\n\n${EXEMPLO}\n${emReais('75')}`);
+  // Entre aspas, como a regra os aceita num arquivo: aqui, só a falta do arquivo os recusa.
+  commits.mensagem = repo.commit(`tira\n\n'${EXEMPLO}'\n'${emReais('75')}'`);
   recusado = repo.verificar();
 }, 60_000);
 
