@@ -1,0 +1,37 @@
+# 002: as fotos da pessoa entram só no build, pelo sharp, no lugar de uma silhueta do mesmo nome
+
+## Status
+
+Aceita. A Lead aprovou o `sharp` e a mudança no `lighthouserc.mjs` em 2026-12-29, na issue #64.
+
+## Data
+
+2026-12-29
+
+## Contexto
+
+O site mostra duas fotos da pessoa, e o repositório é público. As fotos só existem em `privado/`, no computador dela. O histórico público não se apaga, então uma foto que entrasse por engano ficaria lá.
+
+A do topo pode ser o maior elemento da abertura, e o LCP tem o limite de 2,5 s: ela precisa sair em mais de um tamanho. O arquivo de uma câmera também pode trazer EXIF com o lugar e a data.
+
+## Decisão
+
+- **Mesmo nome, dois conteúdos.** `public/` tem uma silhueta para cada arquivo servido. O build troca a silhueta pela foto dentro de `dist/`, que o Git ignora. O HTML e o JavaScript são iguais nos dois casos, e a hidratação não precisa saber qual das duas está lá.
+- **`sharp` 0.35.6, só no build.** Ele gera as larguras, aplica a posição do EXIF, converte a cor para sRGB e deixa os metadados de fora, que é o [comportamento padrão dele](https://sharp.pixelplumbing.com/api-output/). Só abre quando há uma foto, e nunca vai para o navegador.
+- **A foto errada para o build.** Só passa um WebP inteiro, na medida exata. O limite de pixels é o da própria foto. A mensagem diz o nome do arquivo e a medida, sem o erro do `sharp`.
+- **`FOTOS=silhueta`** gera o site como se as fotos não existissem. A guarda dos testes de tela para se achar em `dist/` algo diferente das silhuetas, antes de abrir a página: nenhuma captura nem trace mostra a foto.
+- **O Lighthouse não guarda a tela.** `final-screenshot`, `screenshot-thumbnails` e a captura da página inteira estão desligadas. As metas, o perfil e o número de medidas não mudaram.
+
+## Alternativas consideradas
+
+- **O Chromium do Playwright, no lugar do `sharp`.** Evitaria uma dependência, porque ele já está no projeto. Mas o build passaria a precisar de um navegador, também na hospedagem, e a página teria de abrir a foto. O WebP sairia do `canvas`, sem controle do perfil de cor nem de um limite de pixels.
+- **A pessoa exportar cada tamanho à mão.** Nada a instalar, mas os metadados e a cor dependeriam de alguém lembrar, a cada troca de foto.
+- **Outro endereço para a foto.** O HTML mudaria com ela, e o navegador precisaria ler qual das duas o build pôs.
+
+## Consequências
+
+- Trocar a foto é trocar o arquivo em `privado/` e gerar o site de novo.
+- Trocar uma medida pede: `src/fotos/medidas.mjs`, a proporção em `src/fotos/fotos.css`, `node scripts/silhuetas.mjs` e a lista em `scripts/binarios-conhecidos.txt`.
+- O CI só mede a silhueta. O LCP com a foto real é conferido no computador da pessoa, com `npm run build` e `npm run lhci`.
+- O endereço não tem hash. Se um dia a hospedagem guardar as imagens por muito tempo, a troca da foto demora a aparecer.
+- Onde a produção vai buscar as fotos ainda não está decidido: na hospedagem não existe `privado/`, e o build de produção para sem elas.
