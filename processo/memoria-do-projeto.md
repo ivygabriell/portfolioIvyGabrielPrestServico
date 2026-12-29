@@ -7,7 +7,7 @@ Estado (2026-12-29): T01 a T10 (#3 a #12), T23 (#53) e T24 (#54) integradas, com
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
 - Todas as sessões usam `claude-opus-5-6`. Em 2026-12-29 ela confirmou: o máximo de tarefas ao mesmo tempo, desde que não deem conflito. O "até quatro" que estava aqui foi escrito pela Lead, e não por ela.
-- Sem proteção da `main` nem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
+- Proteção simples da `main` desde 2026-12-29, a pedido dela: PR e os sete checks do CI verdes, sem aprovação no GitHub. Sem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
 - React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
 - Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`, que o Git ignora. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
 - Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
@@ -58,7 +58,7 @@ A memória do projeto é o que a próxima sessão precisa saber para não recome
 | Tipo | Exemplos |
 |---|---|
 | **Quem é a pessoa e como trabalha** | Idioma das respostas, preferências de comunicação e como confirmar a interpretação do pedido |
-| **Fluxo combinado** | Uma branch por mudança; enviar a branch antes de integrar; só a Lead integra; sem proteção da `main` nem política automática de integração (decisão da pessoa, 2026-12-24) |
+| **Fluxo combinado** | Uma branch por mudança; enviar a branch antes de integrar; só a Lead integra; proteção simples da `main` (2026-12-29), sem política automática de integração (2026-12-24) |
 | **Decisões do projeto** | Público-alvo, estrutura aprovada, paleta, o que não pode mudar, o que ficou de fora e por quê |
 | **Estado** | O que está integrado, o que está em andamento, o endereço do repositório, os comandos de teste |
 | **Pendências** | Lista curta e viva, com a decisão que cada uma espera |
