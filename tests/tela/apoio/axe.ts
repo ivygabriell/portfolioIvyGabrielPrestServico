@@ -29,16 +29,61 @@ const percorrer = (page: Page) =>
     }
   });
 
-/** O que continua escondido à espera de entrar na tela, ou com o texto coberto pelas letras. */
+/**
+ * O que ainda não chegou ao desenho final: espera entrar na tela, tem o texto coberto pelas letras ou
+ * é uma cena em curso. Das marcas de cena, só o "encaixou" fica depois do fim. Uma marca nova conta
+ * como em curso: se ela também ficar, o axe falha com o nome da cena, e ela entra aqui.
+ */
+const INACABADOS =
+  '[data-espera], [data-separado], [data-placa], [data-cena]:not([data-cena="encaixou"])';
+
+/** Uma cena dura até 5 s. Quem não muda em mais que isso está preso. */
+const PRAZO_DA_CENA = 6000;
+
+/**
+ * Para em cada cena que a passagem não começou, porque ela só começa com a rolagem calma, e espera a
+ * marca mudar. Ao sair da tela, a cena vai direto ao fim. Uma cena pode pôr outra parte à espera,
+ * como o título da placa: por isso, repete até não sobrar nada além do que está preso.
+ */
+const levarCenasAoFim = (page: Page) =>
+  page.evaluate(
+    async ({ inacabados, prazo }) => {
+      const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+      const marcas = (parte: HTMLElement) => JSON.stringify(parte.dataset);
+      const inicio = scrollY;
+      const presas = new Set<HTMLElement>();
+      const achar = () =>
+        [...document.querySelectorAll<HTMLElement>(inacabados)].filter(
+          (parte) => !presas.has(parte),
+        );
+      for (let partes = achar(); partes.length > 0; partes = achar()) {
+        for (const parte of partes) {
+          // A anterior pode ter mostrado esta também, como numa lista.
+          if (!parte.matches(inacabados)) continue;
+          const antes = marcas(parte);
+          const limite = performance.now() + prazo;
+          parte.scrollIntoView({ block: 'center', behavior: 'instant' });
+          while (marcas(parte) === antes && performance.now() < limite) await quadro();
+          if (marcas(parte) === antes) presas.add(parte);
+        }
+        scrollTo({ top: inicio, behavior: 'instant' });
+        await quadro();
+        await quadro();
+      }
+    },
+    { inacabados: INACABADOS, prazo: PRAZO_DA_CENA },
+  );
+
+/** O que continua sem chegar ao desenho final, com o começo do HTML, que diz o nome. */
 const presos = (page: Page) =>
   page
-    .locator('[data-espera], [data-separado]')
+    .locator(INACABADOS)
     .evaluateAll((partes) => partes.map(({ outerHTML }) => outerHTML.slice(0, 80)));
 
 /**
- * As regras que a página quebra, nas da WCAG 2.2 AA. Antes, faz tudo entrar e espera o movimento
- * parar: um texto que ainda está aparecendo é transparente, e o axe o acusaria de falta de contraste.
- * Falha se sobrar algo escondido, que o axe pularia sem avisar.
+ * As regras que a página quebra, nas da WCAG 2.2 AA. Antes, faz tudo entrar, leva cada cena até o
+ * fim e espera o movimento parar: um texto que ainda está aparecendo é transparente, e o axe o
+ * acusaria de falta de contraste. Falha se sobrar algo escondido, que o axe pularia sem avisar.
  */
 export async function violacoesDoAxe(page: Page): Promise<string[]> {
   // Antes de o React ligar a página, nada espera: a passagem não acharia o que mostrar.
@@ -49,11 +94,14 @@ export async function violacoesDoAxe(page: Page): Promise<string[]> {
   // só depois da espera. No canto não há nada que se mova.
   await page.mouse.move(0, 0);
   await percorrer(page);
+  await levarCenasAoFim(page);
   await esperarMovimento(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   // Depois da medida: o que se escondeu no meio dela também aparece aqui.
-  expect(await presos(page), 'o axe não mediu o que continua escondido').toEqual([]);
+  expect(await presos(page), 'o axe não mediu o que continua escondido ou em movimento').toEqual(
+    [],
+  );
   return violations.map(({ id, help }) => `${id}: ${help}`);
 }
