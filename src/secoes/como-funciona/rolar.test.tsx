@@ -1,0 +1,131 @@
+// @vitest-environment jsdom
+// Quando a seção rola e quando fica parada (R-09, R-14). O jsdom não mede nada: as medidas da tela
+// são postas à mão, e o desenho de verdade está em tests/tela/como-funciona.spec.ts.
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { pt } from '../../textos/pt';
+import { ComoFunciona } from './ComoFunciona';
+
+let permitido: EventTarget & { matches: boolean };
+let raiz: Root;
+let alturaDaTela: number;
+let topo: number;
+let quadros: FrameRequestCallback[];
+let avisarTela: ((entradas: object[]) => void)[];
+const rolarPor = vi.fn();
+
+const secao = () => document.querySelector('section') ?? document.body;
+const rolando = () => secao().hasAttribute('data-rolando');
+const acesas = () => document.querySelectorAll('li[data-acesa]').length;
+
+beforeEach(() => {
+  alturaDaTela = 800;
+  topo = 0;
+  quadros = [];
+  avisarTela = [];
+  rolarPor.mockClear();
+  permitido = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('matchMedia', (consulta: string) =>
+    consulta.includes('no-preference') ? permitido : new EventTarget(),
+  );
+  vi.stubGlobal('scrollBy', rolarPor);
+  vi.stubGlobal('requestAnimationFrame', (quadro: FrameRequestCallback) => quadros.push(quadro));
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(avisar: (entradas: object[]) => void) {
+        avisarTela.push(avisar);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => alturaDaTela);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(40);
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(56);
+  // Parada, a seção tem 700 px; rolando, uma tela e mais 3.000 px.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, topo, 1280, rolando() ? alturaDaTela + 3000 : 700),
+  );
+  document.body.innerHTML = '<div></div>';
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const montar = () => act(async () => raiz.render(<ComoFunciona textos={pt} />));
+const reduzir = () =>
+  act(async () => {
+    permitido.matches = false;
+    permitido.dispatchEvent(new Event('change'));
+  });
+
+it('R-09: com o movimento permitido, a seção rola, com o bot', async () => {
+  await montar();
+  expect(rolando()).toBe(true);
+  expect(document.querySelectorAll('.bot')).toHaveLength(1);
+});
+
+it('R-09: a rolagem acende os textos, e voltar os apaga', async () => {
+  await montar();
+  const rolarAte = (rolado: number) => {
+    topo = -rolado;
+    quadros.splice(0).forEach((quadro) => quadro(performance.now()));
+    return acesas();
+  };
+  avisarTela.forEach((avisar) => avisar([{ isIntersecting: true, intersectionRatio: 1 }]));
+  expect([0, 1000, 3000, 1000, 0].map(rolarAte)).toEqual([1, 2, 4, 2, 1]);
+});
+
+it('R-14: com o movimento reduzido, a seção fica parada, sem bot', async () => {
+  permitido.matches = false;
+  await montar();
+  expect(rolando()).toBe(false);
+  expect(document.querySelector('.bot')).toBeNull();
+});
+
+it('R-14: reduzir o movimento depois volta às etapas prontas, no começo da seção', async () => {
+  await montar();
+  topo = -1500;
+  await reduzir();
+  expect(rolando()).toBe(false);
+  expect(document.querySelector('.bot')).toBeNull();
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -1500 });
+});
+
+it('R-14: sem espaço para o desenho, a seção fica parada até a janela crescer', async () => {
+  alturaDaTela = 400;
+  await montar();
+  expect(rolando()).toBe(false);
+  expect(document.querySelector('.bot')).toBeNull();
+  alturaDaTela = 800;
+  await act(async () => dispatchEvent(new Event('resize')));
+  expect(rolando()).toBe(true);
+});
+
+it('R-15: a seção que cresce acima da tela não tira do lugar o que a pessoa vê', async () => {
+  topo = -700;
+  await montar();
+  // 3.800 px no lugar de 700.
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
+});
+
+it('R-15: antes de a pessoa chegar à seção, a página não rola sozinha', async () => {
+  topo = 900;
+  await montar();
+  expect(rolarPor).not.toHaveBeenCalled();
+});
