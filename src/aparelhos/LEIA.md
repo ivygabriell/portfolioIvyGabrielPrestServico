@@ -62,6 +62,14 @@ Regras do desenho:
 - Só `<span>`, `<b>`, `<small>`, `<svg>` e `<Foto>`. Nada de título, link, botão ou tabela de verdade: a tela pode ficar dentro de um botão.
 - Todo texto com letra vem do arquivo de textos. Só o que não muda com a língua, como `9:41`, pode ficar no desenho.
 - Toda classe da tela começa com `tela-<nome>`; a do quadro, com `quadro-`; a do lugar no quadro, com `notebook-` ou `celular-`. As peças comuns (`Cabeca`, `Botao`, `Etiqueta`, `Selo`, `Icone`, `Foto`, `BarraDoCelular`) estão em `pecas.tsx`, com os ícones e as cores que o protótipo usa. Um ajuste de uma peça para uma tela só fica no CSS da tela.
+- As peças das telas de sistema, também em `pecas.tsx`:
+  - `Menu`: o menu do lado. É um detalhe: some na tela pequena.
+  - `Cabeca` com `busca`: o campo de busca no alto, também um detalhe. O `icone` troca o da ação.
+  - `Indicadores`: os três cartões de número, cada um com a linha da série. O terceiro é um detalhe.
+  - `Pessoa`: o nome, o apoio e o círculo com a inicial, que o CSS tira do nome.
+  - `Marca`: o nome da empresa com o símbolo dela.
+  - Só no CSS: `tela-principal`, a coluna ao lado do menu, e `tela-tabela`, em que cada filho é uma linha e a primeira traz os nomes das colunas.
+- As peças de celular e de site, no mesmo arquivo:
   - `Conversa`: a conversa no celular inteiro, com quem se fala, o dia, as falas e o campo de escrever.
   - `FalaDoCliente`: o que o cliente da empresa escreve, à direita, com a marca de lido.
   - `FalaDaEmpresa`: a resposta, à esquerda. Ocupa sempre 79% da largura, como no protótipo.

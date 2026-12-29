@@ -7,15 +7,6 @@
 .tela-pronto .tela-botao {
   background: #a79d90;
 }
-.tela-pronto-marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
 .tela-pronto-logo {
   width: 26px;
   height: 26px;
