@@ -94,6 +94,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Ficam fora do repositório: a foto, valores cobrados, o número do WhatsApp e qualquer telefone, e-mail pessoal, chaves e as anotações de decisão do protótipo.
   - Há nomes e temas que a pessoa decidiu não citar no site. A lista também é privada e não é escrita aqui.
   - Capturas de tela registradas no repositório não mostram a foto.
+  - A exceção são os dados de exemplo das telas que a pessoa aprovou em 2026-12-29: a verificação aceita só os listados no arquivo da regra, `scripts/regras-de-dados-privados.mjs`, cada um nos arquivos dele.
 - **Casos de erro:** dado proibido num arquivo → a verificação falha e diz o arquivo e a linha, sem repetir o dado.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Telefone, e-mail pessoal ou chave, falsos e postos de propósito, fazem a verificação falhar.

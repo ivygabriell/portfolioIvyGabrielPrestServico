@@ -115,7 +115,7 @@ export function suaviza(avanco: number): number {
 - **Vamos começar (R-05):** todo botão usa o `src/conversa.ts`. Com o número, é um link comum para o WhatsApp; sem ele, só na prévia, mostra o aviso.
 - **Trava da produção (R-02):** `AMBIENTE=producao` falha sem o número do WhatsApp, sem uma das duas fotos ou sem `SITE_URL`. Qualquer outro build sai com `noindex`.
 - **Fotos (R-07, R-11):** o build converte `privado/foto-topo.webp` e `privado/foto.webp`, se existirem, para as larguras servidas; senão, saem as silhuetas. As capturas de teste usam sempre a silhueta. Detalhes na decisão 002.
-- **Dados privados (R-01):** `check:privado` procura telefone, e-mail e chave nos arquivos e nos commits do PR, e recusa imagem fora da lista conhecida. Se `privado/nao-citar.txt` existir, confere também os termos dele, só no computador da pessoa.
+- **Dados privados (R-01):** `check:privado` procura telefone, e-mail e chave nos arquivos e nos commits do PR, e recusa imagem fora da lista conhecida; aceita só os dados de exemplo aprovados pela pessoa, listados no arquivo da regra. Se `privado/nao-citar.txt` existir, confere também os termos dele, só no computador da pessoa.
 - **Movimento (R-06):** um laço só, que para com a cena fora da tela, com a aba escondida ou após 5 s sem interação. As passagens automáticas do topo e de Quem faz são mudança de conteúdo e terminam sozinhas; qualquer escolha as interrompe.
 - **Como funciona (R-09):** a posição da linha é uma conta pura da rolagem. Assim dá para testar cada ponto sem depender do navegador.
 - **Movimento reduzido:** o CSS entrega o estado final, e o script não inicia o laço. As escolhas continuam respondendo.

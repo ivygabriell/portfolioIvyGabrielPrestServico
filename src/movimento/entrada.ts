@@ -102,7 +102,7 @@ export const comoRef =
 /** O clique do toque só vem um pouco depois de o dedo sair. */
 const DEPOIS_DE_SOLTAR = 100;
 /** Arrastar um link ou abrir o menu dele engole o aviso de que a pessoa soltou. */
-const PRAZO_DA_PAUSA = 1000;
+const PRAZO_DA_PAUSA = 600;
 
 /**
  * Para as animações enquanto a pessoa aperta: ela solta no mesmo link em que apertou, e o clique vale.

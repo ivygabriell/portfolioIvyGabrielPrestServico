@@ -115,6 +115,18 @@ test('R-14: o axe falha se um título fica preso, com as letras separadas', asyn
   await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
 });
 
+test('R-14: rolar para medir com o axe não faz girar o botão sob o ponteiro', async ({ page }) => {
+  await page.goto('/');
+  const botao = page.locator('.topo .botao');
+  await botao.hover();
+  await expect(botao).not.toHaveAttribute('data-separado');
+  await botao.evaluate((alvo) => {
+    alvo.addEventListener('pointerenter', () => (alvo.dataset.chegadas = 'sim'));
+  });
+  await violacoesDoAxe(page);
+  await expect(botao).not.toHaveAttribute('data-chegadas');
+});
+
 test('R-14: medir com o axe não muda a posição, o foco nem fecha o menu', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');

@@ -275,7 +275,8 @@ test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', 
   await page.mouse.move(x, borda);
   await page.mouse.down();
   expect(await apertado).toBe('#servicos');
-  await page.waitForTimeout(1500);
+  // Menos que o prazo da pausa, de 600 ms.
+  await page.waitForTimeout(400);
   await page.mouse.up();
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });

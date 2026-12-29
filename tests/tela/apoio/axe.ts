@@ -45,6 +45,9 @@ export async function violacoesDoAxe(page: Page): Promise<string[]> {
   await page.waitForFunction(() =>
     Object.keys(document.body).some((chave) => chave.startsWith('__react')),
   );
+  // O ponteiro parado num botão o faria girar de novo quando a página rola por baixo dele, às vezes
+  // só depois da espera. No canto não há nada que se mova.
+  await page.mouse.move(0, 0);
   await percorrer(page);
   await esperarMovimento(page);
   const { violations } = await new AxeBuilder({ page })
