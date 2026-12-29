@@ -166,6 +166,8 @@ it.each([
   ['com um dígito a menos', PARTES.join('').slice(0, -2)],
   ['com um dígito a mais', `${PARTES.join('')}0`],
   ['de celular sem começar por 9', [PAIS, DDD, '80000', FIM].join('')],
+  ['de oito dígitos começando por 0', [PAIS, DDD, '0000', FIM].join('')],
+  ['de oito dígitos começando por 1', [PAIS, DDD, '1000', FIM].join('')],
   ['duas vezes, um por linha', `${PARTES.join('')}\n${PARTES.join('')}`],
   ['com um endereço no lugar', `https://example.com/${PARTES.join('')}`],
 ])('R-01, R-05: recusa o número %s, também na prévia, sem o repetir', (_, whatsapp) => {
