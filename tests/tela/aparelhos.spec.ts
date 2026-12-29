@@ -291,17 +291,33 @@ test.describe('os fluxos da automação', () => {
     page,
     abrirBancada,
   }) => {
-    const tempos = async () => (await animacoes(page)).flat().map(({ tempo }) => tempo);
+    // Alguns quadros: o navegador pode ler o tempo um pouco à frente do ponto em que a pausa se firma.
+    const FOLGA = 100;
+    /** O tempo de cada fluxo, depois que a pausa ou a retomada se firmou. */
+    const tempos = async () => {
+      await fluxos(page).evaluateAll(async (todos) => {
+        await Promise.all(
+          todos.flatMap((fluxo) => fluxo.getAnimations().map((anda) => anda.ready)),
+        );
+      });
+      return (await animacoes(page)).flat().map(({ tempo }) => tempo);
+    };
+    /** O quanto o fluxo que mais voltou andou para trás. */
+    const recuo = (antes: number[], depois: number[]) =>
+      Math.max(...antes.map((tempo, i) => tempo - (depois[i] ?? -Infinity)));
     await abrirBancada();
     await por(page, 'fluxos-andando');
-    await expect.poll(async () => Math.min(...(await tempos()))).toBeGreaterThan(200);
+    // Longe do começo: voltar a ele passa muito da folga.
+    await expect.poll(async () => Math.min(...(await tempos()))).toBeGreaterThan(5 * FOLGA);
+    const andando = await tempos();
     await por(page, 'fluxos-pausados');
-    expect(await estados(page)).toEqual(quatro(['paused']));
     const parados = await tempos();
+    expect(await estados(page)).toEqual(quatro(['paused']));
+    expect(recuo(andando, parados)).toBeLessThan(FOLGA);
     await tirar(page, 'fluxos-pausados');
+    const retomados = await tempos();
     expect(await estados(page)).toEqual(quatro(['running']));
-    for (const [i, tempo] of (await tempos()).entries())
-      expect(tempo).toBeGreaterThanOrEqual(parados[i] ?? Infinity);
+    expect(recuo(parados, retomados)).toBeLessThan(FOLGA);
   });
 
   test('R-14: com menos movimento, os fluxos ficam completos', async ({ page, abrirBancada }) => {
