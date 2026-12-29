@@ -123,16 +123,22 @@ Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade, e o {nome}, o d
 | Atendimento | **Horário marcado** · O cliente pergunta, escolhe a hora e pronto. | **Booked appointment** · Customers ask, pick a time and that's it. |
 | Atendimento | **Pedido da pizzaria** · O pedido anotado e confirmado na conversa. | **Pizza order** · The order taken and confirmed in the chat. |
 
-## Quem faz
+## Sobre mim
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Apoio | Uma pessoa só, do começo ao fim. | One person, from start to finish. |
-| 1 | **Conversa** · Você fala direto comigo, do primeiro contato em diante. | **Talks** · You speak directly with me from the first contact on. |
-| 2 | **Desenha** · A tela nasce do jeito como a sua equipe trabalha. | **Designs** · The screen starts from the way your team works. |
-| 3 | **Constrói** · Você acompanha o projeto tomando forma. | **Builds** · You follow the project as it takes shape. |
-| 4 | **Entrega** · Quem começou o projeto é quem coloca ele na sua mão. | **Delivers** · The person who started the project is the one who hands it to you. |
+| Rótulo e título | Sobre mim · Eu cuido do seu projeto, do começo ao fim. | About me · I take care of your project, from start to finish. |
+| Legenda da foto | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
+| 1 | **Converso** · Entendo o problema antes de propor. | **I talk** · I understand the problem before I propose anything. |
+| 2 | **Desenho** · A tela nasce do jeito como a sua equipe trabalha. | **I design** · The screen starts from the way your team works. |
+| 3 | **Construo** · Sigo padrões de qualidade, do jeito que a sua empresa precisa. | **I build** · I follow quality standards, the way your company needs. |
+| 4 | **Entrego** · Quem começou o projeto é quem entrega na sua mão. | **I deliver** · The person who started the project is the one who hands it to you. |
+| Faixa | O que você pode esperar de mim | What you can expect from me |
+| Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · I agree everything before we start · I send updates every week |
 | Descrição da foto | Foto de Ivy Gabriel | Photo of Ivy Gabriel |
+| Nos objetos das etapas | Me conta · como é hoje? · agora · Pedidos · Agendar · pedidos · Testes passando · Entregue · No ar · Equipe treinada · Código seu | How does it · work today? · now · Orders · Book · orders · Tests passing · Delivered · Live · Team trained · You own the code |
+
+O inglês da linha "Nos objetos das etapas" foi aprovado pela Lead em 2026-12-29, e não pela pessoa.
 
 ## Dúvidas
 
