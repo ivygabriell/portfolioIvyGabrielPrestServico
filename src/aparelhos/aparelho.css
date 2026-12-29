@@ -63,7 +63,7 @@
 .notebook {
   width: 640px;
   height: 400px;
-  background: radial-gradient(closest-side, #1b161357, #1b161300) 50% 100% / 640px 33px no-repeat;
+  background: radial-gradient(closest-side, #1b161357, #1b161300) 0 367px / 640px 26px no-repeat;
 }
 /* A tampa: a borda de metal e a moldura escura. */
 .notebook::before {
@@ -71,6 +71,7 @@
   position: absolute;
   top: 2.5px;
   left: 38.5px;
+  box-sizing: border-box;
   width: 563px;
   height: 361px;
   border: 1.5px solid transparent;

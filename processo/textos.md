@@ -129,3 +129,13 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Apoio | O endereço pode ter mudado ou estar com erro. | The address may have changed or contain a typo. |
 | Botão | Voltar ao início | Back to home |
 | Idioma | EN (no celular: English) | PT (no celular: Português) |
+
+## Dentro das telas de exemplo
+
+Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas "o que falta na lista" têm o português do protótipo e o inglês proposto na construção, a conferir pela Lead no PR da T26.
+
+| Tela | Português | Inglês |
+|---|---|---|
+| IA, no topo | Assistente · Lê pedidos, estoque e agenda · Nova pergunta · O que eu preciso comprar esta semana? · Três itens acabam até sexta. · Madeira de pinho · Acaba na quinta · Verniz fosco · Acaba na sexta · Puxadores · Comprar · Montar o pedido · Ver os dados usados | Assistant · Reads orders, stock and calendar · New question · What do I need to buy this week? · Three items run out by Friday. · Pine wood · Runs out on Thursday · Matte varnish · Runs out on Friday · Handles · Buy · Build the order · See the data used |
+| Atendimento | Sua empresa · responde na hora · Oi! Vocês abrem hoje? · Oi! Abrimos, até as 18h. Quer deixar um horário marcado? · Hoje, 15:30, com o Rui · Horário marcado · Mensagem | Your company · replies right away · Hi! Are you open today? · Hi! Yes, until 6 pm. Would you like to book a time? · Today, 3:30 pm, with Rui · Booked · Message |
+| Atendimento, o que falta na lista | Hoje · 14:00 · 15:30 · 17:00 · Ver no mapa · Remarcar · Prontinho. Aviso você uma hora antes. · Perfeito, obrigada! | Today · 2:00 · 3:30 · 5:00 · See on map · Reschedule · All set. I’ll remind you an hour before. · Perfect, thank you! |

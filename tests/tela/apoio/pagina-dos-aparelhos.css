@@ -2,6 +2,11 @@
   display: block;
   width: 100%;
 }
+.bancada-celulares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 480px;
+}
 /* Mais que a distância em que cada navegador começa a buscar uma foto. */
 .bancada-longe {
   height: 6000px;

@@ -3,6 +3,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { TEXTOS_DAS_TELAS } from '../../src/textos/telas';
 import type { Textos } from '../../src/textos/tipos';
 import { copiarProjeto, escrever, rodar } from '../trava/projeto';
 
@@ -47,7 +48,11 @@ const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor,
 
 // Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
-  expect(parear(doSite(pt), doSite(en))).toEqual([...SO_NO_SITE, ...aprovados()]);
+  const doSiteEDasTelas = parear(
+    [...doSite(pt), ...folhas(TEXTOS_DAS_TELAS['pt-BR'])],
+    [...doSite(en), ...folhas(TEXTOS_DAS_TELAS.en)],
+  );
+  expect(doSiteEDasTelas).toEqual([...SO_NO_SITE, ...aprovados()]);
 });
 
 let pasta: string;

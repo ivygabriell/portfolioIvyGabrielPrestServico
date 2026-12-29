@@ -1,5 +1,6 @@
 // Os aparelhos com telas vivas (R-07, R-15), numa página de teste que não vai para o visitante.
 import type { Page } from '@playwright/test';
+import { TEXTOS_DAS_TELAS } from '../../src/textos/telas';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
 
@@ -88,11 +89,57 @@ test('R-15: a tela pequena perde o detalhe que não cabe', async ({ page, abrirB
   await expect(menu).toBeHidden();
 });
 
+/** Os textos da tela de cada aparelho, na ordem em que aparecem. */
+const textosDe = (page: Page, seletor: string) =>
+  page.locator(seletor).evaluateAll((telas) =>
+    telas.map((tela) => {
+      const textos = document.createTreeWalker(tela, NodeFilter.SHOW_TEXT);
+      const achados: string[] = [];
+      while (textos.nextNode()) achados.push(textos.currentNode.textContent ?? '');
+      return achados;
+    }),
+  );
+
+test('R-07: a tela da IA traz todos os textos dela, nas duas línguas', async ({
+  page,
+  abrirBancada,
+}) => {
+  await abrirBancada();
+  const [emPortugues, emIngles] = await textosDe(page, '.tela-ia');
+  expect(emPortugues).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS['pt-BR'].ia)));
+  expect(emIngles).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS.en.ia)));
+});
+
+test('R-07: a tela do atendimento traz todos os textos dela, nas duas línguas', async ({
+  page,
+  abrirBancada,
+}) => {
+  await abrirBancada();
+  const [emPortugues, emIngles] = await textosDe(page, '.tela-atendimento');
+  expect(emPortugues).toEqual(
+    expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS['pt-BR'].atendimento)),
+  );
+  expect(emIngles).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS.en.atendimento)));
+});
+
+test('R-15: as telas usam a fonte do site', async ({ page, abrirBancada }) => {
+  await abrirBancada();
+  const fontes = await page
+    .locator('.tela, .tela *')
+    .evaluateAll((partes) => [
+      ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
+    ]);
+  expect(fontes).toEqual([await page.evaluate(() => getComputedStyle(document.body).fontFamily)]);
+});
+
 test('R-15: o texto das telas não vai para o JavaScript', async ({ page, abrirBancada }) => {
   const script = page.waitForResponse('/bancada/script.js');
   await abrirBancada();
-  await expect(page.locator('.bancada-fim')).toContainText('Luminária');
-  expect(await (await script).text()).not.toContain('Luminária');
+  await expect(page.locator('.tela-ia').first()).toContainText('Madeira de pinho');
+  const codigo = await (await script).text();
+  expect(codigo).not.toContain('Madeira de pinho');
+  expect(codigo).not.toContain('Pine wood');
+  expect(codigo).not.toContain('Luminária');
 });
 
 test('R-07: a seção muda de estado, e a tela continua a mesma', async ({ page, abrirBancada }) => {
