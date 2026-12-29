@@ -105,11 +105,12 @@ for (const { caminho, textos } of PAGINAS) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 720 });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(caminho);
+      // Com o movimento permitido: sem ele, "Ver de novo" some e não seria medido.
+      await abrirNaEspera(page, caminho);
+      await expect(page.locator('.medida-repetir')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const problemas = await page.locator('#medida').evaluate((secao) => {
-        const textos = [...secao.querySelectorAll('h2, h3, p, .botao')];
+        const textos = [...secao.querySelectorAll('h2, h3, p, .botao, .medida-repetir')];
         const bot = secao.querySelector('.bot')?.getBoundingClientRect();
         if (!bot || bot.width === 0) return ['não há bot'];
         return textos.flatMap((texto) => {
@@ -149,6 +150,34 @@ test('R-10: numa tela baixa, em que o cartão não cabe, a cena também começa'
   await abrirNaEspera(page);
   await mostrarParte(page, 0.3);
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+});
+
+test('R-10: "Ver de novo" no meio da cena recomeça do início', async ({ page }) => {
+  await abrirNaEspera(page);
+  await mostrarParte(page, 1);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  // O clique vem no mesmo passo: a cena não anda nem acaba entre uma coisa e outra.
+  const depois = await cena(page).evaluate((elemento) => {
+    const partes = () => elemento.getAnimations({ subtree: true });
+    partes().forEach((animacao) => (animacao.currentTime = 3000));
+    elemento.querySelector<HTMLElement>('.medida-repetir')?.click();
+    return {
+      cena: elemento.getAttribute('data-cena'),
+      relogios: elemento.getAnimations().length,
+      maisAdiantada: Math.max(...partes().map(({ currentTime }) => Number(currentTime))),
+    };
+  });
+  expect(depois).toMatchObject({ cena: 'constroi', relogios: 1 });
+  expect(depois.maisAdiantada).toBeLessThan(1000);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+});
+
+test('R-10: no papel, a marca some junto com os aparelhos', async ({ page }) => {
+  await page.goto('/');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.medida-marca')).toBeHidden();
+  await expect(desenho(page)).toBeHidden();
+  await expect(page.locator('.medida-motivos')).toBeVisible();
 });
 
 test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinha', async ({

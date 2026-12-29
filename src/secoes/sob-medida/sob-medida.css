@@ -252,8 +252,8 @@
     opacity: 0;
   }
   .medida[data-cena='espera'] .medida-motivos svg {
-    background: #cfc5b8;
-    color: var(--tinta-fixa);
+    background: var(--sem-cor);
+    color: var(--traco-sem-cor);
   }
 
   .medida[data-cena='constroi'] {
@@ -266,7 +266,6 @@
       animation: medida-tracar 0.7s var(--chegar) calc(0.25s + var(--ordem) * 0.09s) backwards;
     }
     .medida-cotas path {
-      --ordem: 0;
       animation-duration: 0.6s;
       animation-delay: 0.15s;
     }
@@ -278,7 +277,7 @@
     }
 
     .medida-construido .medida-notebook {
-      animation: medida-surgir 0.5s var(--chegar) 1.5s backwards;
+      animation: medida-chegar 0.5s var(--chegar) 1.5s backwards;
     }
     .medida-construido .medida-celular {
       --de: 0 9.5%;
@@ -316,26 +315,21 @@
     opacity: 1;
   }
 }
-@keyframes medida-surgir {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes medida-chegar {
   from {
     opacity: 0;
-    translate: var(--de);
+    translate: var(--de, 0);
     scale: var(--tamanho, 1);
   }
 }
 @keyframes medida-ganhar-cor {
   from {
-    background: #cfc5b8;
-    color: var(--tinta-fixa);
+    background: var(--sem-cor);
+    color: var(--traco-sem-cor);
   }
   50% {
-    background: #cfc5b8;
-    color: var(--tinta-fixa);
+    background: var(--sem-cor);
+    color: var(--traco-sem-cor);
     scale: 0.8;
   }
 }
@@ -344,6 +338,9 @@
 .medida {
   --chegar: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ordem: 0;
+  /* O ícone de um motivo a que a cena ainda não chegou. */
+  --sem-cor: #cfc5b8;
+  --traco-sem-cor: var(--tinta-fixa);
 }
 .medida :is(.medida-linhas g, .medida-motivos li, .tela-conversa-falas > *):nth-child(2),
 .medida .tela-cartao:nth-child(1) {
@@ -385,7 +382,8 @@
     color: inherit;
   }
   .medida-desenho,
-  .medida-repetir {
+  .medida-repetir,
+  .medida-marca {
     display: none;
   }
 }
