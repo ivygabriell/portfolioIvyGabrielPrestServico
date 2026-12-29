@@ -36,8 +36,8 @@
     local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Arial'),
     local('Liberation Sans');
   font-weight: 700 900;
-  size-adjust: 97.5%;
-  ascent-override: 97.4%;
-  descent-override: 25.6%;
+  size-adjust: 96.5%;
+  ascent-override: 98.4%;
+  descent-override: 25.9%;
   line-gap-override: 0%;
 }

@@ -240,7 +240,7 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
-  for (const width of [320, 360, 768, 900, 1280, 1920]) {
+  for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
       ...(await page.evaluate(() =>
@@ -284,13 +284,18 @@ const folgaDoMenu = (page: Page) =>
     };
   });
 
-for (const caminho of ['/', '/en/']) {
+for (const [caminho, width] of [
+  ['/', 900] as const,
+  ['/', 1024] as const,
+  ['/en/', 900] as const,
+  ['/en/', 1024] as const,
+]) {
   // Faltam os botões de som e de tema, de 46 px. Eles entram nos 24 px entre o idioma e o
   // orçamento, com 8 px de espaço em cada lado, e o menu fica a 12 px dos vizinhos. A 900 px sobra menos.
-  test(`R-04, R-15: em ${caminho}, a 900 px, o menu cabe numa linha e sobra lugar para dois botões`, async ({
+  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha e sobra lugar para dois botões`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 900, height: 800 });
+    await page.setViewportSize({ width, height: 800 });
     await page.goto(caminho);
     const { quebrados, livre } = await folgaDoMenu(page);
     expect(quebrados).toEqual([]);
