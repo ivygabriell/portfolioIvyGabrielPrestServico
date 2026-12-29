@@ -8,9 +8,13 @@
 .tela-robo .tela-conversa-cabeca small {
   color: #6f665c;
 }
+.tela-robo .tela-conversa-falas,
+.tela-robo .tela-conversa-dia,
+.tela-robo .tela-conversa-cliente {
+  color: #4a423a;
+}
 .tela-robo .tela-conversa-cliente {
   background: #cfc8bc;
-  color: #3b342d;
 }
 .tela-robo .tela-conversa-escrever b {
   background: #a79d90;

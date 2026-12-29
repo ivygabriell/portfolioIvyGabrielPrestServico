@@ -12,7 +12,7 @@ export function Pronto({ idioma }: { idioma: Idioma }) {
       <Notebook className="tela-pronto">
         <PaginaDeSite
           marca={
-            <span className="tela-pronto-marca">
+            <span className="tela-marca">
               <span className="tela-pronto-logo" />
               {textos.marca}
             </span>
