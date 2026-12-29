@@ -229,9 +229,12 @@ test('R-14: no papel, os quatro textos saem inteiros, sem figura nem bot', async
   await page.emulateMedia({ media: 'print' });
   const textos = secao(page).locator('li h3, li p');
   await expect(textos.filter({ visible: true })).toHaveCount(8);
-  expect(
-    await textos.evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity)),
-  ).toEqual(Array(8).fill('1'));
+  // O texto que acabou de acender ainda termina a transição.
+  await expect
+    .poll(() =>
+      textos.evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity)),
+    )
+    .toEqual(Array(8).fill('1'));
   await expect(secao(page).locator('.como-desenho:visible, .bot:visible')).toHaveCount(0);
   expect(await cobertos(page)).toEqual([]);
   // De volta à tela, a linha continua de onde estava.
@@ -245,6 +248,25 @@ test('R-14: numa janela baixa demais, as quatro aparecem prontas', async ({ page
   await page.setViewportSize({ width: 640, height: 320 });
   await expect(secao(page)).not.toHaveAttribute('data-rolando');
   expect(await paradas(page)).toEqual(PRONTAS);
+});
+
+test('R-14: girar o celular no meio da rolagem mostra as quatro prontas, e pô-lo em pé volta a desenhar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await abrirRolando(page);
+  await irAte(page, 2);
+  await page.setViewportSize({ width: 780, height: 360 });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  // As figuras que acabaram de encher ainda terminam a transição.
+  await expect.poll(() => paradas(page)).toEqual(PRONTAS);
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await irAte(page, 2);
+  expect(await desenho(page)).toMatchObject({ acesos: 3, cheias: 3 });
+  expect(await cobertos(page)).toEqual([]);
 });
 
 test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ page }) => {
