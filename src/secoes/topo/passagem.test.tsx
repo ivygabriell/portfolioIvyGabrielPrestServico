@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+// A passagem automática do topo (R-07, R-14), com o relógio simulado. O navegador de verdade está em
+// tests/tela/topo.spec.ts.
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { pt } from '../../textos/pt';
+import { Topo } from './Topo';
+
+const COMECO = 'A tecnologia certa';
+let observadores: { de: object; alvo: Element; avisar: (isIntersecting: boolean) => void }[];
+let preferencia: EventTarget & { matches: boolean };
+let desmontar: () => void;
+/** Onde a seção está: 0 é à vista, e -2000 é acima da tela. */
+let alto: number;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  // No jsdom, as telas esperariam para sempre: src/aparelhos/LEIA.md.
+  vi.stubEnv('SSR', true);
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  preferencia = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => preferencia);
+  observadores = [];
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      aoMudar: (entradas: object[]) => void;
+      constructor(aoMudar: (entradas: object[]) => void) {
+        this.aoMudar = aoMudar;
+      }
+      observe(alvo: Element) {
+        const avisar = (isIntersecting: boolean) => this.aoMudar([{ isIntersecting }]);
+        observadores.push({ de: this, alvo, avisar });
+      }
+      takeRecords() {
+        return [];
+      }
+      disconnect() {
+        observadores = observadores.filter(({ de }) => de !== this);
+      }
+    },
+  );
+  Element.prototype.animate = () => ({ cancel() {} }) as unknown as Animation;
+  alto = 0;
+  document.body.innerHTML = '<div></div>';
+  const raiz = createRoot(document.querySelector('div') ?? document.body);
+  act(() => raiz.render(<Topo textos={pt} />));
+  desmontar = () => {
+    desmontar = () => {};
+    act(() => raiz.unmount());
+  };
+  const secao = document.querySelector('.topo') ?? document.body;
+  secao.getBoundingClientRect = () => new DOMRect(0, alto, 1000, 700);
+});
+afterEach(() => {
+  desmontar();
+  esconderAba(false);
+  Reflect.deleteProperty(Element.prototype, 'animate');
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+/** O topo aparece na tela, com a rolagem parada. */
+const aparecer = () =>
+  act(() =>
+    observadores.filter(({ alvo }) => alvo.matches('.topo')).forEach(({ avisar }) => avisar(true)),
+  );
+const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const palavra = () => document.querySelector('.topo-entra')?.textContent;
+const botao = (nome: string) =>
+  [...document.querySelectorAll<HTMLElement>('.topo-escolha button')].find(
+    ({ textContent }) => textContent === nome,
+  );
+function esconderAba(hidden: boolean) {
+  Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+}
+
+it('R-07: passa uma vez pelos cinco, um a cada 3,4 s, e volta à frase do começo', () => {
+  aparecer();
+  expect(palavra()).toBe(COMECO);
+  passar(3399);
+  expect(palavra()).toBe(COMECO);
+  const vistas = [1, 3400, 3400, 3400, 3400, 3400].map((ms) => {
+    passar(ms);
+    return palavra();
+  });
+  expect(vistas).toEqual([
+    'A IA certa',
+    'A automação certa',
+    'O sistema certo',
+    'O atendimento certo',
+    'O site certo',
+    COMECO,
+  ]);
+});
+
+it('R-07: depois de voltar ao começo, não recomeça', () => {
+  aparecer();
+  // Um passo de cada vez, para o React mostrar cada um.
+  for (let passo = 0; passo < 6; passo++) passar(3400);
+  expect(palavra()).toBe(COMECO);
+  aparecer();
+  for (let passo = 0; passo < 6; passo++) {
+    passar(3400);
+    expect(palavra()).toBe(COMECO);
+  }
+});
+
+it('R-07: não começa antes de o topo aparecer', () => {
+  passar(20_000);
+  expect(palavra()).toBe(COMECO);
+});
+
+it('R-07: escolher um serviço para a passagem nele', () => {
+  aparecer();
+  passar(3400);
+  act(() => botao('Site')?.click());
+  passar(20_000);
+  expect(palavra()).toBe('O site certo');
+});
+
+it('R-07: tocar no serviço que está passando também para', () => {
+  aparecer();
+  passar(6800);
+  act(() => botao('Automação')?.click());
+  passar(20_000);
+  expect(palavra()).toBe('A automação certa');
+});
+
+it('R-07: escolher antes de o topo contar como visto não deixa a passagem começar', () => {
+  act(() => botao('Sistema')?.click());
+  aparecer();
+  passar(20_000);
+  expect(palavra()).toBe('O sistema certo');
+});
+
+it('R-07: com a aba escondida, a passagem espera a pessoa voltar', () => {
+  aparecer();
+  esconderAba(true);
+  passar(10_200);
+  expect(palavra()).toBe(COMECO);
+  esconderAba(false);
+  passar(3400);
+  expect(palavra()).toBe('A IA certa');
+});
+
+it('R-07: com o topo fora da tela, a passagem espera a pessoa voltar', () => {
+  aparecer();
+  alto = -2000;
+  passar(10_200);
+  expect(palavra()).toBe(COMECO);
+  alto = 0;
+  passar(3400);
+  expect(palavra()).toBe('A IA certa');
+});
+
+it('R-14: o movimento reduzido ligado no meio da passagem volta à frase do começo e para', () => {
+  aparecer();
+  passar(6800);
+  preferencia.matches = true;
+  act(() => void preferencia.dispatchEvent(new Event('change')));
+  expect(palavra()).toBe(COMECO);
+  preferencia.matches = false;
+  act(() => void preferencia.dispatchEvent(new Event('change')));
+  passar(20_000);
+  expect(palavra()).toBe(COMECO);
+});
+
+it('R-14: o movimento reduzido ligado depois de uma escolha não a desfaz', () => {
+  aparecer();
+  passar(3400);
+  act(() => botao('Site')?.click());
+  preferencia.matches = true;
+  act(() => void preferencia.dispatchEvent(new Event('change')));
+  expect(palavra()).toBe('O site certo');
+});
+
+it('desmontar para a passagem', () => {
+  aparecer();
+  passar(3400);
+  desmontar();
+  expect(vi.getTimerCount()).toBe(0);
+});

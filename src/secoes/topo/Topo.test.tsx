@@ -13,6 +13,8 @@ import { Topo } from './Topo';
 
 let desmontar = () => {};
 beforeEach(() => {
+  // No jsdom, as telas esperariam para sempre: src/aparelhos/LEIA.md.
+  vi.stubEnv('SSR', true);
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   // Sem movimento: aqui só interessa o que a escolha mostra.
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
@@ -31,6 +33,7 @@ afterEach(() => {
   desmontar();
   Reflect.deleteProperty(Element.prototype, 'animate');
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 function montar(textos: Textos) {
@@ -110,9 +113,7 @@ it.each(CASOS)(
 it.each([pt, en])(
   'R-07, R-14: o HTML em $lang já traz a frase do começo completa, sem nada marcado nem em linha',
   (textos) => {
-    vi.stubEnv('SSR', true);
     const html = renderToStaticMarkup(<Topo textos={textos} />);
-    vi.unstubAllEnvs();
     document.body.innerHTML = html;
     expect(estado()).toEqual({
       palavra: textos.topo.frase[0],
@@ -194,4 +195,45 @@ it('R-14: depois que o topo sai, a preferência de movimento não chama mais a t
   cancelar.mockClear();
   preferirReduzido(true);
   expect(cancelar).not.toHaveBeenCalled();
+});
+
+/** As telas montadas, com a escolhida e a que entra em movimento. */
+const telas = () =>
+  [...document.querySelectorAll<HTMLElement>('.topo-tela')].map(({ dataset }) => dataset);
+
+it.each([pt, en])(
+  'R-07: as cinco telas estão prontas no HTML em $lang, e só a da IA à vista',
+  (textos) => {
+    document.body.innerHTML = renderToStaticMarkup(<Topo textos={textos} />);
+    const prontas = [...document.querySelectorAll('.topo-tela')].map((lugar) => [
+      lugar.querySelector('.tela')?.className.replace(/^tela tela-de-/, ''),
+      lugar.getAttribute('data-escolhida'),
+    ]);
+    expect(prontas).toEqual([
+      ['notebook tela-ia', 'true'],
+      ['notebook tela-auto', 'false'],
+      ['notebook tela-sistema', 'false'],
+      ['celular', 'false'],
+      ['notebook tela-site', 'false'],
+    ]);
+    expect(texto('.topo-marca')).toBe(textos.topo.marca);
+  },
+);
+
+it('R-07: cada escolha mostra só a tela do serviço, e a troca de tela entra em movimento', () => {
+  montar(pt);
+  const vistas = ['Automação', 'Sistema', 'Atendimento', 'Site', 'IA'].map((nome) => {
+    escolher(nome);
+    return telas().map(({ escolhida, entra }) => `${escolhida} ${entra}`);
+  });
+  const so = (qual: number) =>
+    Array.from({ length: 5 }, (_, i) => (i === qual ? 'true true' : 'false undefined'));
+  expect(vistas).toEqual([so(1), so(2), so(3), so(4), so(0)]);
+});
+
+it('R-07: da frase do começo para a IA, a tela é a mesma e não entra de novo', () => {
+  montar(pt);
+  escolher('IA');
+  expect(telas()[0]).toMatchObject({ escolhida: 'true' });
+  expect(telas()[0]?.entra).toBeUndefined();
 });
