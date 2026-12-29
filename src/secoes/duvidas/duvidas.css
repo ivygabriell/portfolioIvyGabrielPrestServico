@@ -228,12 +228,21 @@ ul[data-aberta] .duvida[data-aberta] {
     width: calc(var(--util) * var(--fechada) - 2 * var(--margem));
     text-wrap: wrap;
   }
+  /* Fechada, a resposta cabe no bloco: no lugar dela, passaria da borda da tela. Ela só sai de lá
+     depois de sumir. */
   .duvida-resposta {
     align-self: start;
-    width: calc(var(--util) * var(--resposta) - var(--margem) - 4px);
-    margin-left: calc(var(--util) * var(--fechada) + 4px);
+    width: 100%;
+    transition:
+      grid-template-rows 0.45s var(--saida),
+      opacity 0.15s,
+      visibility 0s 0.15s,
+      width 0s 0.45s,
+      margin-left 0s 0.45s;
   }
   .duvida[data-aberta] .duvida-resposta {
+    width: calc(var(--util) * var(--resposta) - var(--margem) - 4px);
+    margin-left: calc(var(--util) * var(--fechada) + 4px);
     transition:
       grid-template-rows 0.45s var(--saida),
       opacity 0.3s 0.28s;
@@ -257,13 +266,14 @@ ul[data-aberta] .duvida[data-aberta] {
 
 /* Sem script, ninguém abre nada, e no papel também não: todas as respostas ficam à vista. */
 @media (scripting: none), print {
-  .duvidas-quadro .duvida-resposta {
+  .duvidas-quadro .duvida:is(*, [data-aberta]) .duvida-resposta {
     grid-area: auto;
     grid-template-rows: 1fr;
     width: auto;
     margin: 0;
     opacity: 1;
     visibility: visible;
+    transition: none;
   }
   .duvidas-quadro .duvida-resposta p {
     min-height: 0;

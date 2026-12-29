@@ -305,6 +305,17 @@ test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
         .evaluateAll((caixas) => caixas.filter((c) => c.scrollHeight > c.clientHeight + 1).length),
     )
     .toBe(0);
+  // Cada resposta ocupa a largura do bloco, também a que estava aberta ao lado da pergunta.
+  const foraDoLugar = await page.locator('.duvida').evaluateAll(
+    (blocos) =>
+      blocos.filter((bloco) => {
+        const [fora, dentro] = [bloco, bloco.querySelector('p')].map((parte) =>
+          parte?.getBoundingClientRect(),
+        );
+        return Math.abs((fora?.left ?? 0) - (dentro?.left ?? Infinity)) > 1;
+      }).length,
+  );
+  expect(foraDoLugar).toBe(0);
 });
 
 test('R-14: o axe não acusa nada com outra resposta aberta, nos dois temas', async ({ page }) => {

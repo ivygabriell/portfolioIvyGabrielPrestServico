@@ -319,7 +319,7 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
 test('R-15: um bloco fixo mais largo que a tela é acusado em cada largura', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() =>
-    document.styleSheets[0]?.insertRule('#duvidas h2 { width: 2000px !important; }'),
+    document.styleSheets[0]?.insertRule('#duvidas h2 { min-width: 2000px !important; }'),
   );
   const larguras = (await sobras(page))
     .filter((sobra) => sobra.includes('px: <h2'))
