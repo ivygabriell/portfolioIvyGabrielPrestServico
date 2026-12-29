@@ -1,0 +1,44 @@
+.tela-pronto {
+  color: #6f665c;
+}
+.tela-pronto small {
+  color: inherit;
+}
+.tela-pronto .tela-botao {
+  background: #a79d90;
+}
+.tela-pronto-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #cbc3b7;
+}
+.tela-pronto .tela-pagina-destaque {
+  justify-content: space-between;
+  gap: 24px;
+  background: #e3ded5;
+}
+.tela-pronto .tela-pagina-chamada > b {
+  max-width: 5em;
+}
+.tela-pronto .tela-pagina-apoio {
+  color: #4a423a;
+}
+.tela-pronto-imagem {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  width: 42%;
+  height: 62%;
+  border-radius: 12px;
+  background: #cfc8bc;
+  color: #4a423a;
+  font-weight: 600;
+}
+.tela-pronto-imagem .tela-icone {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.4;
+}

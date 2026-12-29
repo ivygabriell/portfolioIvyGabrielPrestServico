@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // As telas dos aparelhos no HTML do build, e a ilha na hidratação (R-07, R-14, R-15). O contrato
 // está em LEIA.md. No navegador, tests/tela/aparelhos.spec.ts.
+import { globSync } from 'node:fs';
+import { basename } from 'node:path';
 import { act, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -26,6 +28,13 @@ const partesDe = (lugar: Element) => [...lugar.querySelectorAll('.aparelho *')];
 const nomes = Object.keys(TELAS) as NomeDaTela[];
 const idiomas = ['pt-BR', 'en'] as const;
 const casos = nomes.flatMap((tela) => idiomas.map((idioma) => ({ tela, idioma })));
+
+it('R-07: toda tela com textos está na lista, e nenhuma da lista fica sem textos', () => {
+  const comTextos = globSync('src/aparelhos/telas/*.textos.ts').map((arquivo) =>
+    basename(arquivo, '.textos.ts'),
+  );
+  expect(comTextos.sort()).toEqual([...nomes].sort());
+});
 
 describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   const lugar = montar(<Aparelho tela={tela} idioma={idioma} />);
@@ -64,6 +73,20 @@ describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
       [],
     );
   });
+});
+
+it('R-07: o atendimento pronto repete o menu, porque não entende o cliente', () => {
+  const lugar = montar(<Aparelho tela="robo" idioma="pt-BR" />);
+  const falas = [...lugar.querySelectorAll('.tela-conversa-fala')].map((fala) => {
+    fala.querySelector('small')?.remove();
+    return fala.textContent;
+  });
+  expect(falas).toEqual([
+    'Escolha uma opção:1 para vendas2 para suporte3 para financeiro0 para voltar',
+    'Oi?',
+    'Opção inválida.',
+    'Escolha uma opção:1 para vendas2 para suporte',
+  ]);
 });
 
 it('R-15: o exemplo do contrato traz a foto, que carrega só perto da tela', () => {
