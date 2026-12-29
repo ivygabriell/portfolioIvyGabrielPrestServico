@@ -1,6 +1,7 @@
 // Os aparelhos com telas vivas (R-07, R-15), em duas páginas de teste que não vão para o visitante: a
 // de todas as telas da lista e a dos exemplos do contrato.
 import { globSync, readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
@@ -163,6 +164,73 @@ test.describe('com todas as telas da lista', () => {
     if (!meio) throw new Error('não há tela');
     await page.mouse.click(meio.x + meio.width / 2, meio.y + meio.height / 2);
     await expect(page.locator('.bancada-botao')).toHaveText(/^1 cliques/);
+  });
+});
+
+test.describe('os fluxos da automação', () => {
+  test.use({ nomeDaBancada: 'dos-aparelhos' });
+
+  /** Põe as classes em volta da tela em português, como a seção faz. */
+  const por = (page: Page, ...classes: string[]) =>
+    page.locator('.bancada-tela:has(.tela-auto)').evaluate((lugar, nomes) => {
+      lugar.classList.add(...nomes);
+      lugar.scrollIntoView();
+    }, classes);
+  const pedido = (page: Page) => page.locator('.tela-auto-laranja').first();
+  /** Quanto se vê do certo de cada passo do pedido: 1 é feito. */
+  const feitos = (page: Page) =>
+    pedido(page)
+      .locator('.tela-auto-bola > :last-child')
+      .evaluateAll((certos) => certos.map((certo) => getComputedStyle(certo).opacity));
+  const animacao = (page: Page) =>
+    pedido(page).evaluate((fluxo) => fluxo.getAnimations().map(({ playState }) => playState));
+
+  test('R-08: parados, os quatro passos estão feitos', async ({ page, abrirBancada }) => {
+    await abrirBancada();
+    await por(page);
+    expect(await animacao(page)).toEqual([]);
+    expect(await feitos(page)).toEqual(['1', '1', '1', '1']);
+  });
+
+  test('R-08: andando, um passo puxa o outro, e o estado acompanha', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    await por(page, 'fluxos-andando');
+    // Para no meio do terceiro passo, a 2,5 s do começo do segundo ciclo.
+    await pedido(page).evaluate((fluxo) => {
+      const [anda] = fluxo.getAnimations();
+      if (!anda) throw new Error('o fluxo não anda');
+      anda.pause();
+      const { delay, duration } = anda.effect?.getTiming() ?? {};
+      anda.currentTime = 2_500 + Number(duration) + Number(delay);
+    });
+    await expect.poll(() => feitos(page)).toEqual(['1', '1', '0', '0']);
+    const estados = await pedido(page)
+      .locator('.tela-auto-estado > small')
+      .evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity));
+    // O último passo, que é o texto da tela, e os três de antes: só o terceiro aparece.
+    expect(estados).toEqual(['0', '0', '0', '1']);
+  });
+
+  test('R-08: pausados, os fluxos param e voltam de onde estavam', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    await por(page, 'fluxos-andando');
+    expect(await animacao(page)).toEqual(['running']);
+    await por(page, 'fluxos-pausados');
+    expect(await animacao(page)).toEqual(['paused']);
+  });
+
+  test('R-14: com menos movimento, os fluxos ficam completos', async ({ page, abrirBancada }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await abrirBancada();
+    await por(page, 'fluxos-andando');
+    expect(await animacao(page)).toEqual([]);
+    expect(await feitos(page)).toEqual(['1', '1', '1', '1']);
   });
 });
 
