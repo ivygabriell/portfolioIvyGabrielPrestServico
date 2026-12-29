@@ -187,6 +187,33 @@ for (const { caminho, textos } of PAGINAS) {
   });
 }
 
+/** A altura de cada texto da seção com uma fonte só, já carregada em todos os pesos. */
+const alturasCom = (page: Page, fonte: string) =>
+  secao(page).evaluate(async (parte, fonte) => {
+    await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
+    document.body.style.fontFamily = `"${fonte}"`;
+    return [...parte.querySelectorAll('h2, h3, p')].map(
+      (texto) => `${texto.textContent}: ${Math.round(texto.getBoundingClientRect().height)}`,
+    );
+  }, fonte);
+
+for (const [caminho, larguras] of [
+  ['/', [320, 340, 351, 355, 356, 359, 360, 375, 380, 390, 412]],
+  ['/en/', [320, 328, 340, 355, 356, 360, 370, 375, 380, 390, 412]],
+] as const)
+  test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção parada`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(caminho);
+    for (const width of larguras) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await alturasCom(page, 'Figtree reserva'), `${width} px`).toEqual(
+        await alturasCom(page, 'Figtree'),
+      );
+    }
+  });
+
 /** O que a seção parada mostra: sem bot, com a linha inteira e nada escondido nem fora do lugar. */
 const paradas = (page: Page) =>
   secao(page).evaluate((parte) => ({

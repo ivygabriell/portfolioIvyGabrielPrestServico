@@ -101,6 +101,18 @@
     line-height: 1.3;
   }
 }
+/* Parada, nestas larguras o texto cabia numa linha a menos só com uma das duas fontes, a reserva ou a
+   Figtree, e a chegada dela empurrava a página. */
+@media (max-width: 355px) {
+  #como:not([data-rolando]) .como-etapas p {
+    max-width: 280px;
+  }
+}
+@media (max-width: 379px) {
+  #como:not([data-rolando]) .como-pronto {
+    max-width: 304px;
+  }
+}
 /* O bot só existe enquanto a rolagem desenha. */
 .como-camera .bot {
   display: none;
