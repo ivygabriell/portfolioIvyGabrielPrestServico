@@ -21,7 +21,7 @@ export function copiarProjeto(): string {
   return pasta;
 }
 
-export function escrever(pasta: string, arquivo: string, conteudo: string) {
+export function escrever(pasta: string, arquivo: string, conteudo: string | Buffer) {
   mkdirSync(dirname(join(pasta, arquivo)), { recursive: true });
   writeFileSync(join(pasta, arquivo), conteudo);
 }

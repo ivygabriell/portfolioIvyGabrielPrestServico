@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { decidirVersao } from './ambiente.mjs';
-import { procurarFotos, temConteudo } from './fotos.mjs';
+import { gravarFotos, procurarFotos, temConteudo } from './fotos.mjs';
 
 const [, , PASTA] = process.argv;
 const SAIDA = resolve(PASTA ?? 'dist');
@@ -103,6 +103,7 @@ try {
   });
   const { gerarPaginas } = await carregarGerador();
   const { arquivos, ...enderecos } = await gerarArquivos();
+  await gravarFotos(SAIDA, fotos.achadas);
   const paginas = await gerarPaginas(enderecos, versao);
   for (const [arquivo, html] of paginas) {
     const destino = join(SAIDA, arquivo);

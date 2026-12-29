@@ -3,7 +3,9 @@
 // estão em ambiente.test.ts; aqui se prova que o build as obedece.
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+import { FOTO_DE_FRENTE, FOTO_DO_TOPO } from '../../src/fotos/medidas.mjs';
+import { comMetadados } from './foto-de-mentira';
 import { copiarProjeto, NUMERO, NUMERO_DE_PRODUCAO, escrever, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
@@ -13,10 +15,17 @@ const PRODUCAO = {
   WHATSAPP: NUMERO_DE_PRODUCAO,
 };
 
+let fotoDoTopo: Buffer;
+let fotoDeFrente: Buffer;
+beforeAll(async () => {
+  fotoDoTopo = await comMetadados(FOTO_DO_TOPO);
+  fotoDeFrente = await comMetadados(FOTO_DE_FRENTE);
+});
+
 /** As duas fotos em privado/, de mentira. */
 function porFotos() {
-  escrever(pasta, 'privado/foto-topo.webp', 'uma foto de mentira');
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  escrever(pasta, 'privado/foto-topo.webp', fotoDoTopo);
+  escrever(pasta, 'privado/foto.webp', fotoDeFrente);
 }
 
 let pasta: string;
