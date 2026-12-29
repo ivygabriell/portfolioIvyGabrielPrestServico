@@ -305,9 +305,12 @@ test('R-18: antes de o estilo chegar, a página vazia já segue o aparelho', asy
   await page.evaluate(() => {
     for (const folha of document.styleSheets) folha.disabled = true;
   });
-  await expect(fundo(page)).toHaveCSS('color', 'rgb(0, 0, 0)');
+  // O tom é de cada navegador: no escuro, o Firefox não usa o branco puro.
+  const contrasteComBranco = async () =>
+    contraste((await coresDe(fundo(page))).texto, 'rgb(255, 255, 255)');
+  await expect.poll(contrasteComBranco).toBeGreaterThan(15);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(fundo(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect.poll(contrasteComBranco).toBeLessThan(1.5);
 });
 
 test('R-14, R-18: o desenho do botão tem contraste, também com o mouse', async ({ page }) => {
@@ -362,6 +365,33 @@ test('R-21, R-18: a cor nova se espalha a partir do meio do botão', async ({ pa
       .map(Number) ?? [];
   expect(x).toBeCloseTo((caixa?.x ?? 0) + (caixa?.width ?? 0) / 2, 0);
   expect(y).toBeCloseTo((caixa?.y ?? 0) + (caixa?.height ?? 0) / 2, 0);
+});
+
+test('R-21, R-18: só o círculo se move na troca, sem o esmaecer do navegador', async ({ page }) => {
+  await page.goto('/');
+  await botaoDeTema(page).focus();
+  // Tudo na página: ida e volta ao Node demorariam mais que o movimento.
+  const troca = await page.evaluate(async () => {
+    const naTroca = () =>
+      document.getAnimations().flatMap(({ effect }) => {
+        if (!(effect instanceof KeyframeEffect)) return [];
+        const alvo = effect.pseudoElement ?? '';
+        if (!/^::view-transition-(old|new)/.test(alvo)) return [];
+        return [{ alvo, muda: effect.getKeyframes().map((quadro) => 'clipPath' in quadro) }];
+      });
+    (document.activeElement as HTMLElement).click();
+    while (!naTroca().some(({ muda }) => muda.includes(true)))
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+    const mistura = (alvo: string) => getComputedStyle(document.documentElement, alvo).mixBlendMode;
+    return {
+      animacoes: naTroca(),
+      misturas: [mistura('::view-transition-old(root)'), mistura('::view-transition-new(root)')],
+    };
+  });
+  expect(troca).toEqual({
+    animacoes: [{ alvo: '::view-transition-new(root)', muda: [true, true] }],
+    misturas: ['normal', 'normal'],
+  });
 });
 
 // Pelo teclado: enquanto a cor se espalha, o navegador não entrega o clique à página.

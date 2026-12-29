@@ -84,7 +84,7 @@ it('R-18: a barra do navegador passa a ter a cor do tema escolhido', async () =>
 describe('num navegador que sabe espalhar a cor', () => {
   interface Pedida {
     quadros: unknown;
-    pseudoElement: string | undefined;
+    opcoes: KeyframeAnimationOptions;
   }
   let pedidas: Pedida[];
 
@@ -103,8 +103,8 @@ describe('num navegador que sabe espalhar a cor', () => {
     vi.stubGlobal('innerWidth', 400);
     vi.stubGlobal('innerHeight', 800);
     Object.assign(document.documentElement, {
-      animate: (quadros: unknown, { pseudoElement }: KeyframeAnimationOptions) =>
-        pedidas.push({ quadros, pseudoElement: pseudoElement ?? undefined }),
+      animate: (quadros: unknown, opcoes: KeyframeAnimationOptions) =>
+        pedidas.push({ quadros, opcoes }),
     });
     // O meio do botão fica em (100, 400): o canto mais longe está a 300 px para o lado e 400 para baixo.
     vi.spyOn(HTMLButtonElement.prototype, 'getBoundingClientRect').mockReturnValue(
@@ -124,7 +124,12 @@ describe('num navegador que sabe espalhar a cor', () => {
     expect(pedidas).toEqual([
       {
         quadros: { clipPath: ['circle(0 at 100px 400px)', 'circle(500px at 100px 400px)'] },
-        pseudoElement: '::view-transition-new(root)',
+        // O tempo e a curva do protótipo.
+        opcoes: {
+          duration: 560,
+          easing: 'cubic-bezier(0.6, 0, 0.15, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
       },
     ]);
   });
