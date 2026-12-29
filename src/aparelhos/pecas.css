@@ -98,6 +98,29 @@
   color: #125039;
 }
 
+/* O item de uma lista num cartão, e os dois cartões lado a lado. */
+.tela-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 0;
+  border-top: 1px solid #f1eadf;
+}
+.tela-item .tela-selo {
+  width: 38px;
+  height: 38px;
+}
+.tela-item .tela-etiqueta {
+  margin-left: auto;
+}
+.tela-duas-colunas {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 0;
+}
+
 .tela-cabeca {
   display: flex;
   align-items: center;
@@ -393,6 +416,14 @@
   }
 }
 @container tela (max-width: 960px) {
+  .tela-item b {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .tela-item small {
+    font-size: 12px;
+    white-space: nowrap;
+  }
   .tela-busca {
     width: 132px;
   }
@@ -426,6 +457,15 @@
   }
 }
 @container tela (max-width: 680px) {
+  .tela-item b {
+    font-size: 17px;
+  }
+  .tela-item small {
+    font-size: 14px;
+  }
+  .tela-duas-colunas {
+    grid-template-columns: 1fr;
+  }
   .tela-principal {
     padding: 16px 16px 0;
   }

@@ -4,7 +4,16 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { Cabeca, Indicadores, Inicial, Marca, Menu, Pessoa, type DadosDoIndicador } from './pecas';
+import {
+  Cabeca,
+  Indicadores,
+  Inicial,
+  ItemDaLista,
+  Marca,
+  Menu,
+  Pessoa,
+  type DadosDoIndicador,
+} from './pecas';
 
 function montar(peca: ReactNode) {
   const lugar = document.createElement('div');
@@ -134,4 +143,20 @@ it('R-07: a inicial sozinha não conta como texto da tela', () => {
   const lugar = montar(<Inicial nome="Marta" cor="rosa" />);
   expect(lugar.querySelector('.tela-inicial-rosa')?.getAttribute('data-inicial')).toBe('M');
   expect(lugar.textContent).toBe('');
+});
+
+it('R-07: o item da lista traz o nome, o apoio e a etiqueta, com a classe da tela', () => {
+  const lugar = montar(
+    <ItemDaLista
+      icone="caixa"
+      cor="verde"
+      nome="Cópia"
+      apoio="Hoje"
+      etiqueta={{ texto: 'Agendado', cor: 'mostarda' }}
+      className="tela-exemplo-item"
+    />,
+  );
+  expect(textosDe(lugar, '.tela-item.tela-exemplo-item')).toEqual(['CópiaHojeAgendado']);
+  expect(textosDe(lugar, '.tela-etiqueta-mostarda')).toEqual(['Agendado']);
+  expect(lugar.querySelector('.tela-selo-verde')).not.toBeNull();
 });
