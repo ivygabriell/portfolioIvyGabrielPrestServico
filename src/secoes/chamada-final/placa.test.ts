@@ -139,9 +139,9 @@ it('R-13: a cena já à vista quando o script chega fica como está', () => {
 it('R-13: só uma beirada à vista e a rolagem parada, a placa também vem', () => {
   ligar();
   rolarAte(ALTURA_DA_TELA - 20);
-  passar(200);
+  passar(800);
   expect(fase()).toBe('fora');
-  passar(700);
+  passar(300);
   expect(fase()).toBe('vindo');
 });
 

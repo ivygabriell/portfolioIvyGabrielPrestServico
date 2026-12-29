@@ -10,7 +10,7 @@ const VIAGEM = 2100;
 /** O tempo entre um passo e o outro. */
 const PASSO = 150;
 /** Com menos da cena à vista do que a viagem pede, ela começa depois deste tempo sem rolagem. */
-const PARADA = 600;
+const PARADA = 1000;
 /** O clique do toque só vem um pouco depois de o dedo sair. */
 const DEPOIS_DE_SOLTAR = 100;
 /** Arrastar um link ou abrir o menu dele engole o aviso de que a pessoa soltou. */
