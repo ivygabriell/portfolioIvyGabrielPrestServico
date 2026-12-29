@@ -36,7 +36,7 @@ it.each([
       'npm run build',
       'echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"',
       '|', // confere as fontes: o teste dele está abaixo
-      'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
+      'npm run test:tela -- --shard=${{ matrix.parte }}/${{ strategy.job-total }} --reporter=list,blob',
     ],
   ],
   [
@@ -61,25 +61,47 @@ it('a cobertura tem todo o histórico e a base de cada envio', () => {
   expect(jobDe('verify')).toContain('fetch-depth: 0');
 });
 
-it('os três motores rodam as mesmas três partes, e a falha de uma não cancela as outras', () => {
+it('o Chromium roda em três partes, e a falha de uma não cancela as outras', () => {
   const chromium = jobDe('partes-chromium');
-  expect(chromium).toContain('    strategy: &tres-partes\n      fail-fast: false');
-  expect(chromium).toContain('\n        parte: [1, 2, 3]\n');
+  expect(chromium).toContain(
+    '\n    strategy:\n      fail-fast: false # a falha numa parte não esconde o resultado das outras\n' +
+      '      matrix:\n        parte: [1, 2, 3]\n',
+  );
   expect(chromium).toContain('\n    steps: &passos-da-parte\n');
-  const copiaDe = (motor: string) =>
+});
+
+it('o Firefox e o WebKit rodam os mesmos passos do Chromium, em cinco partes', () => {
+  const jobDoMotor = (motor: string, estrategia: string[]) =>
     [
       `  partes-${motor}:`,
-      `    name: Parte \${{ matrix.parte }} de 3 (${motor})`,
+      `    name: Parte \${{ matrix.parte }} de \${{ strategy.job-total }} (${motor})`,
       '    runs-on: ubuntu-latest',
       '    timeout-minutes: 30',
       '    container: *navegadores',
-      '    strategy: *tres-partes',
+      ...estrategia,
       '    env:',
       `      TELA_MOTOR: ${motor}`,
       '    steps: *passos-da-parte',
     ].join('\n');
-  expect(jobDe('partes-firefox').trimEnd()).toBe(copiaDe('firefox'));
-  expect(jobDe('partes-webkit').trimEnd()).toBe(copiaDe('webkit'));
+  expect(jobDe('partes-firefox').trimEnd()).toBe(
+    jobDoMotor('firefox', [
+      '    strategy: &firefox-e-webkit',
+      '      fail-fast: false',
+      '      matrix:',
+      '        parte: [1, 2, 3, 4, 5]',
+    ]),
+  );
+  expect(jobDe('partes-webkit').trimEnd()).toBe(
+    jobDoMotor('webkit', ['    strategy: *firefox-e-webkit']),
+  );
+});
+
+// Um número escrito à mão no nome ou no --shard ficaria para trás quando a lista mudasse.
+it('o total de partes no nome vem da lista de partes', () => {
+  expect(jobDe('partes-chromium')).toContain(
+    '\n    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (chromium)\n',
+  );
+  expect(ci).not.toMatch(/Parte .* de \d|--shard=\S+ \}\}\/\d/);
 });
 
 // Com outra versão, o Playwright não acha os navegadores da imagem.
