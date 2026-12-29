@@ -20,7 +20,7 @@ for (const { caminho, outro, textos } of [
   { caminho: '/', outro: '/en/', textos: pt },
   { caminho: '/en/', outro: '/', textos: en },
 ]) {
-  const { topo, secoes, ia, orcamento } = textos;
+  const { topo, secoes, ia, quem, orcamento } = textos;
 
   test.describe(`sem JavaScript, em ${caminho}`, () => {
     test('R-14: as nove seções estão na página, cada uma com o título dela', async ({ page }) => {
@@ -33,7 +33,7 @@ for (const { caminho, outro, textos } of [
         secoes.como,
         secoes.medida,
         secoes.trabalhos,
-        secoes.quem,
+        quem.titulo,
         secoes.duvidas,
         orcamento.titulo,
       ]);
