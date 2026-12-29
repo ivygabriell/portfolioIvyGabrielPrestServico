@@ -6,11 +6,16 @@
  * com a aba. São três avisos porque nenhum serve sempre: ao recarregar no Chromium, o pagehide chega
  * depois de o histórico ser lido; o Safari do iPhone não dá o beforeunload; e o celular pode
  * descartar uma aba escondida sem avisar.
+ *
+ * Só anota com a seção rolando. Parada, a página é mais baixa, e a posição levaria a outro lugar: aí
+ * apaga a anotação antiga.
  */
-export function anotarRolagemAoSair(signal: AbortSignal) {
+export function anotarRolagemAoSair(secao: Element, signal: AbortSignal) {
   const anotar = () => {
-    const estado = history.state as object | null;
-    history.replaceState({ ...estado, rolagem: scrollY }, '');
+    const { rolagem: antiga, ...estado } = (history.state ?? {}) as { rolagem?: number };
+    if (secao.hasAttribute('data-rolando'))
+      history.replaceState({ ...estado, rolagem: scrollY }, '');
+    else if (antiga !== undefined) history.replaceState(estado, '');
   };
   const seEscondeu = () => {
     if (document.hidden) anotar();

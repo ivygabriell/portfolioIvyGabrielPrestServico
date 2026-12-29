@@ -77,11 +77,13 @@ afterEach(async () => {
 });
 
 const montar = () => act(async () => raiz.render(<ComoFunciona textos={pt} />));
-const reduzir = () =>
+const mudarPermissao = (matches: boolean) =>
   act(async () => {
-    permitido.matches = false;
+    permitido.matches = matches;
     permitido.dispatchEvent(new Event('change'));
   });
+const reduzir = () => mudarPermissao(false);
+const liberar = () => mudarPermissao(true);
 
 it('R-09: com o movimento permitido, a seção rola, com o bot', async () => {
   await montar();
@@ -161,6 +163,49 @@ it.each(['beforeunload', 'pagehide'])('R-15: no %s, a rolagem fica anotada', asy
   vi.stubGlobal('scrollY', 4500);
   dispatchEvent(new Event(saida));
   expect(history.state).toEqual({ rolagem: 4500 });
+});
+
+it('R-15: a aba que se esconde anota a rolagem', async () => {
+  await montar();
+  vi.stubGlobal('scrollY', 4500);
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(history.state).toEqual({ rolagem: 4500 });
+});
+
+it('R-15: a aba que volta a aparecer não anota nada', async () => {
+  await montar();
+  vi.stubGlobal('scrollY', 4500);
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(history.state).toBeNull();
+});
+
+it('R-15: parada, a seção apaga a anotação, que contava com ela alta', async () => {
+  history.replaceState({ rolagem: 4500, outra: 1 }, '');
+  alturaDaTela = 400;
+  await montar();
+  dispatchEvent(new Event('pagehide'));
+  expect(history.state).toEqual({ outra: 1 });
+});
+
+it('R-15: quem abre com movimento reduzido e o libera depois não é levado à posição antiga', async () => {
+  history.replaceState({ rolagem: 4500 }, '');
+  permitido.matches = false;
+  await montar();
+  await liberar();
+  expect(rolando()).toBe(true);
+  expect(rolarPara).not.toHaveBeenCalled();
+});
+
+it('R-15: a anotação vale uma vez só', async () => {
+  history.replaceState({ rolagem: 4500 }, '');
+  await montar();
+  expect(rolarPara).toHaveBeenCalledTimes(1);
+  await reduzir();
+  await liberar();
+  expect(rolando()).toBe(true);
+  expect(rolarPara).toHaveBeenCalledTimes(1);
 });
 
 it('R-15: quem rolou a página recarregada antes do script fica onde está', async () => {

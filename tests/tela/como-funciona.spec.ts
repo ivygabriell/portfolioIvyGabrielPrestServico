@@ -11,6 +11,16 @@ const PAGINAS = [
   { caminho: '/', textos: pt },
   { caminho: '/en/', textos: en },
 ];
+const TAMANHOS = [
+  [320, 640],
+  [360, 640],
+  [360, 780],
+  [768, 1024],
+  [899, 800],
+  [900, 700],
+  [1280, 720],
+  [1920, 1080],
+] as const;
 const secao = (page: Page) => page.locator('#como');
 
 async function abrirRolando(page: Page, caminho = '/') {
@@ -118,25 +128,15 @@ test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page
 for (const { caminho, textos } of PAGINAS) {
   const { etapas, pronto } = textos.como;
 
-  test(`R-09, R-06: em ${caminho}, parada ou de passagem, nada se cobre, de 320 a 1920 px`, async ({
-    page,
-  }) => {
-    await abrirRolando(page, caminho);
-    for (const [width, height] of [
-      [320, 640],
-      [360, 640],
-      [360, 780],
-      [768, 1024],
-      [899, 800],
-      [900, 700],
-      [1280, 720],
-      [1920, 1080],
-    ] as const) {
+  for (const [width, height] of TAMANHOS)
+    test(`R-09, R-06: em ${caminho}, a ${width}x${height}, nada se cobre em nenhuma etapa`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height });
-      await expect(secao(page)).toHaveAttribute('data-rolando');
+      await abrirRolando(page, caminho);
       for (const etapa of [0, 1, 2, 3]) {
         await irAte(page, etapa);
-        expect(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
+        expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
         await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
@@ -144,10 +144,9 @@ for (const { caminho, textos } of PAGINAS) {
       }
       for (const passagem of [0.5, 1.5, 2.5]) {
         await irAte(page, passagem);
-        expect(await cobertos(page), `${width}x${height}, passagem ${passagem}`).toEqual([]);
+        expect(await cobertos(page), `passagem ${passagem}`).toEqual([]);
       }
-    }
-  });
+    });
 
   test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
     page,
@@ -222,6 +221,23 @@ test('R-14: reduzir o movimento no meio da rolagem mostra as quatro prontas, e d
   await expect(secao(page).locator('h2')).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(secao(page)).toHaveAttribute('data-rolando');
+});
+
+test('R-14: no papel, os quatro textos saem inteiros, sem figura nem bot', async ({ page }) => {
+  await abrirRolando(page);
+  await irAte(page, 1);
+  await page.emulateMedia({ media: 'print' });
+  const textos = secao(page).locator('li h3, li p');
+  await expect(textos.filter({ visible: true })).toHaveCount(8);
+  expect(
+    await textos.evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity)),
+  ).toEqual(Array(8).fill('1'));
+  await expect(secao(page).locator('.como-desenho:visible, .bot:visible')).toHaveCount(0);
+  expect(await cobertos(page)).toEqual([]);
+  // De volta à tela, a linha continua de onde estava.
+  await page.emulateMedia({ media: 'screen' });
+  await irAte(page, 1);
+  expect((await desenho(page)).acesos).toBe(2);
 });
 
 test('R-14: numa janela baixa demais, as quatro aparecem prontas', async ({ page }) => {

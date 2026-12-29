@@ -24,11 +24,17 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   const anotada = useRef<number>(undefined);
 
   useEffect(() => {
-    if (!janela.current) return;
+    const secao = palco.current?.closest('section');
+    if (!janela.current || !secao) return;
     const fim = new AbortController();
     anotada.current = rolagemAnotada();
-    anotarRolagemAoSair(fim.signal);
-    acompanharPermissao(janela.current, setRolando, fim.signal);
+    anotarRolagemAoSair(secao, fim.signal);
+    const mudar = (pode: boolean) => {
+      // Quem abriu a página com a seção parada já está no lugar certo.
+      if (!pode) anotada.current = undefined;
+      setRolando(pode);
+    };
+    acompanharPermissao(janela.current, mudar, fim.signal);
     return () => fim.abort();
   }, []);
   // Antes de a página ser pintada: a troca não pisca.

@@ -114,6 +114,8 @@ export function prenderNaRolagem(
   }
 
   function refazer() {
+    // No papel a seção é a parada, e a medida dela não serve para a tela.
+    if (matchMedia('print').matches) return;
     quadro = posicionar();
     if (!quadro.cabe) return naoCabeMais();
     ultimoTopo = undefined;

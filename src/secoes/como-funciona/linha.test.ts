@@ -217,6 +217,11 @@ it.each([
     medidas: { ...COMPUTADOR, altura: 580, visivel: 400 },
     cabe: false,
   },
+  { nome: 'com 520 px à vista', medidas: { ...COMPUTADOR, visivel: 520 }, cabe: true },
+  { nome: 'com 519 px à vista', medidas: { ...COMPUTADOR, visivel: 519 }, cabe: false },
+  // A escala é (474 - textos) / 540: 0,2611 e 0,2593, dos dois lados de 0,26.
+  { nome: 'na menor escala', medidas: { ...COMPUTADOR, textos: 333 }, cabe: true },
+  { nome: 'logo abaixo da menor escala', medidas: { ...COMPUTADOR, textos: 334 }, cabe: false },
   { nome: 'com o texto grande demais', medidas: { ...CELULAR, textos: 330 }, cabe: false },
 ])('R-14: $nome, o desenho que rola cabe: $cabe', ({ medidas, cabe }) => {
   expect(enquadrar(medidas).cabe).toBe(cabe);
