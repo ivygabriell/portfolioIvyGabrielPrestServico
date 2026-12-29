@@ -19,7 +19,7 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 
 1. Os textos, nas duas línguas, em `src/textos/telas.ts`, e a linha deles na mesma ordem em "Dentro das telas de exemplo", em `processo/textos.md`. Se a lista aprovada e o protótipo divergem, vale o protótipo.
 2. O desenho em `telas/<Nome>.tsx` e `telas/<nome>.css`, e uma linha em `telas/index.ts`. Copie a forma de `telas/Ia.tsx`.
-3. A tela na bancada (`tests/tela/apoio/pagina-dos-aparelhos.tsx`), nas duas línguas. Os testes de corte, de fonte e de foco passam a valer para ela.
+3. A tela na bancada (`tests/tela/apoio/pagina-dos-aparelhos.tsx`), nas duas línguas. Os testes de corte, de fonte e de foco passam a valer para ela. `aparelhos.test.tsx` já confere toda tela da lista: os textos, as tags e as classes.
 
 Regras do desenho:
 

@@ -78,7 +78,7 @@ As medidas usam o desenho do protótipo, porque as telas ainda não existem toda
 
 ## Consequências
 
-- **O comportamento não está escrito na documentação do React.** Ela não diz que o HTML do servidor fica no lugar enquanto o conteúdo espera na hidratação. Se uma versão nova mudar isso, as telas somem depois que o React assume a página. Quem avisa é `tests/tela/aparelhos.spec.ts`: sem as telas, quase todos os testes dele falham. Rode-o em toda atualização do React.
+- **O comportamento não está escrito na documentação do React.** Ela não diz que o HTML do servidor fica no lugar enquanto o conteúdo espera na hidratação. Se uma versão nova mudar isso, as telas somem depois que o React assume a página. Quem avisa é `src/aparelhos/aparelhos.test.tsx`, que hidrata uma tela e compara o HTML, e `tests/tela/aparelhos.spec.ts`, no navegador. Os dois rodam no CI de todo PR, também no que atualiza o React.
 - **Se a opção `progressiveChunkSize` mudar,** voltam os scripts em linha, a CSP os barra e as telas não aparecem. Quem avisa é `src/gerar.grande.test.tsx`, nas duas línguas.
 - **A tela só existe se estiver na primeira montagem.** Montada depois, sai vazia. Um contexto do React que muda acima dela também a apaga. As regras estão em `src/aparelhos/LEIA.md`.
 - **O React não recebe cliques dados dentro da ilha.** O desenho deixa o clique passar para o elemento de trás.

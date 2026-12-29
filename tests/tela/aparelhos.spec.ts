@@ -99,39 +99,6 @@ test('R-15: a tela pequena perde o detalhe que não cabe', async ({ page, abrirB
   await expect(menu).toBeHidden();
 });
 
-/** Os textos da tela de cada aparelho, na ordem em que aparecem. */
-const textosDe = (page: Page, seletor: string) =>
-  page.locator(seletor).evaluateAll((telas) =>
-    telas.map((tela) => {
-      const textos = document.createTreeWalker(tela, NodeFilter.SHOW_TEXT);
-      const achados: string[] = [];
-      while (textos.nextNode()) achados.push(textos.currentNode.textContent ?? '');
-      return achados;
-    }),
-  );
-
-test('R-07: a tela da IA traz todos os textos dela, nas duas línguas', async ({
-  page,
-  abrirBancada,
-}) => {
-  await abrirBancada();
-  const [emPortugues, emIngles] = await textosDe(page, '.tela-ia');
-  expect(emPortugues).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS['pt-BR'].ia)));
-  expect(emIngles).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS.en.ia)));
-});
-
-test('R-07: a tela do atendimento traz todos os textos dela, nas duas línguas', async ({
-  page,
-  abrirBancada,
-}) => {
-  await abrirBancada();
-  const [emPortugues, emIngles] = await textosDe(page, '.tela-atendimento');
-  expect(emPortugues).toEqual(
-    expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS['pt-BR'].atendimento)),
-  );
-  expect(emIngles).toEqual(expect.arrayContaining(Object.values(TEXTOS_DAS_TELAS.en.atendimento)));
-});
-
 test('R-15: as telas usam a fonte do site', async ({ page, abrirBancada }) => {
   await abrirBancada();
   const fontes = await page
