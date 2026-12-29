@@ -43,6 +43,9 @@ beforeEach(async () => {
   );
   vi.stubGlobal('IntersectionObserver', Observador);
   vi.stubGlobal('scrollBy', ({ top }: { top: number }) => rolagens.push(top));
+  // Nem animações: aqui, cada uma já acabou.
+  Element.prototype.animate = () =>
+    ({ finished: Promise.resolve(), cancel() {} }) as unknown as Animation;
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Servicos textos={pt} />));
@@ -138,6 +141,7 @@ it('R-08: sem movimento, a frase que sairia por cima volta para a tela na hora',
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, -300, 100, 40),
   );
+  await act(async () => Observador.mostrar(true));
   await abrir(10);
   expect(rolagens).toEqual([-370]);
 });
