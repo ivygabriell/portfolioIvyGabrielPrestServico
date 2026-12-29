@@ -4,9 +4,9 @@ Substituem os de [`textos.md`](textos.md), seção por seção. Um teste exige q
 
 Situação em 2026-12-28:
 
-- **Português:** aprovado pela pessoa na conversa, junto com o desenho novo, menos o que está em aberto abaixo.
-- **Inglês:** proposta da Lead para os textos novos. **Espera a aprovação da pessoa.**
-- **Em aberto:** os textos de Trabalhos, que são rascunho da Lead.
+- **Português:** aprovado pela pessoa na conversa, junto com o desenho novo.
+- **Inglês:** proposta da Lead, aprovada pela pessoa no mesmo dia.
+- **Trabalhos:** exemplos da Lead, aprovados por enquanto. A pessoa troca o que quiser antes de publicar.
 
 A página não encontrada continua com os textos aprovados em 2026-12-24.
 
@@ -89,7 +89,7 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | Dentro dos blocos | Prata, trocando freio · Preto, em revisão · Branco, pronto · 10:30 Branco · 14:00 Moto azul · 17:00 Prata · Pastilha 2 · Filtro 1 · Marina · Otávio · Júlia | Silver, brake change · Black, in service · White, ready · 10:30 White · 2:00 Blue bike · 5:00 Silver · Pads 2 · Filter 1 · Marina · Otávio · Júlia |
 | Marca | Exemplo: a tela de uma oficina | Example: an auto shop's screen |
 
-## Trabalhos (rascunho da Lead, espera a pessoa)
+## Trabalhos (exemplos, aprovados por enquanto)
 
 | Onde | Português | Inglês |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Continuam em aberto: os trabalhos e os textos de Trabalhos (R-17) e o inglês dos textos novos.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Está em escolha o movimento das letras, do menu e dos blocos, que vira requisito quando ela decidir. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Entendimento
 
@@ -34,7 +34,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 
 | Assunto | Decisão |
 |---|---|
-| Desenho | O protótipo `sobre/`, versão 1: topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
+| Desenho | O protótipo `categorias/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
@@ -128,7 +128,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Um texto que falta numa língua faz a geração falhar.
   - [ ] `[auto]` Trocar de idioma em Dúvidas abre a outra língua em Dúvidas.
   - [ ] `[auto]` Título e descrição da aba estão na língua da página.
-  - [ ] `[manual]` A pessoa aprovou os textos em inglês de `processo/textos.md`.
+  - [ ] `[manual]` A pessoa aprovou os textos em inglês de `processo/textos.md`; os novos, em 2026-12-28.
 - **Dependências:** nenhuma.
 - **Telas:** o seletor de idioma, que o protótipo não tinha, está no cabeçalho de `processo/telas/nao-encontrada/`.
 - **Peso:** valor alto; esforço M, porque dobra textos e testes; risco médio, porque frase em inglês tem outro tamanho e pode quebrar o desenho.
@@ -262,11 +262,13 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Passa uma vez pelos quatro e volta ao primeiro. Escolher um verbo para a passagem.
   - Embaixo, "O que você pode esperar de mim", com quatro promessas sempre à vista.
   - A legenda da foto diz "Ivy Gabriel · Engenheiro de Software". Não apresenta currículo, tecnologia nem prêmio.
+  - A foto aparece inteira em qualquer tela, e a etiqueta com o nome fica abaixo do queixo, numa linha só. Pedido da pessoa em 2026-12-28.
   - A foto não fica no repositório. No lugar dela, durante a construção, vai uma silhueta neutra do mesmo tamanho.
 - **Casos de erro:** sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).
 - **Critérios de sucesso:**
   - [ ] `[auto]` Escolher cada verbo troca a frase, a cor e o objeto, por clique e por teclado.
   - [ ] `[auto]` A passagem termina no primeiro verbo e não recomeça.
+  - [ ] `[auto]` De 320 a 1920 px, a imagem não passa da borda do cartão, e a etiqueta não sobe além da área reservada embaixo do rosto.
   - [ ] `[auto]` A imagem tem descrição na língua da página e não muda a posição do resto quando carrega.
   - [ ] `[manual]` Com a foto real, no computador da pessoa, a seção bate com o protótipo.
 - **Dependências:** R-01, R-02, R-05, R-06. **Telas:** Sobre mim.
@@ -308,14 +310,14 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Uma janela de navegador com uma aba por categoria: Sistemas, Aplicativos, Sites, Painéis e Atendimento, as mesmas do topo.
   - Cada categoria mostra um ou mais trabalhos. A janela se ajeita à quantidade: um grande; dois lado a lado; um grande e dois menores; de quatro em diante, de dois em dois.
-  - Cada trabalho é um cartão todo clicável, que leva ao site dele. O cartão só entra quando o site existir, e a categoria sem trabalho não aparece.
+  - Cada trabalho é um cartão todo clicável, que leva ao site dele. Sem endereço, na prévia, o clique mostra um aviso; na produção, o cartão não aparece, nem a categoria que ficar vazia.
   - Acrescentar um trabalho é acrescentar uma linha a uma lista, sem mexer no desenho.
   - Projeto de exemplo leva o selo "Projeto demonstrativo". Nenhum cliente, número ou depoimento inventado.
-  - **Em aberto com a pessoa:** quais trabalhos entram, os textos e onde os sites ficam. Os doze do protótipo são exemplos da Lead.
+  - Os doze trabalhos do protótipo e os textos deles são exemplos da Lead, aprovados por enquanto para a construção. Antes de publicar, a pessoa troca o que quiser e diz onde ficam os sites.
 - **Casos de erro:** sem JavaScript, todas as categorias aparecem, uma embaixo da outra, com os links funcionando.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Escolher uma categoria mostra só os trabalhos dela, por clique e por teclado, com o estado anunciado; no celular, a aba escolhida fica à vista.
-  - [ ] `[auto]` Todo cartão leva ao endereço do seu trabalho.
+  - [ ] `[auto]` Com endereços falsos, todo cartão leva ao do seu trabalho; sem endereço, a prévia avisa e a produção esconde o cartão.
   - [ ] `[auto]` Com 1, 2, 3, 4, 5 e 6 trabalhos, nada é cortado nem se sobrepõe em 320, 360, 900, 1280 e 1920 px.
   - [ ] `[auto]` Todo projeto de exemplo mostra o selo, nas duas línguas.
 - **Dependências:** R-05, R-06. **Telas:** Trabalhos.
@@ -353,7 +355,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Toque, tecla e rolagem encerram; o foco vai para o lugar normal.
   - [ ] `[auto]` Não aparece nos três casos acima; o leitor de tela não a anuncia.
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ela.
-- **Dependências:** R-07. **Telas:** protótipo `ia/`; a captura entra com a escolha da cena de R-20.
+- **Dependências:** R-07. **Telas:** abertura.
 - **Peso:** valor médio, esforço P, risco médio, por causa do carregamento.
 
 ## R-20 · Descobrir onde a IA ajuda

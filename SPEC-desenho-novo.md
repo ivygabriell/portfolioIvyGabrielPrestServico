@@ -1,6 +1,6 @@
 # Spec: desenho novo do site
 
-Situação: desenho e português **aprovados pela pessoa em 2026-12-28**; as escolhas técnicas são da Lead. Muda a [`SPEC.md`](SPEC.md). Onde as duas divergem, vale esta. O resto da `SPEC.md` continua valendo, inclusive as metas.
+Situação: **aprovada pela pessoa em 2026-12-28**, com a página inteira, os textos nas duas línguas e os trabalhos de exemplo. As escolhas técnicas são da Lead. Muda a [`SPEC.md`](SPEC.md). Onde as duas divergem, vale esta. O resto da `SPEC.md` continua valendo, inclusive as metas.
 
 Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua seção para o `processo/textos.md` junto com o código.
 
@@ -33,10 +33,22 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 | O tema escuro deixa texto sem contraste          | parte das pessoas não lê | axe nos dois temas, em cada seção                                                          |
 | Os PRs #46 a #49 seguem o desenho antigo         | retrabalho               | aproveitar a estrutura na mesma branch, com os textos e o desenho novos, antes de integrar |
 
+## Limites que mudam
+
+- **Sempre:** o desenho sai das capturas de `processo/telas/`; na dúvida, do protótipo `categorias/`.
+- **Pergunte antes:** o que mude um texto ou um desenho aprovado.
+- **Nunca:** o número do WhatsApp ou a foto no repositório, nos testes ou nas capturas; afrouxar os 90 KB ou o LCP para um desenho caber.
+
+## Fora desta versão
+
+- Os sites de cada trabalho: são outros projetos, com spec própria.
+- Lembrar o tema escolhido ou que a abertura já foi vista: exigiria guardar dado no aparelho.
+- Item de menu para IA na sua operação: a pessoa não pediu.
+
 ## Em aberto, com a pessoa
 
-- Trabalhos (R-17): quais trabalhos entram, os textos e onde os sites deles ficam. A forma está escolhida, no protótipo `categorias/`; a T27 pode construir a janela com a lista de exemplo, e publicar espera os sites.
-- Inglês dos textos novos.
+- **Movimento:** como as letras dos títulos se formam, como o menu abre e como os blocos entram. Três versões no protótipo `movimento/`. As issues das seções esperam essa escolha, porque ela entra no aceite de todas.
+- **Só para publicar:** os trabalhos que ficam e o site de cada um, o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Pronto quando
 

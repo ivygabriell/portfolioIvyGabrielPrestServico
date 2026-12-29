@@ -4,7 +4,7 @@ Source spec: SPEC.md e SPEC-desenho-novo.md
 
 Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues do GitHub; esta lista é o índice, na ordem de construção. O estado de cada tarefa é o da issue.
 
-**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T29, e as seções passam a seguir o desenho novo. A ordem que vale é a da seção "Ordem depois do desenho novo".
+**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T29, e as seções passam a seguir o desenho novo. As issues #13 a #23 ainda descrevem o desenho antigo: não as use antes de a Lead reescrever. A ordem que vale é a da seção "Ordem depois do desenho novo".
 
 ## Overview
 
@@ -108,4 +108,4 @@ T24, T25 e T26 tocam arquivos comuns e correm uma por vez. As seções correm ju
 
 ## Open Questions
 
-Travam só a publicação ou a própria tarefa: os trabalhos que entram, os sites deles e o inglês novo. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
+Antes de abrir as issues das seções: a escolha do movimento (`SPEC-desenho-novo.md`). Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
