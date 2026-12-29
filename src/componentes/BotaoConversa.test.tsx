@@ -37,11 +37,11 @@ it.each([pt, en])(
   'R-05: trocar o link num ponto só muda toda a página, em $lang',
   async (textos) => {
     await abrir('https://example.com/uma', <Inicio textos={textos} />);
-    // Fim do menu, cabeçalho, topo, chamada final e rodapé.
-    const uma = Array(5).fill('https://example.com/uma');
+    // Fim do menu, cabeçalho, topo, Como funciona, chamada final e rodapé.
+    const uma = Array(6).fill('https://example.com/uma');
     expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(uma);
     await abrir('https://example.com/outra', <Inicio textos={textos} />);
-    const outra = Array(5).fill('https://example.com/outra');
+    const outra = Array(6).fill('https://example.com/outra');
     expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(outra);
   },
 );
@@ -56,7 +56,7 @@ it.each([pt, en])('R-05: sem o link, cada ação pede o aviso uma vez, em $lang'
     return `${acao.tagName} ${pedido.mock.calls.length}`;
   });
   removeEventListener(PEDIDO, pedido);
-  expect(pedidos).toEqual(Array(5).fill('BUTTON 1'));
+  expect(pedidos).toEqual(Array(6).fill('BUTTON 1'));
 });
 
 it('R-05: com o link, o toque não pede o aviso', async () => {
@@ -74,7 +74,7 @@ it('R-05: a conversa abre em outra aba, sem contar de onde a pessoa veio', async
     acao.getAttribute('target'),
     acao.getAttribute('rel'),
   ]);
-  expect(comoAbrem).toEqual(Array(5).fill(['_blank', 'noopener noreferrer']));
+  expect(comoAbrem).toEqual(Array(6).fill(['_blank', 'noopener noreferrer']));
 });
 
 it('R-05, R-16: a página não encontrada tem as duas ações do cabeçalho', async () => {

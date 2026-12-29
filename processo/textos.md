@@ -76,10 +76,20 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Português | Inglês |
 |---|---|
-| **Conversa** · Você conta o problema, do seu jeito. | **Talk** · You describe the problem in your own words. |
-| **Orçamento** · Você vê o que será feito e o valor, antes de começar. | **Quote** · You see what will be done and the price before we start. |
-| **Construção** · Você acompanha o projeto tomando forma. | **Build** · You follow the project as it takes shape. |
-| **Entrega** · Você recebe o projeto pronto para usar. | **Delivery** · You receive the project ready to use. |
+| **Conversa** · Entendo sua operação e aponto melhorias. | **Talk** · I learn how you operate and point out improvements. |
+| **Proposta** · Monto uma solução para o seu caso, com escopo, prazo e preço fechado. | **Proposal** · I put together a solution for your case, with scope, timeline and a fixed price. |
+| **Construção** · Você vê o andamento e dá a sua opinião. | **Build** · You see the progress and give your opinion. |
+| **Entrega** · Implanto, treino sua equipe e entrego o código. | **Delivery** · I deploy it, train your team and hand over the code. |
+| **Já tem algo pronto ou pela metade?** Começo analisando o que dá para aproveitar. | **Already have something finished or half done?** I start by looking at what can be reused. |
+
+Nas figuras, em ordem. O nome é fictício, e a frase do balão ocupa duas linhas.
+
+| Português | Inglês |
+|---|---|
+| Marina · agora · A equipe anota · tudo no papel. | Marina · now · The team writes · it all on paper. |
+| Proposta · Escopo · definido · Prazo · na data · Preço · fechado · Aceitar | Proposal · Scope · defined · Timeline · set · Price · fixed · Accept |
+| Prévia da semana · Pedidos · Novo · Montando | Preview of the week · Orders · New · In progress |
+| No ar · Equipe treinada · Código entregue | Live · Team trained · Code delivered |
 
 ## Sob medida
 
