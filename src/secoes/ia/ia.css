@@ -20,7 +20,8 @@
   text-wrap: balance;
 }
 .ia-texto {
-  max-width: 29em;
+  /* Nesta largura, o texto em inglês tem as mesmas linhas na fonte reserva e na Figtree. */
+  max-width: 26.5em;
   margin: 16px 0 24px;
   font-weight: 500;
   font-size: clamp(18px, 1.55vw, 22px);
