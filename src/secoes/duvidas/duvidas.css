@@ -29,8 +29,12 @@
   margin-top: 22px;
 }
 .duvidas-quadro ul {
+  --letra-da-pergunta: min(6.2vw, 30px);
   display: grid;
   gap: 8px;
+}
+.duvidas-quadro ul:first-child {
+  --letra-da-pergunta: min(6.6vw, 30px);
 }
 .duvidas-quadro ul + ul {
   margin-top: 8px;
@@ -61,7 +65,7 @@
 .duvida h3 span {
   display: block;
   font-weight: 800;
-  font-size: min(6.6vw, 30px);
+  font-size: var(--letra-da-pergunta);
   line-height: 1.04;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -104,8 +108,8 @@
   position: absolute;
   top: 50%;
   right: 16px;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 7px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--fundo) 84%, var(--letra));
@@ -121,6 +125,10 @@
   top: 28px;
 }
 
+/* Fora do arranjo, para não ganhar um espaço só dele. */
+.duvidas-bot {
+  display: contents;
+}
 /* Até o script dizer o lugar dele, o bot não aparece. */
 .duvidas-bot .bot {
   --corpo: var(--letra);
@@ -145,7 +153,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--vao);
-    min-height: clamp(460px, calc(100svh - 290px), 580px);
+    min-height: clamp(690px, calc(100svh - 180px), 780px);
     margin-top: 28px;
   }
   /* Quanto da largura da fileira fica para a pergunta fechada, para a aberta e para a resposta. */
@@ -154,10 +162,10 @@
     --fechada: 0.235;
     --aberta: 0.53;
     --resposta: 0.295;
-    --letra-da-pergunta: clamp(20px, 2.55vw, 39px);
-    --letra-da-resposta: clamp(18px, 1.95vw, 28px);
+    --letra-da-pergunta: clamp(19px, 2.05vw, 28px);
+    --letra-da-resposta: clamp(16.5px, 1.6vw, 23px);
     --util: calc(100cqw - (var(--quantas) - 1) * var(--vao));
-    --margem: clamp(16px, 1.9vw, 28px);
+    --margem: clamp(16px, 1.6vw, 22px);
     --icone: clamp(40px, 3.8vw, 50px);
     display: flex;
     flex: 1 1 0;
@@ -205,7 +213,6 @@
   /* A largura não muda ao abrir, e o texto não quebra de outro jeito no meio do caminho. */
   .duvida h3 span {
     width: calc(var(--util) * var(--fechada) - 2 * var(--margem));
-    font-size: var(--letra-da-pergunta);
     text-wrap: wrap;
   }
   .duvida-resposta {

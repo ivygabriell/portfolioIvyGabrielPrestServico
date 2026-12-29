@@ -19,7 +19,7 @@ const respostas = (page: Page) => page.locator('#duvidas .duvida p').filter({ vi
  * tela já está no fim quando o clique volta.
  */
 const defeitos = (page: Page) =>
-  page.locator('#duvidas').evaluate((secao) => {
+  page.locator('#duvidas').evaluate(async (secao) => {
     const caixa = (parte: Element | null | undefined) => {
       const texto = document.createRange();
       if (!parte) throw new Error('falta uma parte do bloco');
@@ -37,6 +37,8 @@ const defeitos = (page: Page) =>
     const bot = secao.querySelector('.bot');
     for (const botao of secao.querySelectorAll<HTMLButtonElement>('h3 button')) {
       botao.click();
+      // O React só mostra a mudança depois do clique.
+      await new Promise((pronto) => setTimeout(pronto));
       // Cada bloco, aberto ou fechado, com esta pergunta aberta.
       for (const bloco of secao.querySelectorAll('.duvida')) {
         const aberto = bloco.contains(botao);
