@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { tituloQueSobe } from '../movimento/letras';
 import './secao.css';
 
 interface Props {
@@ -13,7 +14,7 @@ export function Secao({ id, titulo, apoio, children }: Props) {
   return (
     <section id={id} className="secao">
       <div className="secao-cabeca">
-        <h2>{titulo}</h2>
+        <h2 ref={tituloQueSobe}>{titulo}</h2>
         {apoio !== undefined && <p>{apoio}</p>}
       </div>
       {children}
