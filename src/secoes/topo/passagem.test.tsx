@@ -108,6 +108,12 @@ it('R-07: depois de voltar ao começo, não recomeça', () => {
   }
 });
 
+it('R-15: depois de voltar ao começo, nenhum relógio continua', () => {
+  aparecer();
+  passar(3400 * 6);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 it('R-07: não começa antes de o topo aparecer', () => {
   passar(20_000);
   expect(palavra()).toBe(COMECO);
@@ -164,8 +170,17 @@ it('R-14: o movimento reduzido ligado no meio da passagem volta à frase do come
   expect(palavra()).toBe(COMECO);
   preferencia.matches = false;
   act(() => void preferencia.dispatchEvent(new Event('change')));
-  passar(20_000);
+  passar(3400);
   expect(palavra()).toBe(COMECO);
+});
+
+it('R-14: desligar o movimento reduzido no meio da passagem não a encerra', () => {
+  aparecer();
+  passar(6800);
+  act(() => void preferencia.dispatchEvent(new Event('change')));
+  expect(palavra()).toBe('A automação certa');
+  passar(3400);
+  expect(palavra()).toBe('O sistema certo');
 });
 
 it('R-14: o movimento reduzido ligado depois de uma escolha não a desfaz', () => {
@@ -177,9 +192,11 @@ it('R-14: o movimento reduzido ligado depois de uma escolha não a desfaz', () =
   expect(palavra()).toBe('O site certo');
 });
 
-it('desmontar para a passagem', () => {
+it('desmontar para a passagem e o bot', () => {
   aparecer();
   passar(3400);
+  expect(observadores).not.toEqual([]);
   desmontar();
   expect(vi.getTimerCount()).toBe(0);
+  expect(observadores).toEqual([]);
 });

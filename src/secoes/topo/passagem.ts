@@ -26,8 +26,7 @@ export function passarUmaVez(secao: Element, voltas: number, mostrar: (volta: nu
   }
 
   function avancar() {
-    const { top, bottom } = secao.getBoundingClientRect();
-    if (document.hidden || bottom <= 0 || top >= innerHeight) return;
+    if (document.hidden || secao.getBoundingClientRect().bottom <= 0) return;
     volta += 1;
     if (volta === voltas) parar();
     mostrar(volta);
