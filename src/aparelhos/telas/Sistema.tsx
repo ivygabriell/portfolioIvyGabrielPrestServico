@@ -107,63 +107,76 @@ function Pedidos({ textos }: { textos: Textos }) {
   );
 }
 
-/** Os pedidos da empresa num lugar só. */
-export function Sistema({ idioma }: { idioma: Idioma }) {
+interface PropsDoNotebook {
+  idioma: Idioma;
+  /** A classe com o lugar no quadro, para uma tela que mostra a do sistema ao lado de outra. */
+  lugar?: string;
+}
+
+/** Só o notebook, sem o quadro. */
+export function NotebookDoSistema({ idioma, lugar }: PropsDoNotebook) {
   const textos = TEXTOS[idioma];
   return (
-    <Quadro className="quadro-notebook">
-      <Notebook className="tela-sistema">
-        <Menu
-          marca={{ nome: textos.empresa, icone: 'caixas', cor: 'laranja' }}
-          itens={[
-            { icone: 'casa', nome: textos.inicio },
-            { icone: 'folha', nome: textos.pedidos, quantos: 12 },
-            { icone: 'gente', nome: textos.clientes },
-            { icone: 'caixa', nome: textos.estoque, quantos: 3 },
-            { icone: 'barras', nome: textos.vendas },
-            { icone: 'cartao', nome: textos.financeiro },
-            { icone: 'ajuste', nome: textos.ajustes },
-          ]}
-          atual={textos.pedidos}
-          usuario={{ nome: textos.usuario, papel: textos.papel }}
+    <Notebook lugar={lugar} className="tela-sistema">
+      <Menu
+        marca={{ nome: textos.empresa, icone: 'caixas', cor: 'laranja' }}
+        itens={[
+          { icone: 'casa', nome: textos.inicio },
+          { icone: 'folha', nome: textos.pedidos, quantos: 12 },
+          { icone: 'gente', nome: textos.clientes },
+          { icone: 'caixa', nome: textos.estoque, quantos: 3 },
+          { icone: 'barras', nome: textos.vendas },
+          { icone: 'cartao', nome: textos.financeiro },
+          { icone: 'ajuste', nome: textos.ajustes },
+        ]}
+        atual={textos.pedidos}
+        usuario={{ nome: textos.usuario, papel: textos.papel }}
+      />
+      <span className="tela-principal tela-sistema-principal">
+        <Cabeca
+          titulo={textos.pedidos}
+          apoio={textos.hoje}
+          busca={{ texto: textos.buscar, atalho: textos.atalho }}
+          acao={textos.novoPedido}
         />
-        <span className="tela-principal tela-sistema-principal">
-          <Cabeca
-            titulo={textos.pedidos}
-            apoio={textos.hoje}
-            busca={{ texto: textos.buscar, atalho: textos.atalho }}
-            acao={textos.novoPedido}
-          />
-          <Indicadores
-            itens={[
-              {
-                nome: textos.emAberto,
-                valor: '12',
-                apoio: textos.novosHoje,
-                melhora: true,
-                cor: 'laranja',
-                serie: [3, 5, 4, 6, 7, 6, 9],
-              },
-              {
-                nome: textos.prontosParaEntrega,
-                valor: '8',
-                apoio: textos.saemHoje,
-                cor: 'mostarda',
-                serie: [4, 4, 5, 7, 6, 8, 8],
-              },
-              {
-                nome: textos.entreguesNoMes,
-                valor: '31',
-                apoio: textos.aMais,
-                melhora: true,
-                cor: 'verde',
-                serie: [2, 5, 9, 14, 19, 26, 31],
-              },
-            ]}
-          />
-          <Pedidos textos={textos} />
-        </span>
-      </Notebook>
+        <Indicadores
+          itens={[
+            {
+              nome: textos.emAberto,
+              valor: '12',
+              apoio: textos.novosHoje,
+              melhora: true,
+              cor: 'laranja',
+              serie: [3, 5, 4, 6, 7, 6, 9],
+            },
+            {
+              nome: textos.prontosParaEntrega,
+              valor: '8',
+              apoio: textos.saemHoje,
+              cor: 'mostarda',
+              serie: [4, 4, 5, 7, 6, 8, 8],
+            },
+            {
+              nome: textos.entreguesNoMes,
+              valor: '31',
+              apoio: textos.aMais,
+              melhora: true,
+              cor: 'verde',
+              serie: [2, 5, 9, 14, 19, 26, 31],
+            },
+          ]}
+        />
+        <Pedidos textos={textos} />
+      </span>
+    </Notebook>
+  );
+}
+
+/** Os pedidos da empresa num lugar só. */
+export function Sistema({ idioma }: { idioma: Idioma }) {
+  return (
+    <Quadro className="quadro-notebook">
+      <NotebookDoSistema idioma={idioma} />
     </Quadro>
   );
 }
