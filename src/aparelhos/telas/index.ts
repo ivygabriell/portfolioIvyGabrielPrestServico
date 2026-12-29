@@ -2,9 +2,15 @@ import type { ComponentType } from 'react';
 import type { Idioma } from '../../textos/tipos';
 import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
+import { Cafe } from './Cafe';
+import { Cliente } from './Cliente';
+import { Entrar } from './Entrar';
 import { Ia } from './Ia';
+import { Oficina } from './Oficina';
+import { Producao } from './Producao';
 import { Pronto } from './Pronto';
 import { Robo } from './Robo';
+import { Saas } from './Saas';
 import { Segue } from './Segue';
 import { Suporte } from './Suporte';
 
@@ -12,9 +18,15 @@ import { Suporte } from './Suporte';
 export const TELAS = {
   atendimento: Atendimento,
   auto: Auto,
+  cafe: Cafe,
+  cliente: Cliente,
+  entrar: Entrar,
   ia: Ia,
+  oficina: Oficina,
+  producao: Producao,
   pronto: Pronto,
   robo: Robo,
+  saas: Saas,
   segue: Segue,
   suporte: Suporte,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;
