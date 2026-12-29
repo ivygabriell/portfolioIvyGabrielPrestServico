@@ -191,7 +191,9 @@
   margin-top: 1px;
   padding-right: var(--espaco-do-bot);
   font-weight: 800;
-  font-size: min(6.4vw, 40px);
+  /* Um pouco menor no celular estreito: na Arial, que o Firefox usa até a Figtree chegar, a frase
+     teria uma linha a mais, e a página pularia. As larguras fixas daqui para baixo têm o mesmo fim. */
+  font-size: min(6.4vw, 8.2vw - 7.4px, 40px);
   line-height: 1.05;
   letter-spacing: -0.045em;
   transition:
@@ -206,7 +208,7 @@
 .servicos-item h3 button {
   display: block;
   width: 100%;
-  padding: 0.5em 0 0.55em;
+  padding: 0.5em max(0px, 100% - 610px) 0.55em 0;
   font-weight: inherit;
   line-height: inherit;
   letter-spacing: inherit;
@@ -277,12 +279,32 @@
   letter-spacing: -0.02em;
 }
 .servicos-resumo {
-  max-width: 22em;
+  max-width: min(22em, 100% - var(--folga, 0px));
   margin: 12px 0 10px;
   font-weight: 500;
   font-size: 19px;
   line-height: 1.3;
   text-wrap: balance;
+}
+@media (max-width: 359px) {
+  .servicos-nome {
+    max-width: 250px;
+  }
+}
+@media (min-width: 360px) and (max-width: 379px) {
+  .servicos-nome {
+    max-width: 272px;
+  }
+}
+@media (min-width: 360px) and (max-width: 899px) {
+  .servicos-resumo {
+    --folga: 4px;
+  }
+}
+@media (min-width: 900px) and (max-width: 999px) {
+  .servicos-nome {
+    max-width: calc(100% - 10px);
+  }
 }
 .servicos-acoes {
   display: flex;

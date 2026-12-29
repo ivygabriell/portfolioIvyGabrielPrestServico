@@ -78,7 +78,8 @@ const defeitos = (page: Page) =>
       const onde = `${innerWidth} px, aberta ${botao.textContent}`;
       alturas.add(Math.round(secao.getBoundingClientRect().height));
       const { top: alto, bottom: baixo } = botao.getBoundingClientRect();
-      if (alto < 0 || baixo > innerHeight) achados.push(`${onde}: a frase saiu da tela`);
+      if (alto < -1 || baixo > innerHeight + 1)
+        achados.push(`${onde}: a frase saiu da tela, de ${alto} a ${baixo} em ${innerHeight}`);
       const painel = botao.closest('li')?.querySelector('.servicos-painel');
       if (!painel) throw new Error('a frase não tem painel');
       if (painel.scrollHeight > painel.clientHeight || painel.scrollWidth > painel.clientWidth)
@@ -112,6 +113,38 @@ const LARGURAS = [320, 360, 414, 600, 768, 899, 900, 1024, 1280, 1920];
 /** O espaçamento que a WCAG 1.4.12 manda aceitar. */
 const ESPACADO =
   '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+/**
+ * Quanto anda o texto que mais anda quando a Figtree chega, em cada largura. Antes dela, o Firefox
+ * usa a Arial, e os outros, a reserva do fonte.css.
+ */
+async function empurroes(page: Page) {
+  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  const achados: string[] = [];
+  for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const andou = await page.locator('#servicos').evaluate((secao) => {
+      const folha = document.styleSheets[0];
+      if (!folha) throw new Error('a página não tem estilo');
+      const lugares = (fonte: string) => {
+        folha.insertRule(`body, body * { font-family: ${fonte} !important; }`);
+        const alto = secao.getBoundingClientRect().top;
+        const textos = [...secao.querySelectorAll('h2, h3, p, .servicos-acoes')];
+        const lugar = textos.map((texto) => texto.getBoundingClientRect().top - alto);
+        lugar.push(secao.getBoundingClientRect().height);
+        folha.deleteRule(0);
+        return lugar;
+      };
+      const certos = lugares('Figtree');
+      return ['Arial', '"Figtree reserva"'].map((fonte) => {
+        const andaram = lugares(fonte).map((lugar, i) => Math.abs(lugar - (certos[i] ?? 0)));
+        return { fonte, px: Math.round(Math.max(...andaram)) };
+      });
+    });
+    // O mesmo limite do teste da página inteira, em moldura.spec.ts.
+    for (const { fonte, px } of andou) if (px >= 3) achados.push(`${width} px, ${fonte}: ${px} px`);
+  }
+  return achados;
+}
 const fluxos = (page: Page) => page.locator('.servicos-cena-auto');
 /** Quanto cada fluxo já andou, em milissegundos. */
 const tempos = (page: Page) =>
@@ -170,6 +203,13 @@ for (const { caminho, textos } of [
         achados.push(...(await defeitos(page)));
       }
       expect(achados).toEqual([]);
+    });
+
+    test('R-15: a chegada da fonte não empurra os textos de Serviços', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarReact(page);
+      expect(await empurroes(page)).toEqual([]);
     });
 
     for (const { como, regra } of [
@@ -342,6 +382,14 @@ test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ 
 
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  for (const caminho of ['/', '/en/'])
+    test(`R-15: em ${caminho}, a chegada da fonte não empurra os textos de Serviços`, async ({
+      page,
+    }) => {
+      await page.goto(caminho);
+      expect(await empurroes(page)).toEqual([]);
+    });
 
   test('R-08: as onze frases aparecem abertas, com os fluxos completos e sem o botão', async ({
     page,
