@@ -88,15 +88,14 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Razão 1 | **Segue o seu processo** · A empresa não muda o jeito de trabalhar para caber na ferramenta. | **Follows your process** · Your company doesn't change how it works to fit the tool. |
-| Razão 2 | **Só o que você usa** · Sem tela sobrando, sem função que ninguém abre. | **Only what you use** · No spare screens, no features nobody opens. |
+| Apoio | Não começo de um modelo pronto. Começo do contexto da sua empresa. | I don't start from a template. I start from your company's context. |
+| Cartão 1 | **Pronto** · Igual para todo mundo. | **Off the shelf** · The same for everyone. |
+| Cartão 2 | **Sob medida** · Construído para uma empresa só. | **Custom built** · Built for one company only. |
+| Razão 1 | **Sigo o seu processo** · A empresa não muda o jeito de trabalhar para caber na ferramenta. | **I follow your process** · Your company doesn't change how it works to fit the tool. |
+| Razão 2 | **Faço só o que você usa** · Sem tela sobrando, sem função que ninguém abre. | **I build only what you use** · No spare screens, no features nobody opens. |
 | Razão 3 | **Com os nomes da casa** · As etapas, as regras e as palavras são as da sua empresa. | **In your own words** · The steps, the rules and the terms are your company's. |
-| Ressalva | Se o seu processo é comum, uma ferramenta pronta pode bastar. | If your process is a common one, an off-the-shelf tool may be enough. |
-| Chave | Pronta · Sob medida (leitor de tela: Ver sob medida) | Off the shelf · Custom built (screen reader: Show custom built) |
-| Títulos da tela | Ferramenta · Sua oficina | Tool · Your auto shop |
-| Blocos que ficam | Contas → Carros no pátio · Eventos → Entregas de hoje · Itens → Peças em falta · Leads → Clientes | Accounts → Cars in the lot · Events → Today's deliveries · Items → Missing parts · Leads → Customers |
-| Blocos que saem | Funil · Listas · Metas · Tickets · Cupons · Wiki · Frota · Ponto · Kanban · Fóruns · Chat · Filas · Fichas · Planos | Funnel · Lists · Goals · Tickets · Coupons · Wiki · Fleet · Time clock · Kanban · Forums · Chat · Queues · Forms · Plans |
-| Marca | Exemplo: a tela de uma oficina | Example: an auto shop's screen |
+| Botão que repete a cena | Ver de novo | Play again |
+| Marca | Telas de exemplo | Sample screens |
 
 ## Quem faz
 

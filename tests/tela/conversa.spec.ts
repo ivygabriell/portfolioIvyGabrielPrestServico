@@ -94,11 +94,13 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     });
 
     // O alto contraste tira o fundo e pinta o contorno transparente. O do foco está na moldura.
+    // Um botão sem fundo é só texto e ícone, que continuam à vista: não perde nada.
     test('R-14: os botões e o aviso têm um contorno para o alto contraste', async ({ page }) => {
-      const comFundo = page.locator('button:visible:not(.rodape-conversa), [role="status"]');
-      const contornos = await comFundo.evaluateAll((partes) =>
+      const partes = page.locator('button:visible, [role="status"]');
+      const contornos = await partes.evaluateAll((partes) =>
         partes
           .map((parte) => getComputedStyle(parte))
+          .filter((e) => e.backgroundColor !== 'rgba(0, 0, 0, 0)')
           .map((e) => `${e.outlineStyle} ${e.outlineColor}`),
       );
       expect(contornos.length).toBeGreaterThanOrEqual(4);
