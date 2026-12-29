@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { FOTO_DE_FRENTE } from '../../src/fotos/medidas.mjs';
 import { AUTOR, comMetadados, porFotos } from './foto-de-mentira';
-import { copiarProjeto, escrever, rodar } from './projeto';
+import { copiarProjeto, escrever, NUMERO_DE_PRODUCAO, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
 /** O mesmo build, que falha na hora em que alguém importa o sharp. */
@@ -96,6 +96,21 @@ it('R-02: uma foto estragada para o build, também na prévia, e não deixa dist
   expect(saida).toContain('privado/foto.webp não serve: precisa ser um WebP inteiro');
 });
 
+it.each([
+  ['foto-topo', 'foto-topo-839'],
+  ['foto', 'foto-756'],
+])('R-02: a produção não aceita a silhueta no lugar de privado/%s.webp', async (foto, silhueta) => {
+  await porFotos(pasta);
+  escrever(pasta, `privado/${foto}.webp`, readFileSync(`public/${silhueta}.webp`));
+  const { passou, saida } = rodar(pasta, BUILD, {
+    AMBIENTE: 'producao',
+    SITE_URL: 'https://example.com',
+    WHATSAPP: NUMERO_DE_PRODUCAO,
+  });
+  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+  expect(saida).toContain(`privado/${foto}.webp é a silhueta de public/: ponha a foto no lugar.`);
+});
+
 it('R-01: fora as imagens, o site é igual com as fotos e com as silhuetas', async () => {
   const semImagens = () => lerSite().filter(({ nome }) => !nome.endsWith('.webp'));
   expect(rodar(pasta, BUILD).passou).toBe(true);
@@ -112,4 +127,20 @@ it('o sharp não chega ao JavaScript do navegador', async () => {
   const scripts = lerSite().filter(({ nome }) => nome.endsWith('.js'));
   expect(scripts.length).toBeGreaterThan(0);
   expect(scripts.filter(({ bytes }) => /sharp|libvips/.test(bytes.toString()))).toEqual([]);
+});
+
+it('R-01: não gera numa pasta do projeto que o Git não ignora', () => {
+  rodar(pasta, ['git', 'init', '--quiet']);
+  escrever(pasta, '.gitignore', readFileSync('.gitignore'));
+  const recusada = rodar(pasta, [...BUILD, 'site']);
+  expect(recusada.passou).toBe(false);
+  expect(recusada.saida).toContain(
+    'a pasta de saída site fica no projeto e o Git não a ignora: as fotos e o número iriam junto.',
+  );
+  expect(existsSync(join(pasta, 'site'))).toBe(false);
+
+  for (const ignorada of [[], ['dist/outra']]) {
+    const { passou, saida } = rodar(pasta, [...BUILD, ...ignorada]);
+    expect(passou, saida).toBe(true);
+  }
 });

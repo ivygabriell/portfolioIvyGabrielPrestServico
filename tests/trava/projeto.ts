@@ -43,7 +43,9 @@ export function rodar(
     WHATSAPP: undefined,
     FOTOS: undefined,
   };
-  const env = { ...process.env, ...deFora, ...ambiente };
+  // Sem as GIT_*, que um gancho define: a cópia não alcança o repositório de verdade.
+  const daqui = Object.entries(process.env).filter(([nome]) => !nome.startsWith('GIT_'));
+  const env = { ...Object.fromEntries(daqui), ...deFora, ...ambiente };
   const { status, stdout, stderr } = spawnSync(comando, argumentos, {
     cwd: pasta,
     env,

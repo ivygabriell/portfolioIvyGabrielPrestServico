@@ -46,4 +46,10 @@ it.each(FOTOS)('R-01: recusa a %s convertida no lugar da silhueta', async (_, me
   const { codigo, saida } = repo.verificar();
   expect(codigo).toBe(1);
   expect(saida).toContain(`binário diferente do da lista em ${caminho}`);
+
+  // Nem com a soma nova na lista.
+  repo.escrever(LISTA, linhaDaLista(bytes, caminho));
+  const comLista = repo.verificar();
+  expect(comLista.codigo).toBe(1);
+  expect(comLista.saida).toContain(`foto no lugar da silhueta em ${caminho}`);
 });

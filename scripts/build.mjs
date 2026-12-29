@@ -2,6 +2,7 @@
 // pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL, WHATSAPP
 // e FOTOS decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,6 +25,12 @@ if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
 // O build apaga a pasta de saída. Só o dist/ é dele: outra, só se ainda não existir.
 if (PASTA !== undefined && existsSync(SAIDA))
   throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
+// R-01: o Git responde 1 quando não ignora o arquivo. Fora do projeto, ou sem o Git, é outro número.
+// O arquivo não precisa existir: https://git-scm.com/docs/git-check-ignore
+if (spawnSync('git', ['check-ignore', '--quiet', join(SAIDA, 'index.html')]).status === 1)
+  throw new Error(
+    `a pasta de saída ${PASTA ?? 'dist'} fica no projeto e o Git não a ignora: as fotos e o número iriam junto.`,
+  );
 
 /**
  * O número como a pessoa o escreveu. A variável vale mais que o arquivo, mesmo vazia: assim um

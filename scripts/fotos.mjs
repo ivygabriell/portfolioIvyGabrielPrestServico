@@ -8,6 +8,9 @@ import { FOTO_DE_FRENTE, FOTO_DO_TOPO, arquivoDaFoto } from '../src/fotos/medida
 /** @param {Medidas} medidas */
 const original = ({ nome }) => `privado/${nome}.webp`;
 
+/** De 0 a 255. Abaixo disto, um ponto não se vê, mas a cor dele iria inteira no arquivo. */
+const ALFA_MINIMO = 16;
+
 /**
  * Só um arquivo com conteúdo conta.
  * @param {string} caminho
@@ -33,6 +36,22 @@ export function procurarFotos(pedido) {
 }
 
 /**
+ * R-01: apaga a cor e o alfa de cada ponto quase transparente. Num recorte mal apagado, quem ignora
+ * o alfa veria o lugar atrás da pessoa.
+ * @param {Buffer} pontos Quatro bytes por ponto. Muda aqui mesmo.
+ * @returns {boolean} Se havia algum.
+ */
+function apagarFundo(pontos) {
+  let havia = false;
+  for (let i = 0; i < pontos.length; i += 4)
+    if ((pontos[i + 3] ?? 0) < ALFA_MINIMO) {
+      pontos.fill(0, i, i + 4);
+      havia = true;
+    }
+  return havia;
+}
+
+/**
  * A foto em cada largura servida. O sharp tira os metadados e converte a cor para sRGB, que é o
  * padrão dele: https://sharp.pixelplumbing.com/api-output/#tobuffer
  * @param {Buffer} foto
@@ -47,11 +66,15 @@ export async function converterFoto(foto, medidas) {
     const { format, autoOrient } = await imagem.metadata();
     if (format !== 'webp' || autoOrient.width !== largura || autoOrient.height !== altura)
       throw new Error('fora das medidas');
-    if (semFundo && (await imagem.stats()).isOpaque) throw new Error('com fundo');
+    // Já em pé e em sRGB, e antes de redimensionar, que misturaria o fundo com a borda.
+    const { data, info } = await imagem.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const temVazio = apagarFundo(data);
+    if (semFundo && !temVazio) throw new Error('com fundo');
+    const raw = { width: info.width, height: info.height, channels: info.channels };
     return await Promise.all(
       larguras.map(async (width) => ({
         arquivo: arquivoDaFoto(medidas, width),
-        bytes: await imagem.clone().resize({ width }).webp().toBuffer(),
+        bytes: await sharp(data, { raw }).resize({ width }).webp().toBuffer(),
       })),
     );
   } catch {
@@ -69,12 +92,14 @@ export async function converterFoto(foto, medidas) {
  * @param {Medidas[]} achadas
  */
 export async function gravarFotos(saida, achadas) {
-  for (const medidas of achadas)
-    for (const { arquivo, bytes } of await converterFoto(
-      readFileSync(original(medidas)),
-      medidas,
-    )) {
+  for (const medidas of achadas) {
+    const foto = readFileSync(original(medidas));
+    // R-02: copiada para privado/, ela passaria pela trava da produção.
+    if (foto.equals(readFileSync(join('public', arquivoDaFoto(medidas, medidas.largura)))))
+      throw new Error(`${original(medidas)} é a silhueta de public/: ponha a foto no lugar.`);
+    for (const { arquivo, bytes } of await converterFoto(foto, medidas)) {
       writeFileSync(join(saida, arquivo), bytes);
       console.log(`Foto ${arquivo}: ${bytes.length} bytes`);
     }
+  }
 }
