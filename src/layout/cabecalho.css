@@ -1,3 +1,7 @@
+/* A curva do menu, no protótipo. */
+.cabecalho-menu {
+  --menu: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
 .cabecalho {
   position: relative;
   z-index: 20;
@@ -8,7 +12,7 @@
   gap: 12px 20px;
   padding: 12px var(--lado);
 }
-.cabecalho-menu a,
+.cabecalho-menu a:where(:not(.botao)),
 .cabecalho-idioma {
   display: block;
   padding: 10px 0;
@@ -19,7 +23,7 @@
   text-decoration: none;
   transition: background-size 0.25s var(--saida);
 }
-.cabecalho-menu a:hover,
+.cabecalho-menu a:where(:not(.botao)):hover,
 .cabecalho-idioma:hover {
   background-size: 100% 2.5px;
 }
@@ -44,42 +48,171 @@
 .cabecalho-direita {
   display: none;
 }
-.cabecalho-pedir .botao {
+.cabecalho-ajustes {
+  display: flex;
+  gap: 8px;
+}
+.cabecalho-comecar .botao {
   width: 100%;
   margin-top: 10px;
   padding: 0 22px;
 }
+/* Sem JavaScript, o menu é uma grade: o botão pega a linha inteira, para caber a 320 px. Sem o
+   número, ele some, e o item vazio também. */
 @media (scripting: none) {
-  .cabecalho-pedir {
+  .cabecalho-comecar {
+    grid-column: 1 / -1;
+  }
+  .cabecalho-comecar:has(button) {
     display: none;
   }
 }
 
 @supports selector(:popover-open) {
+  /* O painel. Em qualquer largura: quem gira o tablet com o menu aberto continua com ele. */
+  @media (scripting: enabled) {
+    .cabecalho-menu ul {
+      position: absolute;
+      inset: 62px var(--lado) auto auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 230px;
+      padding: 12px 24px 20px;
+      border-radius: 20px;
+      background: var(--superficie);
+      box-shadow: 0 12px 34px #1b161326;
+      /* Só aparece no alto contraste, que tira o fundo e a sombra. */
+      outline: 1px solid transparent;
+    }
+  }
+
   @media (max-width: 899px) and (scripting: enabled) {
     .cabecalho {
       height: 68px;
+      gap: 8px;
       padding-block: 0;
     }
     .cabecalho-menu {
       flex-basis: auto;
     }
+    .cabecalho-ajustes {
+      margin-left: auto;
+    }
     .cabecalho-menu > button {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       height: 44px;
       padding: 0 20px;
       border-radius: 22px;
       background: var(--areia);
       font-weight: 700;
       font-size: 16px;
+      transition: scale 0.15s;
+    }
+    .cabecalho-menu > button:active {
+      scale: 0.95;
     }
     /* Como o do .botao: só no alto contraste, e sem tirar o do foco. */
     .cabecalho-menu > button:not(:focus-visible) {
       outline: 1px solid transparent;
     }
-    .cabecalho-menu ul {
-      display: none;
+
+    /* As duas barras viram um X. */
+    .cabecalho-barras {
+      position: relative;
+      width: 16px;
+      height: 12px;
     }
+    .cabecalho-barras::before,
+    .cabecalho-barras::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      height: 2.5px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.3s var(--saida);
+    }
+    /* O alto contraste troca o currentColor do fundo pela cor da página, e as barras sumiriam. */
+    @media (forced-colors: active) {
+      .cabecalho-barras::before,
+      .cabecalho-barras::after {
+        background: ButtonText;
+      }
+    }
+    .cabecalho-barras::before {
+      top: 1.5px;
+    }
+    .cabecalho-barras::after {
+      bottom: 1.5px;
+    }
+    .cabecalho-menu:has(:popover-open) .cabecalho-barras::before {
+      transform: translateY(3.25px) rotate(45deg);
+    }
+    .cabecalho-menu:has(:popover-open) .cabecalho-barras::after {
+      transform: translateY(-3.25px) rotate(-45deg);
+    }
+
+    /* Fechada, a lista só some depois de enrolar. É visibility, e não display, porque o Safari não
+       espera o display de um popover. Escondida assim, o teclado e o leitor de tela também a pulam. */
+    .cabecalho-menu ul:not(:popover-open) {
+      visibility: hidden;
+      pointer-events: none;
+      clip-path: inset(0 0 100% 0 round 20px);
+      transition:
+        clip-path 0.22s var(--menu),
+        visibility 0.22s;
+    }
+    .cabecalho-menu ul:popover-open {
+      /* Passa das bordas para não cortar a sombra. */
+      clip-path: inset(-60px round 20px);
+      animation: cabecalho-desenrola 0.38s var(--menu);
+    }
+    .cabecalho-menu ul:popover-open li {
+      animation: cabecalho-sobe 0.34s var(--menu) calc(70ms + var(--ordem, 8) * 36ms) backwards;
+    }
+    /* O nono item, e um que entre depois dele, usa o 8 da linha de cima. */
+    .cabecalho-menu li:nth-child(1) {
+      --ordem: 0;
+    }
+    .cabecalho-menu li:nth-child(2) {
+      --ordem: 1;
+    }
+    .cabecalho-menu li:nth-child(3) {
+      --ordem: 2;
+    }
+    .cabecalho-menu li:nth-child(4) {
+      --ordem: 3;
+    }
+    .cabecalho-menu li:nth-child(5) {
+      --ordem: 4;
+    }
+    .cabecalho-menu li:nth-child(6) {
+      --ordem: 5;
+    }
+    .cabecalho-menu li:nth-child(7) {
+      --ordem: 6;
+    }
+    .cabecalho-menu li:nth-child(8) {
+      --ordem: 7;
+    }
+  }
+}
+
+@keyframes cabecalho-desenrola {
+  from {
+    clip-path: inset(0 0 100% 0 round 20px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 20px);
+  }
+}
+@keyframes cabecalho-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 
@@ -95,13 +228,31 @@
   }
   .cabecalho-menu ul {
     display: flex;
-    gap: clamp(20px, 2.8vw, 40px);
+    gap: 0 clamp(20px, 2.8vw, 40px);
+  }
+  .cabecalho-menu a {
+    white-space: nowrap;
+  }
+  /* Fechada, é a linha de links, e não o painel. */
+  @supports selector(:popover-open) {
+    .cabecalho-menu ul:not(:popover-open) {
+      position: static;
+      flex-direction: row;
+      min-width: 0;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      outline: 0;
+    }
   }
   .cabecalho-direita {
     display: flex;
     align-items: center;
     justify-self: end;
-    gap: 24px;
+    gap: 12px;
+  }
+  .cabecalho-ajustes {
+    gap: 12px;
   }
   .cabecalho-direita .botao {
     height: 46px;
@@ -113,18 +264,37 @@
   }
 }
 
-/* Em qualquer largura: quem gira o tablet com o menu aberto continua com ele. */
-.cabecalho-menu ul:popover-open {
-  position: absolute;
-  inset: 62px var(--lado) auto auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  min-width: 230px;
-  padding: 12px 24px 20px;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 12px 34px #1b161326;
-  /* Só aparece no alto contraste, que tira o fundo e a sombra. */
-  outline: 1px solid transparent;
+/* Sete seções e os botões da direita: abaixo disto, só cabem mais juntos. */
+@media (min-width: 900px) and (max-width: 1240px) {
+  .cabecalho {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .cabecalho-menu {
+    flex-basis: auto;
+  }
+  .cabecalho-direita,
+  .cabecalho-ajustes {
+    gap: 8px;
+  }
+  .cabecalho-menu ul {
+    gap: 0 clamp(8px, 8px + (100vw - 900px) * 0.03, 20px);
+  }
+  .cabecalho-menu a:where(:not(.botao)),
+  .cabecalho-idioma {
+    font-size: 15px;
+  }
+  .cabecalho-direita .botao {
+    padding: 0 clamp(12px, 12px + (100vw - 900px) * 0.03, 16px);
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1060px) {
+  .cabecalho-menu a:where(:not(.botao)),
+  .cabecalho-idioma,
+  .cabecalho-direita .botao {
+    font-size: 14.5px;
+  }
 }

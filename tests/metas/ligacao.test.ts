@@ -26,12 +26,22 @@ it.each([
   ['vulnerabilidades', ['npm run check:vulnerabilidades']],
   ['lighthouse', ['npm ci', 'npm run build', 'npm run lhci']],
   [
-    'tela',
+    'partes-chromium',
     [
       'npm ci',
       'npx --no-install playwright install --with-deps --only-shell "$TELA_MOTOR"',
       'npm run build',
-      'npm run test:tela',
+      'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
+    ],
+  ],
+  [
+    'tela',
+    [
+      'test "$RESULTADO_DAS_PARTES" = success',
+      'npm ci',
+      'npx --no-install playwright test --list --reporter=json > todos.json',
+      'npx --no-install playwright merge-reports --reporter=json partes > rodaram.json',
+      'node tests/metas/soma-das-partes.ts todos.json rodaram.json',
     ],
   ],
 ])('o job %s roda os comandos das metas dele', (nome, comandos) => {
@@ -46,17 +56,78 @@ it('a cobertura tem todo o histórico e a base de cada envio', () => {
   expect(jobDe('verify')).toContain('fetch-depth: 0');
 });
 
-it('os testes de tela rodam nos três motores', () => {
-  expect(jobDe('tela')).toContain('\n        motor: [chromium, firefox, webkit]\n');
+it('os três motores rodam as mesmas três partes, e a falha de uma não cancela as outras', () => {
+  const chromium = jobDe('partes-chromium');
+  expect(chromium).toContain('    strategy: &tres-partes\n      fail-fast: false');
+  expect(chromium).toContain('\n        parte: [1, 2, 3]\n');
+  expect(chromium).toContain('\n    steps: &passos-da-parte\n');
+  const copiaDe = (motor: string) =>
+    [
+      `  partes-${motor}:`,
+      `    name: Parte \${{ matrix.parte }} de 3 (${motor})`,
+      '    runs-on: ubuntu-latest',
+      '    timeout-minutes: 30',
+      '    strategy: *tres-partes',
+      '    env:',
+      `      TELA_MOTOR: ${motor}`,
+      '    steps: *passos-da-parte',
+    ].join('\n');
+  expect(jobDe('partes-firefox').trimEnd()).toBe(copiaDe('firefox'));
+  expect(jobDe('partes-webkit').trimEnd()).toBe(copiaDe('webkit'));
 });
 
-it('nenhum job espera outro, pula um passo ou aceita a falha dele', () => {
-  // A única condição: guardar o relatório de uma falha que já aconteceu.
-  const semRelatorio = ci.replace(
-    /(- uses: actions\/upload-artifact@v7\n) {8}if: failure\(\)\n/,
-    '$1',
+it('a instalação lenta do navegador não gasta o tempo dos testes', () => {
+  const minutosDe = (comando: string) =>
+    new RegExp(`- run: ${comando}.*\\n {8}timeout-minutes: (\\d+)\\n`).exec(
+      jobDe('partes-chromium'),
+    )?.[1];
+  expect(minutosDe('npx --no-install playwright install')).toBe('12');
+  expect(minutosDe('npm run test:tela')).toBe('12');
+  expect(jobDe('partes-chromium')).toContain('\n    timeout-minutes: 30 #');
+});
+
+// Um job pulado conta como verde na proteção da main: o resumo roda sempre e lê o resultado.
+it('o check de cada navegador roda sempre e exige as partes dele', () => {
+  const resumo = jobDe('tela');
+  expect(resumo).toContain('\n    name: Testes de tela (${{ matrix.motor }})\n');
+  expect(resumo).toContain('\n    needs: [partes-chromium, partes-firefox, partes-webkit]\n');
+  expect(resumo).toContain('\n    if: always()\n');
+  expect(resumo).toContain('\n        motor: [chromium, firefox, webkit]\n');
+  expect(resumo).toContain(
+    "RESULTADO_DAS_PARTES: ${{ needs[format('partes-{0}', matrix.motor)].result }}\n",
   );
-  expect(semRelatorio).not.toMatch(/\b(?:if|needs|defaults|continue-on-error)["']?\s*:/);
+});
+
+it.each([
+  ['verify', 'Testes, tipos e build'],
+  ['privado', 'Dados privados'],
+  ['vulnerabilidades', 'Vulnerabilidades'],
+  ['lighthouse', 'Lighthouse'],
+])('o job %s tem o nome de check que a proteção da main exige', (job, nome) => {
+  expect(jobDe(job)).toMatch(new RegExp(`^ {2}${job}:\\n {4}name: ${nome}\\n`));
+});
+
+it('os artefatos têm nome próprio por parte e somem em 3 dias', () => {
+  const envios = jobDe('partes-chromium').split('- uses: actions/upload-artifact@v7\n').slice(1);
+  expect(envios).toHaveLength(2);
+  const [relatorio, falha] = envios;
+  expect(relatorio).toContain('name: parte-${{ env.TELA_MOTOR }}-${{ matrix.parte }}\n');
+  expect(relatorio).toContain('retention-days: 3\n');
+  expect(falha).toContain(
+    'name: tela-${{ env.TELA_MOTOR }}-${{ matrix.parte }}-${{ github.run_attempt }}\n',
+  );
+  expect(falha).toContain('retention-days: 3\n');
+});
+
+it('nenhum outro job espera, pula um passo ou aceita a falha dele', () => {
+  // As exceções: o resumo das partes e o relatório de uma falha que já aconteceu.
+  const semExcecoes = ci
+    .replace(/(- uses: actions\/upload-artifact@v7\n) {8}if: failure\(\)\n/, '$1')
+    .replace(
+      / {4}needs: \[partes-chromium, partes-firefox, partes-webkit\]\n {4}if: always\(\)\n/,
+      '',
+    );
+  expect(semExcecoes).not.toMatch(/\b(?:if|needs|defaults|continue-on-error)["']?\s*:/);
 });
 
 it('cada comando do npm faz o que a meta pede', () => {

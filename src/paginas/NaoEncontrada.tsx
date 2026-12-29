@@ -3,7 +3,7 @@ import type { Textos } from '../textos/tipos';
 // Primeiro: ele traz o estilo base, e o das outras partes vem depois.
 import { Documento } from './Documento';
 import { Bot } from '../componentes/Bot';
-import '../componentes/botao-orcamento.css';
+import '../componentes/botao.css';
 import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { inicioDe } from '../layout/inicio-de';

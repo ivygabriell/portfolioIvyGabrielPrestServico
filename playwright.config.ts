@@ -19,9 +19,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   fullyParallel: true,
-  // O relator falha a execução se algum projeto rodar zero testes.
+  // O relator falha a execução se algum projeto rodar zero testes. Vale no computador: no CI, as
+  // partes usam list e blob, e quem conta é o tests/metas/soma-das-partes.ts.
   reporter: [['list'], ['./tests/tela/apoio/relator.ts']],
-  // O trace de uma falha vai para um artefato público no CI: sem dado privado nos testes.
+  // No CI, o trace de uma falha e o que rodou, também na execução verde, vão para artefatos
+  // públicos: sem dado privado nos testes.
   use: { baseURL: SITE, trace: 'retain-on-failure' },
   webServer: {
     command: 'npm run servir',
@@ -30,7 +32,7 @@ export default defineConfig({
     // Um servidor esquecido aberto responderia com o build ou os cabeçalhos antigos.
     reuseExistingServer: false,
   },
-  // Sem TELA_MOTOR, os nove projetos. O CI roda um motor por job.
+  // Sem TELA_MOTOR, os nove projetos. O CI roda três jobs por motor, um para cada parte.
   projects: escolherMotores(process.env.TELA_MOTOR).flatMap((motor) =>
     Object.entries(TAMANHOS).map(([tamanho, viewport]) => ({
       name: `${motor}-${tamanho}`,

@@ -71,8 +71,12 @@ for (const { caminho, textos } of [
     expect(await movimentos(page)).toEqual([]);
 
     await page.keyboard.press('Escape');
-    await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
+    await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+    expect(await movimentos(page)).toEqual([]);
+
+    await page.getByRole('button', { name: textos.temaEscuro }).click();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     expect(await movimentos(page)).toEqual([]);
 
     await rolarAteOFim(page);
@@ -87,7 +91,7 @@ test('R-14: uma transição e uma animação postas de propósito são acusadas'
     document.querySelector('h1')?.animate({ opacity: [0, 1] }, 60_000);
   });
   expect(await movimentos(page)).toEqual([
-    'estilo: SECTION.topo topo-cobalto::after',
+    'estilo: SECTION.topo::after',
     'correndo: running',
     'script: H1',
   ]);

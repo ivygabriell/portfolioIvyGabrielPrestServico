@@ -11,6 +11,8 @@ let fechadas: string[] = [];
 
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // O jsdom não tem o tema do aparelho.
+  vi.stubGlobal('matchMedia', () => new EventTarget());
   fechadas = [];
   HTMLElement.prototype.hidePopover = function () {
     fechadas.push(this.id);

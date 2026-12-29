@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 // O HTML de cada página (R-03).
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { errosDosLugares, lugaresDe } from '../tests/tela/apoio/acoes';
+import { textosDasTelas } from '../tests/textos/das-telas';
+import { folhas } from '../tests/textos/folhas';
 import { gerarPaginas } from './gerar';
-import { emLinha, versao } from './ler-pagina';
+import { emLinha, textosEscritos, versao } from './ler-pagina';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
+
+// O jsdom faz o Vitest trocar SSR por falso, e uma Ilha do lado do navegador espera para sempre.
+vi.stubEnv('SSR', true);
 
 const ARQUIVOS = {
   pt: '/assets/navegador.pt.js',
@@ -44,28 +50,20 @@ it('R-03: a página em inglês aponta para a versão em português', async () =>
 
 it('R-03: título, descrição e frase de / estão em português', async () => {
   const pagina = await lerPagina('index.html');
-  expect(pagina.title).toBe(
-    'Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas',
-  );
+  expect(pagina.title).toBe('Ivy Gabriel · IA, automações, sistemas e sites para empresas');
   expect(descricao(pagina)).toBe(
-    'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa.',
+    'Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe(
-    'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. Construo o aplicativo da sua empresa.',
-  );
+  expect(pagina.querySelector('h1')?.textContent).toBe('Construo o aplicativo da sua empresa.');
 });
 
 it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
   const pagina = await lerPagina('en/index.html');
-  expect(pagina.title).toBe(
-    'Ivy Gabriel — apps, systems, websites, automation and AI for companies',
-  );
+  expect(pagina.title).toBe('Ivy Gabriel · AI, automation, systems and websites for companies');
   expect(descricao(pagina)).toBe(
-    'I build apps, systems, websites, automation and AI for your company.',
+    'I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp.',
   );
-  expect(pagina.querySelector('h1')?.textContent).toBe(
-    'I build apps, systems, websites, automation and AI for your company. I build the app your company needs.',
-  );
+  expect(pagina.querySelector('h1')?.textContent).toBe('I build the app your company needs.');
 });
 
 it('a página em português não traz nada em linha', async () => {
@@ -157,51 +155,35 @@ it('R-15: a página em inglês pede o estilo, a fonte e o ícone no topo', async
   ]);
 });
 
-/** Cada seção da página, na ordem: o id, o título e o apoio. */
-const secoes = (pagina: Document) =>
-  [...pagina.querySelectorAll('main > section')].map(
-    (secao) =>
-      `${secao.id}: ${[...secao.querySelectorAll('h1, h2, h1 + p, h2 + p')].map((parte) => parte.textContent).join(' | ')}`,
-  );
+// O título e o apoio de cada uma são do teste na pasta dela. A do topo não tem id.
+const SECOES = [
+  '',
+  'servicos',
+  'ia',
+  'como',
+  'medida',
+  'trabalhos',
+  'quem',
+  'duvidas',
+  'orcamento',
+];
 
-it('R-03: a página em português tem as sete seções, na ordem aprovada', async () => {
-  expect(secoes(await lerPagina('index.html'))).toEqual([
-    ': Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
-    'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
-    'como: Como funciona',
-    'medida: Sob medida',
-    'quem: Quem faz | Uma pessoa só, do começo ao fim.',
-    'duvidas: Dúvidas | O que se pergunta antes de contratar.',
-    'orcamento: Traga o problema. | O primeiro passo é uma conversa.',
-  ]);
+const secoes = (pagina: Document) =>
+  [...pagina.querySelectorAll('main > section')].map((secao) => secao.id);
+
+it('R-03: a página em português tem as nove seções, na ordem aprovada', async () => {
+  expect(secoes(await lerPagina('index.html'))).toEqual(SECOES);
 });
 
 it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async () => {
-  expect(secoes(await lerPagina('en/index.html'))).toEqual([
-    ': I build apps, systems, websites, automation and AI for your company. I build the app your company needs. | For your team or your customers to use on their phones.',
-    'servicos: Services | Which of these do you hear at your company?',
-    'como: How it works',
-    'medida: Custom built',
-    "quem: Who's behind it | One person, from start to finish.",
-    'duvidas: Questions | What people ask before hiring.',
-    'orcamento: Bring the problem. | The first step is a conversation.',
-  ]);
+  expect(secoes(await lerPagina('en/index.html'))).toEqual(SECOES);
 });
 
-/** Os textos da página, inclusive os do leitor de tela, que não estão entre os aprovados. */
 function semAprovacao(pagina: Document, textos: Textos): string[] {
-  const folhas = (parte: unknown): unknown[] =>
-    typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
   const { curto, nome } = textos.outroIdioma;
-  const montados = [' ', `${curto}, ${nome}`, 'IVY'];
-  const aprovados = new Set([...folhas(textos), ...montados]);
-  return [...pagina.body.querySelectorAll('*')]
-    .flatMap((elemento) => [
-      ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
-      ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
-    ])
-    .filter((texto) => texto !== null)
-    .filter((texto) => !aprovados.has(texto));
+  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
+  return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
 }
 
 it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {
@@ -245,3 +227,45 @@ for (const { arquivo, textos, inicio, outro } of [
     expect(pagina.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
   });
 }
+
+/** Cada ação principal da página e o "WhatsApp" do rodapé: onde está, o número e a mensagem. */
+function conversas(html: string, comecar: string) {
+  const pagina = new DOMParser().parseFromString(html, 'text/html');
+  const acoes = [...pagina.querySelectorAll('a, button')].filter((controle) =>
+    [comecar, 'WhatsApp'].includes(controle.textContent),
+  );
+  const destinos = acoes
+    .map((controle) => new URL(controle.getAttribute('href') ?? 'about:blank'))
+    .map(({ origin, pathname, searchParams }) => [
+      `${origin}${pathname}`,
+      searchParams.get('text'),
+    ]);
+  return { lugares: lugaresDe(acoes), destinos };
+}
+
+const NUMERO = '5500900000000';
+const CONVERSA = ['https://wa.me', NUMERO].join('/');
+const EM_PORTUGUES = 'Olá, Ivy! Quero marcar uma conversa sobre a minha empresa.';
+const EM_INGLES = "Hi, Ivy! I'd like to book a conversation about my company.";
+
+const DA_404 = ['menu', 'cabecalho'];
+const DO_INICIO = [...DA_404, 'topo', 'orcamento', 'rodape'];
+
+// O HTML pronto é o que a pessoa recebe sem JavaScript.
+it.each([
+  ['index.html', 'Vamos começar', EM_PORTUGUES, DO_INICIO],
+  ['en/index.html', "Let's get started", EM_INGLES, DO_INICIO],
+  ['404.html', 'Vamos começar', EM_PORTUGUES, DA_404],
+  ['en/404.html', "Let's get started", EM_INGLES, DA_404],
+])('R-05: em %s, toda ação abre a conversa na língua da página', async (...caso) => {
+  const [arquivo, comecar, mensagem, obrigatorios] = caso;
+  const paginas = await gerarPaginas(ARQUIVOS, { producao: false, whatsapp: NUMERO });
+  const { lugares, destinos } = conversas(paginas.get(arquivo) ?? '', comecar);
+  expect(errosDosLugares(lugares, obrigatorios)).toEqual([]);
+  expect(destinos).toEqual(lugares.map(() => [CONVERSA, mensagem]));
+});
+
+it('R-05: sem o número, nenhuma página tem link para o WhatsApp', async () => {
+  const paginas = [...(await gerarPaginas(ARQUIVOS)).values()];
+  expect(paginas.filter((html) => html.includes('wa.me'))).toEqual([]);
+});
