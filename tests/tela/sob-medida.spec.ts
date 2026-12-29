@@ -144,6 +144,24 @@ for (const parte of [0.03, 0.3, 0.7]) {
   });
 }
 
+test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinha', async ({
+  page,
+}) => {
+  await abrirNaEspera(page);
+  await mostrarParte(page, 1);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  const pulou = page.waitForFunction(() => {
+    const bot = document.querySelector<HTMLElement>('.medida .bot');
+    return Number(bot?.style.getPropertyValue('--altura')) > 0;
+  });
+  // Quase no fim: o que falta corre no tempo de verdade.
+  await cena(page).evaluate((elemento) =>
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800)),
+  );
+  await pulou;
+  await expect(cena(page)).not.toHaveAttribute('data-cena');
+});
+
 test('R-10: na espera, a planta, o notebook e o celular ainda não aparecem', async ({ page }) => {
   await abrirNaEspera(page);
   expect(await opacidades(page)).toEqual(['0', '0', '0']);
