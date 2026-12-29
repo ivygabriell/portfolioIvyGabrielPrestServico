@@ -116,29 +116,40 @@ const textosSemEspaco = (page: Page) =>
     });
   });
 
-/** O texto e as linhas dele com cada fonte: a do Firefox na espera, a reserva e a que chega. */
-const linhasPorFonte = (page: Page, seletor: string) =>
-  page.evaluate(async (alvo) => {
-    const textos = [...document.querySelectorAll(alvo)];
-    const contar = async (fonte: string) => {
-      await Promise.all(
-        [400, 700, 800].map((peso) => document.fonts.load(`${peso} 20px ${fonte}`)),
-      );
-      document.body.style.setProperty('font-family', fonte, 'important');
-      return textos.map((parte) => {
+/** As linhas de cada texto da seção com uma fonte, e se o navegador já a carregou. */
+const comAFonte = (page: Page, fonte: string, seletor = '#quem :is(h2, h3, p, li > span)') =>
+  page.locator('#quem').evaluate(
+    (secao, [nome, alvo]) => {
+      secao.style.fontFamily = `"${nome}"`;
+      const linhas = [...document.querySelectorAll(alvo)].map((parte) => {
         const texto = document.createRange();
         texto.selectNodeContents(parte);
         const altura = texto.getBoundingClientRect().height;
-        const linhas = Math.round(altura / parseFloat(getComputedStyle(parte).lineHeight));
-        return `${innerWidth} px: ${parte.textContent} em ${linhas}`;
+        const quantas = Math.round(altura / parseFloat(getComputedStyle(parte).lineHeight));
+        return `${innerWidth} px: ${parte.textContent} em ${quantas}`;
       });
-    };
-    return {
-      arial: await contar('Arial'),
-      reserva: await contar("'Figtree reserva'"),
-      figtree: await contar('Figtree'),
-    };
-  }, seletor);
+      secao.style.fontFamily = '';
+      const pronta = [400, 700, 800].every((peso) =>
+        document.fonts.check(`${peso} 20px "${nome}"`),
+      );
+      return { linhas, pronta };
+    },
+    [fonte, seletor] as const,
+  );
+
+/** A espera é no Node: dentro da página, ela trava o Firefox sem JavaScript. */
+async function esperarFontes(page: Page) {
+  for (const fonte of ['Figtree', 'Figtree reserva'])
+    await expect.poll(async () => (await comAFonte(page, fonte)).pronta).toBe(true);
+}
+
+/** Enquanto a Figtree não chega, o Firefox usa a Arial, e os outros usam a reserva. */
+async function conferirLinhas(page: Page, width: number, seletor?: string) {
+  await page.setViewportSize({ width, height: 720 });
+  const { linhas } = await comAFonte(page, 'Figtree', seletor);
+  expect.soft((await comAFonte(page, 'Arial', seletor)).linhas).toEqual(linhas);
+  expect.soft((await comAFonte(page, 'Figtree reserva', seletor)).linhas).toEqual(linhas);
+}
 
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const { etapas, foto, titulo, faixa, promessas } = textos.quem;
@@ -299,6 +310,20 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(erros.filter((erro) => erro.includes('foto'))).toEqual([]);
     });
 
+    // Com a foto no alto da tela, o navegador a usa como referência para manter a página no lugar.
+    test('R-21: a página não rola sozinha quando a foto sobe', async ({ page }) => {
+      await page.goto(caminho);
+      const daFoto = page.locator('.sobre-foto img');
+      await expect(daFoto).toHaveCSS('opacity', '0');
+      const antes = await page.locator('.sobre-painel').evaluate((painel) => {
+        scrollTo(0, painel.getBoundingClientRect().top + scrollY + 1);
+        return scrollY;
+      });
+      await expect(daFoto).toHaveCSS('opacity', '1');
+      await expect.poll(() => daFoto.evaluate((img) => img.getAnimations().length)).toBe(0);
+      expect(await page.evaluate(() => scrollY)).toBe(antes);
+    });
+
     test('R-11: passa uma vez pelas quatro e para na primeira, sem pedir mais quadros', async ({
       page,
     }) => {
@@ -399,30 +424,21 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       test.describe(`com a fonte chegando, JavaScript ${javaScriptEnabled}`, () => {
         test.use({ javaScriptEnabled, contextOptions: { reducedMotion: 'reduce' } });
 
-        test('R-15: nenhum texto muda de número de linhas', async ({ page }) => {
+        test('R-15: as promessas não mudam de número de linhas', async ({ page }) => {
           await page.goto(caminho);
-          for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280]) {
-            await page.setViewportSize({ width, height: 720 });
-            const { arial, reserva, figtree } = await linhasPorFonte(
-              page,
-              '#quem :is(h2, h3, p, li > span)',
-            );
-            expect.soft(arial).toEqual(figtree);
-            expect.soft(reserva).toEqual(figtree);
-          }
+          await esperarFontes(page);
+          for (const width of [
+            320, 330, 345, 360, 375, 380, 385, 390, 395, 412, 419, 420, 430, 480, 600, 768, 899,
+            900,
+          ])
+            await conferirLinhas(page, width, '.sobre-promessas span');
         });
 
-        // Os dois lados de onde as promessas passam a caber numa linha, e celulares comuns.
-        test('R-15: as promessas não mudam de número de linhas em nenhum celular', async ({
-          page,
-        }) => {
+        test('R-15: nenhum texto muda de número de linhas', async ({ page }) => {
           await page.goto(caminho);
-          for (const width of [375, 380, 385, 390, 395, 412, 419, 420]) {
-            await page.setViewportSize({ width, height: 720 });
-            const { arial, reserva, figtree } = await linhasPorFonte(page, '.sobre-promessas span');
-            expect.soft(arial).toEqual(figtree);
-            expect.soft(reserva).toEqual(figtree);
-          }
+          await esperarFontes(page);
+          for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280])
+            await conferirLinhas(page, width);
         });
       });
     }

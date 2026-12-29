@@ -51,6 +51,9 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
+  /* A foto sobe com um transform. Se o navegador a usasse como referência da rolagem, a página
+     andaria com ela. */
+  overflow-anchor: none;
 }
 /* Inteira em qualquer tela: encosta embaixo e não passa dos lados. */
 .sobre-foto .foto {
@@ -190,7 +193,9 @@
 .sobre-etapas p {
   grid-area: 5 / 1;
   min-height: 54px;
-  max-width: 23em;
+  /* Entre a frase mais larga que cabe numa linha e a primeira que ocupa duas, com 2,5% de folga para
+     cada lado: as linhas não mudam quando a Figtree chega. */
+  max-width: 22.45em;
   margin-top: 16px;
   color: var(--cinza);
   font-size: 19px;
@@ -242,11 +247,12 @@
 }
 
 /* No celular, cada promessa quebraria ou não conforme a fonte, e a página andaria quando a Figtree
-   chega. Com a medida do computador, as linhas são as mesmas na Arial, na reserva e na Figtree. De
-   420 px em diante, todas cabem numa linha. */
+   chega. A medida fica no meio de "Sua voz é a que manda", que cabe numa linha, e da promessa
+   seguinte em largura, que ocupa duas: sobram 4% para cada lado, na Arial, na reserva e na Figtree.
+   De 420 px em diante, todas cabem numa linha. */
 @media (max-width: 419px) {
   .sobre-promessas span {
-    max-width: 10.5em;
+    max-width: 10.8em;
   }
 }
 
