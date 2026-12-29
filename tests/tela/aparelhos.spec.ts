@@ -210,6 +210,28 @@ test.describe('com todas as telas da lista', () => {
     expect(Math.max(...desvios)).toBeLessThan(1);
   });
 
+  test('R-15: na melhora, o monitor antigo fica atrás do notebook', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    const vidro = page.locator('.tela-melhora-antes').first();
+    await vidro.scrollIntoViewIfNeeded();
+    const naFrente = await vidro.evaluate((antes) => {
+      const aparelho = antes.closest<HTMLElement>('.aparelho');
+      const notebook = aparelho?.querySelector('.notebook-melhora');
+      if (!aparelho || !notebook) throw new Error('a melhora não tem o notebook');
+      // O desenho deixa o clique passar, e o elementFromPoint não o veria.
+      aparelho.style.pointerEvents = 'auto';
+      const { right, top, height } = antes.getBoundingClientRect();
+      const { left } = notebook.getBoundingClientRect();
+      // No meio da faixa em que as caixas do vidro e do notebook se sobrepõem.
+      const parte = document.elementFromPoint((left + right) / 2, top + height / 2);
+      return { sobrepostos: left < right, notebook: notebook.contains(parte) };
+    });
+    expect(naFrente).toEqual({ sobrepostos: true, notebook: true });
+  });
+
   test('R-15: o trecho de código usa a letra de largura fixa do sistema', async ({
     page,
     abrirBancada,
@@ -288,9 +310,12 @@ test.describe('com todas as telas da lista', () => {
     }) => {
       await abrirBancada();
       // Em toda tela que mostra a peça, nas duas línguas.
-      const todas = page.locator(seletor);
-      const visiveis = todas.filter({ visible: true });
-      const quantas = await todas.count();
+      const visiveis = page.locator(seletor).filter({ visible: true });
+      // O notebook da melhora é sempre estreito, e nele a peça não aparece em largura nenhuma.
+      const quantas = await page
+        .locator('.aparelho:not(:has(.notebook-melhora))')
+        .locator(seletor)
+        .count();
       expect(quantas).toBeGreaterThanOrEqual(2);
       await page.setViewportSize({ width: grande, height: 800 });
       await expect(visiveis).toHaveCount(quantas);

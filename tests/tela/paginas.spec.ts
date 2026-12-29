@@ -40,6 +40,8 @@ test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async (
 test('R-14: o axe só mede as cores depois que o menu para de abrir', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');
+  // As cenas chegam ao fim agora. Depois, a espera delas gastaria o tempo da câmera lenta.
+  await violacoesDoAxe(page);
   await botaoDoMenu(page).click();
   // Quase no fim e em câmera lenta: sem a espera, a medida pega sempre o último item transparente.
   const itens = await page.locator('#cabecalho-lista').evaluate((lista) => {
@@ -113,6 +115,64 @@ test('R-14: o axe falha se um título fica preso, com as letras separadas', asyn
     document.body.append(preso);
   });
   await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
+});
+
+test('R-14: o axe acusa um contraste ruim na placa, que só aparece quando os bots a trazem', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    // Os parafusos são um fundo no ::before, e com ele o axe não decide o contraste: aqui, saem.
+    document.styleSheets[0]?.insertRule('.placa::before { display: none !important; }');
+    document.styleSheets[0]?.insertRule('.placa h2 + p { color: #7f97e8 !important; }');
+  });
+  expect(await violacoesDoAxe(page)).toEqual([expect.stringContaining('color-contrast')]);
+});
+
+test('R-14: o axe só mede depois que cada cena chega ao fim', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chamada-cena')).toHaveAttribute('data-placa', 'fora');
+  await expect(page.locator('.ia-cena')).toHaveAttribute('data-cena', 'espera');
+  await violacoesDoAxe(page);
+  await expect(page.locator('.chamada-cena')).not.toHaveAttribute('data-placa');
+  await expect(page.locator('.ia-cena')).not.toHaveAttribute('data-cena', /espera|procura/);
+});
+
+for (const { estado, marca } of [
+  { estado: 'na espera', marca: 'espera' },
+  { estado: 'num estado que o axe não conhece', marca: 'anda-sem-parar' },
+])
+  test(`R-14: o axe falha se uma cena fica presa ${estado}, e diz qual`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate((cena) => {
+      const presa = document.createElement('p');
+      presa.className = 'cena-presa';
+      presa.dataset.cena = cena;
+      document.body.append(presa);
+    }, marca);
+    await expect(violacoesDoAxe(page)).rejects.toThrow('cena-presa');
+  });
+
+test('R-14: com cenas presas e uma que troca de marca sem parar, o axe falha com o nome de cada uma, e não pelo tempo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const por = (nome: string) => {
+      const cena = document.createElement('p');
+      cena.className = nome;
+      cena.dataset.cena = 'espera';
+      document.body.append(cena);
+      return cena;
+    };
+    ['presa-a', 'presa-b', 'presa-c', 'presa-d', 'presa-e'].forEach(por);
+    const inquieta = por('inquieta');
+    let trocas = 0;
+    setInterval(() => (inquieta.dataset.cena = `troca-${++trocas}`), 50);
+  });
+  await expect(violacoesDoAxe(page)).rejects.toThrow(
+    /presa-a[^]*presa-b[^]*presa-c[^]*presa-d[^]*presa-e[^]*inquieta/,
+  );
 });
 
 test('R-14: rolar para medir com o axe não faz girar o botão sob o ponteiro', async ({ page }) => {
