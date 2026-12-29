@@ -35,7 +35,7 @@ export function acompanharPermissao(
 
 const achar = (dentro: Element, seletor: string) => {
   const parte = dentro.querySelector<HTMLElement>(seletor);
-  if (!parte) throw new Error(`"Como funciona" sem ${seletor}`);
+  if (!parte) throw new Error(`a seção não tem ${seletor}`);
   return parte;
 };
 

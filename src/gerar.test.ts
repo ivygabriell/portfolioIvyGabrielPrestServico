@@ -181,7 +181,8 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
 
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
-  const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  // O espaço separa as partes de uma frase. O M é a inicial de Marina, na figura da Conversa.
+  const montados = [' ', textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY', 'M'];
   const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
   return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
 }
