@@ -85,7 +85,7 @@
 }
 .tela-painel-balao {
   position: absolute;
-  top: calc(100% * 15.7 / 404);
+  top: calc(100% * 17.7 / 404);
   left: calc(100% * 597 / 760);
   padding: 0.71em 1.2em;
   border-radius: 0.71em;

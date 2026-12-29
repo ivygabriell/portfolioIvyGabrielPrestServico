@@ -1,6 +1,6 @@
 import type { Idioma } from '../../textos/tipos';
 import { Notebook, Quadro } from '../molduras';
-import { Botao, Foto, Icone, Marca } from '../pecas';
+import { Foto, Icone, Marca, PaginaDeSite } from '../pecas';
 import { TEXTOS } from './site.textos';
 import './site.css';
 
@@ -15,29 +15,17 @@ export function Site({ idioma }: { idioma: Idioma }) {
   return (
     <Quadro className="quadro-notebook">
       <Notebook className="tela-site">
-        <span className="tela-site-cabeca">
-          <Marca nome={textos.empresa} icone="casa" cor="laranja" />
-          <span className="tela-detalhe tela-site-menu">
-            <span>{textos.produtos}</span>
-            <span>{textos.sobre}</span>
-            <span>{textos.contato}</span>
-          </span>
-          <Botao>{textos.falar}</Botao>
-        </span>
-        <span className="tela-site-destaque">
-          <Foto nome="foto-moveis.webp" className="tela-site-fundo" />
-          <span className="tela-site-chamada">
-            <b>{textos.titulo}</b>
-            <span>{textos.apoio}</span>
-            <Botao>{textos.verCatalogo}</Botao>
-          </span>
-        </span>
-        <span className="tela-site-produtos">
+        <PaginaDeSite
+          marca={<Marca nome={textos.empresa} icone="casa" cor="laranja" />}
+          menu={[textos.produtos, textos.sobre, textos.contato]}
+          contato={textos.falar}
+          titulo={textos.titulo}
+          apoio={textos.apoio}
+          acao={textos.verCatalogo}
+          imagem={<Foto nome="foto-moveis.webp" className="tela-pagina-foto" />}
+        >
           {produtos.map(({ nome, preco, foto }, i) => (
-            <span
-              key={nome}
-              className={`tela-cartao tela-site-produto ${i === 2 ? 'tela-detalhe' : ''}`}
-            >
+            <span key={nome} className={`tela-cartao ${i === 2 ? 'tela-detalhe' : ''}`}>
               <Foto nome={foto} className="tela-site-foto" />
               <span>
                 <b>{nome}</b>
@@ -48,7 +36,7 @@ export function Site({ idioma }: { idioma: Idioma }) {
               </span>
             </span>
           ))}
-        </span>
+        </PaginaDeSite>
       </Notebook>
     </Quadro>
   );

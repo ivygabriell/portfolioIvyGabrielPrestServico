@@ -1,93 +1,12 @@
-.tela-site {
-  background: #fbf7f0;
-}
-.tela-site-cabeca {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  height: 64px;
-  padding: 0 32px;
-  background: #fff;
-  white-space: nowrap;
-}
-.tela-site-cabeca .tela-marca {
-  margin-right: auto;
-}
-.tela-site-menu {
-  display: flex;
-  gap: 30px;
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.tela-site-destaque {
-  display: flex;
-  position: relative;
-  align-items: center;
-  box-sizing: border-box;
-  height: 420px;
-  padding: 0 32px 34px;
-}
-.tela-site-fundo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-position: 100% 50%;
-}
-.tela-site-chamada {
-  position: relative;
-  font-size: 19px;
-}
 /* A largura quebra a frase depois de "feitos" e de "made". */
-.tela-site-chamada b {
-  display: block;
+.tela-site .tela-pagina-chamada > b {
   max-width: 7em;
-  font-weight: 800;
-  font-size: 60px;
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-.tela-site-chamada > span {
-  margin: 12px 0 18px;
-}
-.tela-site-chamada > .tela-botao {
-  width: max-content;
-  height: 52px;
-  margin: 0;
-  padding: 0 28px;
-  border-radius: 29px;
-  font-size: 17px;
-}
-
-.tela-site-produtos {
-  display: grid;
-  position: relative;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: -54px;
-  padding: 0 32px;
-}
-.tela-site-produto {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 11px;
-  box-shadow: 0 16px 36px #1b161324;
 }
 .tela-site-foto {
   flex: none;
   width: 122px;
   height: 118px;
   border-radius: 13px;
-}
-.tela-site-produto b {
-  display: block;
-  font-size: 18px;
-}
-.tela-site-produto small {
-  font-size: 15.5px;
 }
 .tela-site-mais {
   display: grid;
@@ -100,65 +19,12 @@
 }
 
 @container tela (max-width: 960px) {
-  .tela-site-cabeca {
-    gap: 18px;
-    padding: 0 26px;
-  }
-  .tela-site-menu {
-    gap: 20px;
-  }
-  .tela-site-destaque {
-    height: 352px;
-    padding: 0 26px 40px;
-  }
-  .tela-site-chamada b {
-    font-size: 50px;
-  }
-  .tela-site-produtos {
-    gap: 12px;
-    padding: 0 26px;
-  }
-  .tela-site-produto {
-    gap: 11px;
-  }
   .tela-site-foto {
     width: 92px;
     height: 92px;
   }
-  .tela-site-produto b {
-    font-size: 16.5px;
-  }
-  .tela-site-produto small {
-    font-size: 14.5px;
-  }
   .tela-site-mais {
     width: 32px;
     height: 32px;
-  }
-}
-@container tela (max-width: 680px) {
-  .tela-site-menu,
-  .tela-site-produto:nth-child(3) {
-    display: none;
-  }
-  .tela-site-cabeca {
-    height: 54px;
-  }
-  .tela-site-destaque {
-    height: 214px;
-    padding: 0 24px 34px;
-  }
-  .tela-site-chamada {
-    font-size: 16.5px;
-  }
-  .tela-site-chamada b {
-    font-size: 39px;
-  }
-  .tela-site-chamada > span {
-    margin: 8px 0 12px;
-  }
-  .tela-site-produtos {
-    grid-template-columns: 1fr 1fr;
-    margin-top: -34px;
   }
 }
