@@ -67,3 +67,4 @@ ef89fa4a88e255af5bb20d585d2f470f4905a791f397556c23f81b988ff004a1  public/telas/f
 89b97dbd7187e51f2e8ba437e0ccd0c9fb8a0793dca26fbffdc8e36d8f317e43  public/telas/foto-pizza.webp
 6ea3b661448026a6f6a41fcc73b9e528308e6f21fe43b0b0d5b82b6a4d44d747  public/telas/foto-poltrona.webp
 db2db4706a0ae5beea283b62a60dd669ce3c7744d64215adcae8039b18763ba2  public/telas/foto-serra.webp
+409e1918b4c0ce62ba02cef002677bf5ebd78fb7b0f8c12555f7b6a5df9fe0f4  public/telas/foto-vaso.webp

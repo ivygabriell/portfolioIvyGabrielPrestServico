@@ -1,0 +1,115 @@
+.notebook-integra {
+  --x: 99;
+  --y: 14;
+  --s: 0.845;
+}
+/* Os botões do lado passam do celular, e cabem nestes 3 px. */
+.celular-integra {
+  --x: 3;
+  --y: 62;
+  --s: 0.68;
+}
+
+.tela-integra {
+  --largura-da-tela: 760;
+
+  display: flex;
+}
+@container quadro (max-width: 470px) {
+  .tela-integra {
+    --largura-da-tela: 520;
+  }
+}
+/* O celular cobre o canto do notebook. */
+.tela-integra > .tela-integra-principal {
+  padding-left: 44px;
+}
+.tela-integra-contas > :first-child > :first-child {
+  border-top-left-radius: 18px;
+}
+.tela-integra-contas > :first-child > :last-child {
+  border-top-right-radius: 18px;
+}
+.tela-integra-nova {
+  background: #edf7f1;
+}
+.tela-integra-nova > .tela-integra-origem b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tela-verde);
+}
+@container tela (max-width: 680px) {
+  .tela-tabela > span > .tela-integra-origem {
+    display: none;
+  }
+}
+
+.tela-integra-feita {
+  padding: 44px 0 24px;
+  color: #655a51;
+  font-size: 18px;
+  text-align: center;
+}
+.tela-integra-feita b {
+  display: block;
+  color: var(--tela-tinta);
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.tela-integra-certo {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--tela-verde);
+  box-shadow: 0 0 0 14px #1e7a5722;
+  color: #fff;
+}
+.tela-integra-certo .tela-icone {
+  width: 46px;
+  height: 46px;
+}
+.tela-integra-dados {
+  margin: 0 18px 12px;
+  padding: 20px;
+}
+.tela-integra-dados > span {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid #f1eadf;
+  font-size: 16.5px;
+}
+.tela-integra-dados > :first-child {
+  border-top: 0;
+}
+.tela-integra-aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 18px 12px;
+  padding: 14px 18px;
+  color: var(--tela-verde);
+}
+.tela-integra-aviso > .tela-etiqueta {
+  margin-left: auto;
+}
+.tela-integra-acao {
+  display: grid;
+  position: absolute;
+  right: 18px;
+  bottom: 34px;
+  left: 18px;
+  place-items: center;
+  height: 58px;
+  border-radius: 29px;
+  background: var(--tela-cobalto);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}

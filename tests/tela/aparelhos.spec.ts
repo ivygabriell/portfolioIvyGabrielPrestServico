@@ -12,6 +12,7 @@ import {
   folgas,
   LARGURAS,
   lerTextos,
+  medirGrafico,
 } from './apoio/medir-aparelhos';
 
 test('R-15: nenhum arquivo de JavaScript do site traz uma tela', async () => {
@@ -256,6 +257,67 @@ test.describe('com todas as telas da lista', () => {
     await expect(page.locator('.bancada-botao')).toHaveText(/^1 cliques/);
     expect(await tela?.evaluate((elemento) => elemento.isConnected)).toBe(true);
   });
+
+  for (const { peca, seletor, grande = 768, pequena = 360 } of [
+    { peca: 'o menu', seletor: '.tela-sistema .tela-menu' },
+    { peca: 'a busca', seletor: '.tela-sistema .tela-busca' },
+    {
+      peca: 'o terceiro indicador',
+      seletor: '.tela-sistema .tela-indicadores > :nth-child(3)',
+    },
+    { peca: 'o filtro Entregues', seletor: '.tela-sistema-filtros > :nth-child(4)' },
+    { peca: 'o botão Filtrar', seletor: '.tela-sistema-filtrar' },
+    { peca: 'a coluna dos itens', seletor: '.tela-sistema-itens' },
+    {
+      peca: 'a coluna da data',
+      seletor: '.tela-sistema-data:not(:empty)',
+      grande: 1920,
+      pequena: 768,
+    },
+    { peca: 'o cartão das vendas por canal', seletor: '.tela-painel-canais' },
+    { peca: 'o menu do site', seletor: '.tela-site .tela-pagina-menu' },
+    {
+      peca: 'o terceiro produto do site',
+      seletor: '.tela-site .tela-pagina-cartoes > :nth-child(3)',
+    },
+    { peca: 'a coluna da origem', seletor: '.tela-integra-origem' },
+  ])
+    test(`R-15: ${peca} aparece com ${grande} px e sai com ${pequena} px`, async ({
+      page,
+      abrirBancada,
+    }) => {
+      await abrirBancada();
+      // Em toda tela que mostra a peça, nas duas línguas.
+      const todas = page.locator(seletor);
+      const visiveis = todas.filter({ visible: true });
+      const quantas = await todas.count();
+      expect(quantas).toBeGreaterThanOrEqual(2);
+      await page.setViewportSize({ width: grande, height: 800 });
+      await expect(visiveis).toHaveCount(quantas);
+      await page.setViewportSize({ width: pequena, height: 800 });
+      await expect(visiveis).toHaveCount(0);
+    });
+
+  for (const width of [320, 1280])
+    test(`R-15: no painel com ${width} px, os dias, o balão e a escala combinam com as colunas`, async ({
+      page,
+      abrirBancada,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await abrirBancada();
+      const graficos = page.locator('.tela-painel-grafico');
+      await expect(graficos).toHaveCount(2);
+      for (const grafico of await graficos.all()) {
+        await grafico.scrollIntoViewIfNeeded();
+        const { fugaDosDias, fugaDoBalao, maiorNaEscala } = await grafico.evaluate(medirGrafico);
+        // Em larguras de coluna: a letra não sai do meio dela.
+        expect(fugaDosDias).toHaveLength(7);
+        expect(Math.max(...fugaDosDias)).toBeLessThan(0.1);
+        expect(fugaDoBalao).toBeLessThan(0.1);
+        // A maior venda, lida pela altura da coluna entre os números da escala.
+        expect(Math.abs(maiorNaEscala - 2980)).toBeLessThan(60);
+      }
+    });
 
   // O React não recebe o clique dado dentro de uma ilha que ele não assumiu.
   test('R-07: o clique em cima do aparelho chega à seção', async ({ page, abrirBancada }) => {
