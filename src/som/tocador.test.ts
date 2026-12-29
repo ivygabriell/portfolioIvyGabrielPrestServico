@@ -3,12 +3,14 @@
 // tests/tela/som.spec.ts.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { criarTocador, type Tocador } from './tocador';
+import { TRECHOS, type Trecho } from './trechos';
 
 /** Um trecho da fita que o tocador mandou sair, e quando ele o apagou. */
 interface Saida {
   inicio: number;
   trecho: number;
   duracao: number;
+  fita?: unknown;
   fim?: number;
   ligada: boolean;
 }
@@ -51,6 +53,9 @@ class ContextoFalso {
   createBufferSource() {
     const saida: Saida = { inicio: 0, trecho: 0, duracao: 0, ligada: true };
     return {
+      set buffer(fita: unknown) {
+        saida.fita = fita;
+      },
       connect: (volume: { saida?: Saida }) => {
         volume.saida = saida;
         return volume;
@@ -67,27 +72,32 @@ class ContextoFalso {
   }
 }
 
-const FITA = {} as AudioBuffer;
+/** O que o tocador mandou gravar, e que o teste entrega quando quer. */
+interface Gravacao {
+  trechos: Trecho[];
+  entregar: () => void;
+}
+const eAFita = ({ trechos }: Gravacao) => trechos.length === TRECHOS.length;
 let contexto: ContextoFalso;
 let criados: number;
 let tocador: Tocador;
-let entregarFita: (fita: AudioBuffer) => void;
-let gravacoes: number;
+let gravacoes: Gravacao[];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['performance'] });
   contexto = new ContextoFalso();
   criados = 0;
-  gravacoes = 0;
+  gravacoes = [];
   tocador = criarTocador({
     criarContexto: () => {
       criados += 1;
       return contexto as unknown as AudioContext;
     },
-    gravar: () => {
-      gravacoes += 1;
-      return new Promise((pronta) => (entregarFita = pronta));
-    },
+    gravar: (trechos) =>
+      new Promise((pronta) => {
+        const fita = trechos as unknown as AudioBuffer;
+        gravacoes.push({ trechos, entregar: () => pronta(fita) });
+      }),
   });
 });
 afterEach(() => {
@@ -101,7 +111,7 @@ const assentar = async () => {
 };
 async function comFita() {
   tocador.preparar();
-  entregarFita(FITA);
+  gravacoes.find(eAFita)?.entregar();
   await assentar();
 }
 function esconder(hidden: boolean) {
@@ -111,7 +121,7 @@ function esconder(hidden: boolean) {
 it('R-22: preparar grava a fita uma vez só, sem abrir o áudio', async () => {
   await comFita();
   tocador.preparar();
-  expect(gravacoes).toBe(1);
+  expect(gravacoes).toHaveLength(1);
   expect(criados).toBe(0);
 });
 
@@ -122,20 +132,29 @@ it('R-22: o primeiro toque da visita já sai, mesmo com o áudio ainda parado', 
   expect(contexto.saidas).toHaveLength(1);
 });
 
-it('R-22: um toque antes de a fita ficar pronta sai assim que ela chega', async () => {
-  tocador.tocar('passo');
-  await assentar();
-  expect(contexto.saidas).toHaveLength(0);
+it('R-22: um toque antes de a fita ficar pronta grava só o trecho dele, e sai', async () => {
+  tocador.tocar('servico', 6);
+  const curta = gravacoes.find((gravacao) => !eAFita(gravacao));
+  expect(curta?.trechos).toEqual([{ som: 'servico', nota: 1 }]);
   vi.advanceTimersByTime(290);
-  entregarFita(FITA);
+  curta?.entregar();
   await assentar();
-  expect(contexto.saidas).toHaveLength(1);
+  expect(contexto.saidas).toMatchObject([{ fita: curta?.trechos, trecho: 0 }]);
+});
+
+it('R-22: com a fita pronta, nenhum toque grava de novo', async () => {
+  await comFita();
+  tocador.tocar('servico', 1);
+  await assentar();
+  tocador.tocar('servico', 2);
+  expect(gravacoes).toHaveLength(1);
+  expect(contexto.saidas).toHaveLength(2);
 });
 
 it('R-22: o som que não saiu em 0,3 segundo não sai atrasado', async () => {
   tocador.tocar('passo');
   vi.advanceTimersByTime(310);
-  entregarFita(FITA);
+  gravacoes.forEach(({ entregar }) => entregar());
   await assentar();
   expect(contexto.saidas).toHaveLength(0);
 });

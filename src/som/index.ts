@@ -5,7 +5,7 @@ import { criarTocador } from './tocador';
 export const tocador = criarTocador({
   criarContexto: () => ('AudioContext' in window ? new AudioContext() : undefined),
   // Fora do JavaScript da abertura: só a gravação usa os instrumentos.
-  gravar: async () => (await import('./fita')).gravarFita(),
+  gravar: async (trechos) => (await import('./fita')).gravarFita(trechos),
 });
 
 /** Quanto esperar depois do carregamento no Safari, que não avisa quando a página está ociosa. */

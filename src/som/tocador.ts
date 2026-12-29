@@ -1,7 +1,7 @@
 // O tocador (R-22): um som por vez, tirado da fita. Ele só abre o áudio num gesto de quem visita,
 // porque antes disso o navegador não deixa sair som.
 // https://developer.mozilla.org/docs/Web/Media/Guides/Autoplay
-import { DURACAO, inicioDoTrecho, type Som } from './trechos';
+import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from './trechos';
 
 /** O que não sair em até este tempo depois do clique, em milissegundos, não sai mais. */
 const PRAZO = 300;
@@ -12,7 +12,7 @@ const SUMICO = 0.025;
 export interface Entrada {
   /** Sem suporte a áudio, não devolve nada, e a página fica muda. */
   criarContexto: () => AudioContext | undefined;
-  gravar: () => Promise<AudioBuffer>;
+  gravar: (trechos: Trecho[]) => Promise<AudioBuffer>;
 }
 
 export function criarTocador({ criarContexto, gravar }: Entrada) {
@@ -28,13 +28,12 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
 
   /** Grava a fita, se ainda não gravou. Se falhar, a página segue muda: o som é só um extra. */
   function preparar() {
-    gravacao ??= gravar().then(
+    gravacao ??= gravar(TRECHOS).then(
       (pronta) => {
         fita = pronta;
       },
       () => {},
     );
-    return gravacao;
   }
 
   function abrir() {
@@ -52,7 +51,7 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   /** Abre o áudio e a fita já no começo do gesto, para o clique dele não esperar. */
   function acordar() {
     if (!ligado || document.hidden) return;
-    void preparar();
+    preparar();
     const aberto = abrir();
     if (aberto && aberto.state !== 'running') void retomar(aberto);
   }
@@ -65,19 +64,19 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     voz = undefined;
   }
 
-  function soltar(aberto: AudioContext, som: Som, posicao: number) {
-    if (!fita || !saida) return;
+  function soltar(aberto: AudioContext, gravado: AudioBuffer, inicio: number) {
+    if (!saida) return;
     apagarAnterior(aberto.currentTime);
     const fonte = aberto.createBufferSource();
     const volume = aberto.createGain();
     const desta = { fonte, volume };
-    fonte.buffer = fita;
+    fonte.buffer = gravado;
     fonte.connect(volume).connect(saida);
     fonte.addEventListener('ended', () => {
       volume.disconnect();
       if (voz === desta) voz = undefined;
     });
-    fonte.start(aberto.currentTime, inicioDoTrecho(som, posicao), DURACAO);
+    fonte.start(aberto.currentTime, inicio, DURACAO);
     voz = desta;
   }
 
@@ -88,15 +87,23 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     const aberto = contexto;
     if (!aberto) return;
     const noPrazo = () => performance.now() - quando <= PRAZO;
+    const trecho = trechoDe(som, posicao);
     const este = Symbol(som);
     espera = este;
     if (fita && aberto.state === 'running') {
-      if (noPrazo()) soltar(aberto, som, posicao);
+      if (noPrazo()) soltar(aberto, fita, inicioNaFita(trecho));
       return;
     }
-    void Promise.all([preparar(), retomar(aberto)]).then(() => {
-      if (espera === este && aberto.state === 'running' && noPrazo()) soltar(aberto, som, posicao);
-    });
+    // A fita inteira pode levar segundos para gravar. O clique que chega antes grava só o som dele.
+    const inicio = fita ? inicioNaFita(trecho) : 0;
+    Promise.all([fita ?? gravar([trecho]), retomar(aberto)]).then(
+      ([gravado]) => {
+        if (espera === este && aberto.state === 'running' && noPrazo())
+          soltar(aberto, gravado, inicio);
+      },
+      // Não gravou: este clique fica mudo, e a página segue.
+      () => {},
+    );
   }
 
   return {

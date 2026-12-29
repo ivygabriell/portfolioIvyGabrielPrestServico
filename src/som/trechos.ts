@@ -21,18 +21,27 @@ const NOTAS = {
 
 export type Som = keyof typeof NOTAS;
 
+export interface Trecho {
+  som: Som;
+  nota: number;
+}
+
 /** Quanto dura o lugar de cada som na fita, em segundos. O R-22 aceita até 0,6. */
 export const DURACAO = 0.55;
 
 /** Todos os trechos, na ordem da fita. */
-export const TRECHOS = (Object.keys(NOTAS) as Som[]).flatMap((som) =>
+export const TRECHOS: Trecho[] = (Object.keys(NOTAS) as Som[]).flatMap((som) =>
   Array.from({ length: NOTAS[som] }, (_, nota) => ({ som, nota })),
 );
 
-/** Onde começa o som, em segundos. Depois da última nota, volta à primeira. */
-export function inicioDoTrecho(som: Som, posicao: number): number {
-  const nota = posicao % NOTAS[som];
-  return TRECHOS.findIndex((trecho) => trecho.som === som && trecho.nota === nota) * DURACAO;
-}
+/** O trecho de um som. Depois da última nota, volta à primeira. */
+export const trechoDe = (som: Som, posicao: number): Trecho => ({
+  som,
+  nota: posicao % NOTAS[som],
+});
+
+/** Onde o trecho começa na fita inteira, em segundos. */
+export const inicioNaFita = ({ som, nota }: Trecho) =>
+  TRECHOS.findIndex((trecho) => trecho.som === som && trecho.nota === nota) * DURACAO;
 
 export const eSom = (nome: string): nome is Som => Object.hasOwn(NOTAS, nome);
