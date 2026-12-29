@@ -428,9 +428,15 @@
     --esquerda: 5%;
   }
 }
-/* Em inglês, a fila de botões é mais comprida, e o notebook cobria o último. */
-@media (min-width: 1200px) and (max-width: 1279px) {
+/* Em inglês, a fila de botões é mais comprida, e o notebook cobria o último: ela fica compacta e
+   quebra antes de chegar a ele. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .topo:lang(en) .topo-escolha {
+    gap: 6px;
+    max-width: calc(54vw - 88px);
+  }
   .topo:lang(en) .topo-escolha button {
-    padding: 0 14px;
+    padding: 0 13px;
+    font-size: 15px;
   }
 }

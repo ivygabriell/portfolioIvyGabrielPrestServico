@@ -263,7 +263,8 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(Math.min(...saltos)).toBeGreaterThan(10);
     });
 
-    for (const width of LARGURAS)
+    // A 980 e a 1120 px, em janela baixa, os botões em inglês chegam mais perto do notebook.
+    for (const width of [...LARGURAS, 980, 1120])
       test(`R-06, R-07, R-15: a ${width} px, o desenho não cobre texto, botão nem o rosto`, async ({
         page,
       }) => {
@@ -271,7 +272,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         await page.goto(caminho);
         await page.evaluate(() => document.fonts.ready);
         const achados: string[] = [];
-        for (const height of [640, 800, 1080]) {
+        for (const height of [600, 640, 700, 800, 1080]) {
           await page.setViewportSize({ width, height });
           for (const nome of nomes) {
             await escolher(page, nome);
