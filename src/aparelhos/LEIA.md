@@ -40,10 +40,13 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 .troca > [data-escolhida='false'] {
   visibility: hidden;
 }
+.troca > [data-escolhida='false'] .tela {
+  content-visibility: hidden;
+}
 ```
 
 - O lugar tem a altura da maior tela, e a página não pula entre o notebook e o celular. Com `display: none`, ela pularia.
-- As fotos de todas as telas da troca são buscadas juntas, quando a seção chega perto da janela, também as das escondidas. A troca não espera a rede, mas cada foto a mais pesa: conte todas.
+- A foto de uma tela escondida só é buscada quando a tela é escolhida. Até ela chegar, o lugar mostra um fundo neutro. Sem a última regra, a seção buscaria as fotos de todas as telas de uma vez.
 - O exemplo completo, com os botões, é `tests/tela/apoio/exemplo-de-troca.tsx`.
 
 ## Fazer uma tela nova
@@ -52,7 +55,7 @@ As telas saem prontas no HTML, e o React não as assume no navegador. O porquê 
 2. O desenho em `telas/<Nome>.tsx` e `telas/<nome>.css`. Copie a forma de `telas/Ia.tsx`.
 3. Uma linha em `telas/index.ts`, em ordem alfabética, com o nome do arquivo de textos.
 
-A tela entra sozinha na bancada, nas duas línguas, e nos testes de texto, corte, fonte, cor e foco.
+A tela entra sozinha na bancada, nas duas línguas, e nos testes de texto, corte, lugar, foto, fonte, cor e foco. Na impressão, os aparelhos somem.
 
 Regras do desenho:
 
@@ -62,9 +65,23 @@ Regras do desenho:
 - As cores são as `--tela-*` ou um valor fixo, nunca as do site, que mudam no tema escuro.
 - Nada de `style=` nem de `dangerouslySetInnerHTML`: a CSP barra o primeiro, e o projeto não usa o segundo.
 
+## O que uma seção não pode fazer
+
+- **Tirar ou trocar o `content-visibility` da tela,** fora da regra da troca. Ele evita que o navegador monte a tela longe da janela.
+- **Esconder uma tela com `opacity`.** Ela continua montada, e as fotos são buscadas. Use a receita da troca.
+- **Usar `<img>` no lugar de `<Foto>`, ou uma foto sem largura e altura no CSS.** O lugar mudaria de tamanho quando ela chegasse.
+- **Chamar o desenho fora de `{import.meta.env.SSR && …}`,** também numa constante do módulo. O desenho inteiro iria para o JavaScript.
+- **Observar ou medir uma parte de dentro da tela** com JavaScript. Ela pode não estar montada. Observe o elemento em volta.
+- **Contar os 16 KB de JavaScript que sobram como seus.** Eles são de todas as seções juntas. Cada PR informa os bytes que o `npm run build` mostra, antes e depois.
+
 ## O que pode sair ou ser cortado
 
-O protótipo esconde partes na tela pequena e deixa a borda de baixo cortar uma lista. Marque essas partes, e só elas, com `tela-detalhe`:
+O protótipo esconde partes na tela pequena e deixa a borda de baixo cortar uma lista. São duas marcas, sem estilo nenhum, que só declaram:
+
+- `tela-detalhe`: pode sair ou ser cortado na tela pequena. Na maior largura, 1920 px, aparece inteiro.
+- `tela-cortada`: a lista que continua para baixo da tela. Só a borda de baixo da tela pode cortá-la, em qualquer largura.
+
+Uma parte pode ter as duas.
 
 ```tsx
 <span className="tela-detalhe tela-exemplo-menu">Menu lateral</span>
@@ -78,10 +95,9 @@ O protótipo esconde partes na tela pequena e deixa a borda de baixo cortar uma 
 }
 ```
 
-- A classe não tem estilo: ela só declara. Fora dela, o teste cobra todo texto inteiro, de 320 a 1920 px, e ao menos um texto à vista em cada tela.
+- Fora das marcas, o teste cobra todo texto inteiro, de 320 a 1920 px, e ao menos um à vista em cada tela. Um `overflow` ou um `text-overflow` de dentro da tela que corte um texto também falha.
 - O que a tela precisa para ser entendida não é detalhe.
 - A medida do `@container tela` é a da tela do aparelho, e não a da janela.
-- O teste vê o corte na borda da tela. O `text-overflow` de uma parte de dentro, ele não vê: confira na captura.
 
 ## Medidas
 
@@ -96,7 +112,8 @@ O protótipo esconde partes na tela pequena e deixa a borda de baixo cortar uma 
 ## Fotos
 
 - Só as `foto-*.webp` do protótipo, em `public/telas/`, com a linha em `scripts/binarios-conhecidos.txt`. Nenhuma foto da pessoa.
-- `<Foto nome="foto-….webp" />` já carrega só perto da janela. O tamanho vem do CSS da tela.
+- `<Foto nome="foto-….webp" />` é buscada quando a tela chega perto da janela, antes de aparecer. Para isso, a tela com foto fica sempre montada: o WebKit só busca a foto do que já montou.
+- A largura e a altura vêm do CSS da tela, e são obrigatórias.
 
 ## Fora da lista de telas
 
@@ -110,4 +127,4 @@ Sem a condição, a tela aparece do mesmo jeito, mas o desenho e os textos vão 
 
 Num teste com jsdom que gera o HTML, chame `vi.stubEnv('SSR', true)` antes, como em `src/gerar.test.ts`. Sem isso, a ilha espera para sempre, e o teste trava.
 
-O exemplo completo, com foto, dois aparelhos e um detalhe que some na tela pequena, compila e é testado: `tests/tela/apoio/exemplo-de-tela.tsx`. Só ele tem os textos no desenho, porque nunca sai no site.
+O exemplo completo, com foto, dois aparelhos, um detalhe que some na tela pequena e uma lista cortada, compila e é testado: `tests/tela/apoio/exemplo-de-tela.tsx`. Só ele tem os textos no desenho, porque nunca sai no site.

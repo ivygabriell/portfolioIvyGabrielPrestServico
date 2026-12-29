@@ -27,7 +27,7 @@ Três peças completam a decisão:
 
 - **`progressiveChunkSize: Infinity`, em `src/gerar.tsx`.** Sem a opção, o React manda o conteúdo de um `<Suspense>` grande para o fim do HTML e o move com scripts em linha, que a CSP barra. Com as 28 telas, foram 28 scripts. A [documentação do React](https://react.dev/reference/react-dom/static/prerenderToNodeStream#parameters) a descreve só como "The number of bytes in a chunk".
 - **CSS para encolher.** O aparelho tem medidas fixas e uma escala calculada por container queries. A tela pequena é montada com menos largura, o que dá letra maior e menos detalhe.
-- **`content-visibility: auto` na tela.** Longe da janela, o navegador não monta o conteúdo.
+- **`content-visibility: auto` na tela.** Longe da janela, o navegador não monta o conteúdo. A tela com foto fica de fora: o WebKit só busca a foto do que já montou, e ela chegava depois de a tela aparecer.
 
 ## Medidas
 
@@ -46,6 +46,7 @@ A página inteira, com as 28 telas do protótipo, no Mac de desenvolvimento. Jav
 - **As telas longe do topo e a primeira pintura:** a página cheia pinta 65 ms depois da página sem telas. A primeira pintura e o LCP foram o mesmo instante em todas as medidas. Os 17 KB a mais de HTML levam cerca de 90 ms nessa rede, o que basta para explicar a diferença. O CSS não a explica: é o mesmo nas duas páginas (11 KB, já com o das telas).
 - **Pelo método do CI** (`simulate`), a página sem telas deu 754 ms, e o componente comum e a ilha, 901 ms, com TBT 0 nos três.
 - **Num celular bem mais lento** (CPU 12 vezes, `simulate`), o TBT foi de 89 ms no componente comum, 57 ms na ilha e 0 ms na ilha com `content-visibility`. Aqui a variação entre as medidas é grande.
+- **O que se repetiu:** uma segunda medida, da revisão de desempenho, com 28 telas numa página, deu LCP de 1,48 s, TBT 0, CLS 0 e 73,9 KB de JavaScript com a ilha. Os 145 ms de TBT do componente comum não se repetiram. O ganho de TBT só aparece com a CPU bem lenta. O que decide a favor da ilha é o JavaScript.
 - **O CLS** foi 0 em todas.
 - **A hidratação** não deixou aviso no console, no Chromium e no WebKit, com e sem JavaScript.
 
@@ -56,7 +57,7 @@ As medidas usam o desenho do protótipo, porque as telas ainda não existem toda
 ### Componente comum
 
 - A favor: o jeito usual do React, sem regra nova.
-- Contra: sobram 166 bytes do limite de JavaScript, antes de qualquer seção, e o TBT é o maior.
+- Contra: sobram 166 bytes do limite de JavaScript, antes de qualquer seção.
 - Recusada: a primeira seção passaria do limite.
 
 ### Pedaço carregado perto da tela
