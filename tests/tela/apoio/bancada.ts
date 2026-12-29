@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createElement, type ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { build, createServer } from 'vite';
+import type { NomeDaTela } from '../../../src/aparelhos/telas';
 import { test as base } from './tela';
 
 // Uma pasta por processo: na node_modules/.vite, os que abrem juntos numa instalação nova trocam os
@@ -19,7 +20,7 @@ export { expect } from './tela';
 
 type Nome = 'do-bot' | 'dos-aparelhos' | 'dos-exemplos';
 
-async function gerarBancada(nome: Nome) {
+async function gerarBancada(nome: Nome, telas: NomeDaTela[] | undefined) {
   const pagina = `./tests/tela/apoio/pagina-${nome}`;
   // Sem porta: ele só converte o TypeScript e o CSS para o Node.
   const vite = await createServer({
@@ -28,7 +29,9 @@ async function gerarBancada(nome: Nome) {
     optimizeDeps: { noDiscovery: true },
   });
   const { Pagina } = await vite.ssrLoadModule(`${pagina}.tsx`);
-  const html = renderToString(createElement(Pagina as ComponentType));
+  const html = renderToString(
+    createElement(Pagina as ComponentType<{ telas: typeof telas }>, { telas }),
+  );
   await vite.close();
 
   const resultado = await build({
@@ -57,16 +60,22 @@ async function gerarBancada(nome: Nome) {
 }
 
 /** Cada uma, uma vez por processo de teste. */
-const bancadas: Partial<Record<Nome, ReturnType<typeof gerarBancada>>> = {};
+const bancadas: Partial<Record<string, ReturnType<typeof gerarBancada>>> = {};
 
 export const test = base.extend<{
   nomeDaBancada: Nome;
+  /** Só estas telas, na dos aparelhos. Sem ela, todas. */
+  telasDaBancada: NomeDaTela[] | undefined;
   /** Abre a página e espera até ela carregar, ou só até o HTML ficar pronto. */
   abrirBancada: (ate?: 'domcontentloaded' | 'load') => Promise<void>;
 }>({
   nomeDaBancada: ['do-bot', { option: true }],
-  abrirBancada: async ({ page, nomeDaBancada }, usar) => {
-    const bancada = await (bancadas[nomeDaBancada] ??= gerarBancada(nomeDaBancada));
+  telasDaBancada: [undefined, { option: true }],
+  abrirBancada: async ({ page, nomeDaBancada, telasDaBancada }, usar) => {
+    const bancada = await (bancadas[`${nomeDaBancada} ${telasDaBancada}`] ??= gerarBancada(
+      nomeDaBancada,
+      telasDaBancada,
+    ));
     for (const [caminho, [tipo, body]] of Object.entries(bancada))
       await page.route(caminho, async (rota) => {
         const doSite = await rota.fetch({ url: new URL('/', rota.request().url()).href });
