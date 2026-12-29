@@ -108,7 +108,7 @@ export const trazerPlaca = comoRef((cena) => {
   /** A rolagem pode parar com só uma beirada da cena à vista: a placa não fica escondida ali. */
   function contarParada() {
     clearTimeout(relogio);
-    if (naTela) relogio = setTimeout(partir, PARADA);
+    if (naTela && cena.dataset.placa === 'fora') relogio = setTimeout(partir, PARADA);
   }
   const observador = new IntersectionObserver((entradas) => {
     naTela = entradas.at(-1)?.isIntersecting ?? naTela;
