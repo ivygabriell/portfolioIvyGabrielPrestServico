@@ -1,0 +1,184 @@
+// Sob medida no navegador (R-10, R-14, R-21). Quando a cena espera e começa está em
+// src/secoes/sob-medida/cena.test.ts.
+import type { Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { expect, test } from './apoio/tela';
+
+const PAGINAS = [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+];
+
+const cena = (page: Page) => page.locator('.medida');
+const desenho = (page: Page) => page.locator('.medida-construido .medida-desenho');
+
+/** Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. */
+async function abrirNaEspera(page: Page, caminho = '/') {
+  await page.goto(caminho);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'espera');
+}
+
+/** Para a rolagem com esta parte do desenho à vista, de 0 a 1, na borda de baixo da tela. */
+const mostrarParte = (page: Page, parte: number) =>
+  desenho(page).evaluate((elemento, visivel) => {
+    const { top, height } = elemento.getBoundingClientRect();
+    scrollBy({ top: top + height * visivel - innerHeight, behavior: 'instant' });
+  }, parte);
+
+/** Leva a cena ao fim sem esperar os segundos dela. */
+const terminar = (page: Page) =>
+  cena(page).evaluate((elemento) =>
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => animacao.finish()),
+  );
+
+/** A opacidade da planta, do notebook e do celular do cartão que se constrói. */
+const opacidades = (page: Page) =>
+  page
+    .locator('.medida-construido :is(.medida-planta, .medida-notebook, .medida-celular)')
+    .evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity));
+
+for (const { caminho, textos } of PAGINAS) {
+  test(`R-10: em ${caminho}, a cena toca uma vez ao aparecer e acaba em até 5 segundos`, async ({
+    page,
+  }) => {
+    await abrirNaEspera(page, caminho);
+    await mostrarParte(page, 1);
+    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+    const fins = await cena(page).evaluate((elemento) => {
+      const fim = (animacao: Animation) => Number(animacao.effect?.getComputedTiming().endTime);
+      return {
+        relogio: elemento.getAnimations().map(fim),
+        partes: elemento.getAnimations({ subtree: true }).map(fim),
+      };
+    });
+    expect(fins.relogio).toHaveLength(1);
+    // As linhas, as duas cotas, os aparelhos, as partes do site, as falas e os motivos.
+    expect(fins.partes.length).toBeGreaterThan(30);
+    expect(Math.max(...fins.partes)).toBe(fins.relogio[0]);
+    expect(Math.max(...fins.partes)).toBeLessThanOrEqual(5000);
+
+    await terminar(page);
+    await expect(cena(page)).not.toHaveAttribute('data-cena');
+    expect(await opacidades(page)).toEqual(['1', '1', '1']);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(desenho(page)).not.toBeInViewport();
+    await mostrarParte(page, 1);
+    await expect(desenho(page)).toBeInViewport();
+    await expect(cena(page)).not.toHaveAttribute('data-cena');
+  });
+
+  test(`R-10: em ${caminho}, "${textos.medida.repetir}" repete com clique e com teclado`, async ({
+    page,
+  }) => {
+    await abrirNaEspera(page, caminho);
+    const repetir = page.getByRole('button', { name: textos.medida.repetir });
+    await repetir.click();
+    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+    await terminar(page);
+    await expect(cena(page)).not.toHaveAttribute('data-cena');
+    for (const tecla of ['Enter', 'Space']) {
+      await repetir.press(tecla);
+      await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+      await terminar(page);
+      await expect(cena(page)).not.toHaveAttribute('data-cena');
+    }
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`R-14: em ${caminho}, no tema ${colorScheme}, o axe não acusa a seção depois da cena`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await abrirNaEspera(page, caminho);
+      await mostrarParte(page, 1);
+      await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+      await terminar(page);
+      await expect(cena(page)).not.toHaveAttribute('data-cena');
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+  }
+
+  for (const width of [320, 360, 768, 1280, 1920]) {
+    test(`R-10: em ${caminho}, a ${width} px, nenhum texto é cortado nem coberto pelo bot`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await page.evaluate(() => document.fonts.ready);
+      const problemas = await page.locator('#medida').evaluate((secao) => {
+        const textos = [...secao.querySelectorAll('h2, h3, p, .botao')];
+        const bot = secao.querySelector('.bot')?.getBoundingClientRect();
+        if (!bot || bot.width === 0) return ['não há bot'];
+        return textos.flatMap((texto) => {
+          const trecho = document.createRange();
+          trecho.selectNodeContents(texto);
+          const linhas = [...trecho.getClientRects()];
+          const nome = texto.textContent;
+          const coberto = linhas.some(
+            ({ left, right, top, bottom }) =>
+              left < bot.right && right > bot.left && top < bot.bottom && bottom > bot.top,
+          );
+          const caixa = (texto.closest('.medida-cartao, li') ?? secao).getBoundingClientRect();
+          const fora = linhas.some(({ left, right }) => left < caixa.left || right > caixa.right);
+          return [
+            ...(coberto ? [`coberto: ${nome}`] : []),
+            ...(fora ? [`fora do lugar: ${nome}`] : []),
+          ];
+        });
+      });
+      expect(problemas).toEqual([]);
+    });
+  }
+}
+
+for (const parte of [0.03, 0.3, 0.7]) {
+  test(`R-10: parar a rolagem com ${parte * 100}% do desenho à vista nunca o deixa vazio`, async ({
+    page,
+  }) => {
+    await abrirNaEspera(page);
+    await mostrarParte(page, parte);
+    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  });
+}
+
+test('R-10: na espera, a planta, o notebook e o celular ainda não aparecem', async ({ page }) => {
+  await abrirNaEspera(page);
+  expect(await opacidades(page)).toEqual(['0', '0', '0']);
+});
+
+test('R-14: reduzir o movimento na espera ou no meio da cena mostra o desenho final', async ({
+  page,
+}) => {
+  await abrirNaEspera(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await opacidades(page)).toEqual(['1', '1', '1']);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mostrarParte(page, 1);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  expect(await opacidades(page)).toEqual(['1', '1', '1']);
+});
+
+test('R-10: com movimento reduzido, tudo aparece pronto e "Ver de novo" some', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await desenho(page).scrollIntoViewIfNeeded();
+  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  expect(await opacidades(page)).toEqual(['1', '1', '1']);
+  await expect(page.locator('.medida-repetir')).toBeHidden();
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('R-10: tudo aparece pronto, e "Ver de novo" some', async ({ page }) => {
+    await page.goto('/');
+    expect(await opacidades(page)).toEqual(['1', '1', '1']);
+    await expect(page.locator('#medida').getByRole('heading', { level: 3 })).toHaveCount(5);
+    await expect(page.locator('.medida-repetir')).toBeHidden();
+  });
+});

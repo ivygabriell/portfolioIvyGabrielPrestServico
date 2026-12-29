@@ -214,6 +214,135 @@
   }
 }
 
+/* A cena. No papel e com movimento reduzido, vale sempre o desenho final. Cada animação só diz de
+   onde a parte vem: o fim é o desenho parado. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .medida[data-cena='espera'] .medida-planta,
+  .medida[data-cena='espera'] .medida-construido :is(.medida-notebook, .medida-celular) {
+    opacity: 0;
+  }
+  .medida[data-cena='espera'] .medida-motivos svg {
+    background: #cfc5b8;
+    color: var(--tinta-fixa);
+  }
+
+  .medida[data-cena='constroi'] {
+    /* Quem espera o fim da cena espera esta: passa um pouco da última parte. */
+    animation: medida-relogio 4.7s linear;
+
+    .medida-planta path {
+      /* A folga evita um ponto na ponta da linha que ainda não começou. */
+      stroke-dasharray: 1 1.1;
+      animation: medida-tracar 0.7s var(--chegar) calc(0.25s + var(--ordem) * 0.09s) backwards;
+    }
+    .medida-cotas path {
+      --ordem: 0;
+      animation-duration: 0.6s;
+      animation-delay: 0.15s;
+    }
+    .medida-cotas path + path {
+      animation-delay: 0.35s;
+    }
+    .medida-linhas {
+      animation: medida-apagar 2.3s linear;
+    }
+
+    .medida-construido .medida-notebook {
+      animation: medida-surgir 0.5s var(--chegar) 1.5s backwards;
+    }
+    .medida-construido .medida-celular {
+      --de: 0 9.5%;
+      animation: medida-chegar 0.52s var(--chegar) 2.9s backwards;
+    }
+    /* As partes do site caem no lugar, e as falas da conversa sobem. */
+    .tela-cafe :is(.tela-pagina-chamada, .tela-cartao) {
+      --de: 0 -26px;
+      --tamanho: 0.9;
+      animation: medida-chegar 0.48s cubic-bezier(0.3, 1.5, 0.5, 1)
+        calc(1.8s + var(--ordem) * 0.19s) backwards;
+    }
+    .medida-construido .tela-conversa-falas > * {
+      --de: 0 14px;
+      animation: medida-chegar 0.38s var(--chegar) calc(3.2s + var(--ordem) * 0.15s) backwards;
+    }
+    .medida-motivos svg {
+      animation: medida-ganhar-cor 0.42s linear calc(1.6s + var(--ordem) * 0.95s) backwards;
+    }
+  }
+}
+@keyframes medida-relogio {
+  to {
+    --medida-relogio: 1;
+  }
+}
+@keyframes medida-tracar {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes medida-apagar {
+  from,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes medida-surgir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes medida-chegar {
+  from {
+    opacity: 0;
+    translate: var(--de);
+    scale: var(--tamanho, 1);
+  }
+}
+@keyframes medida-ganhar-cor {
+  from {
+    background: #cfc5b8;
+    color: var(--tinta-fixa);
+  }
+  50% {
+    background: #cfc5b8;
+    color: var(--tinta-fixa);
+    scale: 0.8;
+  }
+}
+
+/* A vez de cada parte na cena, a partir de 0. */
+.medida {
+  --chegar: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ordem: 0;
+}
+.medida :is(.medida-linhas g, .medida-motivos li, .tela-conversa-falas > *):nth-child(2),
+.medida .tela-cartao:nth-child(1) {
+  --ordem: 1;
+}
+.medida :is(.medida-linhas g, .medida-motivos li, .tela-conversa-falas > *):nth-child(3),
+.medida .tela-cartao:nth-child(2) {
+  --ordem: 2;
+}
+.medida :is(.medida-linhas g, .tela-conversa-falas > *):nth-child(4),
+.medida .tela-cartao:nth-child(3) {
+  --ordem: 3;
+}
+.medida :is(.medida-linhas g, .tela-conversa-falas > *):nth-child(5) {
+  --ordem: 4;
+}
+.medida :is(.medida-linhas g, .tela-conversa-falas > *):nth-child(6) {
+  --ordem: 5;
+}
+.medida :is(.medida-linhas g, .tela-conversa-falas > *):nth-child(7) {
+  --ordem: 6;
+}
+.medida :is(.medida-linhas g, .tela-conversa-falas > *):nth-child(8) {
+  --ordem: 7;
+}
+.medida .medida-linhas g:nth-child(9) {
+  --ordem: 8;
+}
+
 /* Sem a cena, o botão que a repete não faria nada. */
 @media (scripting: none), (prefers-reduced-motion: reduce) {
   .medida-repetir {

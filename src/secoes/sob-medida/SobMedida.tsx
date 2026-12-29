@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
 import { Ilha } from '../../aparelhos/Ilha';
 import type { NomeDaTela } from '../../aparelhos/telas';
@@ -5,6 +6,7 @@ import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
 import type { Idioma, Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
+import { ligarCena } from './cena';
 import { Planta } from './Planta';
 import './sob-medida.css';
 
@@ -38,9 +40,16 @@ function Dupla({ notebook, celular, idioma }: Aparelhos) {
 
 export function SobMedida({ textos }: { textos: Textos }) {
   const { apoio, pronto, sobMedida, motivos, repetir, marca } = textos.medida;
+  const cena = useRef<HTMLDivElement>(null);
+  const desenho = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (cena.current && desenho.current && botao.current)
+      return ligarCena(cena.current, { desenho: desenho.current, repetir: botao.current });
+  }, []);
   return (
     <Secao id="medida" titulo={textos.secoes.medida} apoio={apoio}>
-      <div className="medida">
+      <div className="medida" ref={cena}>
         <div className="medida-cartoes">
           <div className="medida-cartao medida-pronto">
             <h3>{pronto.nome}</h3>
@@ -53,7 +62,7 @@ export function SobMedida({ textos }: { textos: Textos }) {
             <Bot cor="mostarda" />
             <h3>{sobMedida.nome}</h3>
             <p>{sobMedida.texto}</p>
-            <div className="medida-desenho">
+            <div className="medida-desenho" ref={desenho}>
               <Ilha>{import.meta.env.SSR && <Planta />}</Ilha>
               <Dupla notebook="cafe" celular="atendimento" idioma={textos.lang} />
             </div>
@@ -72,7 +81,7 @@ export function SobMedida({ textos }: { textos: Textos }) {
         </ul>
         <div className="medida-base">
           <BotaoConversa texto={textos.comecar} />
-          <button type="button" className="medida-repetir">
+          <button type="button" className="medida-repetir" ref={botao}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={REPETIR} />
             </svg>
