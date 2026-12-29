@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
@@ -132,10 +133,20 @@ it('R-07: a foto tem a descrição aprovada, e a etiqueta diz o nome e a profiss
   expect(texto('.topo-etiqueta')).toBe('Ivy Gabriel · Engenheiro de Software');
 });
 
-it('R-22: só os botões de serviço têm a marca do som deles', () => {
+it('R-22: cada serviço clicado faz a nota dele, e o que já está escolhido, o toque curto', () => {
+  const tocar = vi.fn();
+  const calar = ouvirPagina({ acordar() {}, conferirAba() {}, tocar });
   montar(pt);
-  expect(botoes().map((botao) => botao.dataset.som)).toEqual(Array(5).fill('servico'));
-  expect(document.querySelectorAll('[data-som]')).toHaveLength(5);
+  ['IA', 'Automação', 'Sistema', 'Atendimento', 'Site', 'Site'].forEach(escolher);
+  calar();
+  expect(tocar.mock.calls).toEqual([
+    ['servico', 0],
+    ['servico', 1],
+    ['servico', 2],
+    ['servico', 3],
+    ['servico', 4],
+    ['passo', undefined],
+  ]);
 });
 
 it('R-07: escolher o serviço que já está à vista não troca nada', () => {
