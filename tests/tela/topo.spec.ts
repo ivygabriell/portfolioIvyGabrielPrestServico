@@ -541,14 +541,18 @@ test('R-14: com movimento reduzido, a escolha troca tudo sem animar', async ({ p
 
 test('R-07: só a foto da tela escolhida é pedida', async ({ page }) => {
   await semMovimento(page);
-  const fotos: string[] = [];
-  page.on('request', (pedido) => {
-    if (pedido.url().includes('/telas/')) fotos.push(new URL(pedido.url()).pathname);
-  });
+  const pedidas: string[] = [];
+  page.on('request', (pedido) => pedidas.push(new URL(pedido.url()).pathname));
   await page.goto('/', { waitUntil: 'networkidle' });
-  expect(fotos).toEqual([]);
+  // As outras seções têm as fotos delas, pedidas quando a pessoa chega perto.
+  const doTopo = await page
+    .locator('.topo-tela img')
+    .evaluateAll((fotos) => fotos.map((foto) => foto.getAttribute('src') ?? ''));
+  expect(doTopo).not.toEqual([]);
+  const doTopoPedidas = () => pedidas.filter((pedida) => doTopo.includes(pedida));
+  expect(doTopoPedidas()).toEqual([]);
   await botao(page, 'Site').click();
-  await expect.poll(() => fotos.length).toBeGreaterThan(0);
+  await expect.poll(() => doTopoPedidas().length).toBeGreaterThan(0);
 });
 
 // Quem recarrega ou volta de outra página continua onde estava.
