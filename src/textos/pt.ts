@@ -53,6 +53,8 @@ export const pt = {
         'contratos.pdf',
       ],
     },
+    // Igual nas duas línguas, por escolha da pessoa.
+    foto: 'Foto de Ivy Gabriel de perfil',
   },
   servicos: {
     apoio: 'Qual destas frases se ouve na sua empresa?',

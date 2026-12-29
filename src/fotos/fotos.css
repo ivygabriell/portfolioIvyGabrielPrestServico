@@ -1,0 +1,9 @@
+/* A seção dá a largura; a altura vem da proporção, antes de a imagem chegar. */
+.foto {
+  display: block;
+  height: auto;
+}
+/* A da foto inteira: nas larguras menores a altura é arredondada, e a página andaria meio pixel. */
+.foto-do-topo {
+  aspect-ratio: 839 / 964;
+}
