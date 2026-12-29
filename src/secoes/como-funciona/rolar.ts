@@ -2,7 +2,7 @@
 // desenho cabe; nos outros casos, a seção fica como saiu do build, com as quatro etapas prontas.
 import { animarBots } from '../../movimento/bots';
 import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
-import { segurarPagina } from './pagina';
+import { estaDentro, segurarPagina, voltarAoComeco } from './pagina';
 
 const PERMITIDO = '(prefers-reduced-motion: no-preference)';
 
@@ -79,7 +79,7 @@ export function prenderNaRolagem(
     }
     palco.style.setProperty('--k', novo.escala.toFixed(4));
     palco.style.setProperty('--chao', `${novo.chao.toFixed(1)}px`);
-    return novo;
+    return { ...novo, largura: medidas.largura, altura: medidas.altura };
   }
 
   const repor = segurarPagina(secao, anotada);
@@ -91,12 +91,18 @@ export function prenderNaRolagem(
   }
   repor();
 
+  /** A janela mudou, e o desenho ainda é o da janela antiga. */
+  const mudouDeTamanho = () =>
+    palco.clientWidth !== quadro.largura || palco.clientHeight !== quadro.altura;
+  let dentro = false;
   let ultimoTopo: number | undefined;
   function desenhar() {
+    if (mudouDeTamanho()) return;
     const { top, height } = secao.getBoundingClientRect();
     if (top === ultimoTopo) return;
     ultimoTopo = top;
-    const altura = palco.clientHeight;
+    dentro = estaDentro(secao);
+    const { altura } = quadro;
     const linha = linhaNaRolagem({ topo: top, altura, percurso: height - altura });
     camera.style.setProperty('--camera', `${cameraEm(quadro.camera, linha.avanco).toFixed(1)}px`);
     bot.style.setProperty('--x', `${(linha.bot.x * quadro.escala).toFixed(1)}px`);
@@ -116,8 +122,9 @@ export function prenderNaRolagem(
   function refazer() {
     // No papel a seção é a parada, e a medida dela não serve para a tela.
     if (matchMedia('print').matches) return;
-    quadro = posicionar();
-    if (!quadro.cabe) return naoCabeMais();
+    const novo = posicionar();
+    if (!novo.cabe) return naoCabeMais();
+    quadro = novo;
     ultimoTopo = undefined;
     desenhar();
   }
@@ -145,8 +152,11 @@ export function prenderNaRolagem(
   return () => {
     observador.disconnect();
     animacao.desligar();
+    // Ao girar o celular, a seção encolhe antes deste aviso: vale onde a pessoa estava até ali.
+    const estavaDentro = mudouDeTamanho() ? dentro : estaDentro(secao);
     const reporParada = segurarPagina(secao);
     secao.toggleAttribute('data-rolando', false);
-    reporParada();
+    if (estavaDentro) voltarAoComeco(secao);
+    else reporParada();
   };
 }

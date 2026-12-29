@@ -42,6 +42,12 @@ function foiReposta(anotada: number) {
   return scrollY === 0 || Math.abs(scrollY - Math.min(anotada, fim)) < 2;
 }
 
+/** Se a pessoa está dentro da seção: ela já passou do alto da tela, e ainda cobre metade dela. */
+export function estaDentro(secao: Element) {
+  const { top, bottom } = secao.getBoundingClientRect();
+  return top <= 0 && bottom >= innerHeight / 2;
+}
+
 /**
  * Lembra o que a pessoa está vendo antes de a altura da seção mudar. O que devolve se chama depois, e
  * repõe a página no lugar. O Safari não segura a rolagem sozinho, e quem abre um link para uma seção
@@ -52,10 +58,10 @@ export function segurarPagina(secao: Element, anotada?: number) {
   const volta = anotada !== undefined && foiReposta(anotada) ? anotada : undefined;
   return () => {
     if (volta !== undefined) return scrollTo({ top: volta, behavior: 'instant' });
-    const { top, bottom } = secao.getBoundingClientRect();
-    if (antes.top >= 0) return;
-    if (antes.bottom < innerHeight / 2) rolarPor(bottom - antes.bottom);
-    // Ela encolheu com a pessoa dentro: volta ao começo das etapas prontas.
-    else if (bottom < antes.bottom) rolarPor(top);
+    if (antes.bottom >= innerHeight / 2) return;
+    rolarPor(secao.getBoundingClientRect().bottom - antes.bottom);
   };
 }
+
+/** Leva ao começo da seção: ela encolheu com a pessoa dentro. */
+export const voltarAoComeco = (secao: Element) => rolarPor(secao.getBoundingClientRect().top);

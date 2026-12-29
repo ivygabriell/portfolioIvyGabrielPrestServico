@@ -135,6 +135,20 @@ it('R-14: a janela que encolhe no meio da rolagem deixa a seção parada', async
   expect(rolando()).toBe(false);
 });
 
+it('R-14: girar o celular perto do fim da seção leva ao começo das etapas prontas', async () => {
+  await montar();
+  avisarTela.forEach((avisar) => avisar([{ isIntersecting: true, intersectionRatio: 1 }]));
+  const passarQuadro = () => quadros.splice(0).forEach((quadro) => quadro(performance.now()));
+  topo = -3050;
+  passarQuadro();
+  // Deitada, a tela encolhe a seção antes de o script saber: a mesma rolagem já passa quase toda ela.
+  alturaDaTela = 400;
+  passarQuadro();
+  await act(async () => avisarMedida());
+  expect(rolando()).toBe(false);
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -3050 });
+});
+
 it('R-15: a seção que cresce acima da tela não tira do lugar o que a pessoa vê', async () => {
   topo = -700;
   await montar();
