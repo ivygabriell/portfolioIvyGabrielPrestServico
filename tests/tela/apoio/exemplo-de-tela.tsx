@@ -7,7 +7,7 @@ export function ExemploDeTela() {
   return (
     <Quadro className="quadro-exemplo">
       <Notebook lugar="notebook-exemplo" className="tela-exemplo">
-        <span className="tela-exemplo-menu">Menu lateral</span>
+        <span className="tela-detalhe tela-exemplo-menu">Menu lateral</span>
         <span className="tela-exemplo-produto">
           <Foto nome="foto-luminaria.webp" className="tela-exemplo-foto" />
           Luminária

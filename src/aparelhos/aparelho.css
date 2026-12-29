@@ -152,6 +152,7 @@
   line-height: 1.35;
   letter-spacing: 0;
   text-align: left;
+  white-space: normal;
   transform-origin: 0 0;
   /* Longe da janela, o navegador não monta o conteúdo: a tela já tem a medida dela. */
   content-visibility: auto;

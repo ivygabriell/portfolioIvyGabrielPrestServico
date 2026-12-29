@@ -20,33 +20,40 @@ const folgas = (page: Page) =>
     }),
   );
 
-/** Os textos que não aparecem na tela do aparelho e os que passam da borda dela, que os cortaria. */
+/**
+ * Os textos que não aparecem na tela do aparelho, os que passam da borda dela, que os cortaria, e as
+ * telas sem nenhum texto à vista. O que está em .tela-detalhe pode sair ou ser cortado. A tela que a
+ * seção escondeu inteira fica de fora.
+ */
 const lerTextos = (page: Page) =>
   page.locator('.tela').evaluateAll((telas) => {
     const sumidos: string[] = [];
     const cortados: string[] = [];
-    for (const tela of telas) {
+    const vazias: string[] = [];
+    const visivel = (parte: Element | null | undefined) =>
+      parte?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    for (const tela of telas.filter((parte) => visivel(parte.closest('.aparelho')))) {
       const borda = tela.getBoundingClientRect();
       const textos = document.createTreeWalker(tela, NodeFilter.SHOW_TEXT);
+      let inteiros = 0;
       while (textos.nextNode()) {
         const texto = textos.currentNode;
+        if (texto.parentElement?.closest('.tela-detalhe')) continue;
         const parte = document.createRange();
         parte.selectNodeContents(texto);
         const { left, right, top, bottom, width } = parte.getBoundingClientRect();
-        const aparece = texto.parentElement?.checkVisibility({
-          opacityProperty: true,
-          visibilityProperty: true,
-        });
         const dentro =
           left >= borda.left - 0.5 &&
           right <= borda.right + 0.5 &&
           top >= borda.top - 0.5 &&
           bottom <= borda.bottom + 0.5;
-        if (!aparece || width === 0) sumidos.push(String(texto.nodeValue));
+        if (!visivel(texto.parentElement) || width === 0) sumidos.push(String(texto.nodeValue));
         else if (!dentro) cortados.push(String(texto.nodeValue));
+        else inteiros += 1;
       }
+      if (inteiros === 0) vazias.push(tela.className);
     }
-    return { sumidos, cortados };
+    return { sumidos, cortados, vazias };
   });
 
 test('R-14: o leitor de tela ignora os aparelhos, nada neles recebe foco, e o axe não acusa', async ({
@@ -58,6 +65,8 @@ test('R-14: o leitor de tela ignora os aparelhos, nada neles recebe foco, e o ax
     - main:
       - heading "Bancada dos aparelhos" [level=1]
       - button "0 cliques"
+      - button "No notebook" [pressed]
+      - button "No celular"
   `);
   const focaveis = ':is(a, button, input, select, textarea, summary, [tabindex])';
   await expect(page.locator(`.aparelho ${focaveis}`)).toHaveCount(0);
@@ -74,20 +83,14 @@ test('R-15: o desenho encolhe com o lugar, de 320 a 1920 px', async ({ page, abr
   }
 });
 
-test('R-15: todo texto aparece inteiro na tela do aparelho, de 320 a 1920 px', async ({
+test('R-15: fora do detalhe, todo texto aparece inteiro na tela, de 320 a 1920 px', async ({
   page,
   abrirBancada,
 }) => {
   await abrirBancada();
   for (const width of LARGURAS) {
     await page.setViewportSize({ width, height: 800 });
-    const { sumidos, cortados } = await lerTextos(page);
-    expect(cortados, `${width} px`).toEqual([]);
-    // O menu do exemplo é o único detalhe que sai, e só na tela pequena.
-    expect(
-      sumidos.filter((texto) => texto !== 'Menu lateral'),
-      `${width} px`,
-    ).toEqual([]);
+    expect(await lerTextos(page), `${width} px`).toEqual({ sumidos: [], cortados: [], vazias: [] });
   }
 });
 
@@ -124,7 +127,7 @@ test('R-07: a seção muda de estado, e a tela continua a mesma', async ({ page,
   await abrirBancada();
   const tela = await page.locator('.tela').first().elementHandle();
   await page.locator('.bancada-botao').click({ position: { x: 5, y: 5 } });
-  await expect(page.getByRole('button')).toHaveText(/^1 cliques/);
+  await expect(page.locator('.bancada-botao')).toHaveText(/^1 cliques/);
   expect(await tela?.evaluate((elemento) => elemento.isConnected)).toBe(true);
 });
 
@@ -134,7 +137,27 @@ test('R-07: o clique em cima do aparelho chega à seção', async ({ page, abrir
   const meio = await page.locator('.tela').first().boundingBox();
   if (!meio) throw new Error('não há tela');
   await page.mouse.click(meio.x + meio.width / 2, meio.y + meio.height / 2);
-  await expect(page.getByRole('button')).toHaveText(/^1 cliques/);
+  await expect(page.locator('.bancada-botao')).toHaveText(/^1 cliques/);
+});
+
+test('R-07: a troca mostra a outra tela, volta, e a página não pula', async ({
+  page,
+  abrirBancada,
+}) => {
+  await abrirBancada();
+  const altura = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const doNotebook = page.locator('.troca').getByText('Madeira de pinho');
+  const doCelular = page.locator('.troca').getByText('Remarcar');
+  const antes = await altura();
+  await expect(doNotebook).toBeVisible();
+  await expect(doCelular).toBeHidden();
+  await page.getByRole('button', { name: 'No celular' }).click();
+  await expect(doCelular).toBeVisible();
+  await expect(doNotebook).toBeHidden();
+  expect(await altura()).toBe(antes);
+  await page.getByRole('button', { name: 'No notebook' }).click();
+  await expect(doNotebook).toBeVisible();
+  await expect(doCelular).toBeHidden();
 });
 
 test('R-15: o aparelho longe da tela não é montado, e a página não pula quando ele é', async ({
@@ -170,6 +193,19 @@ test('R-15: a foto só é buscada perto da tela', async ({ page, abrirBancada })
   await page.locator('.bancada-fim').scrollIntoViewIfNeeded();
   await expect(page.locator('.bancada-fim img')).toHaveJSProperty('naturalWidth', 420);
   expect(buscadas).toEqual(['/telas/foto-luminaria.webp']);
+});
+
+test('R-15: a foto de uma tela escondida na troca vem junto, quando a seção chega perto', async ({
+  page,
+  abrirBancada,
+}) => {
+  await abrirBancada();
+  const buscada = page.waitForRequest('**/telas/foto-luminaria.webp');
+  await page.locator('.bancada-fim').evaluate((lugar) => {
+    lugar.style.visibility = 'hidden';
+    lugar.scrollIntoView();
+  });
+  await buscada;
 });
 
 /** As cores que o navegador usa em cada parte dos aparelhos, também nas que o CSS acrescenta. */

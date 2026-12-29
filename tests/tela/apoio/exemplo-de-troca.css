@@ -1,0 +1,17 @@
+/* Todas na mesma célula: o lugar tem a altura da maior, e a página não pula na troca. */
+.troca {
+  display: grid;
+  align-items: center;
+  max-width: 640px;
+}
+.troca > * {
+  grid-area: 1 / 1;
+}
+/* Não use display: none: o lugar perderia a altura da tela escondida. */
+.troca > [data-escolhida='false'] {
+  visibility: hidden;
+}
+.troca-atendimento {
+  width: 240px;
+  justify-self: center;
+}
