@@ -29,10 +29,10 @@ function lerNumero(texto, producao) {
  * @param {string} [dados.ambiente] AMBIENTE: "producao", "previa" ou nada, que é prévia.
  * @param {string} [dados.siteUrl] SITE_URL.
  * @param {string} [dados.whatsapp] O número, como a pessoa o escreveu.
- * @param {boolean} dados.temFoto
+ * @param {string[]} dados.fotosQueFaltam O caminho, dentro do projeto, de cada foto que não existe.
  * @returns {{ producao: boolean, site: string | undefined, whatsapp: string | undefined }}
  */
-export function decidirVersao({ ambiente = 'previa', siteUrl, whatsapp = '', temFoto }) {
+export function decidirVersao({ ambiente = 'previa', siteUrl, whatsapp = '', fotosQueFaltam }) {
   if (ambiente !== 'producao' && ambiente !== 'previa')
     throw new Error('AMBIENTE desconhecido. Use "producao" ou "previa".');
 
@@ -47,8 +47,9 @@ export function decidirVersao({ ambiente = 'previa', siteUrl, whatsapp = '', tem
     problemas.push(
       'o número do WhatsApp não é válido: escreva o código do país (55), um DDD que existe e o resto.',
     );
-  if (producao && !temFoto)
-    problemas.push('falta a foto: privado/foto.webp não existe ou está vazio.');
+  if (producao)
+    for (const foto of fotosQueFaltam)
+      problemas.push(`falta a foto: ${foto} não existe ou está vazio.`);
   if (producao && !siteUrl) problemas.push('falta o endereço do site: defina SITE_URL.');
   if (siteUrl && !site)
     problemas.push('SITE_URL precisa ser só o endereço do site, com https: https://example.com');

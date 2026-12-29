@@ -1,18 +1,18 @@
 // Gera os scripts do navegador, o estilo e o HTML de cada página e grava tudo em dist/, ou na
-// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL e WHATSAPP
-// decidem a versão.
+// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL, WHATSAPP
+// e FOTOS decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { decidirVersao } from './ambiente.mjs';
+import { procurarFotos, temConteudo } from './fotos.mjs';
 
 const [, , PASTA] = process.argv;
 const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
-const FOTO = 'privado/foto.webp';
 const NUMERO_DO_WHATSAPP = 'privado/whatsapp.txt';
 // Meta do CONSTRAINTS.md: 90 KB comprimidos com gzip.
 const MAXIMO_DE_JAVASCRIPT = 90_000;
@@ -24,15 +24,6 @@ if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
 // O build apaga a pasta de saída. Só o dist/ é dele: outra, só se ainda não existir.
 if (PASTA !== undefined && existsSync(SAIDA))
   throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
-
-/**
- * Só um arquivo com conteúdo conta. Se a foto é mesmo uma imagem, a trava não confere.
- * @param {string} caminho
- */
-function temConteudo(caminho) {
-  const arquivo = statSync(caminho, { throwIfNoEntry: false });
-  return arquivo !== undefined && arquivo.isFile() && arquivo.size > 0;
-}
 
 /**
  * O número como a pessoa o escreveu. A variável vale mais que o arquivo, mesmo vazia: assim um
@@ -103,11 +94,12 @@ try {
   // O React publicado é sempre o de produção, mesmo que quem chama use outro NODE_ENV.
   process.env.NODE_ENV = 'production';
 
+  const fotos = procurarFotos(process.env.FOTOS);
   const versao = decidirVersao({
     ambiente: process.env.AMBIENTE,
     siteUrl: process.env.SITE_URL,
     whatsapp: lerWhatsapp(),
-    temFoto: temConteudo(FOTO),
+    fotosQueFaltam: fotos.faltam,
   });
   const { gerarPaginas } = await carregarGerador();
   const { arquivos, ...enderecos } = await gerarArquivos();

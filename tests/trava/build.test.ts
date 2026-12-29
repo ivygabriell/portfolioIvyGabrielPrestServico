@@ -13,6 +13,12 @@ const PRODUCAO = {
   WHATSAPP: NUMERO_DE_PRODUCAO,
 };
 
+/** As duas fotos em privado/, de mentira. */
+function porFotos() {
+  escrever(pasta, 'privado/foto-topo.webp', 'uma foto de mentira');
+  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+}
+
 let pasta: string;
 beforeEach(() => {
   pasta = copiarProjeto();
@@ -35,7 +41,7 @@ const robots = () =>
   );
 
 it('R-02, R-16: a produção completa sai, e só as páginas de 404 pedem para não aparecer', () => {
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  porFotos();
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou, saida).toBe(true);
   expect(robots()).toEqual({
@@ -66,45 +72,67 @@ it('R-02: a prévia com o endereço do site continua com noindex em todas as pá
 });
 
 it('R-02: a produção para sem o número do WhatsApp e não deixa dist/', () => {
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  porFotos();
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta o número do WhatsApp');
   expect(saida).not.toContain('falta a foto');
 });
 
-it('R-02: a produção para sem a foto e não deixa dist/', () => {
-  // Na máquina da pessoa, a pasta privado/ existe mesmo sem a foto.
-  escrever(pasta, 'privado/nao-citar.txt', 'termo inventado');
+it.each([
+  ['foto-topo.webp', 'foto.webp'],
+  ['foto.webp', 'foto-topo.webp'],
+])('R-02: a produção para sem privado/%s, diz só o nome dela e não deixa dist/', (falta, outra) => {
+  porFotos();
+  rmSync(join(pasta, 'privado', falta));
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain('falta a foto');
+  expect(saida).toContain(`falta a foto: privado/${falta} não existe`);
+  expect(saida).not.toContain(`privado/${outra}`);
   expect(saida).not.toContain('WhatsApp');
 });
 
 it('R-02: uma foto vazia não conta como foto', () => {
+  porFotos();
   escrever(pasta, 'privado/foto.webp', '');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou).toBe(false);
-  expect(saida).toContain('falta a foto');
+  expect(saida).toContain('falta a foto: privado/foto.webp');
 });
 
 it('R-02: uma pasta com o nome da foto não conta como foto', () => {
-  escrever(pasta, 'privado/foto.webp/arquivo.txt', 'não é a foto');
+  porFotos();
+  rmSync(join(pasta, 'privado/foto-topo.webp'));
+  escrever(pasta, 'privado/foto-topo.webp/arquivo.txt', 'não é a foto');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou).toBe(false);
-  expect(saida).toContain('falta a foto');
+  expect(saida).toContain('falta a foto: privado/foto-topo.webp');
+});
+
+it('R-01, R-02: com FOTOS=silhueta, a produção para mesmo com as duas fotos', () => {
+  porFotos();
+  const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, FOTOS: 'silhueta' });
+  expect(passou).toBe(false);
+  expect(saida).toContain('falta a foto: privado/foto-topo.webp');
+  expect(saida).toContain('falta a foto: privado/foto.webp');
+});
+
+it.each(['silhuetas', ''])('R-01: FOTOS="%s" para o build, em vez de usar a foto', (FOTOS) => {
+  porFotos();
+  const { passou, saida } = rodar(pasta, BUILD, { FOTOS });
+  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+  expect(saida).toContain('FOTOS desconhecido. Use "silhueta"');
 });
 
 it('R-02: a produção para sem SITE_URL e não deixa dist/', () => {
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  porFotos();
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, SITE_URL: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta o endereço do site');
 });
 
 it('R-02: a produção sai com o número de privado/whatsapp.txt', () => {
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  porFotos();
   escrever(pasta, 'privado/whatsapp.txt', `${NUMERO_DE_PRODUCAO}\n`);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect(passou, saida).toBe(true);
@@ -123,7 +151,7 @@ it('R-01: o número sai só no HTML, e não nos scripts, no nome dos arquivos ne
 });
 
 it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', () => {
-  escrever(pasta, 'privado/foto.webp', 'uma foto de mentira');
+  porFotos();
   escrever(pasta, 'privado/whatsapp.txt', NUMERO_DE_PRODUCAO);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: '' });
   expect(passou).toBe(false);
