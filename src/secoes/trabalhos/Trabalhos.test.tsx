@@ -3,8 +3,10 @@
 // tests/tela/trabalhos.spec.ts.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { TELAS, type NomeDaTela } from '../../aparelhos/telas';
 import { Previa } from '../../previa';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
@@ -42,6 +44,7 @@ afterEach(async () => {
   await act(async () => raiz.unmount());
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 const naPrevia = (textos: Textos, lista?: Categoria[]) => (
@@ -157,6 +160,24 @@ it('R-17: o aviso some 2,8 segundos depois do último clique', async () => {
   expect(aviso()?.className).toContain('aviso-a-vista');
   await act(async () => vi.advanceTimersByTime(200));
   expect(aviso()?.className).not.toContain('aviso-a-vista');
+});
+
+it('R-17: qualquer tela de celular entra no lugar do celular, e as outras, no do notebook', () => {
+  const telas = Object.keys(TELAS) as NomeDaTela[];
+  const lista = LISTA.slice(0, 1).map((categoria) => ({
+    ...categoria,
+    trabalhos: categoria.trabalhos
+      .slice(0, 1)
+      .flatMap((trabalho) => telas.map((tela) => ({ ...trabalho, tela }))),
+  }));
+  // A tela só é desenhada no build.
+  vi.stubEnv('SSR', true);
+  document.body.innerHTML = renderToStaticMarkup(naPrevia(pt, lista));
+  const com = (seletor: string) =>
+    telas.filter((_, i) => document.querySelectorAll('.trabalho')[i]?.querySelector(seletor));
+  expect(com('.quadro-celular')).not.toEqual([]);
+  expect(com('.trabalho-celular')).toEqual(com('.quadro-celular'));
+  expect(com('.trabalho-notebook')).toEqual(com('.quadro:not(.quadro-celular)'));
 });
 
 it('R-17: todo trabalho leva o selo, nas duas línguas', async () => {

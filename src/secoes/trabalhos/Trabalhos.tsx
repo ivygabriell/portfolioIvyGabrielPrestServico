@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
+import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
 import { blocosEmSequencia } from '../../movimento/entrada';
@@ -13,7 +14,15 @@ import { soOsVisiveis } from './visiveis';
 import './trabalhos.css';
 
 /** As telas de celular: o aparelho aparece de cima e continua para baixo do cartão. */
-const DE_CELULAR = new Set<string>(['app', 'rotina', 'atendimento', 'pizza']);
+const DE_CELULAR = new Set<NomeDaTela>([
+  'app',
+  'atendimento',
+  'cliente',
+  'entrar',
+  'pizza',
+  'robo',
+  'rotina',
+]);
 
 interface PropsDoCartao {
   trabalho: Trabalho;
