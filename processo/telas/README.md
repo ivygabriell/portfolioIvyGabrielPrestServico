@@ -32,4 +32,6 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Título das seções em telas de até 340 px:** a letra desce de 34 px para até 32 px, a 320 px, para "AI in your operation" caber numa linha com a fonte do site. Ajuste aprovado pela Lead em 2026-12-29.
 - **Botão "Sistema" escolhido, no topo:** ganha um contorno de 2 px na cor da letra. O fundo mostarda tem 1,76:1 contra o papel, e o mínimo da WCAG para mostrar o estado é 3:1. Ajuste aprovado pela Lead em 2026-12-27.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
+- **"Ver de novo", em Sob medida:** no protótipo, o botão só repete a cena, e no celular ela podia tocar fora da tela. No site, se o desenho não está inteiro à vista, a página rola só o necessário até ele antes de a cena começar. Ajuste aprovado pela Lead em 2026-12-29.
+- **Começo da cena de Sob medida:** com 45% do cartão à vista, como no protótipo. No site, se a rolagem parar antes disso com parte do desenho na tela, a cena começa depois de 1 segundo, para a planta não ficar vazia. Ajuste aprovado pela Lead em 2026-12-29.
 - A fonte Figtree usada em `nao-encontrada/` tem licença aberta (SIL OFL 1.1).

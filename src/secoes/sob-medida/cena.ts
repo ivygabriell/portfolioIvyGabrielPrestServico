@@ -88,7 +88,12 @@ export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Par
   });
   observador.observe(medida);
 
-  repetir.addEventListener('click', construir, { signal });
+  const tocarDeNovo = () => {
+    // No celular, o desenho pode ter saído da tela. Inteiro à vista, ele não faz a página rolar.
+    desenho.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    construir();
+  };
+  repetir.addEventListener('click', tocarDeNovo, { signal });
   // Quem chega pelo teclado vê o desenho pronto, sem esperar a cena.
   const focar = ({ target }: FocusEvent) => {
     const peloTeclado = target instanceof Element && target.matches(':focus-visible');

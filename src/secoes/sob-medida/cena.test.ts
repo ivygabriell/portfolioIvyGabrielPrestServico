@@ -76,6 +76,8 @@ beforeEach(() => {
     relogios.push({ terminar: () => resolve(relogio) });
     return [relogio];
   };
+  // O jsdom não rola a página.
+  desenho.scrollIntoView = () => {};
   desligar = ligarCena(medida, { cartao, desenho, repetir });
 });
 afterEach(() => {

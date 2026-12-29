@@ -152,6 +152,39 @@ test('R-10: numa tela baixa, em que o cartão não cabe, a cena também começa'
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
 });
 
+for (const { caminho, textos } of PAGINAS) {
+  test(`R-10: em ${caminho}, no celular, "${textos.medida.repetir}" traz o desenho inteiro à tela`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await abrirNaEspera(page, caminho);
+    const repetir = page.getByRole('button', { name: textos.medida.repetir });
+    await repetir.evaluate((botao) => botao.scrollIntoView({ block: 'center' }));
+    await expect(desenho(page)).not.toBeInViewport();
+    await repetir.click();
+    await expect(desenho(page)).toBeInViewport({ ratio: 0.99 });
+    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+    // O botão continua à vista, para repetir outra vez.
+    await expect(repetir).toBeInViewport({ ratio: 0.99 });
+
+    await repetir.press('Enter');
+    await expect(repetir).toBeFocused();
+    await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  });
+}
+
+test('R-10: com o desenho inteiro na tela, "Ver de novo" não rola a página', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await abrirNaEspera(page);
+  const repetir = page.locator('.medida-repetir');
+  await repetir.evaluate((botao) => botao.scrollIntoView({ block: 'end' }));
+  await expect(desenho(page)).toBeInViewport({ ratio: 1 });
+  const antes = await page.evaluate(() => scrollY);
+  await repetir.click();
+  await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
+  expect(await page.evaluate(() => scrollY)).toBe(antes);
+});
+
 test('R-10: "Ver de novo" no meio da cena recomeça do início', async ({ page }) => {
   await abrirNaEspera(page);
   await mostrarParte(page, 1);
