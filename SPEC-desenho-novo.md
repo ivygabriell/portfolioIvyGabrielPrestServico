@@ -15,6 +15,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 | Tema              | só claro                                       | claro e escuro                              | R-18                   |
 | Sob medida        | uma chave entre pronta e sob medida            | o pronto ao lado de algo que se constrói    | R-10                   |
 | Movimento         | só os bots                                     | títulos, menu e blocos também               | R-21                   |
+| Som               | nenhum                                         | efeitos curtos, com botão para desligar     | R-22                   |
 | Telas de exemplo  | desenho simples                                | dentro de notebook, celular ou tablet       | R-07, R-08, R-10, R-17 |
 | Chat com IA       | a pessoa faria depois                          | fora                                        | R-05                   |
 
@@ -25,6 +26,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 - **Tema.** As cores saem de propriedades CSS, e `prefers-color-scheme` escolhe o tema antes da primeira pintura, sem script em linha. O botão põe um atributo no `<html>`, que vale até a página fechar. Nada é guardado.
 - **Abertura (R-19).** Um script externo pequeno, carregado antes da primeira pintura, decide se ela aparece, porque a política de conteúdo não aceita script em linha. O texto da página já está no HTML por baixo. Se ela piorar o LCP além da meta, quem muda é a abertura, não a meta.
 - **Movimento (R-21).** O HTML já traz os títulos inteiros. O script separa as letras só na hora de animar e devolve o texto normal no fim. O estado escondido só existe depois que o script roda, para nada sumir sem ele. A base comum vem antes das seções; cada seção só a usa.
+- **Som (R-22).** Web Audio, sem arquivo e sem biblioteca; o protótipo pesa 4 KB compactados. O áudio só é criado no primeiro toque, fora do carregamento. As cenas têm um volume próprio, que some com a rolagem rápida. Cada seção só diz qual som pede; a regra de tocar ou não fica num lugar só.
 - **Sob medida (R-10).** A cena é uma lista de animações que termina no estado parado do CSS. Por isso, sem movimento ou sem script, vale o desenho final.
 - **Telas de exemplo.** Os desenhos são SVG grandes, com texto. Se forem para o JavaScript, o limite de 90 KB corre risco: a junção de teste das quatro seções antigas já dava 76 KB. A primeira tarefa mede as opções e escolhe uma que mantenha o texto na fonte do site, a política de conteúdo sem `unsafe-inline` e a página dentro das metas. A escolha vira um registro em `processo/decisoes/`.
 
@@ -39,7 +41,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Limites que mudam
 
-- **Sempre:** o desenho sai das capturas de `processo/telas/`; na dúvida, do protótipo `aprovada/`.
+- **Sempre:** o desenho sai das capturas de `processo/telas/`; na dúvida, do protótipo `som/`.
 - **Pergunte antes:** o que mude um texto ou um desenho aprovado.
 - **Nunca:** o número do WhatsApp ou a foto no repositório, nos testes ou nas capturas; afrouxar os 90 KB ou o LCP para um desenho caber.
 
@@ -51,9 +53,8 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 ## Em aberto, com a pessoa
 
-- **Inglês novo de Sob medida:** as linhas marcadas em `processo/textos-desenho-novo.md`. Só segura a T17.
 - **Só para publicar:** os trabalhos que ficam e o site de cada um, o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Pronto quando
 
-Os critérios `[auto]` de R-01 a R-21 passam no CI, nas duas línguas e nos dois temas, e a pessoa aprova cada seção comparada com as capturas. Publicar continua sendo outra entrega, com aprovação própria.
+Os critérios `[auto]` de R-01 a R-22 passam no CI, nas duas línguas e nos dois temas, e a pessoa aprova cada seção comparada com as capturas. Publicar continua sendo outra entrega, com aprovação própria.

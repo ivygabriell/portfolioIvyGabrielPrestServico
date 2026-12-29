@@ -6,7 +6,6 @@ Situação em 2026-12-28:
 
 - **Português:** aprovado pela pessoa na conversa, junto com o desenho novo.
 - **Inglês:** proposta da Lead, aprovada pela pessoa no mesmo dia.
-- **Sob medida:** português aprovado em 2026-12-28, na troca da seção. O inglês das linhas novas (apoio, cartões, botão e telas) é proposta da Lead e espera a confirmação da pessoa.
 - **Trabalhos:** exemplos da Lead, aprovados por enquanto. A pessoa troca o que quiser antes de publicar.
 
 A página não encontrada continua com os textos aprovados em 2026-12-24.
@@ -21,6 +20,7 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Botão do menu | Menu | Menu |
 | Menu | Serviços · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · How it works · Custom built · Work · About me · Questions |
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
+| Botão do som (leitor de tela) | Som | Sound |
 | Ação principal, em todo lugar | Vamos começar | Let's get started |
 | Linha embaixo, só no topo e na chamada final | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
 | Abertura | IVY GABRIEL | IVY GABRIEL |

@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Entendimento
 
@@ -34,7 +34,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 
 | Assunto | Decisão |
 |---|---|
-| Desenho | O protótipo `aprovada/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
+| Desenho | O protótipo `som/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
@@ -70,6 +70,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | R-19 | Ver a abertura com o nome | médio | P | médio | depois do topo |
 | R-20 | Descobrir onde a IA ajuda | alto | M | baixo | depois de Serviços |
 | R-21 | Ver títulos, menu e blocos entrarem com movimento | médio | M | médio | antes das seções |
+| R-22 | Ouvir efeitos sonoros e poder desligá-los | médio | M | médio | base antes das seções |
 | R-16 | Voltar ao site depois de um endereço errado | médio | P | baixo | 15 |
 | R-14 | Usar a página com teclado, leitor de tela ou movimento reduzido | alto | M | médio | em todas |
 | R-15 | Usar a página em qualquer tela e navegador, sem espera | alto | M | médio | em todas |
@@ -395,6 +396,30 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
 - **Dependências:** R-04, R-14, R-18. **Telas:** todas, menos a página não encontrada.
 - **Peso:** valor médio, esforço M, risco médio, porque toca todas as seções.
+
+## R-22 · Ouvir efeitos sonoros e poder desligá-los
+
+- **Necessidade:** a pessoa quer sons que combinem com a identidade. Pedido e escolha dela em 2026-12-28.
+- **História:** como visitante, quero que o site responda também com som, sem susto e sem perder o controle.
+- **Regras de negócio:**
+  - Os sons são criados pelo navegador, na mesma escala musical. Nenhum arquivo de áudio nem pedido a outro domínio.
+  - O site começa com o som ligado. O navegador só o libera depois do primeiro toque; por isso, a abertura é muda.
+  - Um botão no cabeçalho liga e desliga tudo. A escolha vale até a página fechar, porque nada é guardado.
+  - **Toque de quem visita:** sempre responde: "Vamos começar", menu, tema, opções do topo, de Serviços, de Sobre mim, de Trabalhos e de Dúvidas, e o toque num bot.
+  - **Som de cena** (IA, Como funciona, Sob medida, chamada final e rodapé): só toca com pelo menos metade da cena à vista e a rolagem calma. Com a rolagem rápida, some na hora. Cada som confere isso no momento de tocar.
+  - Ficam sem som: passar o mouse e as trocas automáticas do topo e de Sobre mim.
+  - Nenhuma informação existe só no som.
+- **Casos de erro:** sem suporte a áudio, a página funciona igual, sem erro. Com movimento reduzido, só os toques têm som. Sem JavaScript, o botão não aparece.
+- **Critérios de sucesso:**
+  - [ ] `[auto]` Antes do primeiro toque, nenhum som é pedido. Depois, cada toque pede o som dele uma vez.
+  - [ ] `[auto]` O botão funciona por clique e teclado, anuncia o estado e silencia tudo, inclusive a cena em andamento.
+  - [ ] `[auto]` Rolar rápido, inclusive por um link do menu, não toca som de cena. Parar numa cena à vista toca só o que ainda falta dela.
+  - [ ] `[auto]` Nenhum som isolado passa de 1 segundo.
+  - [ ] `[auto]` O áudio é suspenso com a aba escondida.
+  - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
+  - [ ] `[manual]` A pessoa ouve no computador e num celular antes de publicar.
+- **Dependências:** R-04, R-14, R-21. **Telas:** botão no cabeçalho.
+- **Peso:** valor médio, esforço M, risco médio, porque som fora de hora incomoda.
 
 ## R-16 · Voltar ao site depois de um endereço errado
 
