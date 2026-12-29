@@ -71,7 +71,7 @@ for (const { caminho, textos } of [
     expect(await movimentos(page)).toEqual([]);
 
     await page.keyboard.press('Escape');
-    await page.locator('.topo').getByRole('button', { name: textos.pedirOrcamento }).click();
+    await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await movimentos(page)).toEqual([]);
 

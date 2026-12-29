@@ -1,6 +1,6 @@
 // Gera os scripts do navegador, o estilo e o HTML de cada página e grava tudo em dist/, ou na
-// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE e SITE_URL decidem a
-// versão.
+// pasta nova passada por parâmetro: node scripts/build.mjs <pasta>. AMBIENTE, SITE_URL e WHATSAPP
+// decidem a versão.
 // https://vite.dev/guide/ssr#pre-rendering-ssg
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
@@ -13,6 +13,7 @@ const [, , PASTA] = process.argv;
 const SAIDA = resolve(PASTA ?? 'dist');
 const SAIDA_DO_GERADOR = 'dist-ssr';
 const FOTO = 'privado/foto.webp';
+const NUMERO_DO_WHATSAPP = 'privado/whatsapp.txt';
 // Meta do CONSTRAINTS.md: 90 KB comprimidos com gzip.
 const MAXIMO_DE_JAVASCRIPT = 90_000;
 
@@ -24,10 +25,22 @@ if ((SAIDA + sep).startsWith(resolve(SAIDA_DO_GERADOR) + sep))
 if (PASTA !== undefined && existsSync(SAIDA))
   throw new Error(`a pasta de saída ${PASTA} já existe: escolha uma nova.`);
 
-/** Só um arquivo com conteúdo conta. Se ele é mesmo uma imagem, a trava não confere. */
-function temFoto() {
-  const foto = statSync(FOTO, { throwIfNoEntry: false });
-  return foto !== undefined && foto.isFile() && foto.size > 0;
+/**
+ * Só um arquivo com conteúdo conta. Se a foto é mesmo uma imagem, a trava não confere.
+ * @param {string} caminho
+ */
+function temConteudo(caminho) {
+  const arquivo = statSync(caminho, { throwIfNoEntry: false });
+  return arquivo !== undefined && arquivo.isFile() && arquivo.size > 0;
+}
+
+/**
+ * O número como a pessoa o escreveu. A variável vale mais que o arquivo, mesmo vazia: assim um
+ * teste gera o site sem o número de verdade. R-01: só o HTML pronto o recebe, nunca um log.
+ */
+function lerWhatsapp() {
+  if (process.env.WHATSAPP !== undefined) return process.env.WHATSAPP;
+  return temConteudo(NUMERO_DO_WHATSAPP) ? readFileSync(NUMERO_DO_WHATSAPP, 'utf8') : undefined;
 }
 
 /** Gera os scripts e o estilo e devolve os arquivos e o endereço de cada um, com o hash. */
@@ -90,13 +103,13 @@ try {
   // O React publicado é sempre o de produção, mesmo que quem chama use outro NODE_ENV.
   process.env.NODE_ENV = 'production';
 
-  const { ACAO, gerarPaginas } = await carregarGerador();
   const versao = decidirVersao({
     ambiente: process.env.AMBIENTE,
     siteUrl: process.env.SITE_URL,
-    acao: ACAO,
-    temFoto: temFoto(),
+    whatsapp: lerWhatsapp(),
+    temFoto: temConteudo(FOTO),
   });
+  const { gerarPaginas } = await carregarGerador();
   const { arquivos, ...enderecos } = await gerarArquivos();
   const paginas = await gerarPaginas(enderecos, versao);
   for (const [arquivo, html] of paginas) {
