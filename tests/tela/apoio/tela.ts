@@ -1,6 +1,6 @@
 // O test de todo teste de tela. A guarda roda sozinha e faz o teste falhar com violação da CSP,
-// erro no console, erro da página, arquivo quebrado, cookie, armazenamento ou requisição a outro
-// domínio.
+// erro no console, erro da página, arquivo quebrado, cookie, armazenamento, requisição a outro
+// domínio ou aparelho sem a tela dentro.
 // https://playwright.dev/docs/test-fixtures#automatic-fixtures
 //
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
@@ -21,7 +21,8 @@ export { expect };
 interface Guarda {
   /**
    * Devolve os avisos desde a última chamada e o que está armazenado agora. Cookie e
-   * armazenamento continuam lá: um teste que os cria de propósito precisa apagar.
+   * armazenamento continuam lá, e o aparelho vazio também: um teste que os cria de propósito
+   * precisa apagar.
    */
   recolher: () => Promise<string[]>;
   /** Abre um endereço errado de propósito. Só o 404 desse documento deixa de ser um aviso. */
@@ -50,6 +51,21 @@ async function lerArmazenamento(context: BrowserContext): Promise<string[]> {
     guardados.push(...daPagina);
   }
   return guardados;
+}
+
+/** R-07: uma tela que o React apagou não deixa erro no console. Só o aparelho vazio a denuncia. */
+async function acharAparelhosVazios(context: BrowserContext): Promise<string[]> {
+  const avisos: string[] = [];
+  for (const pagina of context.pages()) {
+    let vazios = 0;
+    // Como em lerArmazenamento: uma navegação em curso troca o documento no meio da leitura.
+    await expect(async () => {
+      if (!pagina.isClosed()) vazios = await pagina.locator('.aparelho:empty').count();
+    }).toPass({ timeout: 5_000 });
+    if (vazios > 0)
+      avisos.push(`aparelho sem tela: ${vazios} em ${new URL(pagina.url()).pathname}`);
+  }
+  return avisos;
 }
 
 /** O endereço sem a parte do #, que não vai ao servidor nem volta na resposta. */
@@ -134,7 +150,12 @@ export const test = base.extend<Apoio>({
         const cookies = await context.cookies();
         // Sem JavaScript, a página só guarda cookie, e no Firefox a leitura do resto não termina.
         const guardados = javaScriptEnabled ? await lerArmazenamento(context) : [];
-        return [...avisos.splice(0), ...cookies.map(({ name }) => `cookie: ${name}`), ...guardados];
+        return [
+          ...avisos.splice(0),
+          ...cookies.map(({ name }) => `cookie: ${name}`),
+          ...guardados,
+          ...(await acharAparelhosVazios(context)),
+        ];
       };
 
       const abrir404 = async (page: Page, caminho: string) => {

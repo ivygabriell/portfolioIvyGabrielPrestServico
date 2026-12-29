@@ -1,0 +1,13 @@
+.bancada-botao {
+  display: block;
+  width: 100%;
+}
+/* O celular não ocupa a página inteira em lugar nenhum do site. */
+.bancada-tela > :has(.quadro-celular) {
+  max-width: 240px;
+}
+/* Um texto do site que não quebra a linha não pode mudar o de dentro da tela. */
+.bancada-botao,
+.bancada-tela {
+  white-space: nowrap;
+}

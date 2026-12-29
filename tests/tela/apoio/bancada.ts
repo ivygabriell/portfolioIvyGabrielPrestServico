@@ -1,5 +1,6 @@
-// A página de teste do bot, em /bancada/. Ela não existe no dist/ nem no servidor: o Playwright
-// responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo mesmo Vite do site.
+// As páginas de teste, em /bancada/: a do bot e as dos aparelhos. Elas não existem no dist/ nem no
+// servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo
+// mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
 // https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,23 +17,27 @@ process.once('exit', () => rmSync(cacheDir, { recursive: true, force: true }));
 
 export { expect } from './tela';
 
-const PAGINA = './tests/tela/apoio/pagina-do-bot.tsx';
-const NAVEGADOR = './tests/tela/apoio/pagina-do-bot.navegador.tsx';
+type Nome = 'do-bot' | 'dos-aparelhos' | 'dos-exemplos';
 
-async function gerarBancada() {
+async function gerarBancada(nome: Nome) {
+  const pagina = `./tests/tela/apoio/pagina-${nome}`;
   // Sem porta: ele só converte o TypeScript e o CSS para o Node.
   const vite = await createServer({
     cacheDir,
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   });
-  const { PaginaDoBot } = await vite.ssrLoadModule(PAGINA);
-  const html = renderToString(createElement(PaginaDoBot as ComponentType));
+  const { Pagina } = await vite.ssrLoadModule(`${pagina}.tsx`);
+  const html = renderToString(createElement(Pagina as ComponentType));
   await vite.close();
 
   const resultado = await build({
     logLevel: 'error',
-    build: { write: false, copyPublicDir: false, rolldownOptions: { input: NAVEGADOR } },
+    build: {
+      write: false,
+      copyPublicDir: false,
+      rolldownOptions: { input: `${pagina}.navegador.tsx` },
+    },
   });
   const arquivos = 'output' in resultado ? resultado.output : [];
   const script = arquivos.find((arquivo) => arquivo.type === 'chunk');
@@ -51,13 +56,14 @@ async function gerarBancada() {
   } as const;
 }
 
-/** Uma vez por processo de teste. */
-let bancada: ReturnType<typeof gerarBancada> | undefined;
+/** Cada uma, uma vez por processo de teste. */
+const bancadas: Partial<Record<Nome, ReturnType<typeof gerarBancada>>> = {};
 
-export const test = base.extend<{ abrirBancada: () => Promise<void> }>({
-  abrirBancada: async ({ page }, usar) => {
-    bancada ??= gerarBancada();
-    for (const [caminho, [tipo, body]] of Object.entries(await bancada))
+export const test = base.extend<{ nomeDaBancada: Nome; abrirBancada: () => Promise<void> }>({
+  nomeDaBancada: ['do-bot', { option: true }],
+  abrirBancada: async ({ page, nomeDaBancada }, usar) => {
+    const bancada = await (bancadas[nomeDaBancada] ??= gerarBancada(nomeDaBancada));
+    for (const [caminho, [tipo, body]] of Object.entries(bancada))
       await page.route(caminho, async (rota) => {
         const doSite = await rota.fetch({ url: new URL('/', rota.request().url()).href });
         const headers = Object.entries(doSite.headers())

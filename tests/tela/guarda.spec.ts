@@ -86,6 +86,18 @@ test('acusa o Cache Storage', async ({ page, guarda }) => {
   await page.evaluate(() => caches.delete('proposito'));
 });
 
+// Uma tela montada depois da abertura, ou depois de um erro de hidratação, sai assim.
+test('R-07: acusa um aparelho vazio', async ({ page, guarda }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const vazio = document.createElement('span');
+    vazio.className = 'aparelho';
+    document.body.append(vazio);
+  });
+  expect(await guarda.recolher()).toEqual(['aparelho sem tela: 1 em /']);
+  await page.locator('.aparelho').evaluate((vazio) => vazio.remove());
+});
+
 // O Playwright responde no lugar do outro domínio: o teste não sai para a rede.
 test('acusa uma requisição a outro domínio', async ({ page, guarda }) => {
   await page.route('http://outro-dominio.test/', (rota) => rota.fulfill({ body: 'fora' }));

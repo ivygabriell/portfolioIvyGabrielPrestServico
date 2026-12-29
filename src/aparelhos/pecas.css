@@ -1,0 +1,160 @@
+.tela-icone {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tela-foto {
+  display: block;
+  object-fit: cover;
+  /* O que se vê enquanto a foto não chega. */
+  background: var(--tela-linha);
+}
+
+.tela-selo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    inset 0 -2px 0 #0000001f;
+}
+.tela-selo-cobalto {
+  background: var(--tela-cobalto);
+}
+.tela-selo-laranja {
+  background: var(--tela-laranja);
+}
+.tela-selo-mostarda {
+  background: var(--tela-mostarda);
+}
+.tela-selo-tinta {
+  background: var(--tela-tinta);
+}
+.tela-selo-verde {
+  background: var(--tela-verde);
+}
+
+.tela small {
+  display: block;
+  color: var(--tela-cinza);
+  font-weight: 500;
+  font-size: 13px;
+}
+.tela-cartao {
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #ece2d5,
+    0 6px 16px #1b16130a;
+}
+.tela-botao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--tela-laranja);
+  color: var(--tela-tinta);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.tela-etiqueta {
+  padding: 5px 11px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tela-etiqueta-cobalto {
+  background: #dce3fa;
+  color: #1c3699;
+}
+.tela-etiqueta-laranja {
+  background: #ffd9cc;
+  color: #8a2205;
+}
+.tela-etiqueta-mostarda {
+  background: #fbe3a6;
+  color: #5a3f00;
+}
+.tela-etiqueta-neutra {
+  background: #efe6da;
+  color: #4b4138;
+}
+.tela-etiqueta-verde {
+  background: #d3e9de;
+  color: #125039;
+}
+
+.tela-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tela-cabeca-texto {
+  margin-right: auto;
+  color: var(--tela-cinza);
+  white-space: nowrap;
+}
+.tela-cabeca-texto b {
+  display: block;
+  color: var(--tela-tinta);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.tela-avisos {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--tela-borda);
+  border-radius: 12px;
+  background: #fff;
+}
+/* O ponto de aviso novo. */
+.tela-avisos::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--tela-laranja);
+}
+
+.tela-barra {
+  display: flex;
+  justify-content: space-between;
+  padding: 19px 30px 10px 38px;
+  font-size: 16px;
+}
+.tela-barra-rede {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tela-bateria {
+  width: 25px;
+  height: 12px;
+  border: 1.5px solid currentcolor;
+  border-radius: 4px;
+  background: linear-gradient(90deg, currentcolor 72%, transparent 72%);
+}
