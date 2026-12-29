@@ -3,6 +3,7 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { errosDosLugares, lugaresDe } from '../../tests/tela/apoio/acoes';
 import { LinkDaConversa, PEDIDO } from '../conversa';
 import { Inicio } from '../paginas/Inicio';
 import { NaoEncontrada } from '../paginas/NaoEncontrada';
@@ -26,16 +27,25 @@ const acoes = (comecar: string) =>
     [comecar, 'WhatsApp'].includes(controle.textContent),
   );
 
+const HOJE = ['menu', 'cabecalho', 'topo', 'orcamento', 'rodape'];
+
+it.each([pt, en])('R-05: a página tem a ação em cada lugar dela, em $lang', async (textos) => {
+  await abrir(undefined, <Inicio textos={textos} />);
+  expect(errosDosLugares(lugaresDe(acoes(textos.comecar)), HOJE)).toEqual([]);
+});
+
+/** O que cada ação tem de diferente das outras: nada, se todas fazem o mesmo. */
+const semRepetir = (valores: unknown[]) => [...new Set(valores)];
+
 it.each([pt, en])(
   'R-05: trocar o link num ponto só muda toda a página, em $lang',
   async (textos) => {
     await abrir('https://example.com/uma', <Inicio textos={textos} />);
-    // Fim do menu, cabeçalho, topo, chamada final e rodapé.
-    const uma = Array(5).fill('https://example.com/uma');
-    expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(uma);
+    const destinos = () =>
+      semRepetir(acoes(textos.comecar).map((acao) => acao.getAttribute('href')));
+    expect(destinos()).toEqual(['https://example.com/uma']);
     await abrir('https://example.com/outra', <Inicio textos={textos} />);
-    const outra = Array(5).fill('https://example.com/outra');
-    expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(outra);
+    expect(destinos()).toEqual(['https://example.com/outra']);
   },
 );
 
@@ -49,7 +59,7 @@ it.each([pt, en])('R-05: sem o link, cada ação pede o aviso uma vez, em $lang'
     return `${acao.tagName} ${pedido.mock.calls.length}`;
   });
   removeEventListener(PEDIDO, pedido);
-  expect(pedidos).toEqual(Array(5).fill('BUTTON 1'));
+  expect(semRepetir(pedidos)).toEqual(['BUTTON 1']);
 });
 
 it('R-05: com o link, o toque não pede o aviso', async () => {
@@ -63,11 +73,10 @@ it('R-05: com o link, o toque não pede o aviso', async () => {
 
 it('R-05: a conversa abre em outra aba, sem contar de onde a pessoa veio', async () => {
   await abrir('https://example.com/', <Inicio textos={pt} />);
-  const comoAbrem = acoes(pt.comecar).map((acao) => [
-    acao.getAttribute('target'),
-    acao.getAttribute('rel'),
-  ]);
-  expect(comoAbrem).toEqual(Array(5).fill(['_blank', 'noopener noreferrer']));
+  const comoAbrem = acoes(pt.comecar).map(
+    (acao) => `${acao.getAttribute('target')} ${acao.getAttribute('rel')}`,
+  );
+  expect(semRepetir(comoAbrem)).toEqual(['_blank noopener noreferrer']);
 });
 
 it('R-05, R-16: a página não encontrada tem as duas ações do cabeçalho', async () => {
