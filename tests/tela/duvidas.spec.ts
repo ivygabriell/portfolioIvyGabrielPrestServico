@@ -3,9 +3,7 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
-import { escutar, esperarFita, sonsPedidos } from './apoio/escuta';
 import { tab } from './apoio/menu';
-import { SAIDA_DE_AUDIO } from './apoio/motores';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
@@ -354,28 +352,6 @@ test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai 
     });
   expect(y).toBe(0);
 });
-
-test(
-  'R-22: cada pergunta que abre faz o som dela, e a que já está aberta, o toque curto',
-  { tag: SAIDA_DE_AUDIO },
-  async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await escutar(page);
-    await page.goto('/');
-    await esperarReact(page);
-    await esperarFita(page);
-    // A aberta tem aria-disabled, e o Playwright esperaria por ela para sempre. O clique é no texto: no
-    // meio do botão está a resposta.
-    await perguntas(page).first().locator('span').click({ force: true });
-    await expect.poll(() => sonsPedidos(page)).toEqual(['passo']);
-    for (let i = 1; i < 10; i += 1) {
-      await perguntas(page).nth(i).click();
-      await expect
-        .poll(() => sonsPedidos(page))
-        .toEqual(['passo', ...Array<string>(i).fill('duvida')]);
-    }
-  },
-);
 
 test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
   await page.goto('/');

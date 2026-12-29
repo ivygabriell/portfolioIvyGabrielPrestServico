@@ -5,6 +5,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Duvidas } from './Duvidas';
@@ -113,8 +114,29 @@ it('R-12: só a pergunta aberta avisa que não fecha, e continua recebendo o foc
   ).toEqual([['De quem fica o código?', 'true', false]]);
 });
 
-it('R-22: cada pergunta leva a marca do som de Dúvidas', () => {
-  expect(botoes().map(({ dataset }) => dataset.som)).toEqual(Array(10).fill('duvida'));
+it('R-22: cada pergunta toca a nota dela, e a que já está aberta, o toque curto', async () => {
+  const sons: string[] = [];
+  const parar = ouvirPagina({
+    acordar: () => {},
+    conferirAba: () => {},
+    tocar: (som, posicao) => sons.push(posicao === undefined ? som : `${som} ${posicao}`),
+  });
+  for (const { pergunta } of pt.duvidas.itens) await abrir(pergunta);
+  await abrir('Quanto custa?');
+  parar();
+  expect(sons).toEqual([
+    'passo',
+    'duvida 1',
+    'duvida 2',
+    'duvida 3',
+    'duvida 4',
+    'duvida 5',
+    'duvida 6',
+    'duvida 7',
+    'duvida 8',
+    'duvida 9',
+    'duvida 0',
+  ]);
 });
 
 it('R-05: a seção termina com "Vamos começar"', () => {
