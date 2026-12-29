@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 // O que a seção diz e a ordem em que o leitor de tela lê (R-03, R-10). A cena está em cena.test.ts.
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
 import { SobMedida } from './SobMedida';
+
+// Como no build: fora dele, as telas esperariam para sempre.
+beforeEach(() => vi.stubEnv('SSR', true));
+afterEach(() => vi.unstubAllEnvs());
 
 /** Os títulos, os textos e os botões que o leitor de tela lê, na ordem da página. */
 function leitura(textos: Textos) {
