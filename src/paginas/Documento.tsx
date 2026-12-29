@@ -20,6 +20,11 @@ export function Documento({ textos, titulo = textos.titulo, children }: Props) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* O fundo da página vazia, antes de o estilo chegar. Depois, quem manda é o tokens.css. */}
+        <meta name="color-scheme" content="light dark" />
+        {/* A cor da barra do navegador: a do --papel de cada tema. O layout/tema.ts a troca. */}
+        <meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1b1613" media="(prefers-color-scheme: dark)" />
         <title>{titulo}</title>
         <meta name="description" content={textos.descricao} />
         {/* A fonte está no CSS: sem isto, o navegador só a pediria depois de ler o estilo. */}

@@ -8,7 +8,7 @@
   padding: 12px 20px;
   border-radius: 14px;
   background: var(--tinta);
-  color: #fff;
+  color: var(--sobre-tinta);
   font-size: 15px;
   text-align: center;
   text-wrap: balance;

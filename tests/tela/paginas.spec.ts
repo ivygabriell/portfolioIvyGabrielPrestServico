@@ -37,6 +37,23 @@ test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async (
   }
 });
 
+test('R-14: o axe só mede as cores depois que o menu para de abrir', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await botaoDoMenu(page).click();
+  // Quase no fim e em câmera lenta: sem a espera, a medida pega sempre o último item transparente.
+  const itens = await page.locator('#cabecalho-lista').evaluate((lista) => {
+    const animacoes = lista.getAnimations({ subtree: true });
+    for (const animacao of animacoes) {
+      animacao.currentTime = 380;
+      animacao.playbackRate = 0.05;
+    }
+    return animacoes.length;
+  });
+  expect(itens).toBeGreaterThan(0);
+  expect(await violacoesDoAxe(page)).toEqual([]);
+});
+
 test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', async ({ page }) => {
   for (const { caminho, textos } of [
     { caminho: '/', textos: pt },
