@@ -69,6 +69,7 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
             https://developer.mozilla.org/docs/Web/API/Popover_API/Using */}
         <button type="button" popoverTarget="cabecalho-lista">
           {textos.botaoDoMenu}
+          <span className="cabecalho-barras" aria-hidden="true" />
         </button>
         <ul id="cabecalho-lista" popover="auto" ref={lista}>
           {Object.entries(textos.secoes).map(([id, nome]) => (

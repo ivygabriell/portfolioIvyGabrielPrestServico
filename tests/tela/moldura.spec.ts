@@ -10,8 +10,10 @@ import { expect, test } from './apoio/tela';
 async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   const destinos: string[] = [];
   for (const link of await lista.locator('a[href^="#"]').all()) {
-    if (!(await link.isVisible())) await abrirMenu(page);
+    const noMenuFechado = !(await link.isVisible());
+    if (noMenuFechado) await abrirMenu(page);
     await link.click();
+    if (noMenuFechado) await expect(link).toBeHidden();
     const titulo = page.locator(':target').getByRole('heading', { level: 2 });
     await expect(titulo).toBeInViewport({ ratio: 1 });
     destinos.push(`${await link.textContent()} → ${await titulo.textContent()}`);
@@ -238,7 +240,7 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
-  for (const width of [320, 360, 768, 1280, 1920]) {
+  for (const width of [320, 360, 768, 900, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
       ...(await page.evaluate(() =>
@@ -268,6 +270,33 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   await page.goto('/en/');
   expect(await sobras(page)).toEqual([]);
 });
+
+/** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */
+const folgaDoMenu = (page: Page) =>
+  page.getByRole('banner').evaluate((cabecalho) => {
+    const caixa = (seletor: string) =>
+      cabecalho.querySelector(seletor)?.getBoundingClientRect() ?? new DOMRect();
+    const menu = caixa('nav ul');
+    const links = [...cabecalho.querySelectorAll('nav a')].filter((link) => link.checkVisibility());
+    return {
+      quebrados: links.filter((link) => link.clientHeight > 44).map((link) => link.textContent),
+      livre: menu.left - caixa('.logo').right + caixa('.cabecalho-direita').left - menu.right,
+    };
+  });
+
+for (const caminho of ['/', '/en/']) {
+  // Faltam os botões de som e de tema, de 46 px. Eles entram nos 24 px entre o idioma e o
+  // orçamento, com 8 px de espaço em cada lado. A 900 px sobra menos.
+  test(`R-04, R-15: em ${caminho}, a 900 px, o menu cabe numa linha e sobra lugar para dois botões`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto(caminho);
+    const { quebrados, livre } = await folgaDoMenu(page);
+    expect(quebrados).toEqual([]);
+    expect(livre).toBeGreaterThanOrEqual(2 * 46 + 3 * 8 - 24);
+  });
+}
 
 test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async ({
   page,

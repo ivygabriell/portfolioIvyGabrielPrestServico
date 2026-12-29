@@ -38,6 +38,8 @@ for (const { caminho, outro, textos } of [
       await expect(botaoDoMenu(page)).toBeHidden();
       const links = page.getByRole('banner').locator('nav a[href^="#"]:visible');
       await expect(links).toHaveText(Object.values(secoes));
+      // Sem animação: já estão no lugar.
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
       await links.last().click();
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await expect(page.locator('#duvidas:target')).toHaveCount(1);

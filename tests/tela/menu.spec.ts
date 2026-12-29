@@ -6,6 +6,38 @@ import { pt } from '../../src/textos/pt';
 import { botaoDoMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
+const lista = (page: Page) => page.locator('#cabecalho-lista');
+
+/** Quantas animações ainda correm na lista e nos itens dela. */
+const emMovimento = (page: Page) =>
+  lista(page).evaluate((ul) => ul.getAnimations({ subtree: true }).length);
+
+/** Abre o menu, para num instante da abertura, em milissegundos, e diz como ele está. */
+const abrirAte = (page: Page, instante: number) =>
+  lista(page).evaluate((ul, instante) => {
+    // O clique é aqui dentro: entre dois comandos do teste, a animação poderia acabar.
+    document.querySelector<HTMLElement>('.cabecalho-menu > button')?.click();
+    for (const animacao of ul.getAnimations({ subtree: true })) {
+      animacao.pause();
+      animacao.currentTime = instante;
+    }
+    const estilos = [...ul.children].map((item) => getComputedStyle(item));
+    return {
+      recorte: getComputedStyle(ul).clipPath,
+      opacidades: estilos.map(({ opacity }) => Number(opacity)),
+      subidas: estilos.map(({ transform }) => new DOMMatrix(transform).f),
+    };
+  }, instante);
+
+/** O giro de cada barra do botão, em graus. */
+const barras = (page: Page) =>
+  page.locator('.cabecalho-barras').evaluate((desenho) =>
+    ['::before', '::after'].map((barra) => {
+      const { a, b } = new DOMMatrix(getComputedStyle(desenho, barra).transform);
+      return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+    }),
+  );
+
 for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   const duvidas = (page: Page) =>
     page.getByRole('banner').getByRole('link', { name: textos.secoes.duvidas });
@@ -25,6 +57,59 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(duvidas(page)).toBeInViewport({ ratio: 1 });
       await botaoDoMenu(page).click();
       await expect(duvidas(page)).toBeHidden();
+    });
+
+    test('R-21: o menu desenrola para baixo, e os itens sobem um depois do outro', async ({
+      page,
+    }) => {
+      const { recorte, opacidades, subidas } = await abrirAte(page, 150);
+      const [emCima, , embaixo] = recorte.match(/[\d.]+(?=px|%)/g)?.map(Number) ?? [];
+      expect(emCima).toBe(0);
+      expect(embaixo).toBeGreaterThan(0);
+      expect(embaixo).toBeLessThan(100);
+      expect(opacidades[0]).toBeGreaterThan(opacidades[1] ?? 1);
+      expect(opacidades[1]).toBeGreaterThan(opacidades[2] ?? 1);
+      expect(subidas[0]).toBeLessThan(subidas[1] ?? 0);
+      expect(subidas[1]).toBeLessThan(subidas[2] ?? 0);
+      expect(opacidades.at(-1)).toBe(0);
+    });
+
+    test('R-21: o menu termina de abrir parado, inteiro e com a sombra', async ({ page }) => {
+      await botaoDoMenu(page).click();
+      await expect.poll(() => emMovimento(page)).toBe(0);
+      // O recorte passa das bordas: a sombra, de até 46 px, aparece inteira.
+      await expect(lista(page)).toHaveCSS('clip-path', /^inset\(-60px/);
+      await expect(lista(page)).not.toHaveCSS('box-shadow', 'none');
+      await expect(lista(page).locator('li').last()).toHaveCSS('opacity', '1');
+    });
+
+    test('R-21: ao fechar, o menu enrola antes de sumir', async ({ page }) => {
+      await botaoDoMenu(page).click();
+      await expect.poll(() => emMovimento(page)).toBe(0);
+      const fechando = await page.evaluate(() => {
+        document.querySelector<HTMLElement>('.cabecalho-menu > button')?.click();
+        const lista = document.querySelector('#cabecalho-lista');
+        return {
+          aberta: lista?.matches(':popover-open'),
+          exibida: lista?.checkVisibility(),
+          enrola: lista
+            ?.getAnimations()
+            .some((a) => a instanceof CSSTransition && a.transitionProperty === 'clip-path'),
+        };
+      });
+      expect(fechando).toEqual({ aberta: false, exibida: true, enrola: true });
+      await expect(duvidas(page)).toBeHidden();
+    });
+
+    test('R-21: as duas barras do botão viram um X, e a palavra "Menu" continua', async ({
+      page,
+    }) => {
+      expect(await barras(page)).toEqual([0, 0]);
+      await botaoDoMenu(page).click();
+      await expect.poll(() => barras(page)).toEqual([45, -45]);
+      await expect(botaoDoMenu(page)).toHaveText('Menu');
+      await page.keyboard.press('Escape');
+      await expect.poll(() => barras(page)).toEqual([0, 0]);
     });
 
     test('R-04: o menu fecha ao escolher uma seção', async ({ page }) => {
