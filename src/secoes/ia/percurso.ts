@@ -15,11 +15,14 @@ export interface Passo extends Lugar {
 }
 
 const QUEDA = 500;
-const SALTOS = [
-  { sai: 1200, dura: 520, altura: 46 },
-  { sai: 2080, dura: 520, altura: 46 },
-] as const;
-const ENTRADA = { sai: 3080, dura: 620, altura: 70 };
+interface Salto {
+  sai: number;
+  dura: number;
+  altura: number;
+}
+const AO_SEGUNDO: Salto = { sai: 1200, dura: 520, altura: 46 };
+const AO_TERCEIRO: Salto = { sai: 2080, dura: 520, altura: 46 };
+const ENTRADA: Salto = { sai: 3080, dura: 620, altura: 70 };
 
 /** Menos de 5 s, com a resposta dos blocos: a cena não precisa de um botão que a pause (WCAG 2.2.2). */
 export const DURACAO = ENTRADA.sai + ENTRADA.dura;
@@ -30,16 +33,15 @@ export function noPercurso(
   [primeiro, segundo, terceiro, vago]: [Lugar, Lugar, Lugar, Lugar],
   alto: number,
 ): Passo {
-  const [umDois, doisTres] = SALTOS;
   if (ms >= ENTRADA.sai) return { ...entrar(ms, terceiro, vago), parada: 3 };
-  if (ms >= doisTres.sai) return { ...saltar(ms, doisTres, segundo, terceiro), parada: 2 };
-  if (ms >= umDois.sai) return { ...saltar(ms, umDois, primeiro, segundo), parada: 1 };
+  if (ms >= AO_TERCEIRO.sai) return { ...saltar(ms, AO_TERCEIRO, segundo, terceiro), parada: 2 };
+  if (ms >= AO_SEGUNDO.sai) return { ...saltar(ms, AO_SEGUNDO, primeiro, segundo), parada: 1 };
   const avanco = Math.min(1, ms / QUEDA);
   const y = primeiro.y - alto * (1 - avanco * avanco);
   return { x: primeiro.x, y, parada: 0, noAr: avanco < 1 };
 }
 
-function saltar(ms: number, { sai, dura, altura }: typeof ENTRADA, de: Lugar, ate: Lugar) {
+function saltar(ms: number, { sai, dura, altura }: Salto, de: Lugar, ate: Lugar) {
   const avanco = Math.min(1, (ms - sai) / dura);
   const arco = 4 * avanco * (1 - avanco) * altura;
   return {
