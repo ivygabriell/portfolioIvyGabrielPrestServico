@@ -3,6 +3,8 @@ import type { Idioma } from '../../textos/tipos';
 import { Atendimento } from './Atendimento';
 import { Auto } from './Auto';
 import { Ia } from './Ia';
+import { Pronto } from './Pronto';
+import { Robo } from './Robo';
 import { Segue } from './Segue';
 import { Suporte } from './Suporte';
 
@@ -11,6 +13,8 @@ export const TELAS = {
   atendimento: Atendimento,
   auto: Auto,
   ia: Ia,
+  pronto: Pronto,
+  robo: Robo,
   segue: Segue,
   suporte: Suporte,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;
