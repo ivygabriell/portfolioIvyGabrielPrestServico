@@ -48,6 +48,10 @@
 .cabecalho-direita {
   display: none;
 }
+.cabecalho-ajustes {
+  display: flex;
+  gap: 8px;
+}
 .cabecalho-comecar .botao {
   width: 100%;
   margin-top: 10px;
@@ -76,7 +80,7 @@
       min-width: 230px;
       padding: 12px 24px 20px;
       border-radius: 20px;
-      background: #fff;
+      background: var(--superficie);
       box-shadow: 0 12px 34px #1b161326;
       /* Só aparece no alto contraste, que tira o fundo e a sombra. */
       outline: 1px solid transparent;
@@ -91,16 +95,9 @@
     }
     .cabecalho-menu {
       flex-basis: auto;
-      order: 1;
     }
-    /* O lugar dos botões que ficam ao lado do Menu. O idioma e a ação principal estão na lista. */
-    .cabecalho-direita {
-      display: flex;
-      gap: 8px;
+    .cabecalho-ajustes {
       margin-left: auto;
-    }
-    .cabecalho-direita > :is(.cabecalho-idioma, .botao) {
-      display: none;
     }
     .cabecalho-menu > button {
       display: flex;
@@ -252,7 +249,10 @@
     display: flex;
     align-items: center;
     justify-self: end;
-    gap: 24px;
+    gap: 12px;
+  }
+  .cabecalho-ajustes {
+    gap: 12px;
   }
   .cabecalho-direita .botao {
     height: 46px;
@@ -273,6 +273,10 @@
   }
   .cabecalho-menu {
     flex-basis: auto;
+  }
+  .cabecalho-direita,
+  .cabecalho-ajustes {
+    gap: 8px;
   }
   .cabecalho-menu ul {
     gap: 0 clamp(8px, 8px + (100vw - 900px) * 0.03, 20px);

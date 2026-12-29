@@ -75,6 +75,10 @@ for (const { caminho, textos } of [
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await movimentos(page)).toEqual([]);
 
+    await page.getByRole('button', { name: textos.temaEscuro }).click();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+    expect(await movimentos(page)).toEqual([]);
+
     await rolarAteOFim(page);
     expect(await movimentos(page)).toEqual([]);
   });
