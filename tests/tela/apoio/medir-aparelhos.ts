@@ -59,7 +59,8 @@ export async function lerTextos(page: Page, largura: number) {
         const texto = textos.currentNode;
         const dono = texto.parentElement;
         const detalhe = dono?.closest('.tela-detalhe');
-        if (detalhe && !naMaior) continue;
+        // O notebook da melhora é sempre estreito: os detalhes dele aparecem na tela do sistema.
+        if (detalhe && (!naMaior || tela.closest('.notebook-melhora'))) continue;
         const parte = document.createRange();
         parte.selectNodeContents(texto);
         const { left, right, top, bottom, width } = parte.getBoundingClientRect();
