@@ -55,6 +55,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => raiz.unmount());
   expect(Observador.todos.size).toBe(0);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -70,10 +72,15 @@ const fluxos = () =>
   [...(document.querySelector('.servicos-cena')?.classList ?? [])].filter((classe) =>
     classe.startsWith('fluxos-'),
   );
-/** Põe a cena à vista, com o movimento permitido, e os fluxos começam. */
+/**
+ * Põe a cena à vista, com o movimento permitido, e os fluxos começam. Ela fica a 100 px do alto: um
+ * quadro que corra no meio do teste não rola a página.
+ */
 const mostrarFluxos = () => {
   reduzido = false;
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 100, 100, 100),
+  );
   return act(async () => Observador.mostrar(true));
 };
 
@@ -239,7 +246,6 @@ it('R-08: com só um pedaço da cena à vista, os fluxos andam um segundo depois
   expect(fluxos()).toEqual([]);
   await act(async () => vi.advanceTimersByTime(200));
   expect(fluxos()).toEqual(['fluxos-andando']);
-  vi.useRealTimers();
 });
 
 it('R-08: longe da cena ou com a aba escondida, a rolagem parada não liga os fluxos', async () => {
@@ -253,7 +259,6 @@ it('R-08: longe da cena ou com a aba escondida, a rolagem parada não liga os fl
   await act(async () => Observador.mostrar(true));
   await act(async () => vi.advanceTimersByTime(2000));
   expect(fluxos()).toEqual([]);
-  vi.useRealTimers();
 });
 
 it('R-08: fora da tela, os fluxos param, e voltam com ela', async () => {
