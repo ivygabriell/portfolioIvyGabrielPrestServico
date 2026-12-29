@@ -1,0 +1,226 @@
+/* As cores das telas são delas. O .sempre-claro, da ilha, cuida do resto: a letra e o tema. */
+.aparelho {
+  --tela-fundo: #f7f2ea;
+  --tela-tinta: #1b1613;
+  --tela-cinza: #776b60;
+  --tela-linha: #efe6da;
+  --tela-borda: #e3d8ca;
+  --tela-laranja: #f24a1d;
+  --tela-mostarda: #f0b323;
+  --tela-cobalto: #2d4fd1;
+  --tela-verde: #1e7a57;
+
+  display: block;
+  forced-color-adjust: none;
+  /* O React não recebe o clique dado dentro da ilha: ele passa para o que está atrás. */
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* No papel, o texto da seção já diz o que importa. */
+@media print {
+  .aparelho {
+    display: none;
+  }
+}
+
+/* O tan(atan2()) divide uma medida por outra e dá a escala, sem script. */
+.quadro {
+  display: block;
+  position: relative;
+  aspect-ratio: var(--quadro-largura) / var(--quadro-altura);
+  container: quadro / inline-size;
+}
+.quadro-desenho {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--quadro-largura) * 1px);
+  height: calc(var(--quadro-altura) * 1px);
+  transform: scale(tan(atan2(100cqw, calc(var(--quadro-largura) * 1px))));
+  transform-origin: 0 0;
+}
+.quadro-notebook {
+  --quadro-largura: 640;
+  --quadro-altura: 400;
+}
+/* Os botões do lado passam 2,5 px do celular. */
+.quadro-celular {
+  --quadro-largura: 242;
+  --quadro-altura: 500;
+}
+.quadro-celular .celular {
+  --x: 3;
+}
+
+.notebook,
+.celular {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px)) scale(var(--s, 1));
+  transform-origin: 0 0;
+}
+
+/* A sombra no chão. */
+.notebook {
+  width: 640px;
+  height: 400px;
+  background: radial-gradient(closest-side, #1b161357, #1b161300) 0 367px / 640px 26px no-repeat;
+}
+/* A tampa: a borda de metal e a moldura escura. */
+.notebook::before {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 38.5px;
+  box-sizing: border-box;
+  width: 563px;
+  height: 361px;
+  border: 1.5px solid transparent;
+  border-radius: 17px;
+  background:
+    linear-gradient(#1b1613, #1b1613) padding-box,
+    linear-gradient(#ede5da, #d3c8b9 35%, #9f9384) border-box;
+}
+.notebook-base {
+  display: block;
+  position: absolute;
+  top: 362px;
+  left: 0;
+  width: 640px;
+  height: 16px;
+  border-radius: 0 0 32px 32px / 0 0 12px 12px;
+  background: linear-gradient(#ede5da, #d3c8b9 35%, #9f9384);
+}
+/* O encaixe do dedo. */
+.notebook-base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 268px;
+  width: 104px;
+  height: 7.5px;
+  border-radius: 0 0 10px 10px;
+  background: #a99d8e;
+}
+
+.celular {
+  width: 236px;
+  height: 490px;
+  border: 2px solid transparent;
+  border-radius: 41px;
+  background:
+    linear-gradient(#1b1613, #1b1613) padding-box,
+    linear-gradient(90deg, #8a7f74, #ddd3c6 8%, #c9beb0 92%, #7d7268) border-box;
+  box-shadow:
+    0 2px 3px #1b16131a,
+    0 10px 14px -3px #1b16132e;
+}
+/* Os botões do lado. */
+.celular::before,
+.celular::after {
+  content: '';
+  position: absolute;
+  width: 2.5px;
+}
+.celular::before {
+  top: 110px;
+  left: -4.5px;
+  height: 136px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(
+    #8a7f74 26px,
+    transparent 26px 38px,
+    #8a7f74 38px 82px,
+    transparent 82px 92px,
+    #8a7f74 92px
+  );
+}
+.celular::after {
+  top: 162px;
+  right: -4.5px;
+  height: 66px;
+  border-radius: 0 2px 2px 0;
+  background: #8a7f74;
+}
+
+.tela {
+  position: absolute;
+  overflow: hidden;
+  background: var(--tela-fundo);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: normal;
+  transform-origin: 0 0;
+  /* Longe da janela, o navegador não monta o conteúdo: a tela já tem a medida dela. */
+  content-visibility: auto;
+  container: tela / inline-size;
+}
+/* O WebKit só pede a foto de uma tela já montada, e o lugar dela ficaria vazio à vista. */
+.tela:has(.tela-foto) {
+  content-visibility: visible;
+}
+/* As partes são <span>, para a tela caber também dentro de um botão ou de um link. */
+:where(.tela, .tela span) {
+  display: block;
+}
+
+/* A largura em que a tela é montada, antes de encolher: quanto menor, menos detalhe e letra maior. */
+.tela-de-notebook {
+  --largura: var(--largura-da-tela, 900);
+
+  top: 10px;
+  left: 46px;
+  width: calc(var(--largura) * 1px);
+  height: calc(var(--largura) * 346px / 548);
+  border-radius: calc(var(--largura) * 7px / 548);
+  transform: scale(calc(548 / var(--largura)));
+}
+@container quadro (max-width: 470px) {
+  .tela-de-notebook {
+    --largura: var(--largura-da-tela, 560);
+  }
+}
+@container quadro (min-width: 820px) {
+  .tela-de-notebook {
+    --largura: var(--largura-da-tela, 1091);
+  }
+}
+
+.tela-de-celular {
+  top: 7px;
+  left: 7px;
+  width: 390px;
+  height: 845px;
+  border-radius: 55px;
+  background: #fbf7f0;
+  transform: scale(calc(218 / 390));
+}
+/* A câmera e a barra de baixo ficam por cima do conteúdo. */
+.tela-de-celular::before,
+.tela-de-celular::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  border-radius: 18px;
+  background: var(--tela-tinta);
+  transform: translateX(-50%);
+}
+.tela-de-celular::before {
+  top: 18px;
+  width: 122px;
+  height: 36px;
+}
+.tela-de-celular::after {
+  bottom: 15px;
+  width: 147px;
+  height: 8px;
+}

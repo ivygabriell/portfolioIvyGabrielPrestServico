@@ -6,14 +6,18 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas | Ivy Gabriel — apps, systems, websites, automation and AI for companies |
-| Descrição | Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. | I build apps, systems, websites, automation and AI for your company. |
+| Título da aba | Ivy Gabriel · IA, automações, sistemas e sites para empresas | Ivy Gabriel · AI, automation, systems and websites for companies |
+| Descrição | Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp. | I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp. |
 | Pular | Ir para o conteúdo | Skip to content |
 | Botão do menu | Menu | Menu |
-| Menu | Serviços · Como funciona · Sob medida · Quem faz · Dúvidas | Services · How it works · Custom built · Who's behind it · Questions |
-| Ação principal | Pedir orçamento | Request a quote |
-| Aviso | Aqui vai abrir o chat de orçamento com IA. | The AI quote chat will open here. |
-| Rodapé | © 2026 Ivy Gabriel | © 2026 Ivy Gabriel |
+| Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
+| Ação principal, em todo lugar | Vamos começar | Let's get started |
+| Linha embaixo do botão, no topo | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
+| Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
+| Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
+| Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
+| Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
+| Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 
 ## Topo
 
@@ -33,6 +37,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Tela do site | sua empresa · Sua empresa na internet. · Fale com a gente | your company · Your company online. · Get in touch |
 | Tela da automação | Pedido chega · Estoque confere · Cliente é avisado | Order comes in · Stock is checked · Customer is told |
 | Tela da IA | Quais contratos vencem este mês? · Dois. O primeiro vence no dia 12. · contratos.pdf | Which contracts expire this month? · Two. The first expires on the 12th. · contracts.pdf |
+| Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços
 
@@ -60,6 +65,12 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | | sua empresa · Produtos, endereço e contato | your company · Products, address and contact |
 | | Venda · Estoque · Aviso ao cliente · Pedido 101 | Sale · Stock · Customer notice · Order 101 |
 | | Vence no dia 12. | Expires on the 12th. |
+
+## IA na sua operação
+
+| Onde | Português | Inglês |
+|---|---|---|
+| Rótulo | IA na sua operação | AI in your operation |
 
 ## Como funciona
 
@@ -123,3 +134,24 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Apoio | O endereço pode ter mudado ou estar com erro. | The address may have changed or contain a typo. |
 | Botão | Voltar ao início | Back to home |
 | Idioma | EN (no celular: English) | PT (no celular: Português) |
+
+## Dentro das telas de exemplo
+
+Nomes, valores e horários são fictícios. O leitor de tela ignora as telas. As linhas seguem a ordem alfabética dos arquivos de texto. Aqui ficam só as telas de `src/aparelhos/telas/`; o desenho de uma seção, em `src/secoes/<seção>/`, tem as linhas no fim da parte dela. Na linha "o que falta na lista", o português é o do protótipo, e o inglês é uma tradução direta.
+
+| Tela | Português | Inglês |
+|---|---|---|
+| Atendimento | Sua empresa · responde na hora · Oi! Vocês abrem hoje? · Oi! Abrimos, até as 18h. Quer deixar um horário marcado? · Hoje, 15:30, com o Rui · Horário marcado · Mensagem | Your company · replies right away · Hi! Are you open today? · Hi! Yes, until 6 pm. Would you like to book a time? · Today, 3:30 pm, with Rui · Booked · Message |
+| Atendimento, o que falta na lista | Hoje · 14:00 · 15:30 · 17:00 · Ver no mapa · Remarcar · Prontinho. Aviso você uma hora antes. · Perfeito, obrigada! | Today · 2:00 · 3:30 · 5:00 · See on map · Reschedule · All set. I’ll remind you an hour before. · Perfect, thank you! |
+| Automação, fluxo 1 | Pedido novo · Marina, 2 cadeiras · Estoque · Baixa feita · Cobrança · Link enviado · Cliente · Avisado | New order · Marina, 2 chairs · Stock · Updated · Billing · Link sent · Customer · Notified |
+| Automação, fluxo 2 | Vence amanhã · Padaria Sol · Lembrete · Enviado · Pagamento · Confirmado · Financeiro · Atualizado | Due tomorrow · Padaria Sol · Reminder · Sent · Payment · Confirmed · Finance · Updated |
+| Automação, fluxo 3 | Contato novo · Veio pelo site · Cadastro · Preenchido · Visita · Marcada · Equipe · Avisada | New contact · From the website · Record · Filled in · Visit · Booked · Team · Notified |
+| Automação, fluxo 4 | Está acabando · Madeira de pinho · Compra · Pedido montado · Fornecedor · Confirmou · Entrega · Na agenda | Running low · Pine wood · Purchase · Order ready · Supplier · Confirmed · Delivery · Scheduled |
+| Automação, o que falta na lista | Pedido · Cobrança · Contato · Estoque · Fluxos · 4 ligados, rodando agora · Buscar fluxo · ⌘ K · Novo fluxo · Automações · Histórico · Avisos · Conexões · Ajustes · Ivy Gabriel · Administração | Order · Billing · Contact · Stock · Flows · 4 on, running now · Search flows · ⌘ K · New flow · Automations · History · Alerts · Connections · Settings · Ivy Gabriel · Admin |
+| IA, no topo | Assistente · Lê pedidos, estoque e agenda · Nova pergunta · O que eu preciso comprar esta semana? · Três itens acabam até sexta. · Madeira de pinho · Acaba na quinta · Verniz fosco · Acaba na sexta · Puxadores · Comprar · Montar o pedido · Ver os dados usados | Assistant · Reads orders, stock and calendar · New question · What do I need to buy this week? · Three items run out by Friday. · Pine wood · Runs out on Thursday · Matte varnish · Runs out on Friday · Handles · Buy · Build the order · See the data used |
+| Site pronto, em Sob medida | Logo · Página 1 · Página 2 · Botão · Seu título aqui · Saiba mais · Texto 1 · Texto 2 · Texto 3 | Logo · Page 1 · Page 2 · Button · Your title here · Learn more · Text 1 · Text 2 · Text 3 |
+| Site pronto, o que falta na lista | Contato · Escreva um texto sobre a sua empresa. · Sua imagem · Escreva aqui | Contact · Write a text about your company. · Your image · Write here |
+| Atendimento pronto, em Sob medida | Robô · automático · Escolha uma opção: · 1 para vendas · 2 para suporte · 3 para financeiro · 0 para voltar · Oi? · Opção inválida. | Bot · automatic · Choose an option: · 1 for sales · 2 for support · 3 for billing · 0 to go back · Hello? · Invalid option. |
+| Atendimento pronto, o que falta na lista | Hoje · Mensagem | Today · Message |
+| Continuação de projeto | Seu projeto · Etapas · Retomado em 6 de janeiro · Aprovar etapa · Buscar · ⌘ K · 62% pronto · 3 de 5 partes aproveitadas do código anterior · Cadastro · Aproveitado · Pronto · Pedidos · Aproveitado, com ajustes · Pagamento · Parou aqui em agosto · Em obra · Avisos · Falta fazer · Falta · Relatórios · Resumo · Código · Acessos · Testes · Ivy Gabriel · Administração · finaliza.ts · import · { criaPedido } · from · "./pedidos" · import · { cobra } · from · "./pagamento" · export async function · finaliza · (carrinho) { · const · pedido = · await · criaPedido(carrinho) · const · pago = · await · cobra(pedido) · if · (!pago) · return · "tentar de novo" · await · avisa(pedido.cliente) · return · pedido · } · 48 testes passaram | Your project · Steps · Resumed on January 6 · Approve step · Search · ⌘ K · 62% done · 3 of 5 parts reused from the previous code · Sign-up · Reused · Done · Orders · Reused, with changes · Payment · Stopped here in August · In progress · Alerts · Still to do · Missing · Reports · Summary · Code · Access · Tests · Ivy Gabriel · Admin · finalize.ts · import · { createOrder } · from · "./orders" · import · { charge } · from · "./payment" · export async function · finalize · (cart) { · const · order = · await · createOrder(cart) · const · paid = · await · charge(order) · if · (!paid) · return · "try again" · await · notify(order.customer) · return · order · } · 48 tests passed |
+| Manutenção e suporte | Janeiro · Tudo no ar · Conferido há 2 minutos · Últimos 48 dias · Funcionando · Plano mensal de suporte · Pedir ajuda · Buscar · ⌘ K · O que foi feito · Cópia de segurança · Hoje, 3:00 · Salva · Atualização · Ontem, 22:10 · Feita · “O filtro não abre” · 8 jan, no mesmo dia · Resolvido · Relatório do mês · Sai no dia 31 · Agendado · Agenda de cuidados · D · S · T · Q · Q · S · S · Suporte · Visão geral · Pedidos · Cópias · Uso · Relatórios · Ivy Gabriel · Administração | January · Everything running · Checked 2 minutes ago · Last 48 days · Operational · Monthly support plan · Ask for help · Search · ⌘ K · What was done · Backup · Today, 3:00 am · Saved · Update · Yesterday, 10:10 pm · Done · “The filter won’t open” · Jan 8, same day · Resolved · Monthly report · Due on the 31st · Scheduled · Maintenance calendar · S · M · T · W · T · F · S · Support · Overview · Tickets · Backups · Usage · Reports · Ivy Gabriel · Admin |

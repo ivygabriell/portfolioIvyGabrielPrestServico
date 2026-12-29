@@ -1,0 +1,19 @@
+.prova-topo {
+  width: min(71vw, 422px);
+}
+.prova-frente {
+  width: min(92vw, 560px);
+}
+.prova-topo img,
+.prova-frente img {
+  width: 100%;
+}
+/* Mais que a distância em que qualquer motor adianta uma imagem. */
+.prova-longe {
+  height: 9000px;
+}
+@media (min-width: 900px) {
+  .prova-topo {
+    width: min(36vw, 538px);
+  }
+}

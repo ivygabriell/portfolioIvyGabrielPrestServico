@@ -1,0 +1,110 @@
+.tela-suporte {
+  display: flex;
+}
+.tela-suporte-no-ar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.tela-suporte-no-ar .tela-selo {
+  width: 44px;
+  height: 44px;
+}
+.tela-suporte-no-ar b {
+  font-size: 18px;
+}
+.tela-suporte-dias {
+  margin-left: auto;
+  text-align: right;
+}
+.tela-suporte-barras {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+  margin-bottom: 5px;
+}
+.tela-suporte-barras > span {
+  width: 3.6px;
+  height: 28px;
+  border-radius: 3px;
+}
+.tela-suporte-bom {
+  background: var(--tela-verde);
+}
+.tela-suporte-alerta {
+  background: var(--tela-mostarda);
+}
+.tela-suporte-no-ar .tela-suporte-funcionando {
+  margin-left: 14px;
+  color: var(--tela-verde);
+  font-size: 15px;
+}
+
+.tela-suporte-bloco {
+  padding: 16px;
+}
+.tela-suporte-titulo {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.tela-suporte-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  font-weight: 600;
+  text-align: center;
+}
+.tela-suporte-calendario > small {
+  font-weight: 600;
+}
+.tela-suporte-calendario > span {
+  position: relative;
+  height: 56px;
+  padding-top: 13px;
+  border-radius: 12px;
+}
+.tela-suporte-calendario > .tela-suporte-reservado {
+  background: #edf7f1;
+}
+.tela-suporte-calendario > .tela-suporte-hoje {
+  background: var(--tela-cobalto);
+  color: #fff;
+}
+.tela-suporte-ponto {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tela-verde);
+}
+.tela-suporte-hoje > .tela-suporte-ponto {
+  background: var(--tela-mostarda);
+}
+
+.tela-suporte-titulo + .tela-item {
+  border-top: 0;
+}
+
+@container tela (max-width: 960px) {
+  .tela-suporte-barras > :nth-child(-n + 16) {
+    display: none;
+  }
+  .tela-suporte-calendario > span {
+    height: 44px;
+    padding-top: 8px;
+  }
+}
+@container tela (max-width: 680px) {
+  .tela-suporte-dias,
+  .tela-suporte-no-ar .tela-suporte-funcionando,
+  .tela-suporte-agenda {
+    display: none;
+  }
+}

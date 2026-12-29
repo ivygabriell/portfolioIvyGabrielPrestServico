@@ -22,6 +22,11 @@ export default {
         formFactor: 'mobile',
         throttlingMethod: 'simulate',
         onlyCategories: ['performance'],
+        // R-01: sem as três capturas da tela. No computador da pessoa, elas guardariam a foto no
+        // relatório. Nenhuma entra nas metas.
+        // https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/docs/configuration.md
+        skipAudits: ['final-screenshot', 'screenshot-thumbnails'],
+        disableFullPageScreenshot: true,
       },
     },
     assert: {

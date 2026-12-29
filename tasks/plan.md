@@ -1,8 +1,12 @@
 # Implementation Plan: site de serviços — V1
 
-Source spec: SPEC.md
+Source spec: SPEC.md e SPEC-desenho-novo.md
 
 Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues do GitHub; esta lista é o índice, na ordem de construção. O estado de cada tarefa é o da issue.
+
+**Revisão de 2026-12-28, com o desenho novo aprovado pela pessoa:** entram as tarefas T23 a T29, e as seções passam a seguir o desenho novo. As issues #13 a #23 ainda descrevem o desenho antigo: não as use antes de a Lead reescrever. A ordem que vale é a da seção "Ordem depois do desenho novo".
+
+**Segunda revisão de 2026-12-28, aprovada pela pessoa:** a copy completa, IA e Automação no topo, telas vivas em quatro seções e som só de clique. A ordem não muda. Ela pediu para seguir até o fim sem parar, desde que o caminho não mude.
 
 ## Overview
 
@@ -14,7 +18,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 - Proteções primeiro: o que entra num repositório público não se desfaz.
 - A página não encontrada vem antes das seções: é pequena e exercita cabeçalho, botão, bot e idioma de uma vez.
 - A conta da rolagem (T15) vem separada do desenho dela (T16), que é a parte de maior risco.
-- Uma Builder por vez. A partir da T10, as seções são independentes e duas podem correr juntas; só `src/paginas/Inicio.tsx` é comum, com uma linha por seção.
+- Uma Builder para cada tarefa pronta que não colide, sem número fixo. As seções são independentes; só `src/paginas/Inicio.tsx` é comum, com uma linha por seção.
 
 ## Task List
 
@@ -66,7 +70,35 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T21 · Conferir a página inteira | #23 | Padrão | M | R-14, R-15 | T12, T14, T16, T17, T18, T19, T20 |
 | T22 · README e documentação | #24 | Básico | M | sem R-xx aplicável | T21 |
 
-**Parada:** a pessoa aprova o site inteiro. Depois vêm o chat dela e, com outra aprovação, a publicação.
+**Parada:** a pessoa aprova o site inteiro. Depois, com outra aprovação, vem a publicação.
+
+### Ordem depois do desenho novo
+
+| Tarefa | Issue | Trilha | Tamanho | Requisitos | Depende de |
+|---|---|---|---|---|---|
+| T23 · Moldura: textos comuns, menu com sete seções que desenrola e rodapé | #53 | Padrão | M | R-03, R-04, R-13, R-21 | T10 |
+| T24 · Vamos começar: WhatsApp e trava da produção | #54 | Profundo | M | R-05, R-02, R-01 | T23 |
+| T25 · Tema claro e escuro | #55 | Padrão | M | R-18, R-14 | T23 |
+| T26 · Aparelhos e telas vivas: medir, escolher e fazer a base | #56 | Padrão | M | R-07, R-15 | T23 |
+| T30 · Movimento comum: títulos, botão e entrada dos blocos | #57 | Padrão | M | R-21, R-14 | T25 |
+| T31 · Som de clique: a fita, o botão e o ouvinte da página | #61 | Padrão | M | R-22, R-14 | T30 |
+| T32 · Fotos locais: as duas fotos, as silhuetas e a trava da produção | #64 | Profundo | S | R-01, R-02, R-07, R-11 | T24 |
+| T11 e T12 · Topo, na branch do PR #47 | #13 e #14 | Padrão | M | R-07, R-01 | T24, T25, T26, T30, T31, T32 |
+| T28 · Abertura com o nome | #59 | Padrão | S | R-19, R-15 | T11 e T12 |
+| T29 · IA na sua operação | #60 | Padrão | M | R-20 | T24, T25, T30, T31 |
+| T15 e T16 · Como funciona, na branch do PR #46 | #17 e #18 | Padrão | M | R-09 | T24, T25, T30, T31 |
+| T17 · Sob medida: o pronto e o que se constrói | #19 | Padrão | M | R-10 | T24, T25, T26, T30, T31 |
+| T18 · Sobre mim, na branch do PR #49 | #20 | Profundo | M | R-11, R-01 | T24, T25, T30, T31, T32 |
+| T19 · Dúvidas: dez perguntas | #21 | Padrão | S | R-12 | T24, T25, T30, T31 |
+| T20 · Chamada final | #22 | Padrão | M | R-13 | T24, T25, T30, T31 |
+| T13 e T14 · Serviços, na branch do PR #48 | #15 e #16 | Padrão | M | R-08 | T24, T25, T26, T30, T31 |
+| T27 · Trabalhos | #58 | Padrão | M | R-17 | T24, T25, T26, T30, T31 |
+| T21 · Conferir a página inteira | #23 | Padrão | M | R-14, R-15 | todas as seções |
+| T22 · README e documentação | #24 | Básico | M | sem R-xx aplicável | T21 |
+
+Correm juntas todas as tarefas prontas: as dependências já estão na `main`, e os arquivos não se cruzam com os de uma tarefa aberta. A T32 só depende da T24. As seções abrem todas juntas quando as dependências de cada uma entrarem.
+
+**Paradas:** nenhuma no meio, por pedido da pessoa em 2026-12-28. Só um desvio do plano para o trabalho. No fim, ela vê, ouve e aprova o site inteiro. A publicação pede outra aprovação.
 
 ## Risks and Mitigations
 
@@ -81,4 +113,4 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 
 ## Open Questions
 
-Nenhuma trava a construção. Para publicar: domínio, plano da hospedagem, armazenamento da foto e o chat pronto.
+Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento das fotos e o número do WhatsApp.

@@ -10,8 +10,10 @@ import { expect, test } from './apoio/tela';
 async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   const destinos: string[] = [];
   for (const link of await lista.locator('a[href^="#"]').all()) {
-    if (!(await link.isVisible())) await abrirMenu(page);
+    const noMenuFechado = !(await link.isVisible());
+    if (noMenuFechado) await abrirMenu(page);
     await link.click();
+    if (noMenuFechado) await expect(link).toBeHidden();
     const titulo = page.locator(':target').getByRole('heading', { level: 2 });
     await expect(titulo).toBeInViewport({ ratio: 1 });
     destinos.push(`${await link.textContent()} → ${await titulo.textContent()}`);
@@ -21,16 +23,20 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
 
 const EM_PORTUGUES = [
   'Serviços → Serviços',
+  'IA → IA na sua operação',
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
-  'Quem faz → Quem faz',
+  'Trabalhos → Trabalhos',
+  'Sobre mim → Sobre mim',
   'Dúvidas → Dúvidas',
 ];
 const EM_INGLES = [
   'Services → Services',
+  'AI → AI in your operation',
   'How it works → How it works',
   'Custom built → Custom built',
-  "Who's behind it → Who's behind it",
+  'Work → Work',
+  'About me → About me',
   'Questions → Questions',
 ];
 
@@ -56,6 +62,18 @@ test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ pa
   await page.goto('/en/');
   const menu = page.getByRole('navigation', { name: 'Site sections' });
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
+});
+
+test('R-13: o rodapé diz a cidade e o ano, em português', async ({ page }) => {
+  await page.goto('/');
+  const fim = page.getByRole('contentinfo').locator('p > span');
+  await expect(fim).toHaveText(['Anápolis - GO', '© 2026 Ivy Gabriel']);
+});
+
+test('R-13: o rodapé diz a cidade e o ano, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  const fim = page.getByRole('contentinfo').locator('p > span');
+  await expect(fim).toHaveText(['Anápolis, Brazil', '© 2026 Ivy Gabriel']);
 });
 
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
@@ -206,16 +224,19 @@ const apoios = (page: Page) =>
       .map((parte) => parte.textContent),
   );
 
-const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
-  topo.usos[0],
-  ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
+/** O apoio de cada seção que tem um. A ordem e os outros textos são do teste de cada seção. */
+const apoiosDe = (textos: Textos) => [
+  textos.topo.usos[0],
+  ...Object.entries(textos).flatMap(([nome, parte]) =>
+    nome !== 'naoEncontrada' && typeof parte === 'object' && 'apoio' in parte ? [parte.apoio] : [],
+  ),
 ];
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
   await page.goto('/');
-  expect(await apoios(page)).toEqual(apoiosDe(pt));
+  expect(await apoios(page)).toEqual(expect.arrayContaining(apoiosDe(pt)));
   await page.goto('/en/');
-  expect(await apoios(page)).toEqual(apoiosDe(en));
+  expect(await apoios(page)).toEqual(expect.arrayContaining(apoiosDe(en)));
 });
 
 /**
@@ -224,7 +245,7 @@ test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async 
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
-  for (const width of [320, 360, 768, 1280, 1920]) {
+  for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
       ...(await page.evaluate(() =>
@@ -254,6 +275,40 @@ test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) 
   await page.goto('/en/');
   expect(await sobras(page)).toEqual([]);
 });
+
+/** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */
+const folgaDoMenu = (page: Page) =>
+  page.getByRole('banner').evaluate((cabecalho) => {
+    const caixa = (seletor: string) =>
+      cabecalho.querySelector(seletor)?.getBoundingClientRect() ?? new DOMRect();
+    const menu = caixa('nav ul');
+    const links = [...cabecalho.querySelectorAll('nav a')].filter((link) => link.checkVisibility());
+    return {
+      quebrados: links.filter((link) => link.clientHeight > 44).map((link) => link.textContent),
+      livre: menu.left - caixa('.logo').right + caixa('.cabecalho-direita').left - menu.right,
+    };
+  });
+
+for (const [caminho, width] of [
+  ['/', 900] as const,
+  ['/', 1024] as const,
+  ['/', 1061] as const,
+  ['/en/', 900] as const,
+  ['/en/', 1024] as const,
+  ['/en/', 1061] as const,
+]) {
+  // Falta o botão de som, de 46 px. Ele entra ao lado do de tema, com 8 px de espaço, e o menu fica a
+  // 12 px dos vizinhos.
+  test(`R-04, R-15: em ${caminho}, a ${width} px, o menu cabe numa linha e sobra lugar para o botão de som`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(caminho);
+    const { quebrados, livre } = await folgaDoMenu(page);
+    expect(quebrados).toEqual([]);
+    expect(livre).toBeGreaterThanOrEqual(46 + 8 + 2 * 12);
+  });
+}
 
 test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async ({
   page,
@@ -349,6 +404,15 @@ test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', asyn
   browserName,
 }) => {
   await page.setViewportSize({ width: 330, height: 640 });
+  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+});
+
+// A 320 px, "AI in your operation" cabia numa linha na reserva e em duas na Figtree.
+test('R-15: a chegada da fonte não empurra a página em inglês a 320 px', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
 });
 

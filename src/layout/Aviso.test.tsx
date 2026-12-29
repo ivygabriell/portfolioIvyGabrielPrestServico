@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-// O aviso de "Pedir orçamento" (R-05), com o relógio simulado. O que aparece na tela está em
-// tests/tela/orcamento.spec.ts.
+// O aviso da ação principal sem o número (R-05), com o relógio simulado. O que aparece na tela está em
+// tests/tela/conversa.spec.ts.
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { BotaoOrcamento } from '../componentes/BotaoOrcamento';
+import { BotaoConversa } from '../componentes/BotaoConversa';
 import { Aviso } from './Aviso';
 
 beforeEach(async () => {
@@ -15,7 +15,7 @@ beforeEach(async () => {
   await act(async () =>
     raiz.render(
       <>
-        <BotaoOrcamento texto="Pedir" />
+        <BotaoConversa texto="Pedir" />
         <Aviso texto="Em breve" />
       </>,
     ),
