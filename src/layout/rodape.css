@@ -37,6 +37,21 @@
   color: var(--cinza);
   font-size: 16px;
 }
+.rodape-conversa {
+  text-decoration: underline;
+}
+.rodape-conversa .icone-conversa {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -4px;
+}
+/* Sem o número e sem JavaScript, ele não faria nada. */
+@media (scripting: none) {
+  button.rodape-conversa {
+    display: none;
+  }
+}
 .rodape-alfinete {
   width: 18px;
   height: 18px;

@@ -1,35 +1,111 @@
 // @vitest-environment jsdom
-// O ponto único de "Pedir orçamento" (R-05): a ação é trocada só em src/conversa.ts, como o chat
-// fará, e a página inteira tem de seguir.
-import { act } from 'react';
-import { createRoot } from 'react-dom/client';
-import { expect, it, vi } from 'vitest';
+// O ponto único da ação principal (R-05): o link, ou a falta dele, muda na página inteira de uma vez.
+import { act, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { LinkDaConversa, PEDIDO } from '../conversa';
 import { Inicio } from '../paginas/Inicio';
+import { NaoEncontrada } from '../paginas/NaoEncontrada';
 import { en } from '../textos/en';
 import { pt } from '../textos/pt';
 
-const outraAcao = vi.hoisted(() => vi.fn());
-vi.mock('../conversa', async (original) => ({
-  ...(await original<typeof import('../conversa')>()),
-  comecarConversa: outraAcao,
-}));
+let raiz: Root;
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  raiz = createRoot(document);
+});
+afterEach(() => act(async () => raiz.unmount()));
+
+const abrir = (link: string | undefined, pagina: ReactNode) =>
+  act(async () => raiz.render(<LinkDaConversa value={link}>{pagina}</LinkDaConversa>));
+
+/** Os controles com o texto da ação ou o "WhatsApp" do rodapé, na ordem da página. */
+const acoes = (comecar: string) =>
+  [...document.querySelectorAll<HTMLElement>('a, button')].filter((controle) =>
+    [comecar, 'WhatsApp'].includes(controle.textContent),
+  );
 
 it.each([pt, en])(
-  'R-05: trocar a ação num ponto só muda todos os botões, em $lang',
+  'R-05: trocar o link num ponto só muda toda a página, em $lang',
   async (textos) => {
-    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    const raiz = createRoot(document);
-    await act(async () => raiz.render(<Inicio textos={textos} />));
-
-    const chamadas = [...document.querySelectorAll('button')]
-      .filter((botao) => botao.textContent === textos.comecar)
-      .map((botao) => {
-        outraAcao.mockClear();
-        botao.click();
-        return outraAcao.mock.calls.length;
-      });
-    // Fim do menu, cabeçalho, topo e chamada final.
-    expect(chamadas).toEqual([1, 1, 1, 1]);
-    await act(async () => raiz.unmount());
+    await abrir('https://example.com/uma', <Inicio textos={textos} />);
+    // Fim do menu, cabeçalho, topo, chamada final e rodapé.
+    const uma = Array(5).fill('https://example.com/uma');
+    expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(uma);
+    await abrir('https://example.com/outra', <Inicio textos={textos} />);
+    const outra = Array(5).fill('https://example.com/outra');
+    expect(acoes(textos.comecar).map((acao) => acao.getAttribute('href'))).toEqual(outra);
   },
 );
+
+it.each([pt, en])('R-05: sem o link, cada ação pede o aviso uma vez, em $lang', async (textos) => {
+  await abrir(undefined, <Inicio textos={textos} />);
+  const pedido = vi.fn();
+  addEventListener(PEDIDO, pedido);
+  const pedidos = acoes(textos.comecar).map((acao) => {
+    pedido.mockClear();
+    acao.click();
+    return `${acao.tagName} ${pedido.mock.calls.length}`;
+  });
+  removeEventListener(PEDIDO, pedido);
+  expect(pedidos).toEqual(Array(5).fill('BUTTON 1'));
+});
+
+it('R-05: com o link, o toque não pede o aviso', async () => {
+  await abrir('#conversa', <Inicio textos={pt} />);
+  const pedido = vi.fn();
+  addEventListener(PEDIDO, pedido);
+  acoes(pt.comecar).forEach((acao) => acao.click());
+  removeEventListener(PEDIDO, pedido);
+  expect(pedido).not.toHaveBeenCalled();
+});
+
+it('R-05: a conversa abre em outra aba, sem contar de onde a pessoa veio', async () => {
+  await abrir('https://example.com/', <Inicio textos={pt} />);
+  const comoAbrem = acoes(pt.comecar).map((acao) => [
+    acao.getAttribute('target'),
+    acao.getAttribute('rel'),
+  ]);
+  expect(comoAbrem).toEqual(Array(5).fill(['_blank', 'noopener noreferrer']));
+});
+
+it('R-05, R-16: a página não encontrada tem as duas ações do cabeçalho', async () => {
+  vi.stubGlobal('matchMedia', () => new EventTarget());
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  await abrir('https://example.com/', <NaoEncontrada textos={pt} />);
+  expect(acoes(pt.comecar).map((acao) => acao.getAttribute('href'))).toEqual(
+    Array(2).fill('https://example.com/'),
+  );
+});
+
+/** A linha logo embaixo de cada botão, por lugar. */
+const linhas = () =>
+  ['.cabecalho-direita', '#cabecalho-lista', '.topo', '#orcamento'].map(
+    (lugar) => document.querySelector(`${lugar} .botao`)?.nextElementSibling?.textContent,
+  );
+
+it('R-05: a linha embaixo do botão muda com o lugar, em português', async () => {
+  await abrir('https://example.com/', <Inicio textos={pt} />);
+  expect(linhas()).toEqual([
+    undefined,
+    undefined,
+    'Uma conversa de 30 minutos pelo WhatsApp.',
+    'Pelo WhatsApp.',
+  ]);
+});
+
+it('R-05: a linha embaixo do botão muda com o lugar, em inglês', async () => {
+  await abrir('https://example.com/', <Inicio textos={en} />);
+  expect(linhas()).toEqual([
+    undefined,
+    undefined,
+    'A 30-minute conversation on WhatsApp.',
+    'On WhatsApp.',
+  ]);
+});

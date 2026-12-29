@@ -53,8 +53,13 @@
   margin-top: 10px;
   padding: 0 22px;
 }
+/* Sem JavaScript, o menu é uma grade: o botão pega a linha inteira, para caber a 320 px. Sem o
+   número, ele some, e o item vazio também. */
 @media (scripting: none) {
   .cabecalho-comecar {
+    grid-column: 1 / -1;
+  }
+  .cabecalho-comecar:has(button) {
     display: none;
   }
 }

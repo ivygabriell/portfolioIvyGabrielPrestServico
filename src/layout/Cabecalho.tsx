@@ -1,5 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
-import { BotaoConversa } from '../componentes/BotaoConversa';
+import { AcaoConversa, BotaoConversa } from '../componentes/BotaoConversa';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
 import { inicioDe } from './inicio-de';
@@ -97,7 +97,7 @@ export function Cabecalho({ textos, inicio = '' }: Props) {
         >
           {curto}
         </LinkDeIdioma>
-        <BotaoConversa texto={textos.comecar} />
+        <AcaoConversa className="botao">{textos.comecar}</AcaoConversa>
       </div>
     </header>
   );

@@ -241,3 +241,39 @@ for (const { arquivo, textos, inicio, outro } of [
     expect(pagina.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
   });
 }
+
+/** Para onde vai cada ação principal da página e o "WhatsApp" do rodapé: o número e a mensagem. */
+function conversas(html: string, comecar: string) {
+  const pagina = new DOMParser().parseFromString(html, 'text/html');
+  return [...pagina.querySelectorAll('a, button')]
+    .filter((controle) => [comecar, 'WhatsApp'].includes(controle.textContent))
+    .map((controle) => new URL(controle.getAttribute('href') ?? 'about:blank'))
+    .map(({ origin, pathname, searchParams }) => [
+      `${origin}${pathname}`,
+      searchParams.get('text'),
+    ]);
+}
+
+const NUMERO = '5500900000000';
+const CONVERSA = ['https://wa.me', NUMERO].join('/');
+const EM_PORTUGUES = 'Olá, Ivy! Quero marcar uma conversa sobre a minha empresa.';
+const EM_INGLES = "Hi, Ivy! I'd like to book a conversation about my company.";
+
+// O HTML pronto é o que a pessoa recebe sem JavaScript.
+it.each([
+  ['index.html', 'Vamos começar', EM_PORTUGUES, 5],
+  ['en/index.html', "Let's get started", EM_INGLES, 5],
+  ['404.html', 'Vamos começar', EM_PORTUGUES, 2],
+  ['en/404.html', "Let's get started", EM_INGLES, 2],
+])('R-05: em %s, toda ação abre a conversa na língua da página', async (...caso) => {
+  const [arquivo, comecar, mensagem, quantas] = caso;
+  const paginas = await gerarPaginas(ARQUIVOS, { producao: false, whatsapp: NUMERO });
+  expect(conversas(paginas.get(arquivo) ?? '', comecar)).toEqual(
+    Array(quantas).fill([CONVERSA, mensagem]),
+  );
+});
+
+it('R-05: sem o número, nenhuma página tem link para o WhatsApp', async () => {
+  const paginas = [...(await gerarPaginas(ARQUIVOS)).values()];
+  expect(paginas.filter((html) => html.includes('wa.me'))).toEqual([]);
+});

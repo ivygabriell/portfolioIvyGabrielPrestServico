@@ -1,10 +1,48 @@
-import { comecarConversa } from '../conversa';
+import { useContext, type ReactNode } from 'react';
+import { LinkDaConversa, fecharMenu, pedirAviso } from '../conversa';
 import './botao.css';
 
+interface Props {
+  className: string;
+  children: ReactNode;
+}
+
+/** A ação principal, com qualquer aparência: o link da conversa ou, sem o número, o aviso. */
+export function AcaoConversa({ className, children }: Props) {
+  const link = useContext(LinkDaConversa);
+  if (link === undefined)
+    return (
+      <button type="button" className={className} onClick={pedirAviso}>
+        {children}
+      </button>
+    );
+  return (
+    <a
+      className={className}
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={fecharMenu}
+    >
+      {children}
+    </a>
+  );
+}
+
+export function IconeConversa() {
+  return (
+    <svg className="icone-conversa" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5" />
+    </svg>
+  );
+}
+
+/** O botão "Vamos começar", com o ícone. O do cabeçalho, no computador, não tem ícone. */
 export function BotaoConversa({ texto }: { texto: string }) {
   return (
-    <button type="button" className="botao" onClick={comecarConversa}>
+    <AcaoConversa className="botao">
+      <IconeConversa />
       {texto}
-    </button>
+    </AcaoConversa>
   );
 }

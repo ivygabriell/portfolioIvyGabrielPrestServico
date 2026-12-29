@@ -104,6 +104,18 @@ it('R-02: a produção sai com o número de privado/whatsapp.txt', () => {
   escrever(pasta, 'privado/whatsapp.txt', `${NUMERO}\n`);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect(passou, saida).toBe(true);
+  expect(readFileSync(join(pasta, 'dist/index.html'), 'utf8')).toContain(NUMERO);
+});
+
+it('R-01: o número sai só no HTML, e não nos scripts, no nome dos arquivos nem no log', () => {
+  const { passou, saida } = rodar(pasta, BUILD, { WHATSAPP: NUMERO });
+  expect(passou).toBe(true);
+  expect(saida).not.toContain(NUMERO);
+  const arquivos = globSync('**/*.*', { cwd: join(pasta, 'dist') });
+  const comNumero = arquivos.filter((arquivo) =>
+    `${arquivo}\n${readFileSync(join(pasta, 'dist', arquivo), 'latin1')}`.includes(NUMERO),
+  );
+  expect(comNumero.sort()).toEqual(['404.html', 'en/404.html', 'en/index.html', 'index.html']);
 });
 
 it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', () => {

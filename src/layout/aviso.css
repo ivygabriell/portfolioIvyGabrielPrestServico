@@ -10,6 +10,8 @@
   background: var(--tinta);
   color: #fff;
   font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
   /* Só aparece no alto contraste, que tira o fundo. */
   outline: 1px solid transparent;
   opacity: 0;

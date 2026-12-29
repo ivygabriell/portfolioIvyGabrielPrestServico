@@ -3,6 +3,7 @@
 import { text } from 'node:stream/consumers';
 import type { ReactNode } from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
+import { LinkDaConversa, linkDaConversa } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { en } from './textos/en';
@@ -21,7 +22,7 @@ interface Arquivos {
 }
 
 /** O que o scripts/ambiente.mjs decidiu sobre esta versão. */
-interface Versao {
+export interface Versao {
   producao: boolean;
   /** O endereço do site, sem a barra do fim. */
   site?: string | undefined;
@@ -50,8 +51,7 @@ function MarcasDaVersao({ producao, site = '' }: Versao) {
 const MARCAS_DA_404 = <meta name="robots" content="noindex" />;
 
 async function gerarHtml(
-  Pagina: typeof Inicio,
-  textos: Textos,
+  pagina: ReactNode,
   script: string,
   { comuns = [], estilo }: Arquivos,
   marcas: ReactNode,
@@ -61,7 +61,7 @@ async function gerarHtml(
   const erros: unknown[] = [];
   const { prelude } = await prerenderToNodeStream(
     <>
-      <Pagina textos={textos} />
+      {pagina}
       {marcas}
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
@@ -87,11 +87,18 @@ export async function gerarPaginas(
   arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
+  const { whatsapp } = versao;
+  const comLink = (Pagina: typeof Inicio, textos: Textos) => (
+    <LinkDaConversa value={whatsapp ? linkDaConversa(whatsapp, textos.mensagem) : undefined}>
+      <Pagina textos={textos} />
+    </LinkDaConversa>
+  );
   const marcas = <MarcasDaVersao {...versao} />;
+  const { pt: scriptPt, en: scriptEn } = arquivos;
   return new Map([
-    ['index.html', await gerarHtml(Inicio, pt, arquivos.pt, arquivos, marcas)],
-    ['en/index.html', await gerarHtml(Inicio, en, arquivos.en, arquivos, marcas)],
-    ['404.html', await gerarHtml(NaoEncontrada, pt, arquivos.pt, arquivos, MARCAS_DA_404)],
-    ['en/404.html', await gerarHtml(NaoEncontrada, en, arquivos.en, arquivos, MARCAS_DA_404)],
+    ['index.html', await gerarHtml(comLink(Inicio, pt), scriptPt, arquivos, marcas)],
+    ['en/index.html', await gerarHtml(comLink(Inicio, en), scriptEn, arquivos, marcas)],
+    ['404.html', await gerarHtml(comLink(NaoEncontrada, pt), scriptPt, arquivos, MARCAS_DA_404)],
+    ['en/404.html', await gerarHtml(comLink(NaoEncontrada, en), scriptEn, arquivos, MARCAS_DA_404)],
   ]);
 }
