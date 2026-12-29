@@ -11,7 +11,3 @@
 .bancada-tela {
   white-space: nowrap;
 }
-/* Mais que a distância em que cada navegador começa a buscar uma foto. */
-.bancada-longe {
-  height: 6000px;
-}

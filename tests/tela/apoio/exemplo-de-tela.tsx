@@ -19,6 +19,12 @@ export function ExemploDeTela() {
           <Selo icone="casa" cor="mostarda" />
           Pedido a caminho
         </span>
+        {/* Uma lista que continua para baixo da tela, como nos aplicativos. */}
+        <span className="tela-cortada tela-exemplo-lista">
+          <span>Mesa de centro</span>
+          <span>Banco alto</span>
+          <span>Estante</span>
+        </span>
       </Celular>
     </Quadro>
   );

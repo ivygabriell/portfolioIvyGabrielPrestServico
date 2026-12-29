@@ -12,6 +12,8 @@
 .tela-foto {
   display: block;
   object-fit: cover;
+  /* O que se vê enquanto a foto não chega. */
+  background: var(--tela-linha);
 }
 
 .tela-selo {

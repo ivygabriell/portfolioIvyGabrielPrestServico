@@ -11,6 +11,10 @@
 .troca > [data-escolhida='false'] {
   visibility: hidden;
 }
+/* Sem isto, as fotos das telas escondidas seriam buscadas junto com as da escolhida. */
+.troca > [data-escolhida='false'] .tela {
+  content-visibility: hidden;
+}
 .troca-atendimento {
   width: 240px;
   justify-self: center;

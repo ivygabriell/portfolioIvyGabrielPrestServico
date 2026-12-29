@@ -33,6 +33,11 @@
   margin: 24px 18px;
   font-size: 20px;
 }
+.tela-exemplo-lista > span {
+  height: 350px;
+  margin: 0 18px;
+  font-size: 20px;
+}
 
 /* O detalhe que não cabe sai: a medida é a da tela do aparelho, e não a do navegador. */
 @container tela (max-width: 680px) {

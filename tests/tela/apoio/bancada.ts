@@ -1,4 +1,4 @@
-// As páginas de teste, em /bancada/: a do bot e a dos aparelhos. Elas não existem no dist/ nem no
+// As páginas de teste, em /bancada/: a do bot e as dos aparelhos. Elas não existem no dist/ nem no
 // servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo
 // mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
 // https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
@@ -9,7 +9,7 @@ import { test as base } from './tela';
 
 export { expect } from './tela';
 
-type Nome = 'do-bot' | 'dos-aparelhos';
+type Nome = 'do-bot' | 'dos-aparelhos' | 'dos-exemplos';
 
 async function gerarBancada(nome: Nome) {
   const pagina = `./tests/tela/apoio/pagina-${nome}`;
