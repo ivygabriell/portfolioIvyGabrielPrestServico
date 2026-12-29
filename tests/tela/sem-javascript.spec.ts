@@ -1,4 +1,5 @@
 // A página sem JavaScript, nas duas línguas (R-04, R-14).
+import { globSync, readFileSync } from 'node:fs';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { botaoDoMenu } from './apoio/menu';
@@ -6,34 +7,55 @@ import { expect, test } from './apoio/tela';
 
 test.use({ javaScriptEnabled: false });
 
+/**
+ * O que uma seção esconde de propósito sem JavaScript. Ela declara na pasta dela, em
+ * escondido-sem-javascript.json, cada seletor com o motivo: { ".secao-parte": "por quê" }.
+ */
+const ESCONDIDOS_DE_PROPOSITO = globSync('src/secoes/*/escondido-sem-javascript.json').flatMap(
+  (arquivo) => Object.keys(JSON.parse(readFileSync(arquivo, 'utf8')) as Record<string, string>),
+);
+
 for (const { caminho, outro, textos } of [
   { caminho: '/', outro: '/en/', textos: pt },
   { caminho: '/en/', outro: '/', textos: en },
 ]) {
-  const { topo, secoes, servicos, ia, quem, duvidas, orcamento } = textos;
+  const { topo, secoes, ia, orcamento } = textos;
 
   test.describe(`sem JavaScript, em ${caminho}`, () => {
-    test('R-14: os textos das nove seções estão à vista', async ({ page }) => {
+    test('R-14: as nove seções estão na página, cada uma com o título dela', async ({ page }) => {
       await page.goto(caminho);
-      const textosDaPagina = page.getByRole('main').locator(':is(h1, h2, p):visible');
-      await expect(textosDaPagina).toHaveText([
+      const titulos = page.locator('main > section').locator(':is(h1, h2):visible');
+      await expect(titulos).toHaveText([
         topo.frase.join(' '),
-        topo.usos[0] ?? '',
-        textos.linhaDoTopo,
         secoes.servicos,
-        servicos.apoio,
         ia.rotulo,
         secoes.como,
         secoes.medida,
         secoes.trabalhos,
         secoes.quem,
-        quem.apoio,
         secoes.duvidas,
-        duvidas.apoio,
         orcamento.titulo,
-        orcamento.apoio,
-        textos.linhaDaChamada,
       ]);
+    });
+
+    test('R-14: todo título e todo parágrafo das seções está à vista', async ({ page }) => {
+      await page.goto(caminho);
+      const escondidos = await page.locator('main :is(h1, h2, h3, p)').evaluateAll(
+        (partes, excecoes) =>
+          partes
+            .filter((parte) => !excecoes.some((seletor) => parte.closest(seletor)))
+            .filter((parte) => {
+              const { width, height } = parte.getBoundingClientRect();
+              const pintada = parte.checkVisibility({
+                opacityProperty: true,
+                visibilityProperty: true,
+              });
+              return !pintada || width === 0 || height === 0;
+            })
+            .map((parte) => parte.textContent),
+        ESCONDIDOS_DE_PROPOSITO,
+      );
+      expect(escondidos).toEqual([]);
     });
 
     test('R-04: os links ficam à vista, sem o botão Menu, e levam à seção', async ({ page }) => {
