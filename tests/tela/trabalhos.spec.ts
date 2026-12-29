@@ -166,18 +166,16 @@ for (const width of [700, 1050])
     );
   });
 
-test('R-14: o axe não acusa nada em nenhuma categoria, nos dois temas', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await esperarReact(page);
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
+for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const])
+  test(`R-14: o axe não acusa nada em nenhuma categoria, no tema ${tema}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+    await page.goto('/');
+    await esperarReact(page);
     for (const aba of await abas(page).all()) {
       await aba.click();
       expect(await violacoesDoAxe(page)).toEqual([]);
     }
-  }
-});
+  });
 
 bancada.describe('na bancada', () => {
   bancada.use({ nomeDaBancada: 'dos-trabalhos' });
