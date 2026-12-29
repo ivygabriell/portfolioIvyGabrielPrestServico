@@ -8,7 +8,7 @@ import { tituloQueSobe } from '../../movimento/letras';
 import type { Textos } from '../../textos/tipos';
 import { fotoQueSobe } from './foto-que-sobe';
 import { Objeto } from './objetos';
-import { animarPainel } from './passagem';
+import { animarEtapas } from './passagem';
 import './sobre-mim.css';
 
 /** A cor, o objeto e o bot de cada etapa, na ordem dos textos. */
@@ -41,14 +41,20 @@ const PROMESSAS = [
 export function SobreMim({ textos }: { textos: Textos }) {
   const { rotulo, titulo, legenda, etapas, faixa, promessas, foto } = textos.quem;
   const [escolhida, setEscolhida] = useState(0);
+  const quadro = useRef<HTMLDivElement>(null);
   const painel = useRef<HTMLDivElement>(null);
-  const cena = useRef<ReturnType<typeof animarPainel>>(undefined);
+  const cena = useRef<ReturnType<typeof animarEtapas>>(undefined);
   const espera = useRef<number>(undefined);
   const { cor: corDaEtapa, bot } = ETAPAS[escolhida] ?? ETAPAS[0];
 
   useEffect(() => {
-    if (!painel.current) return;
-    cena.current = animarPainel(painel.current, setEscolhida);
+    if (!quadro.current || !painel.current) return;
+    cena.current = animarEtapas({
+      quadro: quadro.current,
+      painel: painel.current,
+      quantas: ETAPAS.length,
+      mostrar: setEscolhida,
+    });
     const { desligar } = cena.current;
     return () => {
       clearTimeout(espera.current);
@@ -79,7 +85,7 @@ export function SobreMim({ textos }: { textos: Textos }) {
     <section id="quem" className="sobre">
       <p className="sobre-rotulo">{rotulo}</p>
       <h2 ref={tituloQueSobe}>{titulo}</h2>
-      <div className="sobre-quadro">
+      <div className="sobre-quadro" ref={quadro}>
         <div className={`sobre-painel sobre-${corDaEtapa} sempre-claro`} ref={painel}>
           <div className="sobre-foto" ref={fotoQueSobe}>
             <FotoDeFrente alt={foto} />

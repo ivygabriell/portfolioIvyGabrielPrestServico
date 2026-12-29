@@ -3,13 +3,21 @@ import { quandoCalma } from '../../movimento/calma';
 
 /** Quanto cada etapa fica à vista na passagem, em milissegundos. */
 const PAUSA = 1900;
-const ETAPAS = 4;
+
+interface Passagem {
+  /** O painel e as etapas: a passagem segue enquanto uma parte dela está na tela. */
+  quadro: HTMLElement;
+  /** Onde estão a foto e o bot: a passagem começa com metade dele à vista. */
+  painel: HTMLElement;
+  quantas: number;
+  mostrar: (etapa: number) => void;
+}
 
 /**
- * Dá vida ao bot do painel e passa uma vez pelas quatro etapas quando metade do painel aparece, com
- * a rolagem calma. A passagem termina na primeira, também se for cortada no meio, e não recomeça.
+ * Dá vida ao bot do painel e passa uma vez por todas as etapas quando metade do painel aparece, com a
+ * rolagem calma. A passagem termina na primeira, também se for cortada no meio, e não recomeça.
  */
-export function animarPainel(painel: HTMLElement, mostrar: (etapa: number) => void) {
+export function animarEtapas({ quadro, painel, quantas, mostrar }: Passagem) {
   let passando = false;
   let comeco: number | undefined;
   let aVista = 0;
@@ -20,7 +28,7 @@ export function animarPainel(painel: HTMLElement, mostrar: (etapa: number) => vo
     mostrar(etapa);
   }
 
-  const { bots, acordar, desligar } = animarBots(painel, {
+  const { bots, acordar, desligar } = animarBots(quadro, {
     // O rosto da foto.
     olha() {
       const { left, top, width, height } = painel.getBoundingClientRect();
@@ -32,7 +40,7 @@ export function animarPainel(painel: HTMLElement, mostrar: (etapa: number) => vo
         if (!passando) return false;
         comeco ??= agora;
         const passadas = Math.floor((agora - comeco) / PAUSA);
-        passando = passadas < ETAPAS;
+        passando = passadas < quantas;
         trocar(passando ? passadas : 0);
         return passando;
       },

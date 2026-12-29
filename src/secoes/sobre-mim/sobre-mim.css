@@ -60,7 +60,8 @@
   left: max(0px, 44cqw - var(--largura) / 2);
   width: var(--largura);
 }
-/* Abaixo do queixo, que fica a 17% do pé da foto, e numa linha só. */
+/* Abaixo do queixo, que fica a 17% do pé da foto. Cabe numa linha, e só quebra se a pessoa aumentar
+   o espaço entre as letras. */
 .sobre-legenda {
   position: absolute;
   bottom: 16px;
@@ -71,7 +72,6 @@
   font-weight: 700;
   font-size: 14.5px;
   line-height: 28px;
-  white-space: nowrap;
 }
 @container (max-width: 480px) or (max-height: 360px) {
   .sobre-legenda {
@@ -115,6 +115,8 @@
 .sobre-recado {
   border-radius: 16px;
   background: #fff;
+  /* A letra é a do desenho, que não muda no alto contraste: o fundo também não pode mudar. */
+  forced-color-adjust: none;
 }
 .sobre-objeto svg {
   display: block;
@@ -177,6 +179,13 @@
 /* Só aparece no alto contraste. Com o foco, vale o contorno do base.css. */
 .sobre-etapas button:not(:focus-visible) {
   outline: 1px solid transparent;
+}
+/* Ele tira a cor da letra e a da bolinha, que são o que mostra a etapa escolhida. */
+@media (forced-colors: active) {
+  .sobre-etapas button::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 .sobre-etapas p {
   grid-area: 5 / 1;
@@ -329,6 +338,12 @@
     margin: 4px 0 16px;
     opacity: 1;
     visibility: visible;
+    /* O papel pode ser desenhado antes de a transição acabar. */
+    transition: none;
+  }
+  /* O nome fica, mas não responde ao mouse. */
+  .sobre-etapas button {
+    pointer-events: none;
   }
 }
 /* No papel, a Ilha some, e o bot não teria onde pisar. */

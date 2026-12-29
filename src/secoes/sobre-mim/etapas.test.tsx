@@ -18,7 +18,12 @@ interface Observador {
 let observadores: Observador[];
 let preferencia: EventTarget & { matches: boolean };
 let raiz: Root;
-let subidas: Element[];
+interface Subida {
+  foto: Element;
+  de: unknown;
+  parada: boolean;
+}
+let subidas: Subida[];
 
 const painel = () => document.querySelector('.sobre-painel') ?? document.body;
 
@@ -62,9 +67,15 @@ beforeEach(async () => {
   observadores = [];
   vi.stubGlobal('IntersectionObserver', ObservadorDeMentira);
   subidas = [];
-  Element.prototype.animate = function animar() {
-    subidas.push(this);
-    return { finished: new Promise(() => {}), cancel() {} } as unknown as Animation;
+  Element.prototype.animate = function animar(quadros) {
+    const subida = { foto: this, de: [quadros].flat()[0]?.transform, parada: false };
+    subidas.push(subida);
+    return {
+      finished: new Promise(() => {}),
+      cancel() {},
+      pause: () => (subida.parada = true),
+      play: () => (subida.parada = false),
+    } as unknown as Animation;
   };
   vi.stubGlobal('innerHeight', ALTURA_DA_TELA);
   preferencia = Object.assign(new EventTarget(), { matches: false });
@@ -82,11 +93,15 @@ afterEach(async () => {
 
 const botoes = () => [...document.querySelectorAll<HTMLElement>('.sobre-etapas button')];
 const passar = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
-/** Quanto do painel está na tela, de 0 a 1, vindo de baixo. */
-const porNaTela = (parte: number) =>
+/** Quanto do painel está na tela, de 0 a 1, vindo de baixo, e quanto do quadro, que tem as etapas. */
+const porNaTela = (parte: number, doQuadro = parte) =>
   act(async () => {
     const topo = ALTURA_DA_TELA - ALTURA_DO_PAINEL * parte;
     painel().getBoundingClientRect = () => new DOMRect(0, topo, 600, ALTURA_DO_PAINEL);
+    // O observador do quadro nasce primeiro, e o navegador avisa nessa ordem.
+    observadores
+      .filter(({ alvo }) => alvo?.matches('.sobre-quadro'))
+      .forEach(({ avisar }) => avisar(doQuadro));
     observadores
       .filter(({ alvo }) => alvo?.closest('.sobre-painel'))
       .forEach(({ avisar }) => avisar(parte));
@@ -246,6 +261,14 @@ it('R-06, R-11: fora da tela, a passagem acaba na primeira etapa', async () => {
   expect(etapa()).toBe('Converso');
 });
 
+it('R-11: com o painel fora da tela e as etapas ainda à vista, a passagem continua', async () => {
+  await porNaTela(1);
+  await passar(2500);
+  await porNaTela(0, 0.4);
+  await passar(1900);
+  expect(etapa()).toBe('Construo');
+});
+
 it('R-14: com movimento reduzido, nada passa sozinho, e a escolha responde', async () => {
   preferencia.matches = true;
   await porNaTela(1);
@@ -353,17 +376,38 @@ it('R-06: com o ponteiro longe, o bot olha para a foto', async () => {
   expect(olhos()).not.toBe(deFrente);
 });
 
+const daFoto = () => document.querySelector('img') ?? new Image();
+const carregada = (sim: boolean) =>
+  Object.defineProperty(daFoto(), 'complete', { value: sim, configurable: true });
+
 it('R-21: a foto espera escondida e sobe uma vez, quando 30% do painel aparece', async () => {
-  const foto = document.querySelector('img');
+  carregada(true);
   await porNaTela(0);
   await porNaTela(0.2);
-  expect(foto?.dataset.espera).toBe('');
+  expect(daFoto().dataset.espera).toBe('');
   expect(subidas).toEqual([]);
   await porNaTela(0.3);
-  expect(foto?.dataset.espera).toBeUndefined();
+  expect(daFoto().dataset.espera).toBeUndefined();
   await porNaTela(0);
   await porNaTela(1);
-  expect(subidas).toEqual([foto]);
+  expect(subidas).toEqual([{ foto: daFoto(), de: 'translateY(60%)', parada: false }]);
+});
+
+it('R-21: a foto que ainda não chegou só sobe quando chega', async () => {
+  carregada(false);
+  await porNaTela(0);
+  await porNaTela(1);
+  expect(subidas.map(({ parada }) => parada)).toEqual([true]);
+  daFoto().dispatchEvent(new Event('load'));
+  expect(subidas.map(({ parada }) => parada)).toEqual([false]);
+});
+
+it('R-21: a foto que falha não fica fora do lugar', async () => {
+  carregada(false);
+  await porNaTela(0);
+  await porNaTela(1);
+  daFoto().dispatchEvent(new Event('error'));
+  expect(subidas.map(({ parada }) => parada)).toEqual([false]);
 });
 
 it('R-21: a foto que já está à vista quando a página liga não se move', async () => {
