@@ -27,7 +27,7 @@ const EM_PORTUGUES = [
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
   'Trabalhos → Trabalhos',
-  'Sobre mim → Sobre mim',
+  'Sobre mim → Eu cuido do seu projeto, do começo ao fim.',
   'Dúvidas → Dúvidas',
 ];
 const EM_INGLES = [
@@ -36,7 +36,7 @@ const EM_INGLES = [
   'How it works → How it works',
   'Custom built → Custom built',
   'Work → Work',
-  'About me → About me',
+  'About me → I take care of your project, from start to finish.',
   'Questions → Questions',
 ];
 
