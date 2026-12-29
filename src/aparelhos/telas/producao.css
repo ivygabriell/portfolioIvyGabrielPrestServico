@@ -1,0 +1,146 @@
+.tela-producao {
+  display: flex;
+}
+.tela-producao-cartoes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 16px;
+  min-height: 0;
+}
+.tela-producao-cartoes > .tela-cartao {
+  padding: 16px;
+}
+.tela-producao-selo-da-meta {
+  margin-left: auto;
+  padding: 5px 12px;
+  border: 1px solid var(--tela-borda);
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+/* Os números ficam fora do <svg>, para a letra não encolher com o gráfico. */
+.tela-producao-grafico {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 8px;
+  padding-top: 18px;
+  color: var(--tela-cinza);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 16px;
+}
+.tela-producao-grafico svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+}
+/* Cada número fica no meio da linha dele. */
+.tela-producao-pecas {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -8px 0;
+}
+.tela-producao-horas {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(7, 13.97%);
+  margin-left: -4.75%;
+  text-align: center;
+  white-space: nowrap;
+}
+.tela-producao-grade {
+  stroke: #ede6dc;
+  stroke-width: 1;
+}
+.tela-producao-meta {
+  stroke: var(--tela-verde);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 7;
+}
+.tela-producao-area {
+  fill: var(--tela-cobalto);
+  opacity: 0.13;
+}
+.tela-producao-linha,
+.tela-producao-agora {
+  stroke: var(--tela-cobalto);
+  stroke-width: 4;
+}
+.tela-producao-agora {
+  fill: #fff;
+}
+
+.tela-producao-etapa {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 9px 0;
+  border-top: 1px solid #f1eadf;
+}
+.tela-subtitulo + .tela-producao-etapa {
+  border-top: 0;
+}
+.tela-producao-etapa b {
+  font-size: 16.5px;
+}
+.tela-producao-etapa .tela-producao-parte {
+  align-self: start;
+  font-weight: 800;
+  font-size: 21px;
+}
+.tela-producao-etapa svg {
+  display: block;
+  grid-column: 1 / 3;
+  width: 100%;
+  height: 9px;
+  margin-top: 9px;
+  border-radius: 5px;
+  background: var(--tela-linha);
+}
+.tela-producao-laranja {
+  fill: var(--tela-laranja);
+}
+.tela-producao-mostarda {
+  fill: var(--tela-mostarda);
+}
+.tela-producao-verde {
+  fill: var(--tela-verde);
+}
+
+@container tela (max-width: 960px) {
+  .tela-producao-cartoes {
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+}
+/* Na tela pequena, os números ficam ao lado do gráfico. */
+@container tela (max-width: 680px) {
+  .tela-producao .tela-principal {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 196px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tela-producao .tela-cabeca {
+    grid-column: 1 / 3;
+  }
+  .tela-producao .tela-indicadores {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .tela-producao .tela-indicadores b {
+    font-size: 25px;
+  }
+  .tela-producao-cartoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tela-producao-cartoes > .tela-cartao {
+    padding: 14px;
+  }
+  .tela-producao-cartoes > .tela-producao-etapas {
+    display: none;
+  }
+}

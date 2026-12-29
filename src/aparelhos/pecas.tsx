@@ -363,3 +363,53 @@ export function PaginaDeSite(props: PropsDaPagina) {
     </span>
   );
 }
+
+/** O nome da tela num aplicativo de celular. */
+export function TituloDoCelular({ titulo, apoio }: { titulo: string; apoio: string }) {
+  return (
+    <span className="tela-titulo-do-celular">
+      <b>{titulo}</b>
+      <small>{apoio}</small>
+    </span>
+  );
+}
+
+interface ItemDoDia {
+  nome: string;
+  apoio: string;
+  hora?: string;
+  /** O feito tem o certo; o atual, o contorno; o que espera, o círculo vazio. */
+  estado: 'atual' | 'espera' | 'feito';
+  /** O número da parada, no círculo do item atual. */
+  numero?: number;
+}
+
+/** O que há para fazer no dia, num aplicativo de celular. */
+export function ListaDoDia({ itens }: { itens: ItemDoDia[] }) {
+  return (
+    <span className="tela-lista-do-dia">
+      {itens.map(({ nome, apoio, hora, estado, numero }) => (
+        <span key={nome} className={`tela-item-${estado}`}>
+          <span className={`tela-item-marca ${numero ? 'tela-item-numero' : ''}`}>
+            {estado === 'feito' ? <Icone nome="ok" /> : numero}
+          </span>
+          <span>
+            <b>{nome}</b>
+            <small>{apoio}</small>
+          </span>
+          {hora && <b className="tela-item-hora">{hora}</b>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** O botão largo, preso embaixo de um aplicativo de celular. */
+export function AcaoDoCelular({ icone, children }: { icone: NomeDoIcone; children: ReactNode }) {
+  return (
+    <span className="tela-acao-do-celular">
+      <Icone nome={icone} />
+      {children}
+    </span>
+  );
+}
