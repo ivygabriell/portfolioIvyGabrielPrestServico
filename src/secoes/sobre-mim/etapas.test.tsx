@@ -5,6 +5,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ouvirPagina } from '../../som/ouvinte';
 import { pt } from '../../textos/pt';
 import { SobreMim } from './SobreMim';
 
@@ -179,8 +180,20 @@ it('R-11: Entrego troca a frase, a cor, o objeto e o bot', async () => {
   });
 });
 
-it('R-22: cada etapa pede o som de etapa', () => {
-  expect(botoes().map(({ dataset }) => dataset.som)).toEqual(['etapa', 'etapa', 'etapa', 'etapa']);
+it('R-22: cada etapa toca a nota dela, e a que já está escolhida, o toque curto', async () => {
+  const sons: string[] = [];
+  const parar = ouvirPagina({
+    acordar: () => {},
+    conferirAba: () => {},
+    tocar: (som, posicao) => sons.push(posicao === undefined ? som : `${som} ${posicao}`),
+  });
+  await clicar(0);
+  await clicar(1);
+  await clicar(2);
+  await clicar(3);
+  await clicar(0);
+  parar();
+  expect(sons).toEqual(['passo', 'etapa 1', 'etapa 2', 'etapa 3', 'etapa 0']);
 });
 
 it('R-11: com metade do painel na tela, passa uma vez pelas quatro e termina na primeira', async () => {
