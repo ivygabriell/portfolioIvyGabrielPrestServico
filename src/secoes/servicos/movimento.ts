@@ -42,8 +42,9 @@ export function ligarServicos(lista: HTMLElement) {
       avancar(_dt, agora) {
         if (!saida) return false;
         const passou = agora - saida.quando;
-        por((saida.y - frase().offsetTop) * (1 - suaviza(passou / VIAGEM)));
+        const y = (saida.y - frase().offsetTop) * (1 - suaviza(passou / VIAGEM));
         acompanhar();
+        por(y);
         // Num aparelho lento, a transição do estilo começa bem depois do clique.
         if (passou < TROCA || lista.getAnimations().length > 0) return true;
         saida = undefined;
@@ -67,9 +68,13 @@ export function ligarServicos(lista: HTMLElement) {
     },
     { signal: fim.signal },
   );
-  // Quem rola no meio da troca vai para onde quer.
-  for (const gesto of ['wheel', 'touchmove'])
-    addEventListener(gesto, () => (acompanhando = false), { signal: fim.signal, passive: true });
+  // Quem rola ou usa o teclado no meio da troca vai para onde quer. O gesto que abre a frase vem
+  // antes do chegar, e a repetição da tecla ainda segurada não conta.
+  const soltar = (gesto: Event) => {
+    if (!(gesto instanceof KeyboardEvent && gesto.repeat)) acompanhando = false;
+  };
+  for (const gesto of ['wheel', 'touchmove', 'pointerdown', 'keydown'])
+    addEventListener(gesto, soltar, { signal: fim.signal, passive: true });
 
   return {
     sair() {

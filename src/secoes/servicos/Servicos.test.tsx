@@ -193,8 +193,8 @@ it('R-08: se o movimento é interrompido, a frase volta para a tela quando a lis
   expect(rolagens).toEqual([-370]);
 });
 
-it.each(['wheel', 'touchmove'])(
-  'R-08: quem rola no meio da troca, com %s, não é puxado de volta',
+it.each(['wheel', 'touchmove', 'keydown', 'pointerdown'])(
+  'R-08: quem rola ou age no meio da troca, com %s, não é puxado de volta',
   async (gesto) => {
     await mostrarFluxos();
     await abrir(10);
@@ -206,6 +206,140 @@ it.each(['wheel', 'touchmove'])(
     expect(rolagens).toEqual([]);
   },
 );
+
+it('R-08: segurar o Enter que abriu a frase não solta o acompanhamento', async () => {
+  await mostrarFluxos();
+  await abrir(10);
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true }));
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, -300, 100, 40),
+  );
+  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+  expect(rolagens).toEqual([-370]);
+});
+
+it('R-08: a frase que já está à vista não rola a página', async () => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 300, 100, 40),
+  );
+  await act(async () => Observador.mostrar(true));
+  await abrir(10);
+  expect(rolagens).toEqual([]);
+});
+
+it('R-14: com movimento reduzido, o serviço aparece sem animação', async () => {
+  const animar = vi.spyOn(Element.prototype, 'animate');
+  await abrir(3);
+  expect(animar).not.toHaveBeenCalled();
+});
+
+it('R-21: na abertura da página, o serviço já aberto não se anima', async () => {
+  await act(async () => raiz.render(null));
+  reduzido = false;
+  const animar = vi.spyOn(Element.prototype, 'animate');
+  await act(async () => raiz.render(<Servicos textos={pt} />));
+  expect(animar).not.toHaveBeenCalled();
+  await abrir(3);
+  expect(animar).toHaveBeenCalled();
+});
+
+/** O relógio é o do teste, e cada frase fica 100 px abaixo da anterior. */
+const simularLugares = () => {
+  vi.useFakeTimers();
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return 100 * frases().findIndex((botao) => this.contains(botao));
+  });
+};
+const andar = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
+/** A distância que falta para o bot chegar à frase aberta. */
+const falta = () =>
+  parseFloat(
+    document.querySelector<HTMLElement>('.servicos-lista > .bot')?.style.getPropertyValue('--y') ??
+      '',
+  );
+
+it('R-21: se a seção sai da tela no meio da troca, o bot já fica na frase aberta', async () => {
+  simularLugares();
+  await mostrarFluxos();
+  await abrir(10);
+  await andar(100);
+  expect(falta()).toBeLessThan(-100);
+  await act(async () => Observador.mostrar(false));
+  expect(falta()).toBe(0);
+});
+
+it('R-21: outra escolha no meio da troca leva o bot de onde ele está', async () => {
+  simularLugares();
+  await mostrarFluxos();
+  await abrir(10);
+  await andar(100);
+  const antes = 1000 + falta();
+  expect(antes).toBeLessThan(900);
+  await abrir(5);
+  await andar(17);
+  expect(Math.abs(500 + falta() - antes)).toBeLessThan(60);
+});
+
+/** Conta os ouvintes ligados na página, menos os que o React põe em cada imagem. */
+function contarOuvintes() {
+  const ligados = new Set<string>();
+  const vistos: unknown[] = [];
+  const nome = (x: unknown) => (vistos.includes(x) ? vistos.indexOf(x) : vistos.push(x) - 1);
+  // Os da janela são cópias à parte dos da classe.
+  for (const dono of [EventTarget.prototype, globalThis]) {
+    const { addEventListener: ligar, removeEventListener: tirar } = dono;
+    const chaveDe = (alvo: unknown, tipo: string, ouvinte: unknown) =>
+      [nome(alvo), tipo, nome(ouvinte)].join();
+    vi.spyOn(dono, 'addEventListener').mockImplementation(function (
+      this: unknown,
+      ...pedido: Parameters<typeof ligar>
+    ) {
+      const chave = chaveDe(this, pedido[0], pedido[1]);
+      const { signal } = Object(pedido[2]) as AddEventListenerOptions;
+      if (!(this instanceof HTMLImageElement || this instanceof AbortSignal)) ligados.add(chave);
+      signal?.addEventListener('abort', () => ligados.delete(chave));
+      ligar.apply(this as Window, pedido);
+    });
+    vi.spyOn(dono, 'removeEventListener').mockImplementation(function (
+      this: unknown,
+      ...pedido: Parameters<typeof tirar>
+    ) {
+      ligados.delete(chaveDe(this, pedido[0], pedido[1]));
+      tirar.apply(this as Window, pedido);
+    });
+  }
+  return () => ligados.size;
+}
+
+it('R-21: trocar de frase não acumula ouvintes, e desmontar no meio não deixa ouvinte nem espera', async () => {
+  await act(async () => raiz.render(null));
+  simularLugares();
+  reduzido = false;
+  // A subida de cada serviço ainda está em curso quando a outra frase abre.
+  Element.prototype.animate = () =>
+    ({ finished: new Promise(() => {}), cancel() {} }) as unknown as Animation;
+  const ouvintes = contarOuvintes();
+  await act(async () => raiz.render(<Servicos textos={pt} />));
+  // Só um pedaço da cena à vista: a espera de um segundo começa.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, innerHeight - 20, 100, 100),
+  );
+  await act(async () => Observador.mostrar(true));
+  await abrir(3);
+  const comUma = ouvintes();
+  expect(comUma).toBeGreaterThan(5);
+  for (const i of [7, 10, 1]) {
+    await abrir(i);
+    await andar(50);
+  }
+  expect(ouvintes()).toBe(comUma);
+  expect(vi.getTimerCount()).toBeGreaterThan(0);
+  await act(async () => raiz.render(null));
+  expect(ouvintes()).toBe(0);
+  expect(vi.getTimerCount()).toBe(0);
+});
 
 it('R-08: montar a seção não rola a página de quem recarregou', () => {
   expect(rolagens).toEqual([]);
@@ -227,7 +361,20 @@ it('R-08: à vista, os fluxos andam, e o botão os pausa e retoma, anunciando o 
   expect(rolar).not.toHaveBeenCalled();
   await act(async () => pausa()?.click());
   expect(fluxos()).toEqual(['fluxos-andando']);
-  // Retomar leva a cena à vista: numa tela baixa, ela pode estar acima do botão.
+  // Com um pedaço da cena à vista, rolar poderia tirar da tela o botão, que está com o foco.
+  expect(rolar).not.toHaveBeenCalled();
+});
+
+it.each([
+  { onde: 'acima', y: -150 },
+  { onde: 'abaixo', y: 2000 },
+])('R-08: retomar leva à vista a cena que ficou toda $onde da tela', async ({ y }) => {
+  const rolar = vi.fn();
+  Element.prototype.scrollIntoView = rolar;
+  await mostrarFluxos();
+  await act(async () => pausa()?.click());
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, y, 100, 100));
+  await act(async () => pausa()?.click());
   expect(rolar.mock.contexts).toEqual([document.querySelector('.servicos-cena')]);
 });
 

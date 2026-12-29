@@ -43,8 +43,11 @@ export function useFluxos(aberta: boolean) {
   }, []);
 
   function alternar() {
-    // Numa tela baixa, a cena que volta a andar pode estar acima do botão.
-    if (pausado) cena.current?.scrollIntoView({ block: 'nearest' });
+    // Numa tela baixa, a cena que volta a andar pode estar toda acima do botão. Com um pedaço dela à
+    // vista, rolar poderia tirar da tela o botão, que está com o foco.
+    const { top = 0, bottom = 0 } = cena.current?.getBoundingClientRect() ?? {};
+    if (pausado && (bottom <= 0 || top >= innerHeight))
+      cena.current?.scrollIntoView({ block: 'nearest' });
     setPausado(!pausado);
   }
 
