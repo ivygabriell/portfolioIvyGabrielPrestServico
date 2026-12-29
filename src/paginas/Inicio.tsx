@@ -1,9 +1,12 @@
 import type { Textos } from '../textos/tipos';
 // Primeiro: ele traz o estilo base, e o das outras partes vem depois.
 import { Documento } from './Documento';
+import '../componentes/botao.css';
 import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { Rodape } from '../layout/Rodape';
+// Antes das seções: o estilo de cada uma vem depois do que elas dividem.
+import '../secoes/secao.css';
 import { Topo } from '../secoes/topo/Topo';
 import { Servicos } from '../secoes/servicos/Servicos';
 import { Ia } from '../secoes/ia/Ia';
