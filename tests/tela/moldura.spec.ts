@@ -291,7 +291,7 @@ async function sobras(page: Page): Promise<string[]> {
         [...document.querySelectorAll('body *')]
           .filter((elemento) => {
             if (elemento.parentElement?.closest('.trabalhos-abas')) return false;
-            // Só o texto do próprio elemento: o dos de dentro é medido na vez deles.
+            // Só o texto do próprio elemento: os de dentro são medidos na vez deles.
             const textos = [...elemento.childNodes]
               .filter((no) => no instanceof Text)
               .map((no) => {
