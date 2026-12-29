@@ -4,7 +4,8 @@
 import { globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { copiarProjeto, NUMERO_DE_PRODUCAO, escrever, rodar } from '../trava/projeto';
+import { porFotos } from '../trava/foto-de-mentira';
+import { copiarProjeto, NUMERO_DE_PRODUCAO, rodar } from '../trava/projeto';
 
 const SITE = 'https://example.com';
 
@@ -50,18 +51,21 @@ it('não conta o link de navegação, o hreflang do site nem o endereço relativ
 });
 
 // Numa cópia: na raiz, este build e o de src/build.test.ts disputariam a dist-ssr/.
-it.each(['previa', 'producao'])('nenhuma página da versão de %s aponta para fora', (AMBIENTE) => {
-  const pasta = copiarProjeto();
-  escrever(pasta, 'privado/foto.webp', 'foto de mentira');
-  const build = [process.execPath, 'scripts/build.mjs'];
-  const { passou, saida } = rodar(pasta, build, {
-    AMBIENTE,
-    SITE_URL: SITE,
-    WHATSAPP: NUMERO_DE_PRODUCAO,
-  });
-  const paginas = globSync('dist/**/*.html', { cwd: pasta });
-  const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(pasta, pagina), 'utf8')));
-  rmSync(pasta, { recursive: true, force: true });
-  expect(passou, saida).toBe(true);
-  expect({ paginas: paginas.length, achados }).toEqual({ paginas: 4, achados: [] });
-});
+it.each(['previa', 'producao'])(
+  'nenhuma página da versão de %s aponta para fora',
+  async (AMBIENTE) => {
+    const pasta = copiarProjeto();
+    await porFotos(pasta);
+    const build = [process.execPath, 'scripts/build.mjs'];
+    const { passou, saida } = rodar(pasta, build, {
+      AMBIENTE,
+      SITE_URL: SITE,
+      WHATSAPP: NUMERO_DE_PRODUCAO,
+    });
+    const paginas = globSync('dist/**/*.html', { cwd: pasta });
+    const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(pasta, pagina), 'utf8')));
+    rmSync(pasta, { recursive: true, force: true });
+    expect(passou, saida).toBe(true);
+    expect({ paginas: paginas.length, achados }).toEqual({ paginas: 4, achados: [] });
+  },
+);

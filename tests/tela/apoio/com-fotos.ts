@@ -39,12 +39,20 @@ export const test = base.extend<{ porPaginaDasFotos: undefined }>({
   porPaginaDasFotos: [
     async ({ page }, usar) => {
       const { html, css } = await (pagina ??= gerarPagina());
-      await page.route('/fotos/', (rota) =>
-        rota.fulfill({ contentType: 'text/html; charset=utf-8', body: html }),
-      );
-      await page.route('/fotos/estilo.css', (rota) =>
-        rota.fulfill({ contentType: 'text/css; charset=utf-8', body: css }),
-      );
+      const arquivos = { '/fotos/': ['text/html', html], '/fotos/estilo.css': ['text/css', css] };
+      for (const [caminho, [tipo, body]] of Object.entries(arquivos))
+        await page.route(caminho, async (rota) => {
+          // Com os cabeçalhos do site, e por isso com a mesma CSP.
+          const doSite = await rota.fetch({ url: new URL('/', rota.request().url()).href });
+          const headers = { ...doSite.headers(), 'content-type': `${tipo}; charset=utf-8` };
+          // O corpo é outro, e vai sem comprimir.
+          await rota.fulfill({
+            headers: Object.fromEntries(
+              Object.entries(headers).filter(([nome]) => nome !== 'content-encoding'),
+            ),
+            body: body ?? '',
+          });
+        });
       await usar(undefined);
     },
     { auto: true },

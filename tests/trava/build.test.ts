@@ -3,9 +3,8 @@
 // estão em ambiente.test.ts; aqui se prova que o build as obedece.
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
-import { FOTO_DE_FRENTE, FOTO_DO_TOPO } from '../../src/fotos/medidas.mjs';
-import { comMetadados } from './foto-de-mentira';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { porFotos } from './foto-de-mentira';
 import { copiarProjeto, NUMERO, NUMERO_DE_PRODUCAO, escrever, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
@@ -14,19 +13,6 @@ const PRODUCAO = {
   SITE_URL: 'https://example.com',
   WHATSAPP: NUMERO_DE_PRODUCAO,
 };
-
-let fotoDoTopo: Buffer;
-let fotoDeFrente: Buffer;
-beforeAll(async () => {
-  fotoDoTopo = await comMetadados(FOTO_DO_TOPO);
-  fotoDeFrente = await comMetadados(FOTO_DE_FRENTE);
-});
-
-/** As duas fotos em privado/, de mentira. */
-function porFotos() {
-  escrever(pasta, 'privado/foto-topo.webp', fotoDoTopo);
-  escrever(pasta, 'privado/foto.webp', fotoDeFrente);
-}
 
 let pasta: string;
 beforeEach(() => {
@@ -49,8 +35,8 @@ const robots = () =>
     }),
   );
 
-it('R-02, R-16: a produção completa sai, e só as páginas de 404 pedem para não aparecer', () => {
-  porFotos();
+it('R-02, R-16: a produção completa sai, e só as páginas de 404 pedem para não aparecer', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou, saida).toBe(true);
   expect(robots()).toEqual({
@@ -80,8 +66,8 @@ it('R-02: a prévia com o endereço do site continua com noindex em todas as pá
   });
 });
 
-it('R-02: a produção para sem o número do WhatsApp e não deixa dist/', () => {
-  porFotos();
+it('R-02: a produção para sem o número do WhatsApp e não deixa dist/', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta o número do WhatsApp');
@@ -91,26 +77,29 @@ it('R-02: a produção para sem o número do WhatsApp e não deixa dist/', () =>
 it.each([
   ['foto-topo.webp', 'foto.webp'],
   ['foto.webp', 'foto-topo.webp'],
-])('R-02: a produção para sem privado/%s, diz só o nome dela e não deixa dist/', (falta, outra) => {
-  porFotos();
-  rmSync(join(pasta, 'privado', falta));
-  const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
-  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain(`falta a foto: privado/${falta} não existe`);
-  expect(saida).not.toContain(`privado/${outra}`);
-  expect(saida).not.toContain('WhatsApp');
-});
+])(
+  'R-02: a produção para sem privado/%s, diz só o nome dela e não deixa dist/',
+  async (falta, outra) => {
+    await porFotos(pasta);
+    rmSync(join(pasta, 'privado', falta));
+    const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
+    expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+    expect(saida).toContain(`falta a foto: privado/${falta} não existe`);
+    expect(saida).not.toContain(`privado/${outra}`);
+    expect(saida).not.toContain('WhatsApp');
+  },
+);
 
-it('R-02: uma foto vazia não conta como foto', () => {
-  porFotos();
+it('R-02: uma foto vazia não conta como foto', async () => {
+  await porFotos(pasta);
   escrever(pasta, 'privado/foto.webp', '');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
   expect(passou).toBe(false);
   expect(saida).toContain('falta a foto: privado/foto.webp');
 });
 
-it('R-02: uma pasta com o nome da foto não conta como foto', () => {
-  porFotos();
+it('R-02: uma pasta com o nome da foto não conta como foto', async () => {
+  await porFotos(pasta);
   rmSync(join(pasta, 'privado/foto-topo.webp'));
   escrever(pasta, 'privado/foto-topo.webp/arquivo.txt', 'não é a foto');
   const { passou, saida } = rodar(pasta, BUILD, PRODUCAO);
@@ -118,30 +107,33 @@ it('R-02: uma pasta com o nome da foto não conta como foto', () => {
   expect(saida).toContain('falta a foto: privado/foto-topo.webp');
 });
 
-it('R-01, R-02: com FOTOS=silhueta, a produção para mesmo com as duas fotos', () => {
-  porFotos();
+it('R-01, R-02: com FOTOS=silhueta, a produção para mesmo com as duas fotos', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, FOTOS: 'silhueta' });
   expect(passou).toBe(false);
   expect(saida).toContain('falta a foto: privado/foto-topo.webp');
   expect(saida).toContain('falta a foto: privado/foto.webp');
 });
 
-it.each(['silhuetas', ''])('R-01: FOTOS="%s" para o build, em vez de usar a foto', (FOTOS) => {
-  porFotos();
-  const { passou, saida } = rodar(pasta, BUILD, { FOTOS });
-  expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
-  expect(saida).toContain('FOTOS desconhecido. Use "silhueta"');
-});
+it.each(['silhuetas', ''])(
+  'R-01: FOTOS="%s" para o build, em vez de usar a foto',
+  async (FOTOS) => {
+    await porFotos(pasta);
+    const { passou, saida } = rodar(pasta, BUILD, { FOTOS });
+    expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
+    expect(saida).toContain('FOTOS desconhecido. Use "silhueta"');
+  },
+);
 
-it('R-02: a produção para sem SITE_URL e não deixa dist/', () => {
-  porFotos();
+it('R-02: a produção para sem SITE_URL e não deixa dist/', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, SITE_URL: undefined });
   expect({ passou, dist: existeDist() }).toEqual({ passou: false, dist: false });
   expect(saida).toContain('falta o endereço do site');
 });
 
-it('R-02: a produção sai com o número de privado/whatsapp.txt', () => {
-  porFotos();
+it('R-02: a produção sai com o número de privado/whatsapp.txt', async () => {
+  await porFotos(pasta);
   escrever(pasta, 'privado/whatsapp.txt', `${NUMERO_DE_PRODUCAO}\n`);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: undefined });
   expect(passou, saida).toBe(true);
@@ -159,8 +151,8 @@ it('R-01: o número sai só no HTML, e não nos scripts, no nome dos arquivos ne
   expect(comNumero.sort()).toEqual(['404.html', 'en/404.html', 'en/index.html', 'index.html']);
 });
 
-it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', () => {
-  porFotos();
+it('R-02: WHATSAPP vazio vale mais que o arquivo, e a produção para', async () => {
+  await porFotos(pasta);
   escrever(pasta, 'privado/whatsapp.txt', NUMERO_DE_PRODUCAO);
   const { passou, saida } = rodar(pasta, BUILD, { ...PRODUCAO, WHATSAPP: '' });
   expect(passou).toBe(false);

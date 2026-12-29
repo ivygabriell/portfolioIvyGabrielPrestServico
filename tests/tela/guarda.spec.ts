@@ -153,7 +153,7 @@ test.describe('sem número do WhatsApp no site gerado', () => {
 
 test('diz como gerar o site sem o número, e não o repete', () => {
   expect(() => recusarNumeroReal('<a href="https://wa.me/123?text=oi">')).toThrow(
-    /^o dist\/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build$/,
+    /^o dist\/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build$/,
   );
 });
 

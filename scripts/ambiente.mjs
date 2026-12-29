@@ -49,7 +49,9 @@ export function decidirVersao({ ambiente = 'previa', siteUrl, whatsapp = '', fot
     );
   if (producao)
     for (const foto of fotosQueFaltam)
-      problemas.push(`falta a foto: ${foto} não existe ou está vazio.`);
+      problemas.push(
+        `falta a foto: ${foto} não existe, está vazio ou foi ignorado por FOTOS=silhueta.`,
+      );
   if (producao && !siteUrl) problemas.push('falta o endereço do site: defina SITE_URL.');
   if (siteUrl && !site)
     problemas.push('SITE_URL precisa ser só o endereço do site, com https: https://example.com');

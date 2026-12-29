@@ -3,10 +3,10 @@ import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import { converterFoto } from '../../scripts/fotos.mjs';
 import { FOTO_DE_FRENTE, FOTO_DO_TOPO } from '../../src/fotos/medidas.mjs';
-import { AUTOR, COR, comMetadados, pintar } from './foto-de-mentira';
+import { AUTOR, COR, comMetadados, pintar, pintarComFundo } from './foto-de-mentira';
 
 const RECUSA_DO_TOPO =
-  'privado/foto-topo.webp não serve: precisa ser um WebP inteiro, de 839 × 964 px.';
+  'privado/foto-topo.webp não serve: precisa ser um WebP inteiro, de 839 × 964 px, com fundo transparente.';
 
 const medir = async (bytes: Buffer) => {
   const { format, width, height } = await sharp(bytes).metadata();
@@ -87,6 +87,7 @@ it.each<[string, () => Promise<Buffer>]>([
   ['cortada no meio', async () => (await inteira()).subarray(0, -200)],
   ['menor que o pedido', () => pintar({ largura: 838, altura: 964 }).webp().toBuffer()],
   ['grande demais', () => pintar({ largura: 4000, altura: 4000 }).webp().toBuffer()],
+  ['com fundo', () => pintarComFundo(FOTO_DO_TOPO).webp().toBuffer()],
   ['da outra foto', () => pintar(FOTO_DE_FRENTE).webp().toBuffer()],
 ])('R-01, R-02: recusa a foto %s, e a mensagem só diz o nome e o que se pede', async (_, criar) => {
   const erro = await converterFoto(await criar(), FOTO_DO_TOPO).catch((motivo) => motivo);
@@ -94,6 +95,11 @@ it.each<[string, () => Promise<Buffer>]>([
   expect(erro.message).toBe(RECUSA_DO_TOPO);
   // O erro do sharp não vai junto: o Node o escreveria no log.
   expect(erro.cause).toBeUndefined();
+});
+
+it('R-11: a foto de frente pode ter fundo', async () => {
+  const original = await pintarComFundo(FOTO_DE_FRENTE).webp().toBuffer();
+  await expect(converterFoto(original, FOTO_DE_FRENTE)).resolves.toHaveLength(1);
 });
 
 it('R-01: recusa um corpo estragado com o cabeçalho certo', async () => {

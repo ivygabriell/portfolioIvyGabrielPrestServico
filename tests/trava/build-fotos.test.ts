@@ -2,9 +2,9 @@
 // de mentira. A conversão, caso a caso, está em fotos.test.ts.
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
-import { FOTO_DE_FRENTE, FOTO_DO_TOPO } from '../../src/fotos/medidas.mjs';
-import { AUTOR, comMetadados } from './foto-de-mentira';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { FOTO_DE_FRENTE } from '../../src/fotos/medidas.mjs';
+import { AUTOR, comMetadados, porFotos } from './foto-de-mentira';
 import { copiarProjeto, escrever, rodar } from './projeto';
 
 const BUILD = [process.execPath, 'scripts/build.mjs'];
@@ -24,23 +24,12 @@ const BUILD_SEM_SHARP = [
   'scripts/build.mjs',
 ];
 
-let fotoDoTopo: Buffer;
-let fotoDeFrente: Buffer;
-beforeAll(async () => {
-  fotoDoTopo = await comMetadados(FOTO_DO_TOPO);
-  fotoDeFrente = await comMetadados(FOTO_DE_FRENTE);
-});
-
 let pasta: string;
 beforeEach(() => {
   pasta = copiarProjeto();
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
-function porFotos() {
-  escrever(pasta, 'privado/foto-topo.webp', fotoDoTopo);
-  escrever(pasta, 'privado/foto.webp', fotoDeFrente);
-}
 const existeDist = () => existsSync(join(pasta, 'dist'));
 /** Cada arquivo do site gerado. */
 const lerSite = () =>
@@ -61,8 +50,8 @@ const trocadas = () =>
       !readFileSync(join(pasta, 'dist', arquivo)).equals(readFileSync(join('public', arquivo))),
   );
 
-it('R-07, R-11: com as fotos, o site as serve sem metadados, e o log só diz o nome e o peso', () => {
-  porFotos();
+it('R-07, R-11: com as fotos, o site as serve sem metadados, e o log só diz o nome e o peso', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD);
   expect(passou, saida).toBe(true);
   expect(trocadas()).toEqual(SERVIDAS);
@@ -79,22 +68,22 @@ it('R-07, R-11: sem as fotos, o site serve as silhuetas e não abre o sharp', ()
   expect(trocadas()).toEqual([]);
 });
 
-it('o build que não pode abrir o sharp falha quando há uma foto', () => {
-  porFotos();
+it('o build que não pode abrir o sharp falha quando há uma foto', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD_SEM_SHARP);
   expect(passou).toBe(false);
   expect(saida).toContain('abriu o sharp');
 });
 
-it('R-01: com FOTOS=silhueta, o site serve as silhuetas mesmo com as fotos em privado/', () => {
-  porFotos();
+it('R-01: com FOTOS=silhueta, o site serve as silhuetas mesmo com as fotos em privado/', async () => {
+  await porFotos(pasta);
   const { passou, saida } = rodar(pasta, BUILD, { FOTOS: 'silhueta' });
   expect(passou, saida).toBe(true);
   expect(trocadas()).toEqual([]);
 });
 
-it('R-11: a prévia com uma foto só usa a silhueta no lugar da outra', () => {
-  escrever(pasta, 'privado/foto.webp', fotoDeFrente);
+it('R-11: a prévia com uma foto só usa a silhueta no lugar da outra', async () => {
+  escrever(pasta, 'privado/foto.webp', await comMetadados(FOTO_DE_FRENTE));
   const { passou, saida } = rodar(pasta, BUILD);
   expect(passou, saida).toBe(true);
   expect(trocadas()).toEqual(['foto-756.webp']);
@@ -107,16 +96,18 @@ it('R-02: uma foto estragada para o build, também na prévia, e não deixa dist
   expect(saida).toContain('privado/foto.webp não serve: precisa ser um WebP inteiro');
 });
 
-it('R-01: o endereço das imagens é o mesmo com a foto e com a silhueta', () => {
-  rodar(pasta, BUILD);
-  const comSilhueta = lerSite().filter(({ nome }) => !nome.endsWith('.webp'));
-  porFotos();
-  rodar(pasta, BUILD);
-  expect(lerSite().filter(({ nome }) => !nome.endsWith('.webp'))).toEqual(comSilhueta);
+it('R-01: fora as imagens, o site é igual com as fotos e com as silhuetas', async () => {
+  const semImagens = () => lerSite().filter(({ nome }) => !nome.endsWith('.webp'));
+  expect(rodar(pasta, BUILD).passou).toBe(true);
+  const comSilhueta = semImagens();
+  expect(comSilhueta.map(({ nome }) => nome)).toContain('index.html');
+  await porFotos(pasta);
+  expect(rodar(pasta, BUILD).passou).toBe(true);
+  expect(semImagens()).toEqual(comSilhueta);
 });
 
-it('o sharp não chega ao JavaScript do navegador', () => {
-  porFotos();
+it('o sharp não chega ao JavaScript do navegador', async () => {
+  await porFotos(pasta);
   rodar(pasta, BUILD);
   const scripts = lerSite().filter(({ nome }) => nome.endsWith('.js'));
   expect(scripts.length).toBeGreaterThan(0);

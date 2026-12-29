@@ -39,7 +39,7 @@ export function procurarFotos(pedido) {
  * @param {Medidas} medidas
  */
 export async function converterFoto(foto, medidas) {
-  const { largura, altura, larguras } = medidas;
+  const { largura, altura, larguras, semFundo } = medidas;
   // Só aqui: sem foto, o build não o abre.
   const { default: sharp } = await import('sharp');
   const imagem = sharp(foto, { autoOrient: true, limitInputPixels: largura * altura });
@@ -47,6 +47,7 @@ export async function converterFoto(foto, medidas) {
     const { format, autoOrient } = await imagem.metadata();
     if (format !== 'webp' || autoOrient.width !== largura || autoOrient.height !== altura)
       throw new Error('fora das medidas');
+    if (semFundo && (await imagem.stats()).isOpaque) throw new Error('com fundo');
     return await Promise.all(
       larguras.map(async (width) => ({
         arquivo: arquivoDaFoto(medidas, width),
@@ -55,8 +56,9 @@ export async function converterFoto(foto, medidas) {
     );
   } catch {
     // R-01: o erro do sharp fica aqui, porque pode trazer dado do arquivo para um log.
+    const fundo = semFundo ? ', com fundo transparente' : '';
     throw new Error(
-      `${original(medidas)} não serve: precisa ser um WebP inteiro, de ${largura} × ${altura} px.`,
+      `${original(medidas)} não serve: precisa ser um WebP inteiro, de ${largura} × ${altura} px${fundo}.`,
     );
   }
 }

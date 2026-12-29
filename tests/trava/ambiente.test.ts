@@ -76,7 +76,7 @@ it.each(['privado/foto-topo.webp', 'privado/foto.webp'])(
   'R-02: a produção falha sem %s, e a mensagem só fala dela',
   (foto) => {
     expect(erroDe({ ...COMPLETA, fotosQueFaltam: [foto] })).toBe(
-      `Error: a versão de producao não pode sair:\n- falta a foto: ${foto} não existe ou está vazio.`,
+      `Error: a versão de producao não pode sair:\n- falta a foto: ${foto} não existe, está vazio ou foi ignorado por FOTOS=silhueta.`,
     );
   },
 );

@@ -7,6 +7,7 @@
  * @property {number} largura A do arquivo da pessoa, em px, que a página reserva antes de ele chegar.
  * @property {number} altura Idem.
  * @property {number[]} larguras As larguras servidas, da menor para a maior.
+ * @property {boolean} semFundo Se o que aparece atrás é a cor da página.
  */
 
 /**
@@ -18,13 +19,20 @@ export const FOTO_DO_TOPO = {
   largura: 839,
   altura: 964,
   larguras: [480, 640, 839],
+  semFundo: true,
 };
 
 /**
  * De frente, em Sobre mim.
  * @type {Medidas}
  */
-export const FOTO_DE_FRENTE = { nome: 'foto', largura: 756, altura: 652, larguras: [756] };
+export const FOTO_DE_FRENTE = {
+  nome: 'foto',
+  largura: 756,
+  altura: 652,
+  larguras: [756],
+  semFundo: false,
+};
 
 /**
  * O arquivo de uma largura: a silhueta, em public/, e o que o build deixa em dist/.

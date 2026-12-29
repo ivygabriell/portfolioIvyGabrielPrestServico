@@ -58,7 +58,9 @@ const semSecao = (endereco: string) => endereco.replace(/#.*$/, '');
 /** R-01: no computador da pessoa, o build lê o número de verdade, e uma falha o poria no log. */
 export function recusarNumeroReal(html: string) {
   if (html.includes('https://wa.me/'))
-    throw new Error('o dist/ tem um número do WhatsApp: gere de novo com WHATSAPP= npm run build');
+    throw new Error(
+      'o dist/ tem um número do WhatsApp: gere de novo com FOTOS=silhueta WHATSAPP= npm run build',
+    );
 }
 
 /** R-01: idem, com as fotos. As silhuetas de public/ são as únicas que uma captura pode mostrar. */
