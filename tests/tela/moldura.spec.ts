@@ -277,39 +277,56 @@ test('R-03: um texto de apoio que não está na página é acusado', async ({ pa
 
 /**
  * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. O que uma caixa dentro
- * da tela corta de propósito, como a foto do topo no disco, não passa.
+ * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. Só uma imagem pode
+ * passar, se uma caixa dentro da tela a corta, como o disco do topo corta a foto.
  */
 async function sobras(page: Page): Promise<string[]> {
   const achadas: string[] = [];
   for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     achadas.push(
-      ...(await page.evaluate(() =>
-        [...document.querySelectorAll('body *')]
-          .filter((elemento) => {
-            const texto = document.createRange();
-            texto.selectNodeContents(elemento);
-            const passa = (parte: Element | Range) => {
-              const { left, right } = parte.getBoundingClientRect();
-              return left < 0 || right > document.documentElement.clientWidth + 0.5;
-            };
-            const cortadoPor = (pai: Element | null): boolean =>
-              pai !== null &&
-              pai !== document.body &&
-              ((getComputedStyle(pai).overflowX === 'hidden' && !passa(pai)) ||
-                cortadoPor(pai.parentElement));
-            return (
-              (passa(elemento) && !cortadoPor(elemento.parentElement)) ||
-              (passa(texto) && !cortadoPor(elemento))
-            );
-          })
-          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`),
-      )),
+      ...(await page.evaluate(() => {
+        const passa = (parte: Element | Range) => {
+          const { left, right } = parte.getBoundingClientRect();
+          return left < 0 || right > document.documentElement.clientWidth + 0.5;
+        };
+        const cortadaPor = (pai: Element | null): boolean =>
+          pai !== null &&
+          pai !== document.body &&
+          ((getComputedStyle(pai).overflowX === 'hidden' && !passa(pai)) ||
+            cortadaPor(pai.parentElement));
+        const textosDe = (elemento: Element) =>
+          [...elemento.childNodes]
+            .filter((no) => no.nodeType === Node.TEXT_NODE)
+            .map((no) => {
+              const texto = document.createRange();
+              texto.selectNodeContents(no);
+              return texto;
+            });
+        return [...document.querySelectorAll('body *')]
+          .filter((elemento) => [elemento, ...textosDe(elemento)].some(passa))
+          .filter((elemento) => !elemento.matches('img') || !cortadaPor(elemento.parentElement))
+          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`);
+      })),
     );
   }
   return achadas;
 }
+
+test('R-15: um texto que passa da borda é acusado, mesmo que uma caixa o corte', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const caixa = document.createElement('div');
+    caixa.textContent = 'comprido '.repeat(400);
+    Object.assign(caixa.style, { width: '200px', overflow: 'hidden', whiteSpace: 'nowrap' });
+    document.body.append(caixa);
+  });
+  const achadas = await sobras(page);
+  expect(achadas).toHaveLength(7);
+  expect(achadas.filter((achada) => !achada.includes('comprido'))).toEqual([]);
+});
 
 test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page }) => {
   await page.goto('/');
