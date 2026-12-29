@@ -1,0 +1,23 @@
+.tela-rotina-andamento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 22px 2px;
+}
+.tela-rotina-andamento > span {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--tela-linha);
+}
+.tela-rotina-andamento > span::before {
+  content: '';
+  display: block;
+  width: 72%;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--tela-verde);
+}
+.tela-rotina .tela-lista-do-dia > span {
+  padding: 10px 14px;
+}
