@@ -1,9 +1,75 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
+// As onze frases e os fluxos (R-08). O desenho, a rolagem e o movimento de verdade estão em
+// tests/tela/servicos.spec.ts.
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Servicos } from './Servicos';
+
+/** O jsdom não tem o observador: aqui, quem diz o que está na tela é o teste. */
+class Observador {
+  static todos = new Set<Observador>();
+  alvos: Element[] = [];
+  constructor(private avisar: (avisos: { isIntersecting: boolean; target: Element }[]) => void) {
+    Observador.todos.add(this);
+  }
+  observe(alvo: Element) {
+    this.alvos.push(alvo);
+  }
+  disconnect() {
+    Observador.todos.delete(this);
+  }
+  takeRecords() {
+    return [];
+  }
+  static mostrar(isIntersecting: boolean) {
+    for (const observador of [...this.todos])
+      for (const target of observador.alvos) observador.avisar([{ isIntersecting, target }]);
+  }
+}
+
+let raiz: Root;
+let reduzido: boolean;
+let rolagens: number[];
+beforeEach(async () => {
+  reduzido = true;
+  rolagens = [];
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('matchMedia', () =>
+    Object.defineProperty(new EventTarget(), 'matches', { get: () => reduzido }),
+  );
+  vi.stubGlobal('IntersectionObserver', Observador);
+  vi.stubGlobal('scrollBy', ({ top }: { top: number }) => rolagens.push(top));
+  document.body.innerHTML = '<div></div>';
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+  await act(async () => raiz.render(<Servicos textos={pt} />));
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  expect(Observador.todos.size).toBe(0);
+  vi.unstubAllGlobals();
+});
+
+const frases = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
+const abertas = () =>
+  frases()
+    .filter((botao) => botao.getAttribute('aria-expanded') === 'true')
+    .map((botao) => botao.textContent);
+const abrir = (i: number) => act(async () => frases()[i]?.click());
+const pausa = () => document.querySelector<HTMLButtonElement>('[aria-label="Pausar os fluxos"]');
+const fluxos = () =>
+  [...(document.querySelector('.servicos-cena')?.classList ?? [])].filter((classe) =>
+    classe.startsWith('fluxos-'),
+  );
+/** Põe a cena à vista, com o movimento permitido, e os fluxos começam. */
+const mostrarFluxos = () => {
+  reduzido = false;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+  return act(async () => Observador.mostrar(true));
+};
 
 it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(<Servicos textos={pt} />)).toEqual([
@@ -17,4 +83,111 @@ it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
     'Services',
     'Which of these do you hear at your company?',
   ]);
+});
+
+it('R-08: são onze frases, e começa com a primeira aberta', () => {
+  expect(frases()).toHaveLength(11);
+  expect(abertas()).toEqual(['“Todo dia o mesmo copia e cola.”']);
+});
+
+it('R-08: cada frase aponta para o serviço, a explicação e a ação dela', () => {
+  const pares = frases().map((botao) => {
+    const painel = document.getElementById(botao.getAttribute('aria-controls') ?? '');
+    return [
+      botao.textContent,
+      ...[...(painel?.querySelectorAll('p') ?? [])].map((parte) => parte.textContent),
+      painel?.querySelector('.botao')?.textContent,
+    ];
+  });
+  expect(pares).toEqual(
+    pt.servicos.itens.map(({ frase, servico, resumo }) => [
+      frase,
+      servico,
+      resumo,
+      'Vamos começar',
+    ]),
+  );
+});
+
+it('R-08: abrir uma frase fecha a anterior', async () => {
+  await abrir(6);
+  expect(abertas()).toEqual(['“Meu cliente vive no celular.”']);
+});
+
+it('R-08: tocar na frase aberta a deixa aberta, e só ela avisa que não fecha', async () => {
+  await abrir(6);
+  await abrir(6);
+  expect(abertas()).toEqual(['“Meu cliente vive no celular.”']);
+  const avisam = frases().filter((botao) => botao.getAttribute('aria-disabled') === 'true');
+  expect(avisam.map((botao) => [botao.textContent, botao.disabled])).toEqual([
+    ['“Meu cliente vive no celular.”', false],
+  ]);
+});
+
+it('R-22: cada frase leva a marca do som de Serviços', () => {
+  expect(frases().map(({ dataset }) => dataset.som)).toEqual(Array(11).fill('frase'));
+});
+
+it('R-08: as cenas são marcadas como exemplo', () => {
+  expect(document.querySelector('#servicos')?.lastElementChild?.textContent).toBe(
+    'Cenas de exemplo',
+  );
+});
+
+it('R-08: sem movimento, a frase que sairia por cima volta para a tela na hora', async () => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, -300, 100, 40),
+  );
+  await abrir(10);
+  expect(rolagens).toEqual([-370]);
+});
+
+it('R-08: montar a seção não rola a página de quem recarregou', () => {
+  expect(rolagens).toEqual([]);
+});
+
+it('R-08: antes de a cena aparecer, os fluxos estão completos e parados', () => {
+  expect(fluxos()).toEqual([]);
+});
+
+it('R-08: à vista, os fluxos andam, e o botão os pausa e retoma, anunciando o estado', async () => {
+  const rolar = vi.fn();
+  Element.prototype.scrollIntoView = rolar;
+  await mostrarFluxos();
+  expect(fluxos()).toEqual(['fluxos-andando']);
+  expect(pausa()?.getAttribute('aria-pressed')).toBe('false');
+  await act(async () => pausa()?.click());
+  expect(fluxos()).toEqual(['fluxos-andando', 'fluxos-pausados']);
+  expect(pausa()?.getAttribute('aria-pressed')).toBe('true');
+  expect(rolar).not.toHaveBeenCalled();
+  await act(async () => pausa()?.click());
+  expect(fluxos()).toEqual(['fluxos-andando']);
+  // Retomar leva a cena à vista: numa tela baixa, ela pode estar acima do botão.
+  expect(rolar.mock.contexts).toEqual([document.querySelector('.servicos-cena')]);
+});
+
+it('R-08: fora da tela, os fluxos param, e voltam com ela', async () => {
+  await mostrarFluxos();
+  await act(async () => Observador.mostrar(false));
+  expect(fluxos()).toContain('fluxos-pausados');
+  await act(async () => Observador.mostrar(true));
+  expect(fluxos()).toEqual(['fluxos-andando']);
+});
+
+it('R-08: com outra frase aberta, os fluxos param', async () => {
+  await mostrarFluxos();
+  await abrir(1);
+  expect(fluxos()).toContain('fluxos-pausados');
+  await abrir(0);
+  expect(fluxos()).toEqual(['fluxos-andando']);
+});
+
+it('R-08: com a aba escondida, os fluxos param', async () => {
+  await mostrarFluxos();
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+  expect(fluxos()).toContain('fluxos-pausados');
+  escondida.mockReturnValue(false);
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+  expect(fluxos()).toEqual(['fluxos-andando']);
 });
