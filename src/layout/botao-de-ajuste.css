@@ -1,0 +1,49 @@
+/* Os botões redondos do cabeçalho: o do som e o do tema. */
+.botao-de-ajuste {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--areia);
+  transition:
+    scale 0.15s,
+    background 0.2s,
+    color 0.2s;
+}
+/* Só com mouse, como no .botao. */
+@media (hover: hover) {
+  .botao-de-ajuste:hover {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+}
+.botao-de-ajuste:active {
+  scale: 0.95;
+}
+/* Como o do .botao: só no alto contraste, e sem tirar o do foco. */
+.botao-de-ajuste:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+.botao-de-ajuste svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 900px) {
+  .botao-de-ajuste {
+    width: 46px;
+    height: 46px;
+  }
+}
+/* Sem JavaScript, eles não fariam nada: o tema é o do aparelho, e não há som. */
+@media (scripting: none) {
+  .botao-de-ajuste {
+    display: none;
+  }
+}

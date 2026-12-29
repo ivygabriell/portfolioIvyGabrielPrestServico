@@ -14,7 +14,7 @@ export type CorDoBot = 'cobalto' | 'mostarda' | 'laranja' | 'verde' | 'tinta';
  */
 export function Bot({ cor }: { cor: CorDoBot }) {
   return (
-    <span className={`bot bot-${cor}`} aria-hidden="true">
+    <span className={`bot bot-${cor}`} data-som="bot" aria-hidden="true">
       <svg viewBox="0 0 200 200">
         <circle cx="100" cy="100" r="98" />
         <path d={ESQUERDO} />

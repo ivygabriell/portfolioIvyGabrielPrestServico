@@ -196,20 +196,18 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(contraste(comMouse.texto, comMouse.fundo)).toBeGreaterThanOrEqual(4.5);
     });
 
-    // O botão de som ainda não existe: uma cópia do de tema ocupa o lugar dele.
     for (const width of [320, 360, 900, 1280]) {
-      test(`R-14, R-18: a ${width} px, com o lugar do som, o Tab segue a ordem da tela`, async ({
+      test(`R-14, R-18: a ${width} px, com o botão do som antes do do tema, o Tab segue a ordem da tela`, async ({
         page,
         browserName,
       }) => {
         await page.setViewportSize({ width, height: 720 });
         await page.goto(caminho);
         await expect(botaoDeTema(page)).toHaveCount(1);
-        await page.evaluate(() => {
-          for (const botao of document.querySelectorAll('.botao-de-tema'))
-            botao.before(botao.cloneNode(true));
-        });
         const cabecalho = page.getByRole('banner');
+        const ajustes = cabecalho.locator('.botao-de-ajuste:visible');
+        await expect(ajustes).toHaveCount(2);
+        await expect(ajustes.first()).toHaveAccessibleName(textos.som);
         const caixas = await cabecalho.locator(':is(a, button):visible').evaluateAll((partes) =>
           partes.map((parte) => {
             const { left, right, top, bottom } = parte.getBoundingClientRect();
