@@ -36,21 +36,42 @@ it('R-07: toda tela com textos está na lista, e nenhuma da lista fica sem texto
   expect(comTextos.sort()).toEqual([...nomes].sort());
 });
 
+interface Parte {
+  dona: NomeDaTela;
+  onde: string;
+}
+
+/** A tela que mostra outra dentro dela: cada aparelho só diz os textos da tela dona dele. */
+const PARTES: Partial<Record<NomeDaTela, Parte[]>> = {
+  saas: [
+    { dona: 'saas', onde: '.notebook' },
+    { dona: 'entrar', onde: '.celular' },
+  ],
+};
+
 describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   const lugar = montar(<Aparelho tela={tela} idioma={idioma} />);
 
-  const aprovados = folhas(textosDaTela(tela, idioma));
-  const escritos = textosEscritos(lugar);
+  const partes = (PARTES[tela] ?? [{ dona: tela, onde: '.aparelho' }]).map(({ dona, onde }) => ({
+    aprovados: folhas(textosDaTela(dona, idioma)),
+    escritos: [...lugar.querySelectorAll(onde)].flatMap(textosEscritos),
+  }));
 
   it('R-07: traz todos os textos dela', () => {
-    expect(aprovados.filter((texto) => /\p{L}/u.test(texto) && !escritos.includes(texto))).toEqual(
-      [],
+    const faltam = partes.flatMap(({ aprovados, escritos }) =>
+      aprovados.filter((texto) => /\p{L}/u.test(texto) && !escritos.includes(texto)),
     );
+    expect(faltam).toEqual([]);
   });
 
   it('R-03: não diz nada fora dos textos dela', () => {
-    expect(escritos.length).toBeGreaterThan(0);
-    expect(escritos.filter((texto) => !aprovados.includes(texto))).toEqual([]);
+    const sobram = partes.flatMap(({ aprovados, escritos }) =>
+      escritos.filter((texto) => !aprovados.includes(texto)),
+    );
+    expect(sobram).toEqual([]);
+    // Todo texto está numa das partes, e nenhuma está vazia.
+    expect(partes.map(({ escritos }) => escritos.length)).not.toContain(0);
+    expect(partes.flatMap(({ escritos }) => escritos)).toHaveLength(textosEscritos(lugar).length);
   });
 
   it('R-14: é escondida do leitor de tela e só tem partes de desenho', () => {
@@ -86,6 +107,20 @@ it('R-07: o atendimento pronto repete o menu, porque não entende o cliente', ()
     'Oi?',
     'Opção inválida.',
     'Escolha uma opção:1 para vendas2 para suporte',
+  ]);
+});
+
+it('R-07: no aplicativo da equipe, as visitas feitas têm o certo, e a atual, o número', () => {
+  const lugar = montar(<Aparelho tela="app" idioma="pt-BR" />);
+  const visitas = [...lugar.querySelectorAll('.tela-lista-do-dia > span')].map((visita) => [
+    visita.className,
+    visita.querySelector('.tela-item-marca svg') !== null,
+    visita.textContent,
+  ]);
+  expect(visitas).toEqual([
+    ['tela-item-feito', true, 'Padaria SolFoto e assinatura salvas9:00'],
+    ['tela-item-feito', true, 'Mercado LimaFoto e assinatura salvas11:30'],
+    ['tela-item-atual', false, '3Casa NovaRua das Acácias, 12015:00'],
   ]);
 });
 

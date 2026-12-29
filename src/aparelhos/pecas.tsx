@@ -406,15 +406,19 @@ export function TituloDoCelular({ titulo, apoio }: { titulo: string; apoio: stri
   );
 }
 
-interface ItemDoDia {
+/** O feito tem o certo; o atual, o contorno; o que espera, o círculo vazio. */
+type ItemDoDia = {
   nome: string;
   apoio: string;
   hora?: string;
-  /** O feito tem o certo; o atual, o contorno; o que espera, o círculo vazio. */
-  estado: 'atual' | 'espera' | 'feito';
-  /** O número da parada, no círculo do item atual. */
-  numero?: number;
-}
+} & (
+  | {
+      estado: 'atual';
+      /** O número da parada, no círculo. */
+      numero?: number;
+    }
+  | { estado: 'espera' | 'feito'; numero?: never }
+);
 
 /** O que há para fazer no dia, num aplicativo de celular. */
 export function ListaDoDia({ itens }: { itens: ItemDoDia[] }) {

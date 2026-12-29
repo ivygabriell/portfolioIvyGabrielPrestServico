@@ -1,0 +1,46 @@
+import type { Forma, Idioma } from '../../textos/tipos';
+
+const pt = {
+  ola: 'Olá, Marina',
+  empresa: 'Sua empresa',
+  aCaminho: 'Pedido a caminho',
+  chegada: 'Chega hoje, às 16h',
+  pedir: 'Pedir',
+  agendar: 'Agendar',
+  pagar: 'Pagar',
+  ajuda: 'Ajuda',
+  feitoParaVoce: 'Feito para você',
+  verTudo: 'Ver tudo',
+  poltrona: 'Poltrona',
+  luminaria: 'Luminária',
+  inicio: 'Início',
+  pedidos: 'Pedidos',
+  agenda: 'Agenda',
+  perfil: 'Perfil',
+  precoDaPoltrona: 'R$ 890',
+  precoDaLuminaria: 'R$ 210',
+} as const;
+
+export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
+  'pt-BR': pt,
+  en: {
+    ola: 'Hi, Marina',
+    empresa: 'Your company',
+    aCaminho: 'Order on the way',
+    chegada: 'Arrives today at 4 pm',
+    pedir: 'Order',
+    agendar: 'Book',
+    pagar: 'Pay',
+    ajuda: 'Help',
+    feitoParaVoce: 'Picked for you',
+    verTudo: 'See all',
+    poltrona: 'Armchair',
+    luminaria: 'Lamp',
+    inicio: 'Home',
+    pedidos: 'Orders',
+    agenda: 'Calendar',
+    perfil: 'Profile',
+    precoDaPoltrona: 'R$ 890',
+    precoDaLuminaria: 'R$ 210',
+  },
+};
