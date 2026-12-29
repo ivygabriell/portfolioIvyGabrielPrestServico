@@ -1,0 +1,456 @@
+/* Uma janela, uma aba por categoria e vários trabalhos em cada uma (R-17). As medidas são as do
+   protótipo aprovado. */
+.trabalhos {
+  --bd: 42px;
+  /* Em cima da primeira aba, até o script medir. */
+  --x: 66px;
+  --y: 38px;
+
+  position: relative;
+  margin-top: 24px;
+  padding-top: 36px;
+}
+.trabalhos-mostarda {
+  --cor: var(--mostarda);
+  --sobre-cor: var(--tinta-fixa);
+}
+.trabalhos-cobalto {
+  --cor: var(--cobalto);
+  --sobre-cor: #fff;
+}
+.trabalhos-laranja {
+  --cor: var(--laranja);
+  --sobre-cor: var(--tinta-fixa);
+}
+.trabalhos-lilas {
+  --cor: #8fa5ee;
+  --sobre-cor: var(--tinta-fixa);
+}
+.trabalhos-verde {
+  --cor: var(--verde);
+  --sobre-cor: #fff;
+}
+.trabalhos .bot {
+  --corpo: var(--cor);
+  --olhos: var(--sobre-cor);
+}
+
+.trabalhos-janela {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--areia);
+  box-shadow:
+    0 0 0 1.5px var(--fio),
+    0 24px 48px #1b16131f;
+}
+
+.trabalhos-abas {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 56px;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.trabalhos-abas button {
+  flex: none;
+  height: 46px;
+  padding: 0 15px;
+  border-radius: 15px 15px 0 0;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.trabalhos-abas [aria-pressed='true'] {
+  background: #fff;
+  color: var(--tinta-fixa);
+  /* Só aparece no alto contraste, que tira o fundo. */
+  outline: 2px solid transparent;
+  outline-offset: -4px;
+}
+.trabalhos-abas button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .trabalhos-abas [aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--areia) 80%, var(--tinta));
+  }
+}
+
+.trabalhos-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 6px 12px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.trabalhos-endereco {
+  flex: 1;
+  min-width: 0;
+  padding: 0 18px;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #f3ece2;
+  line-height: 34px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trabalhos-contagem {
+  white-space: nowrap;
+}
+
+.trabalhos-categoria {
+  background: var(--cor);
+}
+.trabalhos-categoria ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+
+/* Sem script, e no papel, as categorias ficam uma embaixo da outra. */
+@media screen and (scripting: enabled) {
+  /* Fora do fluxo, a janela tem só a altura da escolhida, e as telas continuam montadas. */
+  .trabalhos-categoria[data-escolhida='false'] {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+  }
+  .trabalhos-categoria[data-escolhida='false'] .tela {
+    content-visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .trabalhos-abas,
+  .trabalhos .bot {
+    display: none;
+  }
+  /* Sem endereço, o clique só avisaria. */
+  .trabalho button {
+    cursor: auto;
+    pointer-events: none;
+  }
+  .trabalho:has(button) .trabalho-seta {
+    display: none;
+  }
+}
+
+.trabalho {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 17px;
+  background: #fff;
+  transition: transform 0.3s var(--saida);
+}
+.trabalho-texto {
+  position: relative;
+  padding: 14px 68px 16px 16px;
+}
+.trabalho-selo {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.trabalho h4 {
+  margin-top: 8px;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.trabalho h4 > * {
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: none;
+  text-wrap: balance;
+}
+/* O cartão todo é clicável, e o foco contorna o cartão. */
+.trabalho h4 > *::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 17px;
+}
+.trabalho h4 > :focus-visible {
+  outline: none;
+}
+.trabalho h4 > :focus-visible::after {
+  outline: 3px solid var(--sobre-cor);
+  outline-offset: 3px;
+}
+.trabalho p {
+  margin-top: 5px;
+  color: var(--cinza);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.32;
+}
+.trabalho-seta {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--cor);
+  fill: none;
+  stroke: var(--sobre-cor);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s var(--saida);
+}
+@media (hover: hover) {
+  .trabalho:hover {
+    transform: translateY(-4px);
+  }
+  .trabalho:hover .trabalho-seta {
+    transform: translate(3px, -3px);
+  }
+}
+
+.trabalho-tela {
+  position: relative;
+  order: -1;
+  flex: none;
+  height: min(50vw, 300px);
+  border-radius: 17px 17px 0 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor) 24%, #fff);
+}
+.trabalho-notebook,
+.trabalho-celular {
+  position: absolute;
+  left: 50%;
+}
+.trabalho-notebook {
+  top: 50%;
+  width: 80%;
+  transform: translate(-50%, -50%);
+}
+/* O celular ocupa 242 dos 640 do quadro do protótipo. */
+.trabalho-celular {
+  top: 16px;
+  width: 39.3%;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 899px) {
+  /* Do segundo em diante, a tela fica ao lado do texto. */
+  .trabalho + .trabalho {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    min-height: 138px;
+  }
+  .trabalho + .trabalho .trabalho-tela {
+    height: auto;
+    border-radius: 17px 0 0 17px;
+  }
+  .trabalho + .trabalho .trabalho-notebook {
+    left: 12px;
+    width: 150%;
+    transform: translateY(-50%);
+  }
+  .trabalho + .trabalho .trabalho-celular {
+    top: 14px;
+    width: 102.1%;
+  }
+  .trabalho + .trabalho .trabalho-texto {
+    padding: 12px 14px 14px;
+  }
+  .trabalho + .trabalho .trabalho-selo {
+    padding: 3px 10px;
+    font-size: 12.5px;
+  }
+  .trabalho + .trabalho h4 {
+    font-size: 18px;
+  }
+  .trabalho + .trabalho p {
+    font-size: 15.5px;
+  }
+  .trabalho + .trabalho .trabalho-seta {
+    position: static;
+    display: block;
+    width: 36px;
+    height: 36px;
+    margin-top: 10px;
+    padding: 9px;
+  }
+}
+
+@media (min-width: 900px) {
+  .trabalhos {
+    --bd: 54px;
+    --x: 96px;
+    --y: 46px;
+
+    padding-top: 44px;
+  }
+  .trabalhos-janela {
+    border-radius: 30px;
+  }
+  .trabalhos-abas {
+    height: 62px;
+    padding: 0 26px;
+  }
+  .trabalhos-abas button {
+    height: 50px;
+    padding: 0 24px;
+    border-radius: 18px 18px 0 0;
+    font-size: clamp(17px, 1.5vw, 21px);
+  }
+  .trabalhos-barra {
+    min-height: 52px;
+    padding: 6px 22px;
+    font-size: 15px;
+  }
+
+  /* 1: um grande. 2: metade para cada. 3: um grande e dois ao lado. 4 ou mais: de dois em dois. */
+  .trabalhos-categoria ul {
+    --linha: clamp(200px, calc((100svh - 372px) / 2), 262px);
+
+    grid-auto-rows: minmax(var(--linha), auto);
+    gap: 16px;
+    padding: 18px;
+  }
+  .trabalhos-categoria :is([data-quantos='2'], [data-quantos='4']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trabalhos-categoria [data-quantos='3'] {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  :is([data-quantos='1'], [data-quantos='2']) > .trabalho,
+  [data-quantos='3'] > .trabalho:first-child {
+    grid-row: span 2;
+  }
+
+  .trabalho,
+  .trabalho h4 > *::after {
+    border-radius: 20px;
+  }
+  .trabalho-texto {
+    padding: 16px 78px 18px 22px;
+  }
+  .trabalho h4 {
+    margin-top: 10px;
+    font-size: clamp(20px, 1.75vw, 26px);
+  }
+  .trabalho p {
+    font-size: clamp(16px, 1.2vw, 17.5px);
+  }
+  .trabalho-seta {
+    right: 18px;
+    bottom: 18px;
+    width: 46px;
+    height: 46px;
+    padding: 12px;
+  }
+  .trabalho-tela {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .trabalho-notebook {
+    width: min(88%, calc(var(--linha) * 2));
+  }
+  .trabalho-celular {
+    top: 22px;
+    width: min(48.4%, 257px);
+  }
+
+  /* Os cartões pequenos: a tela ao lado do texto. */
+  [data-quantos='4'] > .trabalho,
+  [data-quantos='3'] > .trabalho + .trabalho {
+    display: grid;
+    grid-template-columns: 47% minmax(0, 1fr);
+
+    .trabalho-texto {
+      padding: 18px 18px 18px 20px;
+    }
+    .trabalho-tela {
+      border-radius: 20px 0 0 20px;
+    }
+    .trabalho-notebook {
+      width: 92%;
+    }
+    .trabalho-celular {
+      top: 18px;
+      width: 56.7%;
+    }
+  }
+}
+@media (min-width: 900px) and (max-width: 1150px) {
+  .trabalhos-categoria ul {
+    --linha: 254px;
+  }
+}
+
+/* Ao trocar de categoria, os cartões sobem um depois do outro. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-entra] .trabalho {
+    animation: trabalho-sobe 0.4s var(--saida) backwards;
+  }
+  [data-entra] .trabalho:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  [data-entra] .trabalho:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  [data-entra] .trabalho:nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+}
+@keyframes trabalho-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* No papel não há fundo nem aparelho: fica o texto de todas as categorias. */
+@media print {
+  .trabalhos-abas,
+  .trabalhos .bot,
+  .trabalho-tela,
+  .trabalho-seta {
+    display: none;
+  }
+  .trabalho {
+    break-inside: avoid;
+  }
+  .trabalho.trabalho {
+    display: block;
+    min-height: 0;
+  }
+  .trabalho-selo.trabalho-selo {
+    padding: 0;
+    color: inherit;
+  }
+}

@@ -97,7 +97,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 ## Trabalhos
 
-Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade.
+Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade, e o {nome}, o do trabalho.
 
 | Onde | Português | Inglês |
 |---|---|---|
@@ -106,6 +106,7 @@ Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade.
 | Contagem, depois do endereço "Trabalhos / Sistemas" | 1 trabalho · {n} trabalhos | 1 project · {n} projects |
 | Selo | Projeto demonstrativo | Demo project |
 | Grupo de abas (leitor de tela) | Escolher o tipo de trabalho | Choose the type of work |
+| Aviso, só na prévia, do trabalho sem endereço | Aqui abre o site deste trabalho: {nome}. Ele ainda vai ser criado. | This project's site opens here: {nome}. It hasn't been built yet. |
 | Sistemas | **Sistema da oficina** · Os carros no pátio, as entregas do dia e as peças em falta. | **Auto shop system** · The cars in the lot, the day's deliveries and the missing parts. |
 | Sistemas | **Pedidos da loja** · Cada pedido, do orçado ao entregue. | **Store orders** · Every order, from quote to delivery. |
 | Sistemas | **Venda e financeiro juntos** · A venda no celular já aparece no financeiro. | **Sales and finance together** · A sale on the phone shows up in finance right away. |

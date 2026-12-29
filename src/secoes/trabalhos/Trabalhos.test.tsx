@@ -1,14 +1,194 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
+// As categorias, os cartões e o aviso (R-17). O desenho, o teclado e o movimento de verdade estão em
+// tests/tela/trabalhos.spec.ts.
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { Previa } from '../../previa';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
+import type { Textos } from '../../textos/tipos';
+import { LISTA, type Categoria } from './lista.textos';
 import { Trabalhos } from './Trabalhos';
 
-it('R-03: em português, a seção mostra o título aprovado', () => {
-  expect(cabecaDe(<Trabalhos textos={pt} />)).toEqual(['Trabalhos']);
+const COM_ENDERECO = LISTA.map((categoria) => ({
+  ...categoria,
+  trabalhos: categoria.trabalhos.map((trabalho) => ({
+    ...trabalho,
+    endereco: `https://${trabalho.tela}.example/`,
+  })),
+}));
+
+let raiz: Root;
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // O jsdom não tem os três. Com movimento reduzido, nada se move.
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  const Observador = class {
+    observe() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  };
+  vi.stubGlobal('IntersectionObserver', Observador);
+  vi.stubGlobal('ResizeObserver', Observador);
+  Element.prototype.scrollTo = () => {};
+  document.body.innerHTML = '<div></div>';
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
-it('R-03: em inglês, a seção mostra o título aprovado', () => {
-  expect(cabecaDe(<Trabalhos textos={en} />)).toEqual(['Work']);
+const naPrevia = (textos: Textos, lista?: Categoria[]) => (
+  <Previa value={true}>
+    <Trabalhos textos={textos} lista={lista} />
+  </Previa>
+);
+const montar = (lista?: Categoria[]) => act(async () => raiz.render(naPrevia(pt, lista)));
+
+const abas = () => [...document.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
+const apertadas = () =>
+  abas()
+    .filter((aba) => aba.getAttribute('aria-pressed') === 'true')
+    .map((aba) => aba.textContent);
+const escolher = (nome: string) =>
+  act(async () =>
+    abas()
+      .find((aba) => aba.textContent === nome)
+      ?.click(),
+  );
+const escolhida = () => document.querySelector('.trabalhos-categoria[data-escolhida="true"]');
+const cartao = (nome: string) =>
+  [...document.querySelectorAll<HTMLElement>('h4 > *')].find((acao) => acao.textContent === nome);
+const aviso = () => document.querySelector('[role="status"]');
+
+it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
+  expect(cabecaDe(naPrevia(pt))).toEqual([
+    'Trabalhos',
+    'Escolha o tipo e abra o site de cada trabalho.',
+  ]);
+});
+
+it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
+  expect(cabecaDe(naPrevia(en))).toEqual(['Work', "Pick a type and open each project's site."]);
+});
+
+it('R-17: começa em Sistemas, com o endereço, a quantidade e os trabalhos dela', async () => {
+  await montar();
+  expect(apertadas()).toEqual(['Sistemas']);
+  expect(escolhida()?.querySelector('.trabalhos-barra')?.textContent).toBe(
+    'Trabalhos / Sistemas3 trabalhos',
+  );
+  expect([...(escolhida()?.querySelectorAll('h4') ?? [])].map((h4) => h4.textContent)).toEqual([
+    'Sistema da oficina',
+    'Pedidos da loja',
+    'Venda e financeiro juntos',
+  ]);
+});
+
+it('R-17: escolher uma categoria mostra só ela e diz que está escolhida', async () => {
+  await montar();
+  await escolher('Painéis');
+  expect(apertadas()).toEqual(['Painéis']);
+  expect(document.querySelectorAll('[data-escolhida="true"]')).toHaveLength(1);
+  expect(escolhida()?.querySelector('h3')?.textContent).toBe('Painéis');
+});
+
+it('R-17: um trabalho só é contado no singular', async () => {
+  await montar(LISTA.map((c) => ({ ...c, trabalhos: c.trabalhos.slice(0, 1) })));
+  expect(escolhida()?.querySelector('.trabalhos-contagem')?.textContent).toBe('1 trabalho');
+});
+
+it('R-17: com endereço, cada cartão é um link para o site do seu trabalho', async () => {
+  await montar(COM_ENDERECO);
+  const links = [...document.querySelectorAll('h4 > a')].map((link) => link.getAttribute('href'));
+  expect(links).toEqual([
+    'https://oficina.example/',
+    'https://sistema.example/',
+    'https://integra.example/',
+    'https://app.example/',
+    'https://rotina.example/',
+    'https://site.example/',
+    'https://pousada.example/',
+    'https://cafe.example/',
+    'https://painel.example/',
+    'https://producao.example/',
+    'https://atendimento.example/',
+    'https://pizza.example/',
+  ]);
+  expect(document.querySelectorAll('h4 > button')).toHaveLength(0);
+});
+
+it('R-17: sem endereço, o cartão não é um link, e o clique avisa com o nome do trabalho', async () => {
+  await montar();
+  expect(document.querySelectorAll('h4 > a')).toHaveLength(0);
+  expect(aviso()?.textContent).toBe('');
+  await act(async () => cartao('Pedidos da loja')?.click());
+  expect(aviso()?.textContent).toBe(
+    'Aqui abre o site deste trabalho: Pedidos da loja. Ele ainda vai ser criado.',
+  );
+});
+
+it('R-17: o mesmo aviso, no segundo clique, é um texto novo, para ser lido de novo', async () => {
+  await montar();
+  await act(async () => cartao('Pedidos da loja')?.click());
+  const primeiro = aviso()?.firstElementChild;
+  await act(async () => cartao('Pedidos da loja')?.click());
+  expect(aviso()?.firstElementChild?.textContent).toBe(primeiro?.textContent);
+  expect(aviso()?.firstElementChild).not.toBe(primeiro);
+});
+
+it('R-17: o aviso some 2,8 segundos depois do último clique', async () => {
+  vi.useFakeTimers();
+  await montar();
+  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => vi.advanceTimersByTime(2000));
+  await act(async () => cartao('Pedidos da loja')?.click());
+  await act(async () => vi.advanceTimersByTime(2700));
+  expect(aviso()?.className).toContain('aviso-a-vista');
+  await act(async () => vi.advanceTimersByTime(200));
+  expect(aviso()?.className).not.toContain('aviso-a-vista');
+});
+
+it('R-17: todo trabalho leva o selo, nas duas línguas', async () => {
+  const selos = () =>
+    [...document.querySelectorAll('.trabalho')].map(
+      (item) => item.querySelector('.trabalho-selo')?.textContent,
+    );
+  await montar();
+  expect(selos()).toEqual(Array(12).fill('Projeto demonstrativo'));
+  await act(async () => raiz.render(naPrevia(en)));
+  expect(selos()).toEqual(Array(12).fill('Demo project'));
+});
+
+it('R-17: na produção, só aparecem os trabalhos com endereço e as categorias deles', async () => {
+  const lista = COM_ENDERECO.map((categoria) => ({
+    ...categoria,
+    trabalhos: categoria.trabalhos.map((trabalho) =>
+      trabalho.tela === 'site' ? trabalho : { ...trabalho, endereco: '' },
+    ),
+  }));
+  await act(async () => raiz.render(<Trabalhos textos={pt} lista={lista} />));
+  expect(abas().map((aba) => aba.textContent)).toEqual(['Sites']);
+  expect([...document.querySelectorAll('h4')].map((h4) => h4.textContent)).toEqual([
+    'Loja de móveis',
+  ]);
+  expect(aviso()).toBeNull();
+});
+
+it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', async () => {
+  await act(async () => raiz.render(<Trabalhos textos={pt} />));
+  expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
+});
+
+it('R-22: as abas e os cartões levam a marca do som deles', async () => {
+  await montar();
+  expect(abas().map(({ dataset }) => dataset.som)).toEqual(Array(5).fill('aba'));
+  const cartoes = [...document.querySelectorAll<HTMLElement>('h4 > *')];
+  expect(cartoes.map(({ dataset }) => dataset.som)).toEqual(Array(12).fill('trabalho'));
 });

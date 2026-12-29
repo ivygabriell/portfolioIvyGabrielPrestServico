@@ -2,6 +2,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { LinkDaConversa, lerLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
+import { Previa, lerPrevia } from './previa';
 import type { Textos } from './textos/tipos';
 
 /** Liga o React. O endereço errado é qualquer um: quem diz qual é a página é o HTML pronto. */
@@ -10,7 +11,9 @@ export function ligar(textos: Textos) {
   hydrateRoot(
     document,
     <LinkDaConversa value={lerLink(document)}>
-      <Pagina textos={textos} />
+      <Previa value={lerPrevia(document)}>
+        <Pagina textos={textos} />
+      </Previa>
     </LinkDaConversa>,
   );
 }
