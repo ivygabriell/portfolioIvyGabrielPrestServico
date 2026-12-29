@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Servicos } from './Servicos';
@@ -48,6 +49,7 @@ beforeEach(async () => {
   Element.prototype.animate = () =>
     ({ finished: Promise.resolve(), cancel() {} }) as unknown as Animation;
   Element.prototype.getAnimations = () => [];
+  Element.prototype.scrollIntoView = () => {};
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Servicos textos={pt} />));
@@ -163,8 +165,32 @@ it('R-08: tocar na frase aberta a deixa aberta, e só ela avisa que não fecha',
   ]);
 });
 
-it('R-22: cada frase leva a marca do som de Serviços', () => {
-  expect(frases().map(({ dataset }) => dataset.som)).toEqual(Array(11).fill('frase'));
+it('R-22: cada frase que abre toca a nota dela; a aberta e a pausa, o toque curto', async () => {
+  const pedidos: string[] = [];
+  const parar = ouvirPagina({
+    acordar() {},
+    conferirAba() {},
+    tocar: (som, posicao = 0) => pedidos.push(`${som} ${posicao}`),
+  });
+  await abrir(0);
+  for (let i = 1; i < 11; i++) await abrir(i);
+  await abrir(10);
+  await abrir(0);
+  await act(async () => pausa()?.click());
+  await act(async () => pausa()?.click());
+  for (const acao of ['.servicos-aberto .botao', '.servicos-lista > .bot'])
+    await act(async () => document.querySelector<HTMLElement>(acao)?.click());
+  parar();
+  expect(pedidos).toEqual([
+    'passo 0',
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `frase ${i}`),
+    'passo 0',
+    'frase 0',
+    'passo 0',
+    'passo 0',
+    'comeca 0',
+    'bot 0',
+  ]);
 });
 
 it('R-08: as cenas são marcadas como exemplo', () => {
