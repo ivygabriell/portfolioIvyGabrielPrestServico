@@ -96,7 +96,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30 # os 12 dos testes e a folga para baixar a imagem e montar o site
     # Já traz os navegadores e o que eles pedem do sistema: nada vem do apt. A versão é a do
-    # package-lock.json, e o resolute é o Ubuntu 26.04, o mesmo do executor, com as mesmas fontes.
+    # package-lock.json, e o resolute é o Ubuntu 26.04, o mesmo do executor. Sem a DejaVu, que o
+    # executor tem: um símbolo (✓, →) ou uma família genérica (sans-serif) pode ter outra largura.
     # https://playwright.dev/docs/ci#via-containers
     container: &navegadores
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
