@@ -281,6 +281,29 @@ for (const { onde, demora } of [
   });
 }
 
+test('R-08: abrir uma frase que continua à vista não rola a página', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await esperarReact(page);
+  await page.evaluate(() => document.fonts.ready);
+  const { antes, depois, alto } = await frases(page).evaluateAll(async (botoes) => {
+    // O WebKit só move a página alguns quadros depois.
+    const esperar = () => new Promise((pronto) => setTimeout(pronto, 200));
+    const [decima, ultima] = botoes.slice(-2) as HTMLButtonElement[];
+    decima?.click();
+    await esperar();
+    ultima?.scrollIntoView({ block: 'nearest' });
+    await esperar();
+    const antes = scrollY;
+    ultima?.click();
+    await esperar();
+    return { antes, depois: scrollY, alto: ultima?.getBoundingClientRect().top };
+  });
+  expect(alto).toBeGreaterThan(70);
+  expect(Math.abs(depois - antes), `de ${antes} a ${depois}`).toBeLessThanOrEqual(1);
+});
+
 test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os retoma', async ({
   page,
 }) => {

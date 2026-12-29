@@ -30,6 +30,9 @@
     auto minmax(0, var(--l10, var(--fechada)))
     auto minmax(0, var(--l11, var(--fechada)));
   transition: grid-template-rows var(--troca) var(--saida);
+  /* O navegador segura a rolagem por uma parte que esteja à vista. O serviço e o bot descem com a
+     frase aberta, e a página desceria com eles. Aqui, quem segura a frase é o movimento.ts. */
+  overflow-anchor: none;
 }
 .servicos-lista[data-em-uso] {
   --troca: 0.5s;
