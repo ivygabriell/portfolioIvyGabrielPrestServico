@@ -70,6 +70,45 @@ const EMAILS_ACEITOS = [
   /@\dx\.(?:png|jpe?g|webp|avif|gif)$/i,
 ];
 
+/**
+ * Os dados de exemplo das telas que a pessoa aprovou, e os arquivos em que cada um vale. Fora deles,
+ * ou com qualquer coisa grudada, o mesmo texto é acusado. Um dado novo aqui pede a aprovação dela.
+ * @type {{ tipo: string, texto: string, arquivos: string[] }[]}
+ */
+const EXEMPLOS_ACEITOS = [
+  {
+    tipo: 'e-mail',
+    texto: 'ivy.techh@gmail.com',
+    arquivos: [
+      'src/aparelhos/telas/entrar.textos.ts',
+      'processo/textos.md',
+      'processo/textos-desenho-novo.md',
+      // Este arquivo, por causa da linha acima.
+      'scripts/regras-de-dados-privados.mjs',
+    ],
+  },
+];
+
+// O que pode encostar num dado de exemplo: espaço, aspas, crase ou o começo e o fim do texto.
+const ENCOSTA = /^[\s'"`]?$/;
+
+/**
+ * O exemplo inteiro, sozinho, começa onde a regra achou o dado. A comparação é com o texto, e não com
+ * o trecho achado, porque o de um preço para no primeiro dígito.
+ * @param {string} tipo @param {string} texto @param {number} inicio
+ * @param {string | undefined} caminho
+ */
+const ehExemploAceito = (tipo, texto, inicio, caminho) =>
+  EXEMPLOS_ACEITOS.some(
+    (exemplo) =>
+      exemplo.tipo === tipo &&
+      caminho !== undefined &&
+      exemplo.arquivos.includes(caminho) &&
+      texto.startsWith(exemplo.texto, inicio) &&
+      ENCOSTA.test(texto.charAt(inicio - 1)) &&
+      ENCOSTA.test(texto.charAt(inicio + exemplo.texto.length)),
+  );
+
 /** @param {string} email */
 export function emailDeAutorAceito(email) {
   return /^(?:[^@\s]+@users\.noreply\.github\.com|noreply@github\.com)$/i.test(email);
@@ -182,9 +221,10 @@ export function lerNumeros(conteudo) {
  * @param {string} texto
  * @param {RegExp[]} termos os de lerTermos
  * @param {RegExp[]} [numeros] os de lerNumeros
+ * @param {string} [caminho] o do arquivo, se o texto for o conteúdo de um
  * @returns {Achado[]}
  */
-export function acharNoTexto(texto, termos, numeros = []) {
+export function acharNoTexto(texto, termos, numeros = [], caminho = undefined) {
   // NFKC iguala dígitos de largura inteira e espaços especiais, e \p{Cf} são as marcas invisíveis.
   // As quebras de linha ficam.
   const legivel = decodificar(texto)
@@ -201,7 +241,10 @@ export function acharNoTexto(texto, termos, numeros = []) {
   const acusar = (tipo, onde, expressao) => {
     const linhaDe = contadorDeLinhas(onde);
     for (const { 0: trecho, index } of onde.matchAll(expressao))
-      if (tipo !== 'e-mail' || !EMAILS_ACEITOS.some((aceito) => aceito.test(trecho)))
+      if (
+        !(tipo === 'e-mail' && EMAILS_ACEITOS.some((aceito) => aceito.test(trecho))) &&
+        !ehExemploAceito(tipo, onde, index, caminho)
+      )
         achados.push({ tipo, linha: linhaDe(index) });
   };
 
