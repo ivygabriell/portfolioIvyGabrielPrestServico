@@ -19,10 +19,13 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
   let anterior = { y: scrollY, quando: performance.now() };
   let espera: ReturnType<typeof setTimeout> | undefined;
 
-  const observador = new IntersectionObserver((entradas) => {
-    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
-    conferir();
-  });
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      naTela = entradas.at(-1)?.isIntersecting ?? naTela;
+      conferir();
+    },
+    { threshold: [0, visivel] },
+  );
 
   function desligar() {
     fim.abort();
@@ -46,14 +49,16 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
   function rolar() {
     const quando = performance.now();
     const ms = quando - anterior.quando;
-    if (ms < INTERVALO) return;
-    if (rolouRapido(scrollY - anterior.y, ms, innerHeight)) ultimaRapida = quando;
-    anterior = { y: scrollY, quando };
+    if (rolouRapido(scrollY - anterior.y, Math.max(ms, INTERVALO), innerHeight))
+      ultimaRapida = quando;
+    if (ms >= INTERVALO) anterior = { y: scrollY, quando };
     conferir();
   }
 
   observador.observe(cena);
   addEventListener('scroll', rolar, { signal, passive: true });
+  // Ao girar o celular, a cena pode passar a caber sem ninguém rolar.
+  addEventListener('resize', conferir, { signal });
   document.addEventListener('visibilitychange', conferir, { signal });
   reduzido.addEventListener('change', conferir, { signal });
   return desligar;

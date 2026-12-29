@@ -105,6 +105,16 @@ test('R-14: o axe falha se um bloco fica preso, escondido', async ({ page }) => 
   await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
 });
 
+test('R-14: o axe falha se um título fica preso, com as letras separadas', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const preso = document.createElement('p');
+    preso.dataset.separado = '';
+    document.body.append(preso);
+  });
+  await expect(violacoesDoAxe(page)).rejects.toThrow('continua escondido');
+});
+
 test('R-14: medir com o axe não muda a posição, o foco nem fecha o menu', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');

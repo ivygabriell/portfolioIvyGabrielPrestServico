@@ -35,7 +35,9 @@ beforeEach(() => {
     },
   );
   preferencia = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal('matchMedia', () => preferencia);
+  vi.stubGlobal('matchMedia', (consulta: string) =>
+    consulta === '(prefers-reduced-motion: reduce)' ? preferencia : new EventTarget(),
+  );
   vi.stubGlobal('innerHeight', 800);
   vi.stubGlobal('scrollY', 0);
   topo = 0;
@@ -158,6 +160,26 @@ it('R-21: vários avisos de rolagem no mesmo instante contam juntos', () => {
   rolar(0, 20);
   expect(comecos).toBe(0);
   vi.advanceTimersByTime(200);
+  expect(comecos).toBe(1);
+});
+
+it('R-21: a cena que passa a caber sem rolagem, como ao girar o celular, começa', () => {
+  topo = 700;
+  quandoCalma(cena, comecar);
+  avisar(true);
+  expect(comecos).toBe(0);
+  topo = 300;
+  window.dispatchEvent(new Event('resize'));
+  expect(comecos).toBe(1);
+});
+
+it('R-21: o último aviso de rolagem vale, mesmo colado no anterior', () => {
+  topo = 604;
+  quandoCalma(cena, comecar);
+  avisar(true);
+  rolar(2, 100);
+  expect(comecos).toBe(0);
+  rolar(3, 2);
   expect(comecos).toBe(1);
 });
 

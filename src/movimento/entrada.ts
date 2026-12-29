@@ -1,4 +1,5 @@
 // A entrada dos blocos e o que ela divide com as letras (R-21, R-14). O contrato está no LEIA.md.
+import { parteAVista } from './contas';
 import './movimento.css';
 
 /** A curva de tudo o que entra, no protótipo. */
@@ -32,7 +33,7 @@ export function ateOFim(animacoes: Animation[], desfazer = () => {}): () => void
 interface Entrada {
   /** O que espera transparente. */
   partes: HTMLElement[];
-  /** Quanto do alvo precisa estar à vista para começar, de 0 a 1. */
+  /** Quanto do alvo precisa estar à vista para começar, de 0 a 1. O mais alto que a tela conta por ela. */
   visivel: number;
   /** Começa as animações e devolve como terminá-las. */
   mover: () => () => void;
@@ -61,21 +62,26 @@ export function entrarUmaVez(alvo: HTMLElement, { partes, visivel, mover }: Entr
     (entradas) => {
       const ultima = entradas.at(-1);
       if (!ultima) return;
-      const { isIntersecting, intersectionRatio } = ultima;
+      const { isIntersecting, boundingClientRect } = ultima;
       if (!esperando && !isIntersecting) {
         esperando = true;
         partes.forEach((parte) => (parte.dataset.espera = ''));
       } else if (!esperando || (isIntersecting && semMovimento())) terminar();
-      else if (isIntersecting && intersectionRatio >= visivel) {
+      else if (isIntersecting && parteAVista(boundingClientRect, innerHeight) >= visivel) {
         mostrar();
         parar = mover();
       }
     },
-    { threshold: [0, visivel] },
+    // Em passos: metade de uma tela pode ser bem menos que metade de um título muito alto.
+    { threshold: Array.from({ length: 11 }, (_, i) => (i / 10) * visivel) },
   );
   observador.observe(alvo);
-  // Quem chega pelo teclado precisa ver onde está o foco, sem esperar o movimento.
-  alvo.addEventListener('focusin', terminar, { signal: fim.signal });
+  // Quem chega pelo teclado precisa ver onde está o foco, sem esperar o movimento. O clique também dá
+  // foco, mas ali o link pularia de baixo do ponteiro, e o clique se perderia.
+  const focar = ({ target }: FocusEvent) => {
+    if (target instanceof Element && target.matches(':focus-visible')) terminar();
+  };
+  alvo.addEventListener('focusin', focar, { signal: fim.signal });
   return terminar;
 }
 
@@ -83,6 +89,38 @@ export function entrarUmaVez(alvo: HTMLElement, { partes, visivel, mover }: Entr
 export const comoRef =
   (ligar: (elemento: HTMLElement) => () => void) => (elemento: HTMLElement | null) =>
     elemento ? ligar(elemento) : () => {};
+
+/** O clique do toque só vem um pouco depois de o dedo sair. */
+const DEPOIS_DE_SOLTAR = 100;
+
+/**
+ * Para as animações enquanto a pessoa aperta: ela solta no mesmo link em que apertou, e o clique vale.
+ * A volta solta os ouvintes.
+ */
+function pararNoAperto(grupo: HTMLElement, animacoes: Animation[]): () => void {
+  const fim = new AbortController();
+  const { signal } = fim;
+  const paradas: Animation[] = [];
+  let espera: ReturnType<typeof setTimeout> | undefined;
+  const seguir = () => paradas.splice(0).forEach((animacao) => animacao.play());
+  const parar = () => {
+    clearTimeout(espera);
+    const andando = animacoes.filter(({ playState }) => playState === 'running');
+    andando.forEach((animacao) => animacao.pause());
+    paradas.push(...andando);
+  };
+  const soltar = () => {
+    clearTimeout(espera);
+    espera = setTimeout(seguir, DEPOIS_DE_SOLTAR);
+  };
+  grupo.addEventListener('pointerdown', parar, { signal });
+  addEventListener('pointerup', soltar, { signal });
+  addEventListener('pointercancel', soltar, { signal });
+  return () => {
+    fim.abort();
+    clearTimeout(espera);
+  };
+}
 
 /** Os filhos do grupo entram um depois do outro. Use como ref: `<ul ref={blocosEmSequencia}>`. */
 export const blocosEmSequencia = comoRef((grupo) => {
@@ -94,6 +132,10 @@ export const blocosEmSequencia = comoRef((grupo) => {
       easing: CHEGAR,
       fill: 'backwards',
     });
+  const mover = () => {
+    const animacoes = partes.map(subir);
+    return ateOFim(animacoes, pararNoAperto(grupo, animacoes));
+  };
   // No primeiro pixel: uma lista mais alta que a tela nunca mostraria uma parte grande dela.
-  return entrarUmaVez(grupo, { partes, visivel: 0, mover: () => ateOFim(partes.map(subir)) });
+  return entrarUmaVez(grupo, { partes, visivel: 0, mover });
 });

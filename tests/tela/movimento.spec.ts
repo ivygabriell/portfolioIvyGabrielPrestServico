@@ -37,7 +37,7 @@ const linhas = (page: Page) =>
   titulos(page).evaluateAll((todos) =>
     todos.map((titulo) => {
       const texto = titulo.firstChild;
-      if (!(texto instanceof Text)) return ['sem texto'];
+      if (!(texto instanceof Text)) throw new Error('título sem texto');
       const trecho = document.createRange();
       const { top } = titulo.getBoundingClientRect();
       const porLinha = new Map<number, string>();
@@ -47,9 +47,22 @@ const linhas = (page: Page) =>
         const y = Math.round(trecho.getBoundingClientRect().top - top);
         porLinha.set(y, (porLinha.get(y) ?? '') + letra);
       });
-      return [...porLinha].map(([y, linha]) => `${y}: ${linha}`);
+      return [...porLinha].map(([y, linha]) => ({ y, linha }));
     }),
   );
+
+/** O texto de cada linha é igual, e a altura muda no máximo 1 px, que é o arredondamento. */
+function compararLinhas(
+  depois: Awaited<ReturnType<typeof linhas>>,
+  antes: Awaited<ReturnType<typeof linhas>>,
+) {
+  const textos = (todas: typeof antes) => todas.map((titulo) => titulo.map(({ linha }) => linha));
+  expect(textos(depois)).toEqual(textos(antes));
+  const alturas = (todas: typeof antes) => todas.flat().map(({ y }) => y);
+  const esperadas = alturas(antes);
+  const diferencas = alturas(depois).map((y, i) => Math.abs(y - (esperadas[i] ?? Infinity)));
+  expect(Math.max(...diferencas)).toBeLessThanOrEqual(1);
+}
 
 /** Espera o script esconder o que está fora da tela. O rodapé está sempre fora ao abrir. */
 const esperarEspera = (page: Page) =>
@@ -79,10 +92,10 @@ for (const { caminho, textos } of PAGINAS) {
       );
       await rolarAteOFim(page);
       await expect(page.locator('#duvidas h2 .letras i')).not.toHaveCount(0);
-      expect(await linhas(page)).toEqual(antes);
+      compararLinhas(await linhas(page), antes);
       await soltar(page);
       await expect(page.locator('.letras')).toHaveCount(0);
-      expect(await linhas(page)).toEqual(antes);
+      compararLinhas(await linhas(page), antes);
       const htmlDepois = await titulos(page).evaluateAll((todos) =>
         todos.map(({ outerHTML }) => outerHTML),
       );
@@ -209,6 +222,74 @@ test('R-14: o foco num link do rodapé que espera o mostra na hora', async ({ pa
   expect(opacidade).toBe('1');
 });
 
+/**
+ * Rola até a lista do rodapé e diz, no primeiro quadro da entrada, onde a pessoa vê o link. A espera
+ * é dentro da página: de fora, num computador lento, a lista já teria acabado de entrar.
+ */
+async function linkEntrando(page: Page) {
+  await page.goto('/');
+  await esperarEspera(page);
+  return page.locator('.rodape ul').evaluate(async (lista) => {
+    lista.scrollIntoView({ block: 'center' });
+    while (lista.querySelector('[data-espera]'))
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+    const { left, top, height } =
+      lista.querySelector('a')?.getBoundingClientRect() ?? new DOMRect();
+    const movendo = lista.getAnimations({ subtree: true }).length;
+    return { x: left + 10, y: top + height / 2, borda: top + height - 6, movendo };
+  });
+}
+
+test('R-14: o clique no meio de um link que ainda entra vale', async ({ page }) => {
+  const { x, y, movendo } = await linkEntrando(page);
+  expect(movendo).toBeGreaterThan(0);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  await expect(page.locator('#servicos:target')).toHaveCount(1);
+});
+
+test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', async ({
+  page,
+}) => {
+  // Devagar, para apertar onde o link está e soltar bem depois.
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (...argumentos) {
+      const animacao = original.apply(this, argumentos);
+      animacao.playbackRate = 0.05;
+      return animacao;
+    };
+  });
+  const { x, borda } = await linkEntrando(page);
+  // Quem aperta tem de acertar o link: senão, o teste não provaria nada.
+  const apertado = page.evaluate(
+    () =>
+      new Promise((pronto) =>
+        addEventListener('pointerdown', ({ target }) =>
+          pronto(target instanceof Element && target.closest('a')?.hash),
+        ),
+      ),
+  );
+  await page.mouse.move(x, borda);
+  await page.mouse.down();
+  expect(await apertado).toBe('#servicos');
+  await page.waitForTimeout(1500);
+  await page.mouse.up();
+  await expect(page.locator('#servicos:target')).toHaveCount(1);
+});
+
+test.describe('com toque', () => {
+  test.use({ hasTouch: true });
+  test('R-14: o toque num link que ainda entra vale', async ({ page }) => {
+    const { x, y, movendo } = await linkEntrando(page);
+    expect(movendo).toBeGreaterThan(0);
+    await page.touchscreen.tap(x, y);
+    await expect(page.locator('#servicos:target')).toHaveCount(1);
+  });
+});
+
 test('R-21: o mouse gira as letras do botão, que não muda de nome nem de tamanho', async ({
   page,
 }) => {
@@ -227,6 +308,51 @@ test('R-21: o mouse gira as letras do botão, que não muda de nome nem de taman
   await soltar(page);
   await expect(botao.locator('.letras')).toHaveCount(0);
   await expect(botao).toHaveText(pt.comecar);
+});
+
+test('R-21: rolando aos poucos, nada fica para trás escondido', async ({ page }) => {
+  await page.goto('/');
+  await esperarEspera(page);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 12) {
+      scrollTo(0, y);
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+    }
+  });
+  await expect(page.locator('[data-espera]')).toHaveCount(0);
+});
+
+test('R-14: no alto contraste, só o texto de verdade aparece, no título, no logo e no botão', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await pararNoMeio(page);
+  await page.goto('/');
+  await esperarEspera(page);
+  await page.locator('.topo .botao').hover();
+  await page.locator('#duvidas h2').scrollIntoViewIfNeeded();
+  await page.locator('.rodape .logo').scrollIntoViewIfNeeded();
+  for (const parte of ['.topo .botao', '#duvidas h2', '.rodape .logo']) {
+    await expect(page.locator(parte)).toHaveAttribute('data-separado');
+    await expect(page.locator(`${parte} .letras`)).toBeHidden();
+    await expect(page.locator(parte)).not.toHaveCSS('-webkit-text-fill-color', 'rgba(0, 0, 0, 0)');
+  }
+});
+
+test('R-14: com o espaçamento de texto da pessoa, a cópia continua no lugar', async ({ page }) => {
+  await pararNoMeio(page);
+  await page.goto('/');
+  await esperarEspera(page);
+  await page.evaluate(() => {
+    document.styleSheets[0]?.insertRule('* { line-height: 1.5 !important; }');
+  });
+  await page.locator('#duvidas h2').scrollIntoViewIfNeeded();
+  const letra = page.locator('#duvidas .letras i').first();
+  const [caixa, desenho] = await letra.evaluate((elemento) => [
+    getComputedStyle(elemento).height,
+    getComputedStyle(elemento, '::before').lineHeight,
+  ]);
+  expect(desenho).toBe(caixa);
 });
 
 test.describe('sem JavaScript', () => {
@@ -256,15 +382,30 @@ async function gerarExemplo() {
   return script.code;
 }
 
-test('R-21: passar direto não gasta a cena calma, e ela começa quando a pessoa volta', async ({
-  page,
-}) => {
+/** Põe o exemplo do contrato no fim da página e devolve a cena dele. */
+async function abrirExemplo(page: Page) {
   const body = await gerarExemplo();
   await page.route('/exemplo.js', (rota) => rota.fulfill({ contentType: 'text/javascript', body }));
   await page.goto('/');
   await page.addScriptTag({ url: '/exemplo.js', type: 'module' });
   const cena = page.locator('#exemplo section > div');
   await expect(cena).toBeAttached();
+  return cena;
+}
+
+test('R-14: com movimento reduzido, a cena calma à vista não começa', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const cena = await abrirExemplo(page);
+  await cena.scrollIntoViewIfNeeded();
+  await expect(cena).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(400);
+  await expect(cena).not.toHaveAttribute('data-comecou');
+});
+
+test('R-21: passar direto não gasta a cena calma, e ela começa quando a pessoa volta', async ({
+  page,
+}) => {
+  const cena = await abrirExemplo(page);
   // Na mesma tarefa, sem um instante de calma no meio: a página para na cena e segue.
   await page.evaluate(async () => {
     const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));

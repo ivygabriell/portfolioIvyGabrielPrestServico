@@ -5,14 +5,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { blocosEmSequencia } from './entrada';
 import { letrasQueGiram, logoQueSobe, tituloQueSobe } from './letras';
 
-type Entrada = Pick<IntersectionObserverEntry, 'isIntersecting' | 'intersectionRatio'>;
+type Entrada = Pick<IntersectionObserverEntry, 'isIntersecting' | 'boundingClientRect'>;
 interface Pedida {
   alvo: Element;
   opcoes: KeyframeAnimationOptions;
   acabar: () => void;
   cancelada: boolean;
+  estado: AnimationPlayState;
 }
-let avisar: (parte: number) => void;
+/** Quanto do alvo está à vista e, se não for 100 px, a altura dele. */
+let avisar: (parte: number, altura?: number) => void;
 let observando: boolean;
 let pedidas: Pedida[];
 let preferencia: EventTarget & { matches: boolean };
@@ -24,8 +26,9 @@ beforeEach(() => {
     'IntersectionObserver',
     class {
       constructor(aoMudar: (entradas: Entrada[]) => void) {
-        avisar = (parte) => {
-          if (observando) aoMudar([{ isIntersecting: parte > 0, intersectionRatio: parte }]);
+        avisar = (parte, altura = 100) => {
+          const boundingClientRect = new DOMRect(0, innerHeight - parte * altura, 300, altura);
+          if (observando) aoMudar([{ isIntersecting: parte > 0, boundingClientRect }]);
         };
       }
       observe() {
@@ -37,7 +40,9 @@ beforeEach(() => {
     },
   );
   preferencia = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal('matchMedia', () => preferencia);
+  vi.stubGlobal('matchMedia', (consulta: string) =>
+    consulta === '(prefers-reduced-motion: reduce)' ? preferencia : new EventTarget(),
+  );
   Range.prototype.getBoundingClientRect = function () {
     return new DOMRect(this.startOffset * 10, 0, 10, 20);
   };
@@ -48,13 +53,27 @@ beforeEach(() => {
       acabar = pronto;
       falhar = () => erro(new DOMException('cancelada', 'AbortError'));
     });
-    const pedida: Pedida = { alvo: this, opcoes: Object(opcoes), acabar, cancelada: false };
+    const pedida: Pedida = {
+      alvo: this,
+      opcoes: Object(opcoes),
+      acabar,
+      cancelada: false,
+      estado: 'running',
+    };
     pedidas.push(pedida);
     const cancel = () => {
       pedida.cancelada = true;
       falhar();
     };
-    return { finished, cancel } as unknown as Animation;
+    return {
+      finished,
+      cancel,
+      get playState() {
+        return pedida.estado;
+      },
+      pause: () => (pedida.estado = 'paused'),
+      play: () => (pedida.estado = 'running'),
+    } as unknown as Animation;
   };
 });
 
@@ -110,12 +129,34 @@ it('R-21: com metade à vista, cada letra sobe, e o texto de verdade continua l�
   expect(titulo.querySelector('.letras')?.getAttribute('aria-hidden')).toBe('true');
 });
 
+it('R-21: o título mais alto que duas telas entra quando ocupa metade da tela', () => {
+  tituloQueSobe(montar(TITULO));
+  avisar(0);
+  avisar(0.1, innerHeight * 4);
+  expect(pedidas).toEqual([]);
+  avisar(0.15, innerHeight * 4);
+  expect(pedidas.length).toBe(12);
+});
+
+it('R-21: o texto só do leitor de tela e o que não se vê não ganham cópia', () => {
+  Range.prototype.getBoundingClientRect = function () {
+    const some = this.startContainer.parentElement?.hidden;
+    return new DOMRect(0, 0, some ? 0 : 10, 20);
+  };
+  const botao = montar(
+    '<button>Ver<span class="so-leitor"> o site da loja</span><b hidden>oculto</b></button>',
+  );
+  letrasQueGiram(botao);
+  chegar(botao);
+  expect(letras().join('')).toBe('Ver');
+});
+
 it('R-21: cada letra fica onde o texto a desenhou', () => {
   tituloQueSobe(montar(TITULO));
   avisar(0);
   avisar(1);
   const m = document.querySelector<HTMLElement>('[data-letra="m"]')?.style;
-  expect([m?.left, m?.top, m?.height, m?.lineHeight]).toEqual(['40px', '0px', '20px', '20px']);
+  expect([m?.left, m?.top, m?.getPropertyValue('--altura')]).toEqual(['40px', '0px', '20px']);
 });
 
 it('R-21: as letras do título sobem em até 0,9 s, mesmo num título comprido', () => {
@@ -189,6 +230,39 @@ it('R-14: o foco num bloco que ainda entra o põe no lugar na hora', () => {
   avisar(1);
   lista.querySelector('a')?.focus();
   expect(pedidas.map(({ cancelada }) => cancelada)).toEqual([true, true, true]);
+});
+
+const estados = () => pedidas.map(({ estado }) => estado);
+
+it.each(['pointerup', 'pointercancel'])(
+  'R-14: a entrada para enquanto a pessoa aperta um bloco e segue no %s, sem recomeçar o que acabou',
+  (soltar) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const lista = montar(LISTA);
+    blocosEmSequencia(lista);
+    avisar(0);
+    avisar(1);
+    if (pedidas[0]) pedidas[0].estado = 'finished';
+    lista.querySelector('a')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(estados()).toEqual(['finished', 'paused', 'paused']);
+    window.dispatchEvent(new Event(soltar));
+    // O clique do toque ainda vem.
+    expect(estados()).toEqual(['finished', 'paused', 'paused']);
+    vi.advanceTimersByTime(100);
+    expect(estados()).toEqual(['finished', 'running', 'running']);
+  },
+);
+
+it('R-14: o foco que vem do clique não encerra a entrada', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  const link = lista.querySelector('a');
+  // O jsdom conta todo foco como do teclado.
+  if (link) Object.assign(link, { matches: () => false });
+  link?.focus();
+  expect(pedidas.some(({ cancelada }) => cancelada)).toBe(false);
 });
 
 it('R-14: com movimento reduzido, nada se esconde nem se move', () => {

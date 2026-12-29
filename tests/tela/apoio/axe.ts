@@ -29,10 +29,10 @@ const percorrer = (page: Page) =>
     }
   });
 
-/** O que continua escondido à espera de entrar na tela. */
+/** O que continua escondido à espera de entrar na tela, ou com o texto coberto pelas letras. */
 const presos = (page: Page) =>
   page
-    .locator('[data-espera]')
+    .locator('[data-espera], [data-separado]')
     .evaluateAll((partes) => partes.map(({ outerHTML }) => outerHTML.slice(0, 80)));
 
 /**

@@ -21,6 +21,7 @@
 }
 .letras i {
   position: absolute;
+  height: var(--altura);
   font-style: normal;
   white-space: pre;
   /* Corta em cima e embaixo; dos lados sobra lugar para a letra que passa da própria largura. */
@@ -29,4 +30,15 @@
 .letras i::before {
   content: attr(data-letra);
   display: block;
+  /* Aqui, e não na letra: o espaçamento que a pessoa impõe a todo elemento a tiraria do lugar. */
+  line-height: var(--altura);
+}
+/* O alto contraste pinta o texto transparente, e ele apareceria embaralhado com a cópia. */
+@media (forced-colors: active) {
+  [data-separado] {
+    -webkit-text-fill-color: currentcolor;
+  }
+  .letras {
+    display: none;
+  }
 }

@@ -1,5 +1,6 @@
-// As contas do bot, sem tela: o relógio e o acaso entram por parâmetro. Os números são os do
-// protótipo aprovado. Tempo em segundos, altura em pixels, ângulo em radianos.
+// As contas do movimento, sem tela: as do bot e as da cena calma. O relógio e o acaso entram por
+// parâmetro. Os números são os do protótipo aprovado. No bot, tempo em segundos, altura em pixels e
+// ângulo em radianos.
 
 const limitar = (valor: number, limite: number) => Math.min(limite, Math.max(-limite, valor));
 

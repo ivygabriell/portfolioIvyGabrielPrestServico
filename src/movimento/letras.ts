@@ -1,15 +1,19 @@
 // As letras que se movem uma a uma (R-21, R-14). O contrato está no LEIA.md.
 import { CHEGAR, ateOFim, comoRef, entrarUmaVez, semMovimento } from './entrada';
 
-/** As partes de texto do elemento, na ordem. */
+/** As partes de texto que se veem no elemento, na ordem. */
 function textosDe(elemento: Element): Text[] {
   const passo = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
   const textos: Text[] = [];
-  while (passo.nextNode()) if (passo.currentNode instanceof Text) textos.push(passo.currentNode);
+  while (passo.nextNode()) {
+    const { currentNode } = passo;
+    const soNoLeitor = currentNode.parentElement?.closest('.so-leitor');
+    if (currentNode instanceof Text && !soNoLeitor) textos.push(currentNode);
+  }
   return textos;
 }
 
-/** Cada letra do texto e a caixa em que o navegador a desenhou. Espaço não tem o que mover. */
+/** Cada letra do texto e a caixa em que o navegador a desenhou. Espaço não tem o que mover, nem a que não se vê. */
 function medirLetras(texto: Text) {
   const trecho = document.createRange();
   let inicio = 0;
@@ -17,7 +21,8 @@ function medirLetras(texto: Text) {
     trecho.setStart(texto, inicio);
     inicio += letra.length;
     trecho.setEnd(texto, inicio);
-    return letra.trim() ? [{ letra, caixa: trecho.getBoundingClientRect() }] : [];
+    const caixa = trecho.getBoundingClientRect();
+    return letra.trim() && caixa.width > 0 ? [{ letra, caixa }] : [];
   });
 }
 
@@ -30,7 +35,7 @@ function separarLetras(elemento: HTMLElement) {
   const base = elemento.getBoundingClientRect();
   const camada = document.createElement('span');
   camada.className = 'letras';
-  camada.ariaHidden = 'true';
+  camada.setAttribute('aria-hidden', 'true');
   const letras = textosDe(elemento)
     .flatMap(medirLetras)
     .map(({ letra, caixa }) => {
@@ -38,7 +43,7 @@ function separarLetras(elemento: HTMLElement) {
       copia.dataset.letra = letra;
       copia.style.left = `${caixa.left - base.left - elemento.clientLeft}px`;
       copia.style.top = `${caixa.top - base.top - elemento.clientTop}px`;
-      copia.style.height = copia.style.lineHeight = `${caixa.height}px`;
+      copia.style.setProperty('--altura', `${caixa.height}px`);
       return copia;
     });
   camada.append(...letras);

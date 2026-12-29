@@ -14,14 +14,15 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o l
 - Cada entrada acontece uma vez e não desloca a página.
 - O estado escondido (`data-espera`) é posto pelo script, só no que está fora da tela. Sem script, no papel e com movimento reduzido, tudo aparece no lugar. O que já está à vista quando o script chega não se move.
 - O texto de verdade nunca sai da página: por cima dele se move uma cópia, que só existe durante o movimento e não é texto para o leitor de tela, a busca nem o `textContent`.
-- O foco do teclado dentro de um bloco o mostra na hora.
+- O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para, e o clique vale.
 
 ## O que a seção cuida
 
 - **O CSS parado é o desenho final.** Não esconda nada no estilo à espera do script. A cena só sai do final depois que o `comecar` roda, e volta a ele.
 - Com movimento reduzido, o `comecar` não é chamado. Se a pessoa reduz o movimento no meio da cena, quem para é a seção.
+- A cena que passa de 5 segundos ou se repete precisa de um botão que a pausa (WCAG 2.2.2).
 - `quandoCalma(cena, comecar, 0.3)` muda quanto da cena precisa estar à vista. A mais alta que a tela conta pela parte da tela que ocupa.
-- O título e o botão têm um estilo só: uma palavra de outra cor ou peso lá dentro ganharia, no movimento, o estilo do título.
+- O título e o botão têm um estilo só: uma palavra de outra cor ou peso lá dentro ganharia, no movimento, o estilo do título. Um texto em `.so-leitor` pode ficar lá dentro: ele não se move nem aparece.
 - Os blocos são os que existem ao montar. Um grupo que muda os filhos depois não anima os novos.
 - Para um aparelho entrar em sequência, o bloco é o elemento em volta do `<Aparelho>`, nunca uma parte de dentro da tela. A espera do bloco é passageira: para trocar de tela, vale a receita de `src/aparelhos/LEIA.md`, sem `opacity`.
 - O `ref` já é a função. Quem também precisa do elemento o pega por outro caminho, como o elemento de fora.
@@ -30,5 +31,4 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o l
 ## Nos testes
 
 - No jsdom faltam `IntersectionObserver` e `matchMedia`: troque os dois, como em `exemplo.test.tsx`.
-- Antes de clicar num bloco, chame `esperarEntrada(parte)`, de `tests/tela/apoio/entrada.ts`: no primeiro instante da entrada, ele ainda está abaixo do lugar, e o clique do Playwright se perde.
-- No navegador, `violacoesDoAxe` passa pela página antes de medir e falha se um título ou bloco continuar escondido.
+- No navegador, `violacoesDoAxe` passa pela página antes de medir e falha se um título ou bloco continuar escondido. Essa passagem é rápida e não inicia a cena calma: a seção que tem uma mede também o estado depois do `comecar`.
