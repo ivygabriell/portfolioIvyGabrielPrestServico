@@ -89,7 +89,8 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
         await solta;
         await rota.continue();
       });
-      await abrirBancada();
+      // As fotos estão presas, e o WebKit só termina de carregar a página com a que já aparece.
+      await abrirBancada('domcontentloaded');
       const antes = await caixasDasFotos(page);
       soltar();
       await page.locator('.aparelho img').evaluateAll((fotos) =>
