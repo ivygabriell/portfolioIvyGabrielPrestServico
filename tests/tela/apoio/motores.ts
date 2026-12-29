@@ -1,9 +1,9 @@
 const MOTORES = ['chromium', 'firefox', 'webkit'] as const;
 
 /**
- * A marca do teste que espera um som sair. A imagem do CI não tem saída de áudio: nela, o resume()
- * do Firefox nunca se cumpre, com qualquer preferência dele, e o do Chromium e o do WebKit, sim. O
- * R-22 pede a medida nesses dois.
+ * A marca do teste que espera um som sair. A imagem do CI não tem servidor de áudio, e sem ele o
+ * resume() do Firefox nunca se cumpre: medido em 2026-12-29, com cinco combinações de preferências.
+ * O Chromium e o WebKit medem ali mesmo, e o R-22 só pede os dois.
  */
 export const SAIDA_DE_AUDIO = '@saida-de-audio';
 
