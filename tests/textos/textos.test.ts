@@ -3,8 +3,8 @@ import { readFileSync, rmSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
-import { TEXTOS_DAS_TELAS } from '../../src/textos/telas';
 import type { Textos } from '../../src/textos/tipos';
+import { textosDasTelas } from './das-telas';
 import { copiarProjeto, escrever, rodar } from '../trava/projeto';
 
 // O que só o leitor de tela lê e o idioma da página, que não estão em processo/textos.md.
@@ -49,8 +49,8 @@ const doSite = ({ lang, leitor, ...aprovados }: Textos) => folhas([lang, leitor,
 // Na ordem de lá: duas respostas trocadas entre si, nas duas línguas, também são um erro.
 it('R-03: o site tem todos os textos aprovados e nenhum outro, cada um com a sua tradução', () => {
   const doSiteEDasTelas = parear(
-    [...doSite(pt), ...folhas(TEXTOS_DAS_TELAS['pt-BR'])],
-    [...doSite(en), ...folhas(TEXTOS_DAS_TELAS.en)],
+    [...doSite(pt), ...folhas(textosDasTelas('pt-BR'))],
+    [...doSite(en), ...folhas(textosDasTelas('en'))],
   );
   expect(doSiteEDasTelas).toEqual([...SO_NO_SITE, ...aprovados()]);
 });

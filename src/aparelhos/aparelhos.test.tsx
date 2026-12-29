@@ -6,7 +6,8 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExemploDeTela } from '../../tests/tela/apoio/exemplo-de-tela';
-import { TEXTOS_DAS_TELAS } from '../textos/telas';
+import { textosDaTela } from '../../tests/textos/das-telas';
+import { folhas, textosEscritos } from '../ler-pagina';
 import { Aparelho } from './Aparelho';
 import { Ilha } from './Ilha';
 import { TELAS, type NomeDaTela } from './telas';
@@ -19,9 +20,6 @@ function montar(elemento: React.ReactNode) {
   vi.unstubAllEnvs();
   return lugar;
 }
-/** Os textos de uma tela, também os que estão numa lista. */
-const folhas = (textos: unknown): unknown[] =>
-  typeof textos === 'object' && textos !== null ? Object.values(textos).flatMap(folhas) : [textos];
 const partesDe = (lugar: Element) => [...lugar.querySelectorAll('.aparelho *')];
 
 const nomes = Object.keys(TELAS) as NomeDaTela[];
@@ -31,13 +29,18 @@ const casos = nomes.flatMap((tela) => idiomas.map((idioma) => ({ tela, idioma })
 describe.each(casos)('a tela $tela em $idioma', ({ tela, idioma }) => {
   const lugar = montar(<Aparelho tela={tela} idioma={idioma} />);
 
+  const aprovados = folhas(textosDaTela(tela, idioma));
+  const escritos = textosEscritos(lugar);
+
   it('R-07: traz todos os textos dela', () => {
-    const escrito = partesDe(lugar).flatMap((parte) =>
-      [...parte.childNodes]
-        .filter((no) => no.nodeType === Node.TEXT_NODE)
-        .map((no) => no.nodeValue),
+    expect(aprovados.filter((texto) => /\p{L}/u.test(texto) && !escritos.includes(texto))).toEqual(
+      [],
     );
-    expect(escrito).toEqual(expect.arrayContaining(folhas(TEXTOS_DAS_TELAS[idioma][tela])));
+  });
+
+  it('R-03: não diz nada fora dos textos dela', () => {
+    expect(escritos.length).toBeGreaterThan(0);
+    expect(escritos.filter((texto) => !aprovados.includes(texto))).toEqual([]);
   });
 
   it('R-14: é escondida do leitor de tela e só tem partes de desenho', () => {

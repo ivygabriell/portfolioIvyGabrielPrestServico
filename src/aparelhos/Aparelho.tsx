@@ -1,16 +1,16 @@
-import { TEXTOS_DAS_TELAS } from '../textos/telas';
+import type { Idioma } from '../textos/tipos';
 import { Ilha } from './Ilha';
 import { TELAS, type NomeDaTela } from './telas';
 
 interface Props {
   tela: NomeDaTela;
   /** O lang dos textos da página. */
-  idioma: string;
+  idioma: Idioma;
 }
 
 function desenhar({ tela, idioma }: Props) {
   const Tela = TELAS[tela];
-  return <Tela textos={TEXTOS_DAS_TELAS[idioma === 'en' ? 'en' : 'pt-BR']} />;
+  return <Tela idioma={idioma} />;
 }
 
 /** Uma tela de exemplo no aparelho dela. A largura é a do lugar. As regras de uso estão em LEIA.md. */
