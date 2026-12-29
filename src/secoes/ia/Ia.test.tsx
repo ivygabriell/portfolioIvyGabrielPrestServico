@@ -80,9 +80,7 @@ const cena = () => document.querySelector<HTMLElement>('.ia-cena') ?? document.b
 const estado = () => cena().dataset.cena;
 /** O navegador avisa todos os que observam a cena ou uma parte dela. */
 const porNaTela = (visivel: boolean) =>
-  observadores
-    .filter(({ alvo }) => cena().contains(alvo))
-    .forEach(({ avisar }) => avisar(visivel));
+  observadores.filter(({ alvo }) => cena().contains(alvo)).forEach(({ avisar }) => avisar(visivel));
 
 it('R-20: fora da tela, o lugar fica vago até a cena chegar', () => {
   expect(estado()).toBeUndefined();

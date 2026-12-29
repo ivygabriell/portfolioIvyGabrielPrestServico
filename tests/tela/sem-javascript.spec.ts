@@ -28,7 +28,7 @@ for (const { caminho, outro, textos } of [
       await expect(titulos).toHaveText([
         topo.frase.join(' '),
         secoes.servicos,
-        ia.rotulo,
+        ia.titulo,
         secoes.como,
         secoes.medida,
         secoes.trabalhos,

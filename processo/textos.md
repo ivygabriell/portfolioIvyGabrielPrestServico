@@ -71,6 +71,9 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Onde | Português | Inglês |
 |---|---|---|
 | Rótulo | IA na sua operação | AI in your operation |
+| Título | Sua empresa pode usar IA. Eu te ajudo a descobrir como. | Your company can use AI. I'll help you find out how. |
+| Blocos da cena | Pedidos · Clientes · Agenda · Estoque · Vendas · Mensagens · Finanças · Entregas | Orders · Customers · Calendar · Stock · Sales · Messages · Finance · Deliveries |
+| Texto | Muitas empresas ainda não sabem como aproveitar a IA da melhor maneira. Analiso sua operação e mostro onde ela faz sentido. | Many companies still don't know how to make the most of AI. I look at your operation and show you where it makes sense. |
 
 ## Como funciona
 
