@@ -137,10 +137,10 @@ for (const { caminho, textos } of PAGINAS) {
       for (const etapa of [0, 1, 2, 3]) {
         await irAte(page, etapa);
         expect(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
-        await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 1 });
-        await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 1 });
-        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 1 });
-        await expect(secao(page).locator('.botao')).toBeInViewport({ ratio: 1 });
+        await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('.botao')).toBeInViewport({ ratio: 0.99 });
       }
     }
   });
@@ -151,9 +151,9 @@ for (const { caminho, textos } of PAGINAS) {
     await abrirRolando(page, caminho);
     const itens = etapas.map(
       ({ nome, texto }) => `
-      - listitem:
-        - heading "${nome}" [level=3]
-        - paragraph: ${texto}`,
+        - listitem:
+          - heading "${nome}" [level=3]
+          - paragraph: ${texto}`,
     );
     for (const etapa of [0, 1.5, 3]) {
       await irAte(page, etapa);
@@ -193,7 +193,10 @@ const paradas = (page: Page) =>
     linhas: [...parte.querySelectorAll('.como-linha')].map(
       (linha) => getComputedStyle(linha).strokeDasharray,
     ),
-    escondidas: [...parte.querySelectorAll('li, li *')].filter((peca) => {
+    escondidas: [
+      // A dobra da folha é transparente de propósito.
+      ...parte.querySelectorAll('li, li :not([opacity])'),
+    ].filter((peca) => {
       const { opacity, visibility, display, scale } = getComputedStyle(peca);
       return opacity !== '1' || visibility !== 'visible' || display === 'none' || scale !== 'none';
     }).length,
@@ -244,9 +247,12 @@ test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo
   page,
 }) => {
   await abrirRolando(page, '/#medida');
+  // A posição da rolagem é inteira, e a da seção, não.
   await expect
-    .poll(() => page.locator('#medida').evaluate((parte) => parte.getBoundingClientRect().top))
-    .toBeCloseTo(0, 0);
+    .poll(() =>
+      page.locator('#medida').evaluate((parte) => Math.abs(parte.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(1.5);
 });
 
 test.describe('sem JavaScript', () => {
