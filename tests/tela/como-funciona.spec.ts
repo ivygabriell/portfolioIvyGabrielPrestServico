@@ -5,6 +5,7 @@ import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
 const PAGINAS = [
@@ -289,6 +290,27 @@ test('R-14: no papel, os quatro textos saem inteiros, sem figura nem bot', async
   await irAte(page, 1);
   expect((await desenho(page)).acesos).toBe(2);
 });
+
+for (const { defeito, regra, acusado } of [
+  {
+    defeito: 'o palco mais largo que a tela',
+    regra: '.como-palco { min-width: 2000px !important; }',
+    acusado: 'class="como-palco"',
+  },
+  {
+    defeito: 'a etapa que o palco deixa de cortar',
+    regra: '.como-palco { overflow: visible !important; }',
+    acusado: '<li',
+  },
+])
+  test(`R-15: ${defeito} é acusado em cada largura`, async ({ page }) => {
+    await abrirRolando(page);
+    await page.evaluate((css) => document.styleSheets[0]?.insertRule(css) ?? 0, regra);
+    const larguras = (await sobras(page))
+      .filter((sobra) => sobra.includes(acusado))
+      .map((sobra) => parseInt(sobra));
+    expect([...new Set(larguras)]).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
+  });
 
 test('R-14: numa janela baixa demais, as quatro aparecem prontas', async ({ page }) => {
   await abrirRolando(page);
