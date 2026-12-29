@@ -9,6 +9,12 @@
   position: relative;
   padding-bottom: calc(var(--bd) - 5px);
 }
+/* Quem põe a marca é o script. No papel e com movimento reduzido, a espera não esconde nada. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .chamada-cena[data-placa='fora'] > * {
+    opacity: 0;
+  }
+}
 .placa {
   position: relative;
   z-index: 2;
@@ -20,6 +26,7 @@
   border-radius: 32px;
   background: var(--cobalto);
   color: #fff;
+  transform: translate(var(--vinda, 0), var(--impulso, 0)) rotate(var(--balanco, 0deg));
 }
 /* Os quatro parafusos, um em cada canto. */
 .placa::before {
@@ -70,6 +77,8 @@
   /* Cinco lugares iguais, com 12% de margem de cada lado. */
   top: 100%;
   left: calc(12% + 19% * var(--lugar));
+  /* Eles vêm junto com a placa. */
+  --x: var(--vinda, 0);
   z-index: 1;
 }
 .chamada .bot:nth-child(2) {

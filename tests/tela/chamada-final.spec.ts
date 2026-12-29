@@ -1,0 +1,126 @@
+// A chamada final no navegador (R-13, R-14, R-21). As contas e as interrupções estão em
+// src/secoes/chamada-final/placa.test.ts.
+import type { Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { expect, test } from './apoio/tela';
+
+const PAGINAS = [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+];
+
+const cena = (page: Page) => page.locator('.chamada-cena');
+const botao = (page: Page) => page.locator('.placa .botao');
+
+/** Abre a página e espera o script esconder a placa, que está fora da tela. */
+async function abrir(page: Page, caminho = '/') {
+  await page.goto(caminho);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+}
+
+/** Rola até o fim e anota, a cada quadro até a placa chegar, o tempo, a posição e a rolagem lateral. */
+const verChegar = (page: Page) =>
+  page.evaluate(async () => {
+    const parte = document.querySelector<HTMLElement>('.chamada-cena');
+    const placa = document.querySelector('.placa');
+    if (!parte || !placa) throw new Error('sem a placa');
+    scrollTo(0, document.documentElement.scrollHeight);
+    const inicio = performance.now();
+    const quadros: { x: number; lateral: number }[] = [];
+    while (parte.dataset.placa && performance.now() - inicio < 6000) {
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+      scrollBy(50, 0);
+      if (parte.dataset.placa === 'vindo')
+        quadros.push({ x: placa.getBoundingClientRect().right, lateral: scrollX });
+    }
+    return { ms: performance.now() - inicio, quadros };
+  });
+
+for (const { caminho, textos } of PAGINAS) {
+  test(`R-13: em ${caminho}, a placa chega de fora em até 3 s, sem rolagem lateral, e o botão funciona`, async ({
+    page,
+  }) => {
+    await abrir(page, caminho);
+    const { ms, quadros } = await verChegar(page);
+    expect(quadros[0]?.x).toBeLessThan(0);
+    expect(ms).toBeLessThan(3000);
+    expect(Math.max(...quadros.map(({ lateral }) => lateral))).toBe(0);
+    await botao(page).click();
+    await expect(page.getByRole('status')).toHaveText(textos.aviso);
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const)
+    test(`R-14: em ${caminho}, no tema ${colorScheme}, o axe não acusa nada depois da chegada`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await abrir(page, caminho);
+      await verChegar(page);
+      await expect(page.locator('.placa .letras')).toHaveCount(0);
+      await expect(page.locator('.placa')).toHaveCSS('opacity', '1');
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+}
+
+test('R-13: o teclado alcança o botão antes de a placa chegar, e ele fica visível', async ({
+  page,
+}) => {
+  await abrir(page);
+  // Uma tecla antes, para o navegador contar o foco como o do teclado.
+  await page.keyboard.press('Tab');
+  const visto = await botao(page).evaluate((elemento) => {
+    elemento.focus();
+    const { left, right } = elemento.getBoundingClientRect();
+    return {
+      aVista: elemento.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      naLargura: left >= 0 && right <= innerWidth,
+      contorno: getComputedStyle(elemento).outlineStyle,
+    };
+  });
+  expect(visto).toEqual({ aVista: true, naLargura: true, contorno: 'solid' });
+  await expect(botao(page)).toBeInViewport({ ratio: 1 });
+});
+
+test('R-13: com a rolagem parada, a placa nunca fica escondida à vista', async ({ page }) => {
+  await abrir(page);
+  for (const beirada of [12, 90, 160]) {
+    await page.reload();
+    await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+    await cena(page).evaluate((parte, visivel) => {
+      scrollBy(0, parte.getBoundingClientRect().top - innerHeight + visivel);
+    }, beirada);
+    await expect(cena(page)).not.toHaveAttribute('data-placa', 'fora', { timeout: 2000 });
+  }
+});
+
+test('R-13: no papel e com movimento reduzido, a placa está no lugar', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('.placa')).toHaveCSS('opacity', '0');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.placa')).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ media: 'screen', reducedMotion: 'reduce' });
+  await expect(page.locator('.placa')).toHaveCSS('opacity', '1');
+  await expect(cena(page)).not.toHaveAttribute('data-placa');
+});
+
+test('R-05: a placa e os bots não cobrem o aviso', async ({ page }) => {
+  await abrir(page);
+  await verChegar(page);
+  await cena(page).evaluate((parte) => parte.scrollIntoView({ block: 'end' }));
+  await botao(page).click();
+  const aviso = page.locator('.aviso');
+  await expect(aviso).toHaveCSS('opacity', '1');
+  const coberto = await aviso.evaluate((elemento) => {
+    // Ele deixa o clique passar: sem isto, o navegador não o acharia no ponto.
+    elemento.style.pointerEvents = 'auto';
+    const { left, top, width, height } = elemento.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].filter(
+      (parte) =>
+        !elemento.contains(document.elementFromPoint(left + width * parte, top + height / 2)),
+    );
+  });
+  expect(coberto).toEqual([]);
+});
