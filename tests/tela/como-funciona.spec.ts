@@ -1,0 +1,262 @@
+// "Como funciona" (R-09), nas duas línguas: a linha presa à rolagem, em pontos fixos, e as quatro
+// etapas prontas com movimento reduzido ou sem JavaScript.
+import type { Page } from '@playwright/test';
+import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { expect, test } from './apoio/tela';
+
+const PAGINAS = [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+];
+const secao = (page: Page) => page.locator('#como');
+
+async function abrirRolando(page: Page, caminho = '/') {
+  await page.goto(caminho);
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Rola até tantas etapas, de 0 a 3, e espera o desenho do quadro seguinte. */
+const irAte = (page: Page, etapas: number) =>
+  secao(page).evaluate(async (parte, quanto) => {
+    const palco = parte.querySelector('.como-palco')?.clientHeight ?? 0;
+    const percurso = parte.clientHeight - palco;
+    const topo = parte.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: topo + (percurso * quanto) / 3, behavior: 'instant' });
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    for (let i = 0; i < 3; i += 1) await quadro();
+    return { topo: parte.getBoundingClientRect().top, altura: palco, percurso };
+  }, etapas);
+
+/** O que está desenhado agora: a linha, o bot em relação à ponta dela, os textos e as figuras. */
+const desenho = (page: Page) =>
+  secao(page).evaluate((parte) => {
+    const linhas = [...parte.querySelectorAll<SVGPathElement>('.como-linha')];
+    const feitos = linhas.map(
+      (linha) => 1 - Math.min(1, parseFloat(getComputedStyle(linha).strokeDashoffset)),
+    );
+    const ultima = Math.max(
+      0,
+      feitos.findLastIndex((feito) => feito > 0),
+    );
+    const linha = linhas[ultima];
+    const bot = parte.querySelector('.bot')?.getBoundingClientRect();
+    const matriz = linha?.getScreenCTM();
+    if (!linha || !bot || !matriz) throw new Error('a seção não está rolando');
+    const ponta = linha
+      .getPointAtLength((feitos[ultima] ?? 0) * linha.getTotalLength())
+      .matrixTransform(matriz);
+    return {
+      feitos,
+      botForaDaPonta: Math.hypot(bot.left + bot.width / 2 - ponta.x, bot.bottom - ponta.y),
+      camera: new DOMMatrix(getComputedStyle(parte.querySelector('.como-camera')!).transform).e,
+      acesos: parte.querySelectorAll('li[data-acesa]').length,
+      cheias: parte.querySelectorAll('li[data-cheia]').length,
+    };
+  });
+
+/** Os textos, o botão e o bot que se cobrem, só entre o que aparece na tela. */
+const cobertos = (page: Page) =>
+  secao(page).evaluate((parte) => {
+    const caixas = [...parte.querySelectorAll('h2, h3, p, .botao, .bot')]
+      .map((elemento) => {
+        const alvo = document.createRange();
+        alvo.selectNodeContents(elemento);
+        const medido = elemento.matches('.botao, .bot') ? elemento : alvo;
+        const { left, right, top, bottom } = medido.getBoundingClientRect();
+        const nome = elemento.matches('.bot') ? 'bot' : elemento.textContent;
+        return { nome, left, right, top, bottom };
+      })
+      .filter(({ left, right }) => right > 0 && left < innerWidth);
+    return caixas.flatMap((a, i) =>
+      caixas
+        .slice(i + 1)
+        .filter(
+          (b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5,
+        )
+        .map((b) => `${a.nome} e ${b.nome}`),
+    );
+  });
+
+test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  for (const etapas of [0, 0.4, 0.5, 1, 1.5, 2, 2.6, 3]) {
+    const conta = linhaNaRolagem(await irAte(page, etapas));
+    const agora = await desenho(page);
+    expect(agora, `em ${etapas}`).toMatchObject({
+      feitos: conta.desenhado.map((parte) => expect.closeTo(parte, 2)),
+      acesos: conta.textos,
+      cheias: conta.figuras,
+    });
+    expect(agora.botForaDaPonta, `bot em ${etapas}`).toBeLessThan(2.5);
+  }
+});
+
+test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page }) => {
+  await abrirRolando(page);
+  const ida = [];
+  for (const etapas of [0, 0.5, 1.4, 2.5]) {
+    await irAte(page, etapas);
+    ida.push(await desenho(page));
+  }
+  await irAte(page, 3);
+  const volta = [];
+  for (const etapas of [2.5, 1.4, 0.5, 0]) {
+    await irAte(page, etapas);
+    volta.unshift(await desenho(page));
+  }
+  expect(volta).toEqual(ida);
+});
+
+for (const { caminho, textos } of PAGINAS) {
+  const { etapas, pronto } = textos.como;
+
+  test(`R-09, R-06: em ${caminho}, com a etapa parada, nada se cobre, de 320 a 1920 px`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    for (const [width, height] of [
+      [320, 640],
+      [360, 640],
+      [360, 780],
+      [768, 1024],
+      [899, 800],
+      [900, 700],
+      [1280, 720],
+      [1920, 1080],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(secao(page)).toHaveAttribute('data-rolando');
+      for (const etapa of [0, 1, 2, 3]) {
+        await irAte(page, etapa);
+        expect(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
+        await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 1 });
+        await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 1 });
+        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 1 });
+        await expect(secao(page).locator('.botao')).toBeInViewport({ ratio: 1 });
+      }
+    }
+  });
+
+  test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    const itens = etapas.map(
+      ({ nome, texto }) => `
+      - listitem:
+        - heading "${nome}" [level=3]
+        - paragraph: ${texto}`,
+    );
+    for (const etapa of [0, 1.5, 3]) {
+      await irAte(page, etapa);
+      await expect(secao(page)).toMatchAriaSnapshot(`
+      - heading "${textos.secoes.como}" [level=2]
+      - list:${itens.join('')}
+      - paragraph:
+        - strong: ${pronto.pergunta}
+        - text: ${pronto.resposta}
+      - button "${textos.comecar}"
+      `);
+    }
+  });
+
+  test(`R-14: em ${caminho}, o axe não acha nada com o desenho no meio`, async ({ page }) => {
+    await abrirRolando(page, caminho);
+    await irAte(page, 1);
+    expect(await violacoesDoAxe(page)).toEqual([]);
+  });
+
+  test(`R-09, R-14: em ${caminho}, com movimento reduzido, as quatro aparecem prontas`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(caminho);
+    await secao(page).scrollIntoViewIfNeeded();
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    expect(await violacoesDoAxe(page)).toEqual([]);
+  });
+}
+
+/** O que a seção parada mostra: sem bot, com a linha inteira e nada escondido nem fora do lugar. */
+const paradas = (page: Page) =>
+  secao(page).evaluate((parte) => ({
+    bots: parte.querySelectorAll('.bot').length,
+    linhas: [...parte.querySelectorAll('.como-linha')].map(
+      (linha) => getComputedStyle(linha).strokeDasharray,
+    ),
+    escondidas: [...parte.querySelectorAll('li, li *')].filter((peca) => {
+      const { opacity, visibility, display, scale } = getComputedStyle(peca);
+      return opacity !== '1' || visibility !== 'visible' || display === 'none' || scale !== 'none';
+    }).length,
+    cabeNaLargura: document.documentElement.scrollWidth <= innerWidth,
+  }));
+const PRONTAS = {
+  bots: 0,
+  linhas: ['none', 'none', 'none', 'none'],
+  escondidas: 0,
+  cabeNaLargura: true,
+};
+
+test('R-14: reduzir o movimento no meio da rolagem mostra as quatro prontas, e desfazer volta', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  await irAte(page, 2);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+});
+
+test('R-14: numa janela baixa demais, as quatro aparecem prontas', async ({ page }) => {
+  await abrirRolando(page);
+  await page.setViewportSize({ width: 640, height: 320 });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+});
+
+test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ page }) => {
+  await abrirRolando(page);
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule(
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+    ),
+  );
+  await expect(secao(page).locator('h3').first()).toHaveCSS('word-spacing', /^[1-9]/);
+  for (const etapa of [0, 1, 2, 3]) {
+    await irAte(page, etapa);
+    expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
+  }
+});
+
+test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo antes', async ({
+  page,
+}) => {
+  await abrirRolando(page, '/#medida');
+  await expect
+    .poll(() => page.locator('#medida').evaluate((parte) => parte.getBoundingClientRect().top))
+    .toBeCloseTo(0, 0);
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('R-09, R-14: as quatro etapas já saem prontas do build', async ({ page }) => {
+    await page.goto('/');
+    await expect(secao(page).locator('h3:visible')).toHaveText(
+      pt.como.etapas.map(({ nome }) => nome),
+    );
+    expect(await paradas(page)).toEqual(PRONTAS);
+  });
+});

@@ -92,21 +92,23 @@ function Proposta({ idioma }: PropsDaFigura) {
         </text>
       </g>
       {itens.map(({ item, estado }, i) => (
-        <g key={item} className="como-parte" transform={`translate(0 ${88 * i})`} fontSize="38">
-          <path className="como-traco" stroke="#c98f0f" strokeWidth="4" d="M1296 196H1704" />
-          <circle cx="1322" cy="241" r="24" />
-          <path
-            className="como-traco"
-            stroke="#fff"
-            strokeWidth="5.8"
-            d="M1311.9 242.2l7.2 7.7 13.2-16.3"
-          />
-          <text x="1364" y="254" fontWeight="600">
-            {item}
-          </text>
-          <text x="1704" y="254" fontWeight="800" textAnchor="end">
-            {estado}
-          </text>
+        <g key={item} transform={`translate(0 ${88 * i})`} fontSize="38">
+          <g className="como-parte">
+            <path className="como-traco" stroke="#c98f0f" strokeWidth="4" d="M1296 196H1704" />
+            <circle cx="1322" cy="241" r="24" />
+            <path
+              className="como-traco"
+              stroke="#fff"
+              strokeWidth="5.8"
+              d="M1311.9 242.2l7.2 7.7 13.2-16.3"
+            />
+            <text x="1364" y="254" fontWeight="600">
+              {item}
+            </text>
+            <text x="1704" y="254" fontWeight="800" textAnchor="end">
+              {estado}
+            </text>
+          </g>
         </g>
       ))}
       <g className="como-parte">
@@ -247,19 +249,21 @@ function Entrega({ idioma }: PropsDaFigura) {
         const largura = ETIQUETAS[idioma][i] ?? 0;
         const x = 3500 - largura / 2;
         return (
-          <g key={texto} className="como-parte" transform={`translate(0 ${72 * i})`}>
-            <rect x={x} y="304" width={largura} height="58" rx="29" fill="#fff" />
-            <Icone
-              x={x + 20}
-              y={315}
-              escala={1.5}
-              cor={VERDE}
-              traco={2.4}
-              d={ICONES_DA_ENTREGA[i] ?? ''}
-            />
-            <text x={x + 70} y="345" fontSize="34" fontWeight="700">
-              {texto}
-            </text>
+          <g key={texto} transform={`translate(0 ${72 * i})`}>
+            <g className="como-parte">
+              <rect x={x} y="304" width={largura} height="58" rx="29" fill="#fff" />
+              <Icone
+                x={x + 20}
+                y={315}
+                escala={1.5}
+                cor={VERDE}
+                traco={2.4}
+                d={ICONES_DA_ENTREGA[i] ?? ''}
+              />
+              <text x={x + 70} y="345" fontSize="34" fontWeight="700">
+                {texto}
+              </text>
+            </g>
           </g>
         );
       })}
