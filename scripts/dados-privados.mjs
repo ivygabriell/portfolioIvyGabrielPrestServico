@@ -282,10 +282,9 @@ function acharNosItens(itens, termos, numeros) {
   const achados = itens.flatMap((item, indice) => {
     const { bytes, caminho, lista = '' } = item;
     /** @type {Achado[]} */
-    const doItem = acharNoTexto(textos[indice]?.texto ?? '', termos, numeros).map((achado) => ({
-      ...achado,
-      item,
-    }));
+    const doItem = acharNoTexto(textos[indice]?.texto ?? '', termos, numeros, caminho).map(
+      (achado) => ({ ...achado, item }),
+    );
     if (caminho === undefined) return doItem;
     if (caminho.split('/').some((parte) => parte.toLowerCase() === 'privado'))
       doItem.push({ tipo: 'arquivo da pasta privado/', item });

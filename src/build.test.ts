@@ -4,9 +4,13 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { folhas } from '../tests/textos/folhas';
 import { emLinha, versao } from './ler-pagina';
+import { en } from './textos/en';
+import { pt } from './textos/pt';
+import type { Textos } from './textos/tipos';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'site-'));
 const SAIDA = join(temporaria, 'site');
@@ -67,16 +71,34 @@ it('a página em inglês carrega o script como módulo', () => {
   expect(lerPagina('en/index.html').querySelector('script')?.type).toBe('module');
 });
 
-it('o script da página em português existe e só traz os textos em português', () => {
-  const script = ler(scriptDe('index.html'));
-  expect(script).toContain('da sua empresa');
-  expect(script).not.toContain('your company');
+/** Todo o JavaScript que a página alcança: o que ela pede e o que cada script importa, também por import(). */
+function javascriptDe(arquivo: string): string {
+  const existentes = globSync('**/*.js', { cwd: SAIDA });
+  const nomes = new Set([scriptDe(arquivo).slice(1)]);
+  // O Set percorre também o que entra durante a volta.
+  for (const nome of nomes)
+    for (const outro of existentes) if (ler(nome).includes(basename(outro))) nomes.add(outro);
+  return [...nomes].map(ler).join('\n');
+}
+
+/** As frases de uma língua que não aparecem na outra. Uma palavra solta pode estar no código. */
+function frasesSoDe(textos: Textos, outra: Textos): string[] {
+  const daOutra = folhas(outra).join('\n');
+  return folhas(textos).filter(
+    (texto) => texto.includes(' ') && texto.length > 11 && !daOutra.includes(texto),
+  );
+}
+
+it('R-03: o JavaScript da página em português traz os textos em português e nenhum em inglês', () => {
+  const javascript = javascriptDe('index.html');
+  expect(frasesSoDe(pt, en).filter((texto) => !javascript.includes(texto))).toEqual([]);
+  expect(frasesSoDe(en, pt).filter((texto) => javascript.includes(texto))).toEqual([]);
 });
 
-it('o script da página em inglês existe e só traz os textos em inglês', () => {
-  const script = ler(scriptDe('en/index.html'));
-  expect(script).toContain('your company');
-  expect(script).not.toContain('da sua empresa');
+it('R-03: o JavaScript da página em inglês traz os textos em inglês e nenhum em português', () => {
+  const javascript = javascriptDe('en/index.html');
+  expect(frasesSoDe(en, pt).filter((texto) => !javascript.includes(texto))).toEqual([]);
+  expect(frasesSoDe(pt, en).filter((texto) => javascript.includes(texto))).toEqual([]);
 });
 
 it('a página já pede o arquivo que o script importa, sem esperar o script chegar', () => {

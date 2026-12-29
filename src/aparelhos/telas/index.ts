@@ -4,6 +4,8 @@ import { Atendimento } from './Atendimento';
 import { Ia } from './Ia';
 import { Integra } from './Integra';
 import { Painel } from './Painel';
+import { Pronto } from './Pronto';
+import { Robo } from './Robo';
 import { Sistema } from './Sistema';
 import { Site } from './Site';
 
@@ -13,6 +15,8 @@ export const TELAS = {
   ia: Ia,
   integra: Integra,
   painel: Painel,
+  pronto: Pronto,
+  robo: Robo,
   sistema: Sistema,
   site: Site,
 } satisfies Record<string, ComponentType<{ idioma: Idioma }>>;

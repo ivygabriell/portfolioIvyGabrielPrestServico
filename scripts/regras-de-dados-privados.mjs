@@ -70,6 +70,79 @@ const EMAILS_ACEITOS = [
   /@\dx\.(?:png|jpe?g|webp|avif|gif)$/i,
 ];
 
+const textosDaTela = (/** @type {string} */ tela) => `src/aparelhos/telas/${tela}.textos.ts`;
+const TEXTOS_APROVADOS = ['processo/textos.md', 'processo/textos-desenho-novo.md'];
+// Este arquivo também traz os dados, nas listas abaixo.
+const ESTE_ARQUIVO = 'scripts/regras-de-dados-privados.mjs';
+
+/**
+ * Os valores fictícios de cada tela, como ela os escreve em português e em inglês.
+ * @type {Record<string, string[]>}
+ */
+const VALORES_DE_EXEMPLO = {
+  cafe: ['R$ 7', 'R$ 10', 'R$ 12'],
+  cliente: ['R$ 210', 'R$ 890'],
+  integra: [
+    ...['R$ 180', 'R$ 2.235', 'R$ 2,235', 'R$ 8.940', 'R$ 8,940', 'R$ 340,00', 'R$ 340.00'],
+    ...['R$ 615,00', 'R$ 615.00', 'R$ 920,00', 'R$ 920.00', 'R$ 1.280,00', 'R$ 1,280.00'],
+  ],
+  painel: ['R$ 145', 'R$ 2.980', 'R$ 2,980', 'R$ 12.480', 'R$ 12,480'],
+  pizza: ['R$ 58', 'R$ 58,00', 'R$ 58.00', 'R$ 6,00', 'R$ 6.00', 'R$ 64,00', 'R$ 64.00'],
+  rotina: ['R$ 200,00', 'R$ 200.00'],
+  saas: ['R$ 1.862', 'R$ 1,862'],
+  sistema: [
+    ...['R$ 340,00', 'R$ 340.00', 'R$ 615,00', 'R$ 615.00', 'R$ 740,00', 'R$ 740.00'],
+    ...['R$ 920,00', 'R$ 920.00', 'R$ 1.280,00', 'R$ 1,280.00', 'R$ 1.960,00', 'R$ 1,960.00'],
+  ],
+  site: ['R$ 75', 'R$ 210', 'R$ 890'],
+};
+
+/**
+ * Os dados de exemplo das telas que a pessoa aprovou em 2026-12-29 (issue #82), e os arquivos em que
+ * cada um vale. Fora deles, ou com qualquer coisa a mais, o mesmo texto é acusado. Um dado novo aqui
+ * pede a aprovação dela.
+ * @type {{ tipo: string, texto: string, arquivos: string[] }[]}
+ */
+const EXEMPLOS_ACEITOS = [
+  {
+    tipo: 'e-mail',
+    texto: 'ivy.techh@gmail.com',
+    arquivos: [textosDaTela('entrar'), ...TEXTOS_APROVADOS, ESTE_ARQUIVO],
+  },
+  ...Object.entries(VALORES_DE_EXEMPLO).flatMap(([tela, valores]) =>
+    valores.map((texto) => ({
+      tipo: 'preço',
+      texto,
+      arquivos: [textosDaTela(tela), ...TEXTOS_APROVADOS, ESTE_ARQUIVO],
+    })),
+  ),
+];
+
+// Antes do exemplo, só espaço, aspas, crase ou o começo do texto.
+const ANTES_DO_EXEMPLO = /^[\s'"`]?$/;
+// Depois, só o que encerra o texto: aspas, crase, o "·" e o "|" das tabelas ou o fim. Um espaço
+// sozinho não basta: "7 mil" não é o 7 aprovado.
+const DEPOIS_DO_EXEMPLO = /^(?:$|['"`]|\s?[·|])/;
+
+/**
+ * O exemplo inteiro, sozinho, começa onde a regra achou o dado. A comparação é com o texto, e não com
+ * o trecho achado, porque o de um preço para no primeiro dígito.
+ * @param {string} tipo @param {string} texto @param {number} inicio
+ * @param {string | undefined} caminho
+ */
+const ehExemploAceito = (tipo, texto, inicio, caminho) =>
+  EXEMPLOS_ACEITOS.some((exemplo) => {
+    const fim = inicio + exemplo.texto.length;
+    return (
+      exemplo.tipo === tipo &&
+      caminho !== undefined &&
+      exemplo.arquivos.includes(caminho) &&
+      texto.startsWith(exemplo.texto, inicio) &&
+      ANTES_DO_EXEMPLO.test(texto.charAt(inicio - 1)) &&
+      DEPOIS_DO_EXEMPLO.test(texto.slice(fim, fim + 2))
+    );
+  });
+
 /** @param {string} email */
 export function emailDeAutorAceito(email) {
   return /^(?:[^@\s]+@users\.noreply\.github\.com|noreply@github\.com)$/i.test(email);
@@ -182,9 +255,10 @@ export function lerNumeros(conteudo) {
  * @param {string} texto
  * @param {RegExp[]} termos os de lerTermos
  * @param {RegExp[]} [numeros] os de lerNumeros
+ * @param {string} [caminho] o do arquivo, se o texto for o conteúdo de um
  * @returns {Achado[]}
  */
-export function acharNoTexto(texto, termos, numeros = []) {
+export function acharNoTexto(texto, termos, numeros = [], caminho = undefined) {
   // NFKC iguala dígitos de largura inteira e espaços especiais, e \p{Cf} são as marcas invisíveis.
   // As quebras de linha ficam.
   const legivel = decodificar(texto)
@@ -201,7 +275,10 @@ export function acharNoTexto(texto, termos, numeros = []) {
   const acusar = (tipo, onde, expressao) => {
     const linhaDe = contadorDeLinhas(onde);
     for (const { 0: trecho, index } of onde.matchAll(expressao))
-      if (tipo !== 'e-mail' || !EMAILS_ACEITOS.some((aceito) => aceito.test(trecho)))
+      if (
+        !(tipo === 'e-mail' && EMAILS_ACEITOS.some((aceito) => aceito.test(trecho))) &&
+        !ehExemploAceito(tipo, onde, index, caminho)
+      )
         achados.push({ tipo, linha: linhaDe(index) });
   };
 
