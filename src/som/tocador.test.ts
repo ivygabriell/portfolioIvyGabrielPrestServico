@@ -12,6 +12,8 @@ interface Saida {
   duracao: number;
   fita?: unknown;
   fim?: number;
+  /** Para que volume ele foi, e em que instante chegou lá. */
+  rampas: [volume: number, quando: number][];
   acabar: () => void;
   ligada: boolean;
 }
@@ -23,9 +25,14 @@ class ContextoFalso {
   saidas: Saida[] = [];
   /** Sem a permissão do navegador, o resume fica esperando. */
   liberado = true;
+  /** O navegador responde ao resume com um erro. */
+  recusado = false;
+  /** Os volumes ligados à saída do computador. */
+  naSaida: { gain: { value: number } }[] = [];
   private esperando: (() => void)[] = [];
 
   resume() {
+    if (this.recusado) return Promise.reject(new DOMException('', 'NotAllowedError'));
     if (this.liberado) this.state = 'running';
     return this.liberado
       ? Promise.resolve()
@@ -42,9 +49,18 @@ class ContextoFalso {
   }
   createGain() {
     const no = {
-      gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} },
+      gain: {
+        value: 1,
+        setValueAtTime() {},
+        linearRampToValueAtTime(volume: number, quando: number) {
+          no.saida?.rampas.push([volume, quando]);
+        },
+      },
       saida: undefined as Saida | undefined,
-      connect: (destino: object) => destino,
+      connect: (destino: object) => {
+        if (destino === this.destination) this.naSaida.push(no);
+        return destino;
+      },
       disconnect() {
         if (no.saida) no.saida.ligada = false;
       },
@@ -52,7 +68,14 @@ class ContextoFalso {
     return no;
   }
   createBufferSource() {
-    const saida: Saida = { inicio: 0, trecho: 0, duracao: 0, acabar: () => {}, ligada: true };
+    const saida: Saida = {
+      inicio: 0,
+      trecho: 0,
+      duracao: 0,
+      rampas: [],
+      acabar: () => {},
+      ligada: true,
+    };
     return {
       set buffer(fita: unknown) {
         saida.fita = fita;
@@ -128,9 +151,30 @@ it('R-22: preparar grava a fita uma vez só, sem abrir o áudio', async () => {
 
 it('R-22: o primeiro toque da visita já sai, mesmo com o áudio ainda parado', async () => {
   await comFita();
-  tocador.tocar('passo');
+  contexto.liberado = false;
+  tocador.tocar('comeca');
   await assentar();
-  expect(contexto.saidas).toHaveLength(1);
+  contexto.liberar();
+  await assentar();
+  expect(contexto.saidas).toMatchObject([{ trecho: expect.closeTo(0.55) }]);
+});
+
+it('R-22: os sons saem no volume aprovado, 0,42', async () => {
+  await comFita();
+  tocador.tocar('passo');
+  expect(contexto.naSaida).toMatchObject([{ gain: { value: 0.42 } }]);
+});
+
+it('R-22: se o navegador recusa o áudio, o toque é mudo, e o seguinte sai', async () => {
+  await comFita();
+  contexto.recusado = true;
+  tocador.tocar('abre');
+  await assentar();
+  expect(contexto.saidas).toHaveLength(0);
+  contexto.recusado = false;
+  tocador.tocar('fecha');
+  await assentar();
+  expect(contexto.saidas).toMatchObject([{ trecho: expect.closeTo(1.65) }]);
 });
 
 it('R-22: um toque antes de a fita ficar pronta grava só o trecho dele, e sai', async () => {
@@ -180,7 +224,7 @@ it('R-22: de dois toques à espera do áudio, só sai o último', async () => {
   tocador.tocar('fecha');
   contexto.liberar();
   await assentar();
-  expect(contexto.saidas).toHaveLength(1);
+  expect(contexto.saidas).toMatchObject([{ trecho: expect.closeTo(1.65) }]);
 });
 
 it('R-22: um som novo apaga o anterior em até 30 milésimos', async () => {
@@ -192,6 +236,29 @@ it('R-22: um som novo apaga o anterior em até 30 milésimos', async () => {
   const [primeiro, segundo] = contexto.saidas;
   expect(primeiro?.fim).toBeLessThanOrEqual((segundo?.inicio ?? 0) + 0.03);
   expect(segundo?.fim).toBeUndefined();
+});
+
+it('R-22: o som apagado vai a zero antes de parar, para não estalar', async () => {
+  await comFita();
+  tocador.tocar('servico', 0);
+  await assentar();
+  contexto.currentTime = 10.1;
+  tocador.tocar('servico', 1);
+  const [primeiro] = contexto.saidas;
+  expect(primeiro?.fim).toBeGreaterThan(10.1);
+  expect(primeiro?.rampas).toEqual([[0, primeiro?.fim]]);
+});
+
+it('R-22: o fim atrasado do primeiro som não impede o terceiro de apagar o segundo', async () => {
+  await comFita();
+  tocador.tocar('servico', 0);
+  await assentar();
+  tocador.tocar('servico', 1);
+  const [primeiro, segundo] = contexto.saidas;
+  primeiro?.acabar();
+  contexto.currentTime = 10.1;
+  tocador.tocar('servico', 2);
+  expect(segundo?.fim).toBeCloseTo(10.125);
 });
 
 it('R-22: o som que já acabou é solto, e o seguinte não tem o que apagar', async () => {
@@ -247,6 +314,17 @@ it('R-22: ligar de novo já faz som, e avisa quem acompanha', async () => {
   expect(estados).toEqual([false, true]);
 });
 
+it('R-22: desligar e ligar fazem cada um o seu som', async () => {
+  await comFita();
+  tocador.alternar();
+  await assentar();
+  tocador.alternar();
+  expect(contexto.saidas).toMatchObject([
+    { trecho: expect.closeTo(18.15) },
+    { trecho: expect.closeTo(17.6) },
+  ]);
+});
+
 it('R-22: desligado, um toque qualquer não abre o áudio', () => {
   tocador.alternar();
   const antes = criados;
@@ -266,6 +344,34 @@ it('R-22: com a aba escondida o áudio para, e volta com ela', async () => {
   esconder(false);
   tocador.conferirAba();
   expect(contexto.state).toBe('running');
+});
+
+it('R-22: com o som desligado, voltar à aba não religa o áudio', async () => {
+  await comFita();
+  tocador.alternar();
+  await assentar();
+  esconder(true);
+  tocador.conferirAba();
+  esconder(false);
+  tocador.conferirAba();
+  expect(contexto.state).toBe('suspended');
+  tocador.alternar();
+  expect(contexto.state).toBe('running');
+});
+
+// No Firefox, sair da página recusa o que o áudio ainda estava fazendo.
+it('R-22: sair da página depois de um toque não deixa erro solto', async () => {
+  const soltos: unknown[] = [];
+  const anotar = (motivo: unknown) => soltos.push(motivo);
+  process.on('unhandledRejection', anotar);
+  contexto.suspend = () =>
+    Promise.reject(new DOMException('Navigated away from page', 'InvalidStateError'));
+  tocador.tocar('passo');
+  esconder(true);
+  tocador.conferirAba();
+  await new Promise((pronto) => setTimeout(pronto, 0));
+  process.off('unhandledRejection', anotar);
+  expect(soltos).toEqual([]);
 });
 
 it('R-22: o som cortado pela troca de aba não termina na volta', async () => {

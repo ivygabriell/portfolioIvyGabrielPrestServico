@@ -131,13 +131,14 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     conferirAba() {
       if (!contexto) return;
       if (!document.hidden) {
-        void retomar(contexto);
+        if (ligado) void retomar(contexto);
         return;
       }
       espera = undefined;
       voz?.volume.disconnect();
       voz = undefined;
-      void contexto.suspend();
+      // Quem sai da página também esconde a aba, e o Firefox recusa o que ficou pela metade.
+      contexto.suspend().catch(() => {});
     },
   };
 }
