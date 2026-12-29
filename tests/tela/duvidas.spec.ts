@@ -1,0 +1,173 @@
+// Dúvidas (R-12): abrir e fechar, as fileiras e o texto inteiro à vista, nas duas línguas.
+import type { Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { tab } from './apoio/menu';
+import { expect, test } from './apoio/tela';
+
+const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
+/** O espaçamento que a WCAG 1.4.12 manda aceitar. */
+const ESPACADO =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+
+const perguntas = (page: Page) => page.locator('#duvidas h3 button');
+const respostas = (page: Page) => page.locator('#duvidas .duvida p').filter({ visible: true });
+
+/**
+ * Abre as dez, uma por uma, em cada largura, e diz o que ficou cortado ou coberto. Sem movimento, a
+ * tela já está no fim quando o clique volta.
+ */
+const defeitos = (page: Page) =>
+  page.locator('#duvidas').evaluate((secao) => {
+    const caixa = (parte: Element | null | undefined) => {
+      const texto = document.createRange();
+      if (!parte) throw new Error('falta uma parte do bloco');
+      texto.selectNodeContents(parte);
+      return parte.matches('p, h3 span')
+        ? texto.getBoundingClientRect()
+        : parte.getBoundingClientRect();
+    };
+    const cobre = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right - 0.5 &&
+      b.left < a.right - 0.5 &&
+      a.top < b.bottom - 0.5 &&
+      b.top < a.bottom - 0.5;
+    const achados: string[] = [];
+    const bot = secao.querySelector('.bot');
+    for (const botao of secao.querySelectorAll<HTMLButtonElement>('h3 button')) {
+      botao.click();
+      // Cada bloco, aberto ou fechado, com esta pergunta aberta.
+      for (const bloco of secao.querySelectorAll('.duvida')) {
+        const aberto = bloco.contains(botao);
+        const [fora, pergunta] = [caixa(bloco), caixa(bloco.querySelector('h3 span'))];
+        const partes = { pergunta, ...(aberto && { resposta: caixa(bloco.querySelector('p')) }) };
+        const icone = caixa(bloco.querySelector('svg'));
+        const onde = `${innerWidth} px, aberta "${botao.textContent}", bloco "${bloco.querySelector('h3')?.textContent}"`;
+        for (const [nome, { left, right, top, bottom }] of Object.entries(partes))
+          if (left < fora.left || right > fora.right || top < fora.top || bottom > fora.bottom)
+            achados.push(`${onde}: ${nome} cortada`);
+        if (cobre(pergunta, icone)) achados.push(`${onde}: pergunta sobre o desenho`);
+        if (partes.resposta && cobre(partes.resposta, pergunta))
+          achados.push(`${onde}: resposta sobre a pergunta`);
+        if (partes.resposta && cobre(partes.resposta, icone))
+          achados.push(`${onde}: resposta sobre o desenho`);
+        if (partes.resposta && cobre(partes.resposta, caixa(bot)))
+          achados.push(`${onde}: resposta sob o bot`);
+      }
+    }
+    return achados;
+  });
+
+/** Espera o React ligar a página: antes disso, o clique não abre nada. */
+const esperarReact = (page: Page) =>
+  page.waitForFunction(() =>
+    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
+  );
+
+for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]) {
+  const [primeira, segunda] = duvidas.itens;
+
+  test.describe(`Dúvidas, em ${caminho}`, () => {
+    test('R-12: o clique abre uma pergunta e fecha a anterior', async ({ page }) => {
+      await page.goto(caminho);
+      await expect(respostas(page)).toHaveText([primeira.resposta]);
+      await page.getByRole('button', { name: segunda.pergunta, expanded: false }).click();
+      await expect(
+        page.getByRole('button', { name: segunda.pergunta, expanded: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: primeira.pergunta, expanded: false }),
+      ).toBeVisible();
+      await expect(respostas(page)).toHaveText([segunda.resposta]);
+    });
+
+    test('R-12: o teclado chega à pergunta seguinte e a abre, sem perder o foco', async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto(caminho);
+      await perguntas(page).first().focus();
+      await page.keyboard.press(tab(browserName));
+      const seguinte = page.getByRole('button', { name: segunda.pergunta });
+      await expect(seguinte).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(seguinte).toHaveAttribute('aria-expanded', 'true');
+      await expect(seguinte).toBeFocused();
+      await expect(respostas(page)).toHaveText([segunda.resposta]);
+    });
+
+    test('R-12, R-15: nenhum texto é cortado nem coberto, de 320 a 1920 px', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarReact(page);
+      const achados: string[] = [];
+      for (const width of LARGURAS) {
+        await page.setViewportSize({ width, height: 720 });
+        achados.push(...(await defeitos(page)));
+      }
+      expect(achados).toEqual([]);
+    });
+
+    test('R-14: com o texto mais espaçado, nada é cortado nem coberto', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarReact(page);
+      await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
+      const achados: string[] = [];
+      for (const width of LARGURAS) {
+        await page.setViewportSize({ width, height: 720 });
+        achados.push(...(await defeitos(page)));
+      }
+      expect(achados).toEqual([]);
+    });
+  });
+}
+
+test('R-12: no computador, as fileiras têm quatro, três e três blocos', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const alturas = await page
+    .locator('.duvida')
+    .evaluateAll((blocos) => blocos.map((bloco) => (bloco as HTMLElement).offsetTop));
+  const fileiras = [...new Set(alturas)].map(
+    (altura) => alturas.filter((outra) => outra === altura).length,
+  );
+  expect(fileiras).toEqual([4, 3, 3]);
+});
+
+test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser um texto só', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const ultima = page.locator('.duvida').last();
+  await ultima.getByRole('button').click();
+  await expect(page.locator('.duvida-palavra')).not.toHaveCount(0);
+  await expect(page.locator('.duvida-palavra')).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const [bloco, bot] = [
+        await ultima.boundingBox(),
+        await page.locator('#duvidas .bot').boundingBox(),
+      ];
+      if (!bloco || !bot) return 'sem caixa';
+      const dentro = bot.x > bloco.x && bot.y > bloco.y;
+      return (
+        dentro &&
+        bot.x + bot.width < bloco.x + bloco.width &&
+        bot.y + bot.height < bloco.y + bloco.height
+      );
+    })
+    .toBe(true);
+});
+
+test('R-14: o axe não acusa nada com outra resposta aberta, nos dois temas', async ({ page }) => {
+  await page.goto('/');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const i of [5, 6]) {
+      await perguntas(page).nth(i).click();
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    }
+  }
+});

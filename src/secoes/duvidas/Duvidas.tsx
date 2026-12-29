@@ -1,6 +1,115 @@
+import { useEffect, useRef, useState } from 'react';
+import { Bot } from '../../componentes/Bot';
+import { BotaoConversa } from '../../componentes/BotaoConversa';
+import { blocosEmSequencia } from '../../movimento/entrada';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
+import { ligarBot, subirPalavras } from './movimento';
+import './duvidas.css';
+
+type Cor = 'cobalto' | 'verde' | 'mostarda' | 'laranja' | 'lilas' | 'tinta';
+
+/** A cor e o desenho de cada pergunta, na ordem dos textos. */
+const ASPECTOS: { cor: Cor; desenho: string }[] = [
+  { cor: 'cobalto', desenho: 'M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5zM8 8.5v.01' },
+  { cor: 'verde', desenho: 'M3 6h18v12H3zM3 10h18M7 15h4' },
+  { cor: 'mostarda', desenho: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M8 15h2M14 15h2' },
+  { cor: 'laranja', desenho: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14' },
+  { cor: 'lilas', desenho: 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5' },
+  {
+    cor: 'laranja',
+    desenho: 'M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-4.5',
+  },
+  { cor: 'tinta', desenho: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14' },
+  { cor: 'mostarda', desenho: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { cor: 'cobalto', desenho: 'M6 5v14l10-7zM19 5v14' },
+  {
+    cor: 'laranja',
+    desenho: 'M19 9A7.5 7.5 0 0 0 5.5 7.5M5 3.5v4h4M5 15a7.5 7.5 0 0 0 13.5 1.5M19 20.5v-4h-4',
+  },
+];
+
+/** Onde cada fileira do computador começa e termina: quatro, três e três. */
+const FILEIRAS = [
+  [0, 4],
+  [4, 7],
+  [7, 10],
+] as const;
+
+const idDaResposta = (i: number) => `duvida-${i + 1}`;
+
+/** Leva o bot e a resposta à pergunta que acabou de abrir. */
+function useMovimento(aberta: number) {
+  const quadro = useRef<HTMLDivElement>(null);
+  const bot = useRef<ReturnType<typeof ligarBot>>(undefined);
+  const anterior = useRef(aberta);
+
+  useEffect(() => {
+    if (!quadro.current) return;
+    bot.current = ligarBot(quadro.current);
+    return bot.current.desligar;
+  }, []);
+
+  useEffect(() => {
+    if (anterior.current === aberta) return;
+    anterior.current = aberta;
+    bot.current?.irParaAberta();
+    const resposta = document.getElementById(idDaResposta(aberta));
+    if (resposta) return subirPalavras(resposta);
+  }, [aberta]);
+
+  return quadro;
+}
 
 export function Duvidas({ textos }: { textos: Textos }) {
-  return <Secao id="duvidas" titulo={textos.secoes.duvidas} apoio={textos.duvidas.apoio} />;
+  const [aberta, setAberta] = useState(0);
+  const quadro = useMovimento(aberta);
+  const perguntas = textos.duvidas.itens.map((item, i) => ({ ...item, ...ASPECTOS[i], i }));
+
+  return (
+    <Secao id="duvidas" titulo={textos.secoes.duvidas} apoio={textos.duvidas.apoio}>
+      <div className="duvidas-quadro" ref={quadro}>
+        {FILEIRAS.map(([comeco, fim]) => (
+          <ul
+            key={comeco}
+            ref={blocosEmSequencia}
+            data-aberta={(aberta >= comeco && aberta < fim) || undefined}
+          >
+            {perguntas.slice(comeco, fim).map(({ pergunta, resposta, cor, desenho, i }) => (
+              <li
+                key={i}
+                className={`duvida duvida-${cor}`}
+                data-aberta={aberta === i || undefined}
+              >
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={aberta === i}
+                    aria-controls={idDaResposta(i)}
+                    data-som="duvida"
+                    onClick={() => setAberta(i)}
+                  >
+                    <span>{pergunta}</span>
+                  </button>
+                </h3>
+                <div className="duvida-resposta">
+                  <div>
+                    <p id={idDaResposta(i)}>{resposta}</p>
+                  </div>
+                </div>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={desenho} />
+                </svg>
+              </li>
+            ))}
+          </ul>
+        ))}
+        {/* Na cor da pergunta aberta, invertida. */}
+        <div className={`duvidas-bot duvida-${ASPECTOS[aberta]?.cor}`}>
+          <Bot cor="tinta" />
+        </div>
+      </div>
+      <BotaoConversa texto={textos.comecar} />
+    </Secao>
+  );
 }

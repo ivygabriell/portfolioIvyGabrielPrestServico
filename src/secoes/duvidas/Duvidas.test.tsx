@@ -1,9 +1,49 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
+// As dez perguntas (R-12). O desenho, o teclado e o movimento de verdade estão em
+// tests/tela/duvidas.spec.ts.
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Duvidas } from './Duvidas';
+
+let raiz: Root;
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // O jsdom não tem os dois. Com movimento reduzido, nada se move.
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    },
+  );
+  document.body.innerHTML = '<div></div>';
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+  await act(async () => raiz.render(<Duvidas textos={pt} />));
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  vi.unstubAllGlobals();
+});
+
+const botoes = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
+const abertas = () =>
+  botoes()
+    .filter((botao) => botao.getAttribute('aria-expanded') === 'true')
+    .map((botao) => botao.textContent);
+const abrir = (pergunta: string) =>
+  act(async () =>
+    botoes()
+      .find((botao) => botao.textContent === pergunta)
+      ?.click(),
+  );
 
 it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(<Duvidas textos={pt} />)).toEqual([
@@ -17,4 +57,39 @@ it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
     'Questions',
     'What people ask before hiring.',
   ]);
+});
+
+it('R-12: cada pergunta aponta para a resposta dela', () => {
+  const pares = botoes().map((botao) => ({
+    pergunta: botao.textContent,
+    resposta: document.getElementById(botao.getAttribute('aria-controls') ?? '')?.textContent,
+  }));
+  expect(pares).toEqual(pt.duvidas.itens);
+});
+
+it('R-12: as fileiras têm quatro, três e três perguntas', () => {
+  const fileiras = [...document.querySelectorAll('ul')].map(({ children }) => children.length);
+  expect(fileiras).toEqual([4, 3, 3]);
+});
+
+it('R-12: começa com "Quanto custa?" aberta', () => {
+  expect(abertas()).toEqual(['Quanto custa?']);
+});
+
+it('R-12: abrir uma pergunta fecha a anterior', async () => {
+  await abrir('De quem fica o código?');
+  expect(abertas()).toEqual(['De quem fica o código?']);
+});
+
+it('R-12: tocar na pergunta aberta a deixa aberta', async () => {
+  await abrir('Quanto custa?');
+  expect(abertas()).toEqual(['Quanto custa?']);
+});
+
+it('R-22: cada pergunta leva a marca do som de Dúvidas', () => {
+  expect(botoes().map(({ dataset }) => dataset.som)).toEqual(Array(10).fill('duvida'));
+});
+
+it('R-05: a seção termina com "Vamos começar"', () => {
+  expect(document.querySelector('.secao > .botao')?.textContent).toBe('Vamos começar');
 });
