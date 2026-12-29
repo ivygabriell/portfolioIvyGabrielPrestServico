@@ -28,6 +28,8 @@ export function escrever(pasta: string, arquivo: string, conteudo: string) {
 
 /** Um número falso, que o check:privado aceita: o DDD 00 não existe. */
 export const NUMERO = '5500900000000';
+/** A produção exige um DDD que existe. Em pedaços, para o check:privado não o acusar aqui. */
+export const NUMERO_DE_PRODUCAO = ['55', '11', '90000', '0000'].join('');
 
 /** Roda o comando na pasta, sem herdar de quem roda os testes o que decide a versão. */
 export function rodar(

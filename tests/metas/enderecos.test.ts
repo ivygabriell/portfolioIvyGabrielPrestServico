@@ -4,7 +4,7 @@
 import { globSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { copiarProjeto, NUMERO, escrever, rodar } from '../trava/projeto';
+import { copiarProjeto, NUMERO_DE_PRODUCAO, escrever, rodar } from '../trava/projeto';
 
 const SITE = 'https://example.com';
 
@@ -54,7 +54,11 @@ it.each(['previa', 'producao'])('nenhuma página da versão de %s aponta para fo
   const pasta = copiarProjeto();
   escrever(pasta, 'privado/foto.webp', 'foto de mentira');
   const build = [process.execPath, 'scripts/build.mjs'];
-  const { passou, saida } = rodar(pasta, build, { AMBIENTE, SITE_URL: SITE, WHATSAPP: NUMERO });
+  const { passou, saida } = rodar(pasta, build, {
+    AMBIENTE,
+    SITE_URL: SITE,
+    WHATSAPP: NUMERO_DE_PRODUCAO,
+  });
   const paginas = globSync('dist/**/*.html', { cwd: pasta });
   const achados = paginas.flatMap((pagina) => deFora(readFileSync(join(pasta, pagina), 'utf8')));
   rmSync(pasta, { recursive: true, force: true });

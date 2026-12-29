@@ -121,6 +121,33 @@ it.each(['55 12 2020 2024', '55 62 2023-2024'])(
   },
 );
 
+it('R-01: acusa, em qualquer DDD entre parênteses, o celular sem o nono dígito e sem o 55', () => {
+  const numeros = DDDS.flatMap((ddd) =>
+    ['6', '7', '8', '9'].map((d) => [`(${ddd}) ${d}123`, '4567'].join('-')),
+  );
+  expect(numeros.filter((numero) => !tipos(numero).includes('telefone'))).toEqual([]);
+});
+
+it.each([
+  ['junto', '(11)8', '1234567'],
+  ['com espaço dentro dos parênteses', '( 11 ) 8', '123-4567'],
+  ['com o primeiro dígito separado', '(11) 8 ', '123 4567'],
+  ['com o zero da operadora', '(011) 8', '123.4567'],
+  ['com uma palavra colada', 'WhatsApp(11) 8', '123-4567'],
+])('R-01: acusa o celular sem o nono dígito e sem o 55 %s', (_, ...partes) => {
+  expect(tipos(partes.join(''))).toEqual(['telefone']);
+});
+
+it.each([
+  ['com um DDD que não existe', '(20) 8123-4567'],
+  ['com dígitos a mais', '(11) 8123-45678'],
+  ['com dígitos a menos', '(11) 8123-456'],
+  ['de uma chamada em código', 'Array(11), 8123, 4567'],
+  ['de porcentagem', 'min(95%) 8123 4567'],
+])('aceita o que só parece um celular entre parênteses, %s', (_, texto) => {
+  expect(tipos(texto)).toEqual([]);
+});
+
 it('aceita o número falso dos testes, que tem um DDD que não existe', () => {
   expect(tipos("const NUMERO = '5500900000000';")).toEqual([]);
 });
