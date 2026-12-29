@@ -192,27 +192,47 @@ const alturasCom = (page: Page, fonte: string) =>
   secao(page).evaluate(async (parte, fonte) => {
     await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
     document.body.style.fontFamily = `"${fonte}"`;
+    // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
+    for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
     return [...parte.querySelectorAll('h2, h3, p')].map(
       (texto) => `${texto.textContent}: ${Math.round(texto.getBoundingClientRect().height)}`,
     );
   }, fonte);
 
-for (const [caminho, larguras] of [
-  ['/', [320, 340, 351, 355, 356, 359, 360, 375, 380, 390, 412]],
-  ['/en/', [320, 328, 340, 355, 356, 360, 370, 375, 380, 390, 412]],
-] as const)
-  test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção parada`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(caminho);
-    for (const width of larguras) {
-      await page.setViewportSize({ width, height: 640 });
-      expect(await alturasCom(page, 'Figtree reserva'), `${width} px`).toEqual(
-        await alturasCom(page, 'Figtree'),
-      );
-    }
-  });
+// Enquanto a Figtree não chega, o Chromium e o WebKit usam a reserva; o Firefox, a Arial.
+for (const caminho of ['/', '/en/'])
+  for (const { como, reducedMotion, tamanhos } of [
+    {
+      como: 'parada',
+      reducedMotion: 'reduce',
+      tamanhos: [
+        320, 328, 330, 345, 351, 355, 356, 360, 370, 379, 380, 390, 412, 768, 900, 1024, 1280,
+      ].map((largura) => [largura, 720] as const),
+    },
+    {
+      como: 'rolando',
+      reducedMotion: 'no-preference',
+      tamanhos: [
+        ...[320, 330, 340, 345, 351, 355, 356, 360, 375].map((largura) => [largura, 640] as const),
+        ...[320, 330, 345, 360, 370, 375, 390, 412, 768, 900, 1024, 1280].map(
+          (largura) => [largura, 780] as const,
+        ),
+      ],
+    },
+  ] as const)
+    test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto(caminho);
+      await expect(secao(page).locator('.bot')).toHaveCount(como === 'rolando' ? 1 : 0);
+      for (const [width, height] of tamanhos) {
+        await page.setViewportSize({ width, height });
+        const final = await alturasCom(page, 'Figtree');
+        for (const antes of ['Figtree reserva', 'Arial'])
+          expect.soft(await alturasCom(page, antes), `${antes}, ${width}x${height}`).toEqual(final);
+      }
+    });
 
 /** O que a seção parada mostra: sem bot, com a linha inteira e nada escondido nem fora do lugar. */
 const paradas = (page: Page) =>
