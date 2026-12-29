@@ -286,7 +286,7 @@ const folgaDoMenu = (page: Page) =>
 
 for (const caminho of ['/', '/en/']) {
   // Faltam os botões de som e de tema, de 46 px. Eles entram nos 24 px entre o idioma e o
-  // orçamento, com 8 px de espaço em cada lado. A 900 px sobra menos.
+  // orçamento, com 8 px de espaço em cada lado, e o menu fica a 12 px dos vizinhos. A 900 px sobra menos.
   test(`R-04, R-15: em ${caminho}, a 900 px, o menu cabe numa linha e sobra lugar para dois botões`, async ({
     page,
   }) => {
@@ -294,7 +294,7 @@ for (const caminho of ['/', '/en/']) {
     await page.goto(caminho);
     const { quebrados, livre } = await folgaDoMenu(page);
     expect(quebrados).toEqual([]);
-    expect(livre).toBeGreaterThanOrEqual(2 * 46 + 3 * 8 - 24);
+    expect(livre).toBeGreaterThanOrEqual(2 * 46 + 3 * 8 - 24 + 2 * 12);
   });
 }
 

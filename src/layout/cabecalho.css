@@ -255,18 +255,19 @@
   .cabecalho {
     display: flex;
     flex-wrap: nowrap;
+    gap: 12px;
   }
   .cabecalho-menu {
     flex-basis: auto;
   }
   .cabecalho-menu ul {
-    gap: 0 clamp(12px, 12px + (100vw - 900px) * 0.024, 20px);
+    gap: 0 clamp(10px, 10px + (100vw - 900px) * 0.03, 20px);
   }
   .cabecalho-menu a {
     font-size: 15px;
   }
   .cabecalho-direita .botao {
-    padding: 0 16px;
+    padding: 0 clamp(12px, 12px + (100vw - 900px) * 0.03, 16px);
     font-size: 15px;
   }
 }
