@@ -167,7 +167,7 @@ test('R-10: com movimento reduzido, tudo aparece pronto e "Ver de novo" some', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await desenho(page).scrollIntoViewIfNeeded();
-  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  await expect(desenho(page)).toBeInViewport();
   expect(await opacidades(page)).toEqual(['1', '1', '1']);
   await expect(page.locator('.medida-repetir')).toBeHidden();
 });

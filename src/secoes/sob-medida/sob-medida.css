@@ -1,4 +1,27 @@
 /* Sem o data-cena, este é o desenho final. Os estados que o script marca estão no fim. */
+
+/* O título desta seção é maior que o comum, e o apoio fica do outro lado. */
+#medida {
+  padding-bottom: 100px;
+}
+#medida .secao-cabeca {
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 50px;
+}
+#medida h2 {
+  font-size: min(15vw, 90px);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+}
+#medida .secao-cabeca p {
+  max-width: 22em;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.34;
+  text-wrap: balance;
+}
+
 .medida-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -49,12 +72,11 @@
   position: relative;
   width: 100%;
   max-width: 560px;
-  margin: 18px auto 0;
+  margin: 0 auto;
   aspect-ratio: 846 / 484;
 }
 .medida-pronto .medida-desenho {
   width: 74%;
-  margin: 24px auto;
 }
 .medida-notebook,
 .medida-celular {
@@ -173,9 +195,20 @@
   flex-basis: 100%;
   color: var(--cinza);
   font-size: 14px;
+  text-align: right;
 }
 
 @media (min-width: 900px) {
+  #medida {
+    padding-bottom: 110px;
+  }
+  #medida h2 {
+    font-size: min(6.4vw, 98px);
+  }
+  #medida .secao-cabeca p {
+    margin-bottom: 0.4em;
+    font-size: clamp(19px, 1.6vw, 24px);
+  }
   .medida-cartoes {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
     gap: 18px;
@@ -198,9 +231,6 @@
   }
   .medida-desenho {
     margin-top: auto;
-  }
-  .medida-cartao p {
-    margin-bottom: 18px;
   }
   .medida-pronto .medida-desenho {
     margin: auto;
