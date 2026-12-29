@@ -133,6 +133,13 @@
       background: currentColor;
       transition: transform 0.3s var(--saida);
     }
+    /* O alto contraste troca o currentColor do fundo pela cor da página, e as barras sumiriam. */
+    @media (forced-colors: active) {
+      .cabecalho-barras::before,
+      .cabecalho-barras::after {
+        background: ButtonText;
+      }
+    }
     .cabecalho-barras::before {
       top: 1.5px;
     }
@@ -162,8 +169,9 @@
       animation: cabecalho-desenrola 0.38s var(--menu);
     }
     .cabecalho-menu ul:popover-open li {
-      animation: cabecalho-sobe 0.34s var(--menu) calc(70ms + var(--ordem) * 36ms) backwards;
+      animation: cabecalho-sobe 0.34s var(--menu) calc(70ms + var(--ordem, 8) * 36ms) backwards;
     }
+    /* O nono item, e um que entre depois dele, usa o 8 da linha de cima. */
     .cabecalho-menu li:nth-child(1) {
       --ordem: 0;
     }
@@ -232,6 +240,7 @@
       padding: 0;
       background: none;
       box-shadow: none;
+      outline: 0;
     }
   }
   .cabecalho-direita {
@@ -250,7 +259,7 @@
   }
 }
 
-/* Seis seções e os botões da direita: abaixo disto, só cabem mais juntos. */
+/* Sete seções e os botões da direita: abaixo disto, só cabem mais juntos. */
 @media (min-width: 900px) and (max-width: 1240px) {
   .cabecalho {
     display: flex;
@@ -261,13 +270,22 @@
     flex-basis: auto;
   }
   .cabecalho-menu ul {
-    gap: 0 clamp(10px, 10px + (100vw - 900px) * 0.03, 20px);
+    gap: 0 clamp(9px, 9px + (100vw - 900px) * 0.03, 20px);
   }
-  .cabecalho-menu a {
+  .cabecalho-menu a,
+  .cabecalho-idioma {
     font-size: 15px;
   }
   .cabecalho-direita .botao {
     padding: 0 clamp(12px, 12px + (100vw - 900px) * 0.03, 16px);
     font-size: 15px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1060px) {
+  .cabecalho-menu a,
+  .cabecalho-idioma,
+  .cabecalho-direita .botao {
+    font-size: 14.5px;
   }
 }

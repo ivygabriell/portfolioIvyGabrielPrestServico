@@ -2,12 +2,14 @@ import type { Textos } from './tipos';
 
 export const en: Textos = {
   lang: 'en',
-  titulo: 'Ivy Gabriel — the right technology for your company',
-  descricao: 'Systems, apps, websites, dashboards and automated customer service for your company.',
+  titulo: 'Ivy Gabriel · AI, automation, systems and websites for companies',
+  descricao:
+    'I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp.',
   pular: 'Skip to content',
   botaoDoMenu: 'Menu',
   secoes: {
     servicos: 'Services',
+    ia: 'AI',
     como: 'How it works',
     medida: 'Custom built',
     trabalhos: 'Work',
@@ -85,6 +87,7 @@ export const en: Textos = {
       ia: 'Expires on the 12th.',
     },
   },
+  ia: { rotulo: 'AI in your operation' },
   como: [
     { nome: 'Talk', texto: 'You describe the problem in your own words.' },
     { nome: 'Quote', texto: 'You see what will be done and the price before we start.' },

@@ -6,11 +6,11 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel — a tecnologia certa para a sua empresa | Ivy Gabriel — the right technology for your company |
-| Descrição | Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa. | Systems, apps, websites, dashboards and automated customer service for your company. |
+| Título da aba | Ivy Gabriel · IA, automações, sistemas e sites para empresas | Ivy Gabriel · AI, automation, systems and websites for companies |
+| Descrição | Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp. | I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp. |
 | Pular | Ir para o conteúdo | Skip to content |
 | Botão do menu | Menu | Menu |
-| Menu | Serviços · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · How it works · Custom built · Work · About me · Questions |
+| Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
 | Ação principal | Pedir orçamento | Request a quote |
 | Aviso | Aqui vai abrir o chat de orçamento com IA. | The AI quote chat will open here. |
 | Rodapé | Anápolis - GO · © 2026 Ivy Gabriel | Anápolis, Brazil · © 2026 Ivy Gabriel |
@@ -60,6 +60,12 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | | sua empresa · Produtos, endereço e contato | your company · Products, address and contact |
 | | Venda · Estoque · Aviso ao cliente · Pedido 101 | Sale · Stock · Customer notice · Order 101 |
 | | Vence no dia 12. | Expires on the 12th. |
+
+## IA na sua operação
+
+| Onde | Português | Inglês |
+|---|---|---|
+| Rótulo | IA na sua operação | AI in your operation |
 
 ## Como funciona
 

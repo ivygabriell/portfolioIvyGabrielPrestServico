@@ -44,18 +44,18 @@ it('R-03: a página em inglês aponta para a versão em português', async () =>
 
 it('R-03: título, descrição e frase de / estão em português', async () => {
   const pagina = await lerPagina('index.html');
-  expect(pagina.title).toBe('Ivy Gabriel — a tecnologia certa para a sua empresa');
+  expect(pagina.title).toBe('Ivy Gabriel · IA, automações, sistemas e sites para empresas');
   expect(descricao(pagina)).toBe(
-    'Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa.',
+    'Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp.',
   );
   expect(pagina.querySelector('h1')?.textContent).toBe('Construo o aplicativo da sua empresa.');
 });
 
 it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
   const pagina = await lerPagina('en/index.html');
-  expect(pagina.title).toBe('Ivy Gabriel — the right technology for your company');
+  expect(pagina.title).toBe('Ivy Gabriel · AI, automation, systems and websites for companies');
   expect(descricao(pagina)).toBe(
-    'Systems, apps, websites, dashboards and automated customer service for your company.',
+    'I’m a Software Engineer. I build AI, automation, systems and websites for your company. Start with a 30-minute conversation on WhatsApp.',
   );
   expect(pagina.querySelector('h1')?.textContent).toBe('I build the app your company needs.');
 });
@@ -156,10 +156,11 @@ const secoes = (pagina: Document) =>
       `${secao.id}: ${[...secao.querySelectorAll('h1, h2, h1 + p, h2 + p')].map((parte) => parte.textContent).join(' | ')}`,
   );
 
-it('R-03: a página em português tem as oito seções, na ordem aprovada', async () => {
+it('R-03: a página em português tem as nove seções, na ordem aprovada', async () => {
   expect(secoes(await lerPagina('index.html'))).toEqual([
     ': Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
     'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
+    'ia: IA na sua operação',
     'como: Como funciona',
     'medida: Sob medida',
     'trabalhos: Trabalhos',
@@ -173,6 +174,7 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
   expect(secoes(await lerPagina('en/index.html'))).toEqual([
     ': I build the app your company needs. | For your team or your customers to use on their phones.',
     'servicos: Services | Which of these do you hear at your company?',
+    'ia: AI in your operation',
     'como: How it works',
     'medida: Custom built',
     'trabalhos: Work',

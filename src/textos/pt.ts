@@ -2,13 +2,15 @@
 // O que só o leitor de tela lê, e não está lá, fica em "leitor".
 export const pt = {
   lang: 'pt-BR',
-  titulo: 'Ivy Gabriel — a tecnologia certa para a sua empresa',
-  descricao: 'Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa.',
+  titulo: 'Ivy Gabriel · IA, automações, sistemas e sites para empresas',
+  descricao:
+    'Sou Engenheiro de Software. Construo IA, automações, sistemas e sites para a sua empresa. Comece com uma conversa de 30 minutos pelo WhatsApp.',
   pular: 'Ir para o conteúdo',
   botaoDoMenu: 'Menu',
-  // As chaves são os id das seções; o nome é também o título de cada uma.
+  // As chaves são os id das seções; o nome é também o título de cada uma, menos o da IA.
   secoes: {
     servicos: 'Serviços',
+    ia: 'IA',
     como: 'Como funciona',
     medida: 'Sob medida',
     trabalhos: 'Trabalhos',
@@ -87,6 +89,7 @@ export const pt = {
       ia: 'Vence no dia 12.',
     },
   },
+  ia: { rotulo: 'IA na sua operação' },
   como: [
     { nome: 'Conversa', texto: 'Você conta o problema, do seu jeito.' },
     { nome: 'Orçamento', texto: 'Você vê o que será feito e o valor, antes de começar.' },

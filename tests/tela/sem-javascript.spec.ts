@@ -10,10 +10,10 @@ for (const { caminho, outro, textos } of [
   { caminho: '/', outro: '/en/', textos: pt },
   { caminho: '/en/', outro: '/', textos: en },
 ]) {
-  const { topo, secoes, servicos, quem, duvidas, orcamento } = textos;
+  const { topo, secoes, servicos, ia, quem, duvidas, orcamento } = textos;
 
   test.describe(`sem JavaScript, em ${caminho}`, () => {
-    test('R-14: os textos das oito seções estão à vista', async ({ page }) => {
+    test('R-14: os textos das nove seções estão à vista', async ({ page }) => {
       await page.goto(caminho);
       const textosDaPagina = page.getByRole('main').locator(':is(h1, h2, p):visible');
       await expect(textosDaPagina).toHaveText([
@@ -21,6 +21,7 @@ for (const { caminho, outro, textos } of [
         topo.usos[0] ?? '',
         secoes.servicos,
         servicos.apoio,
+        ia.rotulo,
         secoes.como,
         secoes.medida,
         secoes.trabalhos,

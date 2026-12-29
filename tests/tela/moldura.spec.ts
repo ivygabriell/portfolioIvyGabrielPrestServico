@@ -23,6 +23,7 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
 
 const EM_PORTUGUES = [
   'Serviços → Serviços',
+  'IA → IA na sua operação',
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
   'Trabalhos → Trabalhos',
@@ -31,6 +32,7 @@ const EM_PORTUGUES = [
 ];
 const EM_INGLES = [
   'Services → Services',
+  'AI → AI in your operation',
   'How it works → How it works',
   'Custom built → Custom built',
   'Work → Work',
@@ -287,8 +289,10 @@ const folgaDoMenu = (page: Page) =>
 for (const [caminho, width] of [
   ['/', 900] as const,
   ['/', 1024] as const,
+  ['/', 1061] as const,
   ['/en/', 900] as const,
   ['/en/', 1024] as const,
+  ['/en/', 1061] as const,
 ]) {
   // Faltam os botões de som e de tema, de 46 px. Eles entram nos 24 px entre o idioma e o
   // orçamento, com 8 px de espaço em cada lado, e o menu fica a 12 px dos vizinhos. A 900 px sobra menos.

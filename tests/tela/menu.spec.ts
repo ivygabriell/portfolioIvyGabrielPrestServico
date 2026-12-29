@@ -3,7 +3,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
-import { botaoDoMenu, tab } from './apoio/menu';
+import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
 const lista = (page: Page) => page.locator('#cabecalho-lista');
@@ -26,6 +26,9 @@ const abrirAte = (page: Page, instante: number) =>
       recorte: getComputedStyle(ul).clipPath,
       opacidades: estilos.map(({ opacity }) => Number(opacity)),
       subidas: estilos.map(({ transform }) => new DOMMatrix(transform).f),
+      atrasos: [...ul.children].map((item) =>
+        Math.round(item.getAnimations()[0]?.effect?.getTiming().delay ?? -1),
+      ),
     };
   }, instante);
 
@@ -74,6 +77,43 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(opacidades.at(-1)).toBe(0);
     });
 
+    test('R-21: cada item do menu espera 36 ms a mais que o anterior, até o último', async ({
+      page,
+    }) => {
+      const { atrasos } = await abrirAte(page, 0);
+      // As sete seções, o idioma e o orçamento.
+      expect(atrasos).toEqual([70, 106, 142, 178, 214, 250, 286, 322, 358]);
+    });
+
+    test('R-04, R-15: numa tela de 320 por 568 px, o menu aberto cabe inteiro', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await abrirMenu(page);
+      await expect(lista(page).getByRole('listitem')).toHaveCount(9);
+      await expect(lista(page)).toBeInViewport({ ratio: 1 });
+    });
+
+    test('R-04: o menu aberto a 899 px continua aberto a 1024 px e, ao fechar, vira a linha', async ({
+      page,
+    }) => {
+      const alturas = () =>
+        lista(page)
+          .locator('a[href^="#"]')
+          .evaluateAll((links) => [
+            ...new Set(links.map((link) => link.getBoundingClientRect().top)),
+          ]);
+      await page.setViewportSize({ width: 899, height: 720 });
+      await abrirMenu(page);
+      await page.setViewportSize({ width: 1024, height: 720 });
+      await expect(lista(page)).toBeInViewport({ ratio: 1 });
+      await expect(lista(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      expect(await alturas()).toHaveLength(7);
+      await page.keyboard.press('Escape');
+      await expect(lista(page)).toBeInViewport({ ratio: 1 });
+      expect(await alturas()).toHaveLength(1);
+    });
+
     test('R-21: o menu termina de abrir parado, inteiro e com a sombra', async ({ page }) => {
       await botaoDoMenu(page).click();
       await expect.poll(() => emMovimento(page)).toBe(0);
@@ -99,6 +139,24 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       });
       expect(fechando).toEqual({ aberta: false, exibida: true, enrola: true });
       await expect(duvidas(page)).toBeHidden();
+    });
+
+    test('R-04: enquanto enrola, o menu não recebe o clique', async ({ page }) => {
+      await abrirMenu(page);
+      const naLista = await duvidas(page).evaluate((link) => {
+        const { x, y, width, height } = link.getBoundingClientRect();
+        const acertaALista = () =>
+          !!document.elementFromPoint(x + width / 2, y + height / 2)?.closest('#cabecalho-lista');
+        const aberta = acertaALista();
+        document.querySelector<HTMLElement>('.cabecalho-menu > button')?.click();
+        // Parada no começo: o recorte ainda mostra a lista inteira.
+        for (const animacao of document.querySelector('#cabecalho-lista')?.getAnimations() ?? []) {
+          animacao.pause();
+          animacao.currentTime = 0;
+        }
+        return { aberta, enrolando: acertaALista() };
+      });
+      expect(naLista).toEqual({ aberta: true, enrolando: false });
     });
 
     test('R-21: as duas barras do botão viram um X, e a palavra "Menu" continua', async ({
@@ -131,6 +189,34 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       const lista = page.getByRole('banner').getByRole('list');
       await expect(lista).toHaveCSS('outline', /solid/);
       await expect(lista).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+    });
+
+    test('R-14: no computador, a linha de links não ganha uma caixa no alto contraste', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await page.setViewportSize({ width: 1024, height: 720 });
+      await expect(duvidas(page)).toBeVisible();
+      await expect(lista(page)).toHaveCSS('outline-style', 'none');
+    });
+
+    // O alto contraste troca o fundo das barras pela cor do fundo da página, e elas somem.
+    test('R-14: no alto contraste, as barras têm a cor do texto do botão', async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const cores = await botaoDoMenu(page).evaluate((botao) => {
+        const barra = (qual: string) =>
+          getComputedStyle(botao.querySelector('.cabecalho-barras') ?? botao, qual).backgroundColor;
+        // O WebKit só avisa que o alto contraste está ligado, sem trocar a cor do botão.
+        const amostra = document.body.appendChild(document.createElement('i'));
+        amostra.style.color = 'ButtonText';
+        return {
+          texto: getComputedStyle(amostra).color,
+          fundo: getComputedStyle(botao).backgroundColor,
+          barras: [barra('::before'), barra('::after')],
+        };
+      });
+      expect(cores.barras).toEqual([cores.texto, cores.texto]);
+      expect(cores.barras).not.toContain(cores.fundo);
     });
 
     test('R-04: Esc fecha o menu e devolve o foco ao botão', async ({ page }) => {
