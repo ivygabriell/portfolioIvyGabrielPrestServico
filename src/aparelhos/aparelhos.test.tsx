@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // As telas dos aparelhos no HTML do build, e a ilha na hidratação (R-07, R-14, R-15). O contrato
 // está em LEIA.md. No navegador, tests/tela/aparelhos.spec.ts.
-import { act } from 'react';
+import { act, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -87,5 +87,28 @@ it('R-15: no navegador, o React assume a página e deixa o HTML da tela como est
   expect(antes).toContain('Madeira de pinho');
   expect(lugar.innerHTML).toBe(antes);
   expect(erros).toEqual([]);
+  await act(async () => raiz.unmount());
+});
+
+it('R-07: sem a condição do build, a seção muda de estado e a tela continua lá', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  let mudar = () => {};
+  function Secao() {
+    const [vezes, contar] = useState(0);
+    mudar = () => contar(vezes + 1);
+    return (
+      <div data-vezes={vezes}>
+        <Ilha>
+          <ExemploDeTela />
+        </Ilha>
+      </div>
+    );
+  }
+  const lugar = montar(<Secao />);
+  const antes = lugar.querySelector('.aparelho')?.innerHTML;
+  const raiz = await act(async () => hydrateRoot(lugar, <Secao />));
+  await act(async () => mudar());
+  expect(lugar.querySelector('[data-vezes="1"]')).not.toBeNull();
+  expect(lugar.querySelector('.aparelho')?.innerHTML).toBe(antes);
   await act(async () => raiz.unmount());
 });
