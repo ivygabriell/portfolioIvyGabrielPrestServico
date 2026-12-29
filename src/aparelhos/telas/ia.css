@@ -1,0 +1,55 @@
+/* A tela é a mesma em qualquer largura: no topo, ela fica sempre pequena. */
+.tela-ia {
+  --largura-da-tela: 620;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 0;
+}
+.tela-ia-pergunta {
+  align-self: flex-end;
+  margin-top: 2px;
+  padding: 10px 16px;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--tela-cobalto);
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
+}
+.tela-ia-resposta {
+  width: 88%;
+  padding: 16px;
+}
+.tela-ia-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  font-size: 19px;
+}
+.tela-ia-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--tela-linha);
+  font-size: 16.5px;
+}
+.tela-ia-item small {
+  margin-left: auto;
+  font-size: 14px;
+}
+.tela-ia-acoes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--tela-linha);
+  color: #5d5248;
+  font-weight: 600;
+  font-size: 14px;
+}
+.tela-ia-acoes .tela-botao {
+  height: 38px;
+}

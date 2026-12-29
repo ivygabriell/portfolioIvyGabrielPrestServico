@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 // O HTML de cada página (R-03).
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { textosDasTelas } from '../tests/textos/das-telas';
+import { folhas } from '../tests/textos/folhas';
 import { gerarPaginas } from './gerar';
-import { emLinha, versao } from './ler-pagina';
+import { emLinha, textosEscritos, versao } from './ler-pagina';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
+
+// O jsdom faz o Vitest trocar SSR por falso, e uma Ilha do lado do navegador espera para sempre.
+vi.stubEnv('SSR', true);
 
 const ARQUIVOS = {
   pt: '/assets/navegador.pt.js',
@@ -184,20 +189,11 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
   ]);
 });
 
-/** Os textos da página, inclusive os do leitor de tela, que não estão entre os aprovados. */
 function semAprovacao(pagina: Document, textos: Textos): string[] {
-  const folhas = (parte: unknown): unknown[] =>
-    typeof parte === 'object' && parte !== null ? Object.values(parte).flatMap(folhas) : [parte];
   const { curto, nome } = textos.outroIdioma;
   const montados = [textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
-  const aprovados = new Set([...folhas(textos), ...montados]);
-  return [...pagina.body.querySelectorAll('*')]
-    .flatMap((elemento) => [
-      ...[...elemento.childNodes].filter((no) => no.nodeType === 3).map((no) => no.nodeValue),
-      ...['aria-label', 'alt', 'title'].map((nome) => elemento.getAttribute(nome)),
-    ])
-    .filter((texto) => texto !== null)
-    .filter((texto) => !aprovados.has(texto));
+  const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
+  return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
 }
 
 it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {

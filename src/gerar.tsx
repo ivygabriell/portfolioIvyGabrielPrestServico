@@ -72,6 +72,9 @@ async function gerarHtml(
     </>,
     {
       bootstrapModules: [script],
+      // Acima deste tamanho, o React muda os <Suspense> de lugar com scripts em linha, que a
+      // política de conteúdo bloqueia. O HTML sai inteiro no lugar (processo/decisoes/).
+      progressiveChunkSize: Infinity,
       onError: (erro) => {
         erros.push(erro);
       },
