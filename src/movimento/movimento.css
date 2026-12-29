@@ -1,0 +1,32 @@
+/* Quem põe o data-espera é o script: sem ele, nada some. No papel e com movimento reduzido, a espera
+   não esconde nada. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-espera] {
+    opacity: 0;
+  }
+}
+/* Sem peso: o elemento que já tem a própria posição continua com ela. */
+:where([data-separado]) {
+  position: relative;
+}
+/* A letra some, e a cor dela continua valendo para a cópia. */
+[data-separado] {
+  -webkit-text-fill-color: transparent;
+}
+.letras {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-text-fill-color: currentcolor;
+}
+.letras i {
+  position: absolute;
+  font-style: normal;
+  white-space: pre;
+  /* Corta em cima e embaixo; dos lados sobra lugar para a letra que passa da própria largura. */
+  clip-path: inset(-0.1em -0.2em 0);
+}
+.letras i::before {
+  content: attr(data-letra);
+  display: block;
+}

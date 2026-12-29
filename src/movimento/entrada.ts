@@ -1,0 +1,99 @@
+// A entrada dos blocos e o que ela divide com as letras (R-21, R-14). O contrato está no LEIA.md.
+import './movimento.css';
+
+/** A curva de tudo o que entra, no protótipo. */
+export const CHEGAR = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
+
+const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)');
+export const semMovimento = () => reduzido().matches;
+
+/**
+ * Espera as animações acabarem e desfaz o que foi montado para elas. Se a pessoa reduz o movimento,
+ * imprime ou muda a largura no meio, ou se quem chamou usa a volta, vai direto ao fim.
+ */
+export function ateOFim(animacoes: Animation[], desfazer = () => {}): () => void {
+  const fim = new AbortController();
+  const { signal } = fim;
+  const largura = innerWidth;
+  const terminar = () => {
+    if (signal.aborted) return;
+    fim.abort();
+    animacoes.forEach((animacao) => animacao.cancel());
+    desfazer();
+  };
+  reduzido().addEventListener('change', terminar, { signal });
+  addEventListener('beforeprint', terminar, { signal });
+  // No celular, a barra do navegador muda só a altura, e as letras continuam no lugar.
+  addEventListener('resize', () => innerWidth !== largura && terminar(), { signal });
+  void Promise.allSettled(animacoes.map(({ finished }) => finished)).then(terminar);
+  return terminar;
+}
+
+interface Entrada {
+  /** O que espera transparente. */
+  partes: HTMLElement[];
+  /** Quanto do alvo precisa estar à vista para começar, de 0 a 1. */
+  visivel: number;
+  /** Começa as animações e devolve como terminá-las. */
+  mover: () => () => void;
+}
+
+/**
+ * Esconde as partes enquanto o alvo está fora da tela e as move uma vez, quando ele chega. O que já
+ * está à vista quando o script roda fica como está: esconder ali faria a página piscar.
+ */
+export function entrarUmaVez(alvo: HTMLElement, { partes, visivel, mover }: Entrada): () => void {
+  if (semMovimento()) return () => {};
+  const fim = new AbortController();
+  let esperando = false;
+  let parar = () => {};
+
+  const mostrar = () => {
+    observador.disconnect();
+    partes.forEach((parte) => delete parte.dataset.espera);
+  };
+  const terminar = () => {
+    fim.abort();
+    mostrar();
+    parar();
+  };
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      const ultima = entradas.at(-1);
+      if (!ultima) return;
+      const { isIntersecting, intersectionRatio } = ultima;
+      if (!esperando && !isIntersecting) {
+        esperando = true;
+        partes.forEach((parte) => (parte.dataset.espera = ''));
+      } else if (!esperando || (isIntersecting && semMovimento())) terminar();
+      else if (isIntersecting && intersectionRatio >= visivel) {
+        mostrar();
+        parar = mover();
+      }
+    },
+    { threshold: [0, visivel] },
+  );
+  observador.observe(alvo);
+  // Quem chega pelo teclado precisa ver onde está o foco, sem esperar o movimento.
+  alvo.addEventListener('focusin', terminar, { signal: fim.signal });
+  return terminar;
+}
+
+/** O React só chama com null o ref que não devolve como desligar, mas o tipo dele pede os dois. */
+export const comoRef =
+  (ligar: (elemento: HTMLElement) => () => void) => (elemento: HTMLElement | null) =>
+    elemento ? ligar(elemento) : () => {};
+
+/** Os filhos do grupo entram um depois do outro. Use como ref: `<ul ref={blocosEmSequencia}>`. */
+export const blocosEmSequencia = comoRef((grupo) => {
+  const partes = [...grupo.children].filter((filho) => filho instanceof HTMLElement);
+  const subir = (parte: HTMLElement, i: number) =>
+    parte.animate([{ opacity: 0, transform: 'translateY(26px)', offset: 0 }], {
+      duration: 480,
+      delay: Math.min(i * 45, 400),
+      easing: CHEGAR,
+      fill: 'backwards',
+    });
+  // No primeiro pixel: uma lista mais alta que a tela nunca mostraria uma parte grande dela.
+  return entrarUmaVez(grupo, { partes, visivel: 0, mover: () => ateOFim(partes.map(subir)) });
+});
