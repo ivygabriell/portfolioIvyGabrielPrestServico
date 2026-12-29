@@ -6,14 +6,14 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas | Ivy Gabriel — apps, systems, websites, automation and AI for companies |
-| Descrição | Construo aplicativos, sistemas, sites, automações e IA para a sua empresa. | I build apps, systems, websites, automation and AI for your company. |
+| Título da aba | Ivy Gabriel — a tecnologia certa para a sua empresa | Ivy Gabriel — the right technology for your company |
+| Descrição | Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa. | Systems, apps, websites, dashboards and automated customer service for your company. |
 | Pular | Ir para o conteúdo | Skip to content |
 | Botão do menu | Menu | Menu |
-| Menu | Serviços · Como funciona · Sob medida · Quem faz · Dúvidas | Services · How it works · Custom built · Who's behind it · Questions |
+| Menu | Serviços · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · How it works · Custom built · Work · About me · Questions |
 | Ação principal | Pedir orçamento | Request a quote |
 | Aviso | Aqui vai abrir o chat de orçamento com IA. | The AI quote chat will open here. |
-| Rodapé | © 2026 Ivy Gabriel | © 2026 Ivy Gabriel |
+| Rodapé | Anápolis - GO · © 2026 Ivy Gabriel | Anápolis, Brazil · © 2026 Ivy Gabriel |
 
 ## Topo
 

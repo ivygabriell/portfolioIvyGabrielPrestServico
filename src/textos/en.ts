@@ -2,20 +2,21 @@ import type { Textos } from './tipos';
 
 export const en: Textos = {
   lang: 'en',
-  titulo: 'Ivy Gabriel — apps, systems, websites, automation and AI for companies',
-  descricao: 'I build apps, systems, websites, automation and AI for your company.',
+  titulo: 'Ivy Gabriel — the right technology for your company',
+  descricao: 'Systems, apps, websites, dashboards and automated customer service for your company.',
   pular: 'Skip to content',
   botaoDoMenu: 'Menu',
   secoes: {
     servicos: 'Services',
     como: 'How it works',
     medida: 'Custom built',
-    quem: "Who's behind it",
+    trabalhos: 'Work',
+    quem: 'About me',
     duvidas: 'Questions',
   },
   pedirOrcamento: 'Request a quote',
   aviso: 'The AI quote chat will open here.',
-  rodape: '© 2026 Ivy Gabriel',
+  rodape: { cidade: 'Anápolis, Brazil', direitos: '© 2026 Ivy Gabriel' },
   leitor: {
     logo: 'Ivy Gabriel, home',
     menu: 'Sections',

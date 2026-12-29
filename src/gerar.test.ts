@@ -44,22 +44,18 @@ it('R-03: a página em inglês aponta para a versão em português', async () =>
 
 it('R-03: título, descrição e frase de / estão em português', async () => {
   const pagina = await lerPagina('index.html');
-  expect(pagina.title).toBe(
-    'Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas',
-  );
+  expect(pagina.title).toBe('Ivy Gabriel — a tecnologia certa para a sua empresa');
   expect(descricao(pagina)).toBe(
-    'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa.',
+    'Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa.',
   );
   expect(pagina.querySelector('h1')?.textContent).toBe('Construo o aplicativo da sua empresa.');
 });
 
 it('R-03: título, descrição e frase de /en/ estão em inglês', async () => {
   const pagina = await lerPagina('en/index.html');
-  expect(pagina.title).toBe(
-    'Ivy Gabriel — apps, systems, websites, automation and AI for companies',
-  );
+  expect(pagina.title).toBe('Ivy Gabriel — the right technology for your company');
   expect(descricao(pagina)).toBe(
-    'I build apps, systems, websites, automation and AI for your company.',
+    'Systems, apps, websites, dashboards and automated customer service for your company.',
   );
   expect(pagina.querySelector('h1')?.textContent).toBe('I build the app your company needs.');
 });
@@ -160,13 +156,14 @@ const secoes = (pagina: Document) =>
       `${secao.id}: ${[...secao.querySelectorAll('h1, h2, h1 + p, h2 + p')].map((parte) => parte.textContent).join(' | ')}`,
   );
 
-it('R-03: a página em português tem as sete seções, na ordem aprovada', async () => {
+it('R-03: a página em português tem as oito seções, na ordem aprovada', async () => {
   expect(secoes(await lerPagina('index.html'))).toEqual([
     ': Construo o aplicativo da sua empresa. | Para a equipe ou os clientes usarem no celular.',
     'servicos: Serviços | Qual destas frases se ouve na sua empresa?',
     'como: Como funciona',
     'medida: Sob medida',
-    'quem: Quem faz | Uma pessoa só, do começo ao fim.',
+    'trabalhos: Trabalhos',
+    'quem: Sobre mim | Uma pessoa só, do começo ao fim.',
     'duvidas: Dúvidas | O que se pergunta antes de contratar.',
     'orcamento: Traga o problema. | O primeiro passo é uma conversa.',
   ]);
@@ -178,7 +175,8 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
     'servicos: Services | Which of these do you hear at your company?',
     'como: How it works',
     'medida: Custom built',
-    "quem: Who's behind it | One person, from start to finish.",
+    'trabalhos: Work',
+    'quem: About me | One person, from start to finish.',
     'duvidas: Questions | What people ask before hiring.',
     'orcamento: Bring the problem. | The first step is a conversation.',
   ]);

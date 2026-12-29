@@ -14,11 +14,6 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Título da aba | Ivy Gabriel — a tecnologia certa para a sua empresa | Ivy Gabriel — the right technology for your company |
-| Descrição | Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa. | Systems, apps, websites, dashboards and automated customer service for your company. |
-| Pular | Ir para o conteúdo | Skip to content |
-| Botão do menu | Menu | Menu |
-| Menu | Serviços · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · How it works · Custom built · Work · About me · Questions |
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
 | Botão do som (leitor de tela) | Som | Sound |
 | Ação principal, em todo lugar | Vamos começar | Let's get started |
@@ -26,7 +21,7 @@ A página não encontrada continua com os textos aprovados em 2026-12-24.
 | Abertura | IVY GABRIEL | IVY GABRIEL |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
-| Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
+| Rodapé, antes da cidade | WhatsApp | WhatsApp |
 
 ## Topo
 

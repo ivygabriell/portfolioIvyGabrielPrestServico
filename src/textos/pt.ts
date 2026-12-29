@@ -2,8 +2,8 @@
 // O que só o leitor de tela lê, e não está lá, fica em "leitor".
 export const pt = {
   lang: 'pt-BR',
-  titulo: 'Ivy Gabriel — aplicativos, sistemas, sites, automações e IA para empresas',
-  descricao: 'Construo aplicativos, sistemas, sites, automações e IA para a sua empresa.',
+  titulo: 'Ivy Gabriel — a tecnologia certa para a sua empresa',
+  descricao: 'Sistemas, aplicativos, sites, painéis e atendimento automático para a sua empresa.',
   pular: 'Ir para o conteúdo',
   botaoDoMenu: 'Menu',
   // As chaves são os id das seções; o nome é também o título de cada uma.
@@ -11,12 +11,13 @@ export const pt = {
     servicos: 'Serviços',
     como: 'Como funciona',
     medida: 'Sob medida',
-    quem: 'Quem faz',
+    trabalhos: 'Trabalhos',
+    quem: 'Sobre mim',
     duvidas: 'Dúvidas',
   },
   pedirOrcamento: 'Pedir orçamento',
   aviso: 'Aqui vai abrir o chat de orçamento com IA.',
-  rodape: '© 2026 Ivy Gabriel',
+  rodape: { cidade: 'Anápolis - GO', direitos: '© 2026 Ivy Gabriel' },
   leitor: {
     logo: 'Ivy Gabriel, início',
     menu: 'Seções',

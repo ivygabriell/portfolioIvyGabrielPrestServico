@@ -23,14 +23,16 @@ const EM_PORTUGUES = [
   'Serviços → Serviços',
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
-  'Quem faz → Quem faz',
+  'Trabalhos → Trabalhos',
+  'Sobre mim → Sobre mim',
   'Dúvidas → Dúvidas',
 ];
 const EM_INGLES = [
   'Services → Services',
   'How it works → How it works',
   'Custom built → Custom built',
-  "Who's behind it → Who's behind it",
+  'Work → Work',
+  'About me → About me',
   'Questions → Questions',
 ];
 
@@ -56,6 +58,18 @@ test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ pa
   await page.goto('/en/');
   const menu = page.getByRole('navigation', { name: 'Site sections' });
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
+});
+
+test('R-13: o rodapé diz a cidade e o ano, em português', async ({ page }) => {
+  await page.goto('/');
+  const fim = page.getByRole('contentinfo').locator('p > span');
+  await expect(fim).toHaveText(['Anápolis - GO', '© 2026 Ivy Gabriel']);
+});
+
+test('R-13: o rodapé diz a cidade e o ano, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  const fim = page.getByRole('contentinfo').locator('p > span');
+  await expect(fim).toHaveText(['Anápolis, Brazil', '© 2026 Ivy Gabriel']);
 });
 
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
