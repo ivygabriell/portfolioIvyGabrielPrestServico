@@ -328,12 +328,16 @@
   font-size: min(calc((100vw - 80px) / 44), 10px);
 }
 /* O celular é mais alto que o lugar, e o resto dele se apaga. */
-.servicos-cena-atendimento {
+.servicos-cena-atendimento,
+.servicos-cena-cliente {
   --largura-do-celular: 26.6em;
   overflow: hidden;
   mask: linear-gradient(#000 88%, transparent);
 }
-.servicos-cena-atendimento > div {
+.servicos-cena-cliente {
+  --largura-do-celular: 18.3em;
+}
+:is(.servicos-cena-atendimento, .servicos-cena-cliente) > div {
   width: var(--largura-do-celular);
   margin: 0 auto;
 }
@@ -404,12 +408,16 @@
     font-size: min(13.6px, 0.98vw);
   }
   /* Até a borda do cartão, que o corta. */
-  .servicos-cena-atendimento {
+  .servicos-cena-atendimento,
+  .servicos-cena-cliente {
     --largura-do-celular: 25em;
     align-self: end;
     height: calc(30.7em + 28px);
     margin-bottom: -28px;
     mask: none;
+  }
+  .servicos-cena-cliente {
+    --largura-do-celular: 23em;
   }
   .servicos-lista > .bot {
     left: calc(100% - 110px);

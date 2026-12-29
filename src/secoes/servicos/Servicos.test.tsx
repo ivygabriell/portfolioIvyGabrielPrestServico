@@ -3,6 +3,7 @@
 // tests/tela/servicos.spec.ts.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { en } from '../../textos/en';
@@ -55,6 +56,7 @@ afterEach(async () => {
   await act(async () => raiz.unmount());
   expect(Observador.todos.size).toBe(0);
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 const frases = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
@@ -111,6 +113,30 @@ it('R-08: cada frase aponta para o serviço, a explicação e a ação dela', ()
       'Vamos começar',
     ]),
   );
+});
+
+it('R-08: cada frase mostra a tela do serviço dela', () => {
+  vi.stubEnv('SSR', true);
+  const pagina = document.createElement('div');
+  pagina.innerHTML = renderToStaticMarkup(<Servicos textos={pt} />);
+  const telas = [...pagina.querySelectorAll('.servicos-item')].map((item) => [
+    item.querySelector('.servicos-nome')?.textContent,
+    item.querySelector('.servicos-cena')?.textContent,
+  ]);
+  // As vazias esperam as telas da #82 (sistema, painel, integra e site) e a melhora, da #83.
+  expect(telas).toEqual([
+    ['Automação de processos', expect.stringContaining('Novo fluxo')],
+    ['Atendimento automático no WhatsApp', expect.stringContaining('Horário marcado')],
+    ['Sistema web sob medida', ''],
+    ['Painel de indicadores', ''],
+    ['Integração entre sistemas', ''],
+    ['Landing page ou site institucional', ''],
+    ['App mobile', expect.stringContaining('Olá, Marina')],
+    ['Primeira versão do seu produto (SaaS)', expect.stringMatching(/A sua ideia.*Bem-vindo/s)],
+    ['Manutenção e suporte mensal', expect.stringContaining('Agenda de cuidados')],
+    ['Continuação de projeto', expect.stringContaining('finaliza.ts')],
+    ['Melhoria do sistema atual', ''],
+  ]);
 });
 
 it('R-08: abrir uma frase fecha a anterior', async () => {
