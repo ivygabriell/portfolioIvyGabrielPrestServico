@@ -80,12 +80,13 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T26 · Aparelhos e telas de exemplo: medir, escolher e fazer a base | #56 | Padrão | M | R-07, R-15 | T23 |
 | T30 · Movimento comum: títulos, botão e entrada dos blocos | #57 | Padrão | M | R-21, R-14 | T25 |
 | T31 · Som: a base, o botão e a regra das cenas | #61 | Padrão | M | R-22, R-14 | T30 |
-| T11 e T12 · Topo, na branch do PR #47 | #13 e #14 | Padrão | M | R-07 | T24, T25, T26, T30, T31 |
+| T32 · Fotos locais: as duas fotos, as silhuetas e a trava da produção | #64 | Profundo | S | R-01, R-02, R-07, R-11 | T24, T31 |
+| T11 e T12 · Topo, na branch do PR #47 | #13 e #14 | Padrão | M | R-07, R-01 | T24, T25, T26, T30, T31, T32 |
 | T28 · Abertura com o nome | #59 | Padrão | S | R-19, R-15 | T11 e T12 |
 | T29 · IA na sua operação | #60 | Padrão | M | R-20 | T24, T25, T30, T31 |
 | T15 e T16 · Como funciona, na branch do PR #46 | #17 e #18 | Padrão | M | R-09 | T24, T25, T30, T31 |
 | T17 · Sob medida: o pronto e o que se constrói | #19 | Padrão | M | R-10 | T24, T25, T26, T30, T31 |
-| T18 · Sobre mim, na branch do PR #49, e foto local | #20 | Profundo | M | R-11, R-01 | T24, T25, T30, T31 |
+| T18 · Sobre mim, na branch do PR #49 | #20 | Profundo | M | R-11, R-01 | T24, T25, T30, T31, T32 |
 | T19 · Dúvidas: nove perguntas | #21 | Padrão | S | R-12 | T24, T25, T30, T31 |
 | T20 · Chamada final | #22 | Padrão | M | R-13 | T24, T25, T30, T31 |
 | T13 e T14 · Serviços, na branch do PR #48 | #15 e #16 | Padrão | M | R-08 | T24, T25, T26, T30, T31 |
@@ -93,7 +94,7 @@ Reconstruir em React a página aprovada, em português e inglês, com as proteç
 | T21 · Conferir a página inteira | #23 | Padrão | M | R-14, R-15 | todas as seções |
 | T22 · README e documentação | #24 | Básico | M | sem R-xx aplicável | T21 |
 
-T24, T25, T26, T30 e T31 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
+T24, T25, T26, T30, T31 e T32 tocam arquivos comuns e correm uma por vez. As seções correm juntas depois delas, até quatro.
 
 **Paradas:** depois da T31, a pessoa vê a moldura, os dois temas, um aparelho pronto e um título em movimento, e ouve os sons. No fim, aprova o site inteiro. A publicação pede outra aprovação.
 
@@ -110,4 +111,4 @@ T24, T25, T26, T30 e T31 tocam arquivos comuns e correm uma por vez. As seções
 
 ## Open Questions
 
-Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento da foto e o número do WhatsApp.
+Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento das fotos e o número do WhatsApp.

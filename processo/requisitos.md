@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
+**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Ainda no mesmo dia, pôs a própria foto no topo, de perfil e colorida, no R-07, e trocou o som do tema pelo clique de um interruptor, no R-22. Só para publicar faltam: os trabalhos que ficam e o site de cada um (R-17), o número do WhatsApp, a foto, o domínio e o plano da hospedagem.
 
 ## Entendimento
 
@@ -34,7 +34,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 
 | Assunto | Decisão |
 |---|---|
-| Desenho | O protótipo `som/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
+| Desenho | O protótipo `perfil/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
 | Botão | "Vamos começar", igual em toda a página. No topo e na chamada final, embaixo dele: "Uma conversa de 30 minutos pelo WhatsApp." |
 | Abertura | Antes da página, "IVY GABRIEL" em tela cheia; a cor fecha até virar o disco do topo (versão 3) |
@@ -105,11 +105,11 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como dona do site, quero que ele só abra ao público quando eu aprovar, para ninguém chegar a uma página incompleta.
 - **Regras de negócio:**
   - Toda versão que não é a de produção pede aos buscadores para não aparecer.
-  - A versão de produção não se gera enquanto faltar o número do WhatsApp, a foto real ou o endereço do site.
-- **Casos de erro:** gerar a produção com uma dessas três faltando → para e diz qual falta.
+  - A versão de produção não se gera enquanto faltar o número do WhatsApp, uma das duas fotos reais ou o endereço do site.
+- **Casos de erro:** gerar a produção com uma dessas faltando → para e diz qual falta.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A versão de prévia traz `noindex` em todas as páginas.
-  - [ ] `[auto]` A geração de produção falha, com mensagem clara, sem o número do WhatsApp, sem a foto e sem o endereço (três testes).
+  - [ ] `[auto]` A geração de produção falha, com mensagem clara, sem o número do WhatsApp, sem cada uma das duas fotos e sem o endereço (quatro testes).
   - [ ] `[manual]` Nenhuma conta, domínio ou publicação é criada sem a aprovação escrita da pessoa.
 - **Dependências:** nenhuma. **Telas:** sem interface.
 - **Peso:** valor alto; esforço P; risco médio, porque a hospedagem publica sozinha se for ligada sem cuidado.
@@ -197,13 +197,20 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Começa em "A tecnologia certa para a sua empresa começa aqui.". O começo da frase troca entre sistema, aplicativo, site, painel e atendimento, junto com a cor, a tela de exemplo e o bot. O texto de apoio não muda.
   - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e é essa a forma de parar.
   - As telas são marcadas como exemplo.
-- **Casos de erro:** sem JavaScript, aparece a frase do começo, completa, com a tela do sistema.
+  - A foto da pessoa, de perfil e colorida, fica no círculo e olha para a frase. A cor do círculo troca com o serviço; a foto não troca. Escolha dela em 2026-12-28.
+  - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz o nome e a profissão, como em Sobre mim.
+  - Em telas de até 899 px, a foto vem logo depois do botão, antes das opções.
+  - A foto não fica no repositório. No lugar dela vai uma silhueta de perfil do mesmo tamanho.
+- **Casos de erro:** sem JavaScript, aparece a frase do começo, completa, com a foto e a tela do sistema. Sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).
 - **Critérios de sucesso:**
   - [ ] `[auto]` Escolher cada um dos cinco serviços troca frase, tela e cor, e marca o botão escolhido.
   - [ ] `[auto]` A passagem termina na frase do começo e não recomeça; clique ou foco de teclado a interrompe.
   - [ ] `[auto]` O leitor de tela lê a frase do começo uma vez só, e os cinco serviços nos botões.
   - [ ] `[auto]` A troca de palavra não empurra o resto da página.
-- **Dependências:** R-03, R-05, R-06. **Telas:** topo.
+  - [ ] `[auto]` De 320 a 1920 px, nem a tela, nem a etiqueta, nem o bot cobrem o rosto, e nada passa da borda da página.
+  - [ ] `[auto]` A foto tem descrição na língua da página e não desloca o resto ao carregar.
+  - [ ] `[manual]` Com a foto real, no computador da pessoa, o LCP medido fica dentro do `CONSTRAINTS.md`. O CI mede só com a silhueta.
+- **Dependências:** R-01, R-02, R-03, R-05, R-06. **Telas:** topo.
 - **Peso:** valor alto; esforço M; risco médio, por ser o que carrega primeiro.
 
 ## R-08 · Reconhecer o próprio problema em Serviços
@@ -266,6 +273,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Passa uma vez pelos quatro e volta ao primeiro. Escolher um verbo para a passagem.
   - Embaixo, "O que você pode esperar de mim", com quatro promessas sempre à vista.
   - A legenda da foto diz "Ivy Gabriel · Engenheiro de Software". Não apresenta currículo, tecnologia nem prêmio.
+  - A foto é a de frente, diferente da do topo.
   - A foto aparece inteira em qualquer tela, e a etiqueta com o nome fica abaixo do queixo, numa linha só. Pedido da pessoa em 2026-12-28.
   - A foto não fica no repositório. No lugar dela, durante a construção, vai uma silhueta neutra do mesmo tamanho.
 - **Casos de erro:** sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).
@@ -404,6 +412,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Os sons são criados pelo navegador, na mesma escala musical. Nenhum arquivo de áudio nem pedido a outro domínio.
   - O site começa com o som ligado. O navegador só o libera depois do primeiro toque; por isso, a abertura é muda.
+  - O botão do tema faz só o clique de um interruptor, sem nota musical. Pedido da pessoa em 2026-12-28.
   - Um botão no cabeçalho liga e desliga tudo. A escolha vale até a página fechar, porque nada é guardado.
   - **Toque de quem visita:** sempre responde: "Vamos começar", menu, tema, opções do topo, de Serviços, de Sobre mim, de Trabalhos e de Dúvidas, e o toque num bot.
   - **Som de cena** (IA, Como funciona, Sob medida, chamada final e rodapé): só toca com pelo menos metade da cena à vista e a rolagem calma. Com a rolagem rápida, some na hora. Cada som confere isso no momento de tocar.

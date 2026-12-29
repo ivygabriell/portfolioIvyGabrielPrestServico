@@ -1,6 +1,6 @@
 # Memória do site de serviços
 
-Desenho novo (2026-12-28): a pessoa aprovou outra estrutura, com WhatsApp no lugar do chat, Trabalhos, Sobre mim e tema escuro. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois; a ordem nova está no `tasks/plan.md`. Em 2026-12-28 ela aprovou tudo o que está nas specs, com o inglês e os trabalhos de exemplo. Ainda em 2026-12-28 ela escolheu o movimento "Sobe" (R-21) e trocou Sob medida pela cena da planta que se constrói (R-10), e pediu efeitos sonoros, com o site começando com o som ligado (R-22). Protótipo aprovado: `site-servicos/som/`, no computador dela, fora do Git. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
+Desenho novo (2026-12-28): a pessoa aprovou outra estrutura, com WhatsApp no lugar do chat, Trabalhos, Sobre mim e tema escuro. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois; a ordem nova está no `tasks/plan.md`. Em 2026-12-28 ela aprovou tudo o que está nas specs, com o inglês e os trabalhos de exemplo. Ainda em 2026-12-28 ela escolheu o movimento "Sobe" (R-21) e trocou Sob medida pela cena da planta que se constrói (R-10), e pediu efeitos sonoros, com o site começando com o som ligado (R-22). Depois pôs a própria foto no topo, de perfil e colorida, e deixou a de frente em Sobre mim (R-07, R-11). Protótipo aprovado: `site-servicos/perfil/`, no computador dela, fora do Git. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
 
 Estado (2026-12-27): T01 a T10 (#3 a #12) integradas, com os cabeçalhos de segurança (#33) e o movimento dos bots por seção (#42). Prontos: identidade, cabeçalho, menu, idioma, aviso de "Pedir orçamento", bots e página não encontrada. As seções começam na T11. Nada publicado.
 
@@ -16,9 +16,9 @@ Decisões da pessoa:
 Pendências:
 - Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
 - Da pessoa, antes de publicar: ouvir os sons também num celular.
-- Da Lead: seguir o `tasks/plan.md` a partir da T23, uma por vez até a T31, e então parar para a pessoa ver.
+- Da Lead: seguir o `tasks/plan.md` a partir da T23, uma por vez até a T31, e então parar para a pessoa ver. A T32 (fotos) vem antes do topo.
 - Da pessoa, antes de publicar: os trabalhos que ficam e onde o site de cada um mora. Os doze do protótipo são exemplos.
-- Antes de publicar: número do WhatsApp, foto real, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
+- Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número nunca entra no repositório.
 - Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
 - Na primeira prévia hospedada, conferir com `curl -I`: `/en/nao-existe/` responde 404 em inglês; a CSP, o `nosniff` e o `Referrer-Policy` chegam às duas 404; `/en/nao-existe` vai para a barra final e depois 404; o que `/api/x/` e `//example.com/a` devolvem. Aceito: um endereço que começa com `/api` recebe a 404 da Vercel.
 
