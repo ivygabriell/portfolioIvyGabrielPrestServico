@@ -187,16 +187,19 @@ it('R-08: se o movimento é interrompido, a frase volta para a tela quando a lis
   expect(rolagens).toEqual([-370]);
 });
 
-it('R-08: quem rola no meio da troca não é puxado de volta', async () => {
-  await mostrarFluxos();
-  await abrir(10);
-  dispatchEvent(new Event('wheel'));
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, -300, 100, 40),
-  );
-  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
-  expect(rolagens).toEqual([]);
-});
+it.each(['wheel', 'touchmove'])(
+  'R-08: quem rola no meio da troca, com %s, não é puxado de volta',
+  async (gesto) => {
+    await mostrarFluxos();
+    await abrir(10);
+    dispatchEvent(new Event(gesto));
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, -300, 100, 40),
+    );
+    document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+    expect(rolagens).toEqual([]);
+  },
+);
 
 it('R-08: montar a seção não rola a página de quem recarregou', () => {
   expect(rolagens).toEqual([]);
@@ -236,6 +239,20 @@ it('R-08: com só um pedaço da cena à vista, os fluxos andam um segundo depois
   expect(fluxos()).toEqual([]);
   await act(async () => vi.advanceTimersByTime(200));
   expect(fluxos()).toEqual(['fluxos-andando']);
+  vi.useRealTimers();
+});
+
+it('R-08: longe da cena ou com a aba escondida, a rolagem parada não liga os fluxos', async () => {
+  vi.useFakeTimers();
+  reduzido = false;
+  await act(async () => Observador.mostrar(false));
+  await act(async () => dispatchEvent(new Event('scroll')));
+  await act(async () => vi.advanceTimersByTime(2000));
+  expect(fluxos()).toEqual([]);
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  await act(async () => Observador.mostrar(true));
+  await act(async () => vi.advanceTimersByTime(2000));
+  expect(fluxos()).toEqual([]);
   vi.useRealTimers();
 });
 
