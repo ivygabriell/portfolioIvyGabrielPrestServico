@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
 import { abrirMenu, tab } from './apoio/menu';
+import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
 /** Segue cada link de seção da lista e diz a que título ele levou e se o título está na tela. */
@@ -275,43 +276,27 @@ test('R-03: um texto de apoio que não está na página é acusado', async ({ pa
   expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
 });
 
-/**
- * O que passa da borda da tela em cada largura. O body corta a sobra: a rolagem não a
- * mostra. O texto pode passar da caixa do elemento, e por isso conta à parte. Só uma imagem pode
- * passar, se uma caixa dentro da tela a corta, como o disco do topo corta a foto.
- */
-async function sobras(page: Page): Promise<string[]> {
-  const achadas: string[] = [];
-  for (const width of [320, 360, 768, 900, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    achadas.push(
-      ...(await page.evaluate(() => {
-        const passa = (parte: Element | Range) => {
-          const { left, right } = parte.getBoundingClientRect();
-          return left < 0 || right > document.documentElement.clientWidth + 0.5;
-        };
-        const cortadaPor = (pai: Element | null): boolean =>
-          pai !== null &&
-          pai !== document.body &&
-          ((getComputedStyle(pai).overflowX === 'hidden' && !passa(pai)) ||
-            cortadaPor(pai.parentElement));
-        const textosDe = (elemento: Element) =>
-          [...elemento.childNodes]
-            .filter((no) => no.nodeType === Node.TEXT_NODE)
-            .map((no) => {
-              const texto = document.createRange();
-              texto.selectNodeContents(no);
-              return texto;
-            });
-        return [...document.querySelectorAll('body *')]
-          .filter((elemento) => [elemento, ...textosDe(elemento)].some(passa))
-          .filter((elemento) => !elemento.matches('img') || !cortadaPor(elemento.parentElement))
-          .map((elemento) => `${innerWidth} px: ${elemento.outerHTML.slice(0, 80)}`);
-      })),
-    );
-  }
-  return achadas;
-}
+test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page }) => {
+  await page.goto('/');
+  expect(await sobras(page)).toEqual([]);
+});
+
+test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) => {
+  await page.goto('/en/');
+  expect(await sobras(page)).toEqual([]);
+});
+
+test('R-15: um bloco mais largo que a tela é acusado em cada largura', async ({ page }) => {
+  await page.goto('/');
+  // A seção corta a sobra, e ele é acusado mesmo assim.
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('#ia h2 { min-width: 2000px !important; }'),
+  );
+  const larguras = (await sobras(page))
+    .filter((sobra) => sobra.includes('px: <h2'))
+    .map((sobra) => parseInt(sobra));
+  expect(larguras).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
+});
 
 test('R-15: um texto que passa da borda é acusado, mesmo que uma caixa o corte', async ({
   page,
@@ -328,15 +313,29 @@ test('R-15: um texto que passa da borda é acusado, mesmo que uma caixa o corte'
   expect(achadas.filter((achada) => !achada.includes('comprido'))).toEqual([]);
 });
 
-test('R-15: nada passa da borda de 320 a 1920 px, em português', async ({ page }) => {
-  await page.goto('/');
-  expect(await sobras(page)).toEqual([]);
-});
-
-test('R-15: nada passa da borda de 320 a 1920 px, em inglês', async ({ page }) => {
-  await page.goto('/en/');
-  expect(await sobras(page)).toEqual([]);
-});
+for (const { caixa, width, overflow, vezes } of [
+  { caixa: 'que cabe na tela e a corta', width: '200px', overflow: 'hidden', vezes: 0 },
+  { caixa: 'que cabe na tela e não a corta', width: '200px', overflow: 'visible', vezes: 7 },
+  { caixa: 'que a corta e também passa da borda', width: '2000px', overflow: 'hidden', vezes: 7 },
+])
+  test(`R-15: a imagem que passa da borda, numa caixa ${caixa}, é acusada ${vezes} vezes`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(
+      (estilo) => {
+        const caixa = document.createElement('div');
+        const imagem = document.createElement('img');
+        Object.assign(caixa.style, estilo);
+        Object.assign(imagem.style, { width: '3000px', maxWidth: 'none', height: '10px' });
+        caixa.append(imagem);
+        document.body.append(caixa);
+      },
+      { width, overflow },
+    );
+    const imagens = (await sobras(page)).filter((sobra) => sobra.includes('px: <img'));
+    expect(imagens).toHaveLength(vezes);
+  });
 
 /** Os links do menu que quebram a linha e os pixels livres dos dois lados do menu. */
 const folgaDoMenu = (page: Page) =>
