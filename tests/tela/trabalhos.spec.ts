@@ -404,13 +404,15 @@ bancada.describe('na bancada', () => {
 
     bancada(
       'R-17: o cartão com endereço abre o site do seu trabalho',
-      async ({ page, abrirBancada }) => {
+      async ({ page, abrirBancada, guarda }) => {
         await page.route('https://producao.example/', (rota) =>
           rota.fulfill({ contentType: 'text/html', body: '<h1>O site</h1>' }),
         );
         await abrirBancada();
         await cartoes(caso(page, 'pt')).last().click();
         await naBancada(page).toHaveURL('https://producao.example/');
+        // O único aviso da guarda é a saída para o outro site, feita pelo clique.
+        naBancada(await guarda.recolher()).toEqual(['outro domínio: https://producao.example/']);
       },
     );
 
