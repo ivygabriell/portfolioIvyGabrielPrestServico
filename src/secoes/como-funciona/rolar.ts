@@ -43,9 +43,9 @@ const achar = <T extends Element = HTMLElement>(dentro: Element, seletor: string
 
 /**
  * Liga a linha à rolagem. Chame com o bot e a linha inteira já na página, antes de ela ser pintada.
- * Devolve o desligar ou, se o desenho não cabe nesta tela, nada.
+ * Devolve o desligar ou, se o desenho não cabe nesta tela, nada. Se deixar de caber depois, avisa.
  */
-export function prenderNaRolagem(secao: HTMLElement) {
+export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const palco = achar(secao, '.como-palco');
   const camera = achar(secao, '.como-camera');
   const cabeca = achar(secao, '.secao-cabeca');
@@ -57,6 +57,7 @@ export function prenderNaRolagem(secao: HTMLElement) {
     const medidas = {
       largura: palco.clientWidth,
       altura: palco.clientHeight,
+      visivel: cabeca.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
       titulo: achar(cabeca, 'h2').offsetTop + achar(cabeca, 'h2').offsetHeight,
       pronto: pronto.offsetHeight,
@@ -107,6 +108,7 @@ export function prenderNaRolagem(secao: HTMLElement) {
 
   function refazer() {
     quadro = medir();
+    if (!quadro.cabe) return naoCabeMais();
     ultimoTopo = undefined;
     desenhar();
   }

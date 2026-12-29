@@ -150,10 +150,14 @@ export function linhaNaRolagem({ topo, altura, percurso }: Rolagem) {
 const ESQUERDAS = [180, 1250, 2180, 3240];
 /** Abaixo disso, a figura não se lê e o texto de uma etapa alcança o da outra. */
 const MENOR_ESCALA = 0.26;
+/** Numa janela mais baixa que isso, o pé do desenho ficaria fora da tela. */
+const MENOR_JANELA = 520;
 
 interface Palco {
   largura: number;
   altura: number;
+  /** A altura da janela com a barra do navegador à vista: o palco pode passar um pouco dela. */
+  visivel: number;
   /** A margem lateral da página. */
   lado: number;
   /** Do alto da tela ao pé do título. */
@@ -167,7 +171,7 @@ interface Palco {
 }
 
 /** Onde o desenho fica e de que tamanho, para nada cobrir o título, os textos nem o botão. */
-export function enquadrar({ largura, altura, lado, titulo, textos, pronto, bot }: Palco) {
+export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pronto, bot }: Palco) {
   const celular = largura < 900;
   // Embaixo da linha de quem já tem algo há a margem e, no celular, o botão. Em cima dela, um vão.
   const chaoMaisBaixo = altura - 22 - textos - pronto - (celular ? 168 : 102);
@@ -184,7 +188,7 @@ export function enquadrar({ largura, altura, lado, titulo, textos, pronto, bot }
     chao: celular ? chaoMaisBaixo - 0.4 * folga : chaoMaisBaixo,
     /** Quanto o desenho anda para o lado, em pixels, com cada etapa pronta. */
     camera: ESQUERDAS.map((x, i) => lado + passo * i - x * escala),
-    cabe: escala >= MENOR_ESCALA,
+    cabe: escala >= MENOR_ESCALA && visivel >= MENOR_JANELA,
   };
 }
 

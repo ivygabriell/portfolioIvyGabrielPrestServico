@@ -153,6 +153,7 @@ it('R-09: na rolagem, os quatro pedaços se emendam no chão, da borda da tela a
 const COMPUTADOR = {
   largura: 1280,
   altura: 800,
+  visivel: 800,
   lado: 40,
   titulo: 100,
   textos: 130,
@@ -162,6 +163,7 @@ const COMPUTADOR = {
 const CELULAR = {
   largura: 360,
   altura: 780,
+  visivel: 780,
   lado: 20,
   titulo: 80,
   textos: 82,
@@ -210,7 +212,11 @@ it('R-14: um título mais alto empurra o desenho para baixo', () => {
 it.each([
   { nome: 'na tela comum', medidas: COMPUTADOR, cabe: true },
   { nome: 'no celular', medidas: CELULAR, cabe: true },
-  { nome: 'na tela baixa demais', medidas: { ...COMPUTADOR, altura: 400 }, cabe: false },
+  {
+    nome: 'na tela baixa demais',
+    medidas: { ...COMPUTADOR, altura: 580, visivel: 400 },
+    cabe: false,
+  },
   { nome: 'com o texto grande demais', medidas: { ...CELULAR, textos: 330 }, cabe: false },
 ])('R-14: $nome, o desenho que rola cabe: $cabe', ({ medidas, cabe }) => {
   expect(enquadrar(medidas).cabe).toBe(cabe);

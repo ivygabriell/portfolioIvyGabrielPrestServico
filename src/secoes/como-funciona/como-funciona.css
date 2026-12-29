@@ -108,7 +108,9 @@
     top: 0;
     z-index: 1;
     align-content: flex-start;
-    height: var(--alto-do-palco);
+    /* O script lê aqui a altura da janela. A margem completa a do palco: os dois se soltam juntos. */
+    height: 100svh;
+    margin-bottom: calc(var(--alto-do-palco) - 100svh);
     padding: 52px var(--lado) 0;
     pointer-events: none;
   }

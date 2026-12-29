@@ -23,8 +23,9 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   useLayoutEffect(() => {
     const secao = palco.current?.closest('section');
     if (!rolando || !secao) return;
-    const soltar = prenderNaRolagem(secao);
-    if (!soltar) setRolando(false);
+    const ficarParada = () => setRolando(false);
+    const soltar = prenderNaRolagem(secao, ficarParada);
+    if (!soltar) ficarParada();
     return soltar;
   }, [rolando]);
 

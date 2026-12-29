@@ -13,6 +13,7 @@ let alturaDaTela: number;
 let topo: number;
 let quadros: FrameRequestCallback[];
 let avisarTela: ((entradas: object[]) => void)[];
+let avisarMedida: () => void;
 const rolarPor = vi.fn();
 
 const secao = () => document.querySelector('section') ?? document.body;
@@ -46,6 +47,9 @@ beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(avisar: () => void) {
+        avisarMedida = avisar;
+      }
       observe() {}
       disconnect() {}
     },
@@ -115,6 +119,13 @@ it('R-14: sem espaço para o desenho, a seção fica parada até a janela cresce
   alturaDaTela = 800;
   await act(async () => dispatchEvent(new Event('resize')));
   expect(rolando()).toBe(true);
+});
+
+it('R-14: a janela que encolhe no meio da rolagem deixa a seção parada', async () => {
+  await montar();
+  alturaDaTela = 400;
+  await act(async () => avisarMedida());
+  expect(rolando()).toBe(false);
 });
 
 it('R-15: a seção que cresce acima da tela não tira do lugar o que a pessoa vê', async () => {
