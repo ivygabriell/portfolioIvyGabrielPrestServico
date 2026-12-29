@@ -100,7 +100,7 @@ export const trazerPlaca = comoRef((cena) => {
     cena.dataset.placa = 'vindo';
     por('--vinda', `${-(innerWidth + 60)}px`);
     // Só agora: na espera, ele já conta como à vista, e as letras subiriam sem ninguém ver.
-    desligarTitulo = tituloQueSobe(cena.querySelector('h2')) ?? desligarTitulo;
+    desligarTitulo = tituloQueSobe(cena.querySelector('h2'));
     acordar();
   }
 
