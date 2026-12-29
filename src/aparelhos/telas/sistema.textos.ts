@@ -65,7 +65,7 @@ export const TEXTOS: Record<Idioma, Forma<typeof pt>> = {
   'pt-BR': pt,
   en: {
     empresa: 'Company',
-    inicio: 'Overview',
+    inicio: 'Home',
     pedidos: 'Orders',
     clientes: 'Customers',
     estoque: 'Stock',

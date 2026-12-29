@@ -158,17 +158,25 @@ export function Marca({ nome, icone, cor }: PropsDaMarca) {
   );
 }
 
-interface PropsDaPessoa {
+interface PropsDaInicial {
   nome: string;
-  apoio: string;
   cor: 'areia' | 'azul' | 'lilas' | 'mostarda' | 'rosa' | 'verde';
 }
 
-/** Uma pessoa ou empresa numa lista. A inicial no círculo sai do nome, pelo CSS. */
+/** O círculo com a inicial do nome, que é desenhada pelo CSS e não conta como texto. */
+export function Inicial({ nome, cor }: PropsDaInicial) {
+  return <span className={`tela-inicial tela-inicial-${cor}`} data-inicial={nome.charAt(0)} />;
+}
+
+interface PropsDaPessoa extends PropsDaInicial {
+  apoio: string;
+}
+
+/** Uma pessoa ou empresa numa lista, com a inicial no círculo. */
 export function Pessoa({ nome, apoio, cor }: PropsDaPessoa) {
   return (
     <span className="tela-pessoa">
-      <span className={`tela-inicial tela-inicial-${cor}`} data-inicial={nome.charAt(0)} />
+      <Inicial nome={nome} cor={cor} />
       <span>
         <b>{nome}</b>
         <small>{apoio}</small>
@@ -195,7 +203,7 @@ export function Menu({ marca, itens, atual, usuario }: PropsDoMenu) {
           <span key={nome} className={nome === atual ? 'tela-menu-atual' : undefined}>
             <Icone nome={icone} />
             {nome}
-            {quantos && <small>{quantos}</small>}
+            {quantos !== undefined && <small>{quantos}</small>}
           </span>
         ))}
       </span>
@@ -212,7 +220,7 @@ function tracar(serie: number[]) {
   const [menor, maior] = [Math.min(...serie), Math.max(...serie)];
   const pontos = serie.map((valor, i) => {
     const x = (i * 110) / (serie.length - 1);
-    const y = 32 - ((valor - menor) / (maior - menor)) * 28;
+    const y = 32 - ((valor - menor) / (maior - menor || 1)) * 28;
     return `${x.toFixed(1)} ${y.toFixed(1)}`;
   });
   return `M${pontos.join('L')}`;
@@ -384,6 +392,60 @@ export function PaginaDeSite(props: PropsDaPagina) {
         {props.imagem}
       </span>
       <span className="tela-pagina-cartoes">{props.children}</span>
+    </span>
+  );
+}
+
+/** O nome da tela num aplicativo de celular. */
+export function TituloDoCelular({ titulo, apoio }: { titulo: string; apoio: string }) {
+  return (
+    <span className="tela-titulo-do-celular">
+      <b>{titulo}</b>
+      <small>{apoio}</small>
+    </span>
+  );
+}
+
+/** O feito tem o certo; o atual, o contorno; o que espera, o círculo vazio. */
+type ItemDoDia = {
+  nome: string;
+  apoio: string;
+  hora?: string;
+} & (
+  | {
+      estado: 'atual';
+      /** O número da parada, no círculo. */
+      numero?: number;
+    }
+  | { estado: 'espera' | 'feito'; numero?: never }
+);
+
+/** O que há para fazer no dia, num aplicativo de celular. */
+export function ListaDoDia({ itens }: { itens: ItemDoDia[] }) {
+  return (
+    <span className="tela-lista-do-dia">
+      {itens.map(({ nome, apoio, hora, estado, numero }) => (
+        <span key={nome} className={`tela-item-${estado}`}>
+          <span className={`tela-item-marca ${numero ? 'tela-item-numero' : ''}`}>
+            {estado === 'feito' ? <Icone nome="ok" /> : numero}
+          </span>
+          <span>
+            <b>{nome}</b>
+            <small>{apoio}</small>
+          </span>
+          {hora && <b className="tela-item-hora">{hora}</b>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** O botão largo, preso embaixo de um aplicativo de celular. */
+export function AcaoDoCelular({ icone, children }: { icone: NomeDoIcone; children: ReactNode }) {
+  return (
+    <span className="tela-acao-do-celular">
+      <Icone nome={icone} />
+      {children}
     </span>
   );
 }

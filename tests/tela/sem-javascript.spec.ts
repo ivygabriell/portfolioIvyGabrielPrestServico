@@ -2,6 +2,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { errosDosLugares, lugaresDe } from './apoio/acoes';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -28,7 +29,7 @@ for (const { caminho, outro, textos } of [
       await expect(titulos).toHaveText([
         topo.frase.join(' '),
         secoes.servicos,
-        ia.rotulo,
+        ia.titulo,
         secoes.como,
         secoes.medida,
         secoes.trabalhos,
@@ -73,7 +74,9 @@ for (const { caminho, outro, textos } of [
     test('R-05: sem o número, a ação, que não faria nada, não aparece', async ({ page }) => {
       await page.goto(caminho);
       const botoes = page.locator('button', { hasText: textos.comecar });
-      await expect(botoes).toHaveCount(4);
+      const lugares = await botoes.evaluateAll(lugaresDe);
+      const hoje = ['menu', 'cabecalho', 'topo', 'orcamento'];
+      expect(errosDosLugares(lugares, hoje)).toEqual([]);
       await expect(botoes.filter({ visible: true })).toHaveCount(0);
       await expect(page.locator('button', { hasText: 'WhatsApp' })).toBeHidden();
       // Nem deixa um item vazio na lista do menu. O papel só acha o item à vista.

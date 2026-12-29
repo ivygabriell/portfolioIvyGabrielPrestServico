@@ -23,7 +23,7 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
 
 const EM_PORTUGUES = [
   'Serviços → Serviços',
-  'IA → IA na sua operação',
+  'IA → Sua empresa pode usar IA. Eu te ajudo a descobrir como.',
   'Como funciona → Como funciona',
   'Sob medida → Sob medida',
   'Trabalhos → Trabalhos',
@@ -32,7 +32,7 @@ const EM_PORTUGUES = [
 ];
 const EM_INGLES = [
   'Services → Services',
-  'AI → AI in your operation',
+  "AI → Your company can use AI. I'll help you find out how.",
   'How it works → How it works',
   'Custom built → Custom built',
   'Work → Work',
@@ -215,25 +215,66 @@ test('R-14: cada link mostra o contorno do foco, em inglês', async ({ page, bro
   expect(await semContorno(page, browserName)).toEqual([]);
 });
 
-/** Os textos de apoio que aparecem na tela, na ordem. */
-const apoios = (page: Page) =>
-  page.locator('h1 + p, h2 + p').evaluateAll((partes) =>
-    partes
-      .filter((parte) => parte.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-      .filter((parte) => parte.clientHeight > 1)
-      .map((parte) => parte.textContent),
-  );
+/**
+ * Os textos de apoio esperados que não aparecem. Vai até cada um e espera: o de uma seção com cena de
+ * chegada só aparece quando ela entra na tela.
+ */
+async function apoiosSumidos(page: Page, esperados: string[]): Promise<string[]> {
+  const sumidos: string[] = [];
+  for (const texto of esperados) {
+    const apoio = page.locator('h1 + p, h2 + p').and(page.getByText(texto, { exact: true }));
+    await apoio.evaluateAll(([parte]) => parte?.scrollIntoView({ block: 'center' }));
+    const aparece = () =>
+      apoio.evaluateAll((partes) =>
+        partes.some(
+          (parte) =>
+            parte.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+            parte.clientHeight > 1,
+        ),
+      );
+    const apareceu = await expect
+      .poll(aparece, { timeout: 5_000 })
+      .toBe(true)
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!apareceu) sumidos.push(texto);
+  }
+  return sumidos;
+}
 
-const apoiosDe = ({ topo, servicos, quem, duvidas, orcamento }: Textos) => [
-  topo.usos[0],
-  ...[servicos, quem, duvidas, orcamento].map(({ apoio }) => apoio),
+/** O apoio de cada seção que tem um. A ordem e os outros textos são do teste de cada seção. */
+const apoiosDe = (textos: Textos) => [
+  textos.topo.usos[0],
+  ...Object.entries(textos).flatMap(([nome, parte]) =>
+    nome !== 'naoEncontrada' && typeof parte === 'object' && 'apoio' in parte ? [parte.apoio] : [],
+  ),
 ];
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
   await page.goto('/');
-  expect(await apoios(page)).toEqual(apoiosDe(pt));
+  expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([]);
   await page.goto('/en/');
-  expect(await apoios(page)).toEqual(apoiosDe(en));
+  expect(await apoiosSumidos(page, apoiosDe(en))).toEqual([]);
+});
+
+test('R-03: um texto de apoio escondido de vez é acusado', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.styleSheets[0]?.insertRule('#duvidas h2 + p { opacity: 0 !important; }');
+  });
+  expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
+});
+
+test('R-03: um texto de apoio que não está na página é acusado', async ({ page }) => {
+  await page.goto('/');
+  // Só depois de o React ligar a página: antes, ele acusaria a falta no console.
+  await page.waitForFunction(() =>
+    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
+  );
+  await page.locator('#duvidas h2 + p').evaluate((parte) => parte.remove());
+  expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
 });
 
 /**

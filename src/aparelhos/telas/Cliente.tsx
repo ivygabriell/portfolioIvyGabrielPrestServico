@@ -7,6 +7,7 @@ import './cliente.css';
 /** O aplicativo que o cliente da empresa usa, com o pedido a caminho. */
 export function Cliente({ idioma }: { idioma: Idioma }) {
   const textos = TEXTOS[idioma];
+  const [, nome = ''] = textos.ola.split(', ');
   const atalhos = [
     { nome: textos.pedir, icone: 'caixa', cor: 'laranja' },
     { nome: textos.agendar, icone: 'agenda', cor: 'mostarda' },
@@ -32,7 +33,7 @@ export function Cliente({ idioma }: { idioma: Idioma }) {
             <small>{textos.empresa}</small>
             <b>{textos.ola}</b>
           </span>
-          <span className="tela-inicial tela-inicial-rosa" data-inicial="M" />
+          <span className="tela-inicial tela-inicial-rosa" data-inicial={nome.charAt(0)} />
         </span>
         <span className="tela-cliente-pedido">
           <span className="tela-cliente-entrega">
