@@ -15,7 +15,7 @@ export const test = base.extend<object, { siteComNumero: string }>({
   siteComNumero: [
     async ({ browserName }, usar) => {
       const pasta = copiarProjeto();
-      cpSync('vercel.json', join(pasta, 'vercel.json'));
+      cpSync('wrangler.json', join(pasta, 'wrangler.json'));
       const build = [process.execPath, 'scripts/build.mjs'];
       const { passou, saida } = rodar(pasta, build, { WHATSAPP: NUMERO });
       if (!passou) throw new Error(`sem o site para o ${browserName}: ${saida}`);
