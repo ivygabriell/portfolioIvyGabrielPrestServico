@@ -136,6 +136,24 @@ for (const { nome, interagir } of [
   });
 }
 
+test('R-07, R-19: a passagem do topo só começa depois que a abertura sai', async ({ page }) => {
+  await page.clock.install();
+  await pararEm(page, 800);
+  await page.goto('/');
+  await esperarReact(page);
+  await page.clock.runFor(500);
+  await esperarParada(page);
+  await page.clock.runFor(10_000);
+  const servico = page.locator('.topo-escolha [aria-pressed="true"]');
+  await expect(servico).toHaveCount(0);
+  await page.keyboard.press('Shift');
+  await expect(abertura(page)).toBeHidden();
+  await page.clock.runFor(3300);
+  await expect(servico).toHaveCount(0);
+  await page.clock.runFor(200);
+  await expect(servico).toHaveCount(1);
+});
+
 test('R-14, R-19: o Tab encerra a abertura e leva o foco ao começo da página', async ({
   page,
   browserName,
