@@ -8,6 +8,11 @@ import { expect, it } from 'vitest';
 
 /** Das seções, o que fica na abertura além dos componentes e dos textos, e por quê. */
 const FICAM = [
+  // Os traços parados da linha, que o componente põe na página com a cor do tema.
+  'src/secoes/como-funciona/desenhos.ts',
+  // Seguram a página quando o celular gira.
+  'src/secoes/como-funciona/pagina.ts',
+  'src/secoes/como-funciona/segurar.ts',
   // Segura a página no toque.
   'src/secoes/duvidas/segurar.ts',
   // Idem: a frase escolhida não sai da tela quando a de cima fecha.
