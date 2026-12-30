@@ -154,8 +154,9 @@ test('R-15: quem recarrega no meio da página não encontra um lugar vazio, e a 
   await irParaIa(page);
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
   const antes = await rolagem(page);
-  // Com a máquina ocupada, o WebKit perde o lugar ao recarregar. Se o navegador já voltou, isto não rola.
+  // Quem volta ao lugar aqui é o teste: com a máquina ocupada, o WebKit às vezes volta ao topo.
   await page.addInitScript((top) => {
+    history.scrollRestoration = 'manual';
     addEventListener('load', () => scrollTo({ top, behavior: 'instant' }));
   }, antes);
   await page.reload();
