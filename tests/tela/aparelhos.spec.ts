@@ -35,10 +35,22 @@ const fontesDe = (page: Page, seletor: string) =>
       ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
     ]);
 
+/** Busca as fotos sem esperar a rolagem e só volta com elas prontas: sem elas, o contraste seria outro. */
+const esperarFotos = (page: Page) =>
+  page.locator('.aparelho img').evaluateAll((fotos) =>
+    Promise.all(
+      (fotos as HTMLImageElement[]).map((foto) => {
+        foto.loading = 'eager';
+        return foto.decode();
+      }),
+    ),
+  );
+
 /** R-14: nada nos aparelhos recebe foco, e o axe não acusa. */
 async function conferirAcessibilidade(page: Page) {
   const focaveis = ':is(a, button, input, select, textarea, summary, [tabindex])';
   await expect(page.locator(`.aparelho ${focaveis}`)).toHaveCount(0);
+  await esperarFotos(page);
   expect(await violacoesDoAxe(page)).toEqual([]);
 }
 
@@ -115,14 +127,7 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
       await abrirBancada('domcontentloaded');
       const antes = await caixasDasFotos(page);
       soltar();
-      await page.locator('.aparelho img').evaluateAll((fotos) =>
-        Promise.all(
-          (fotos as HTMLImageElement[]).map((foto) => {
-            foto.loading = 'eager';
-            return foto.decode();
-          }),
-        ),
-      );
+      await esperarFotos(page);
       expect(await caixasDasFotos(page)).toEqual(antes);
     });
 
@@ -614,5 +619,32 @@ test.describe('sem JavaScript', () => {
     await abrirBancada();
     await expect(page.locator('.bancada-fim').getByText('Luminária')).toBeVisible();
     expect(Math.max(...(await folgas(page)))).toBeLessThan(1);
+  });
+});
+
+test.describe('com a tela pousada', () => {
+  // A captura no WebKit viola a CSP, como conta o tela.ts.
+  test.use({
+    nomeDaBancada: 'dos-aparelhos',
+    telasDaBancada: ['pousada'],
+    bypassCSP: true,
+    viewport: { width: 360, height: 640 },
+  });
+
+  test('R-14: sem a sombra atrás dela, a frase da pousada é acusada, nas duas línguas', async ({
+    page,
+    abrirBancada,
+  }) => {
+    await abrirBancada();
+    await esperarFotos(page);
+    await page.addStyleTag({
+      content: '.tela-pousada .tela-pagina-destaque::after { display: none; }',
+    });
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringContaining('b "Um fim de semana na serra."'),
+      expect.stringContaining('tela-pagina-apoio "Café da manhã incluso."'),
+      expect.stringContaining('b "A weekend in the mountains."'),
+      expect.stringContaining('tela-pagina-apoio "Breakfast included."'),
+    ]);
   });
 });
