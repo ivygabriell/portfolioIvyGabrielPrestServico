@@ -75,6 +75,8 @@ export const trazerPlaca = comoRef((cena) => {
   function chegar() {
     largarEspera();
     delete cena.dataset.placa;
+    // A rolagem pode já ter passado do título. Ele não espera a volta: a placa ficaria com um vazio.
+    if (titulo?.dataset.espera !== undefined) desligarTitulo();
     pulo = { altura: 0, subida: 0 };
     ['--vinda', '--impulso', '--balanco'].forEach((nome) => cena.style.removeProperty(nome));
   }

@@ -267,6 +267,17 @@ it('R-21: a placa vem reta até as letras do título serem medidas, e só depois
   expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBeGreaterThan(0.1);
 });
 
+it('R-14: a placa que chega com o título fora da tela já o traz à vista', () => {
+  partir();
+  const titulo = achar('.placa h2');
+  // A rolagem já passou do título: ele fica acima da tela a viagem inteira.
+  observadores.filter(({ alvo }) => alvo === titulo).forEach((dele) => dele.avisar(false));
+  expect(titulo.dataset.espera).toBe('');
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(titulo.dataset.espera).toBeUndefined();
+});
+
 it('R-13: desmontar na espera devolve a placa ao lugar e solta os observadores', () => {
   ligar();
   expect(fase()).toBe('fora');

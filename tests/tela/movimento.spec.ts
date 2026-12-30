@@ -68,6 +68,30 @@ function compararLinhas(
 const esperarEspera = (page: Page) =>
   expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
 
+/**
+ * A entrada dos blocos não anda sozinha: fica no primeiro quadro, como se andasse, até o adiantar. O
+ * relógio da página também para no linkEntrando. Assim o gesto cai sempre no meio da entrada, e a
+ * demora da máquina não conta como tempo da pessoa.
+ */
+const segurarEntrada = (page: Page) =>
+  page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (...argumentos) {
+      const animacao = original.apply(this, argumentos);
+      animacao.playbackRate = 0;
+      return animacao;
+    };
+  });
+/** Leva ao fim o que está andando na lista do rodapé. O que o site pausou continua parado. */
+const adiantar = (page: Page) =>
+  page.locator('.rodape ul').evaluate((lista) => {
+    for (const animacao of lista.getAnimations({ subtree: true })) {
+      if (animacao.playState !== 'running') continue;
+      animacao.playbackRate = 1;
+      animacao.finish();
+    }
+  });
+
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
     .locator('main h2, .duvida, .sobre-foto, .sobre-promessas li, footer .logo, footer ul')
@@ -227,14 +251,13 @@ test('R-14: o foco num link do rodapé que espera o mostra na hora', async ({ pa
   expect(opacidade).toBe('1');
 });
 
-/**
- * Rola até a lista do rodapé e diz, no primeiro quadro da entrada, onde a pessoa vê o link. A espera
- * é dentro da página: de fora, num computador lento, a lista já teria acabado de entrar.
- */
+/** Rola até a lista do rodapé e diz, no primeiro quadro da entrada, onde a pessoa vê o link. */
 async function linkEntrando(page: Page) {
+  await segurarEntrada(page);
+  await page.clock.install();
   await page.goto('/');
   await esperarEspera(page);
-  return page.locator('.rodape ul').evaluate(async (lista) => {
+  const lugar = await page.locator('.rodape ul').evaluate(async (lista) => {
     lista.scrollIntoView({ block: 'center' });
     while (lista.querySelector('[data-espera]'))
       await new Promise((pronto) => requestAnimationFrame(pronto));
@@ -243,14 +266,17 @@ async function linkEntrando(page: Page) {
     const movendo = lista.getAnimations({ subtree: true }).length;
     return { x: left + 10, y: top + height / 2, borda: top + height - 6, movendo };
   });
+  expect(lugar.movendo).toBeGreaterThan(0);
+  await page.clock.pauseAt(Date.now() + 60_000);
+  return lugar;
 }
 
 test('R-14: o clique no meio de um link que ainda entra vale', async ({ page }) => {
-  const { x, y, movendo } = await linkEntrando(page);
-  expect(movendo).toBeGreaterThan(0);
+  const { x, y } = await linkEntrando(page);
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.waitForTimeout(80);
+  await page.clock.runFor(80);
+  await adiantar(page);
   await page.mouse.up();
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });
@@ -258,15 +284,6 @@ test('R-14: o clique no meio de um link que ainda entra vale', async ({ page }) 
 test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', async ({
   page,
 }) => {
-  // Devagar, para apertar onde o link está e soltar bem depois.
-  await page.addInitScript(() => {
-    const original = Element.prototype.animate;
-    Element.prototype.animate = function (...argumentos) {
-      const animacao = original.apply(this, argumentos);
-      animacao.playbackRate = 0.05;
-      return animacao;
-    };
-  });
   const { x, borda } = await linkEntrando(page);
   // Quem aperta tem de acertar o link: senão, o teste não provaria nada.
   const apertado = page.evaluate(
@@ -280,20 +297,21 @@ test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', 
   await page.mouse.move(x, borda);
   await page.mouse.down();
   expect(await apertado).toBe('#servicos');
-  // Menos que o prazo da pausa, de 600 ms.
-  await page.waitForTimeout(400);
+  // Menos que o prazo da pausa, de 600 ms. Sem a pausa, o link sairia de baixo do ponteiro.
+  await page.clock.runFor(400);
+  await adiantar(page);
   await page.mouse.up();
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });
 
 for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)
   test(`R-14: ${gesto} num link que ainda entra não deixa nenhum escondido`, async ({ page }) => {
-    const { x, y, movendo } = await linkEntrando(page);
-    expect(movendo).toBeGreaterThan(0);
+    const { x, y } = await linkEntrando(page);
     await page.mouse.move(x, y);
     await page.mouse.down({ button: gesto === 'botão direito' ? 'right' : 'left' });
     if (gesto === 'arrasto sem soltar') await page.mouse.move(x + 60, y - 40, { steps: 4 });
-    await page.waitForTimeout(1500);
+    await page.clock.runFor(1500);
+    await adiantar(page);
     const presos = await page.locator('.rodape li').evaluateAll((itens) =>
       itens.map((item) => ({
         opacidade: getComputedStyle(item).opacity,
@@ -307,8 +325,7 @@ for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)
 test.describe('com toque', () => {
   test.use({ hasTouch: true });
   test('R-14: o toque num link que ainda entra vale', async ({ page }) => {
-    const { x, y, movendo } = await linkEntrando(page);
-    expect(movendo).toBeGreaterThan(0);
+    const { x, y } = await linkEntrando(page);
     await page.touchscreen.tap(x, y);
     await expect(page.locator('#servicos:target')).toHaveCount(1);
   });
@@ -338,12 +355,61 @@ test('R-21: rolando aos poucos, nada fica para trás escondido', async ({ page }
   await page.goto('/');
   await esperarEspera(page);
   await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += 12) {
+    // A menor tela tem 640 px de altura: cada parte fica à vista por 16 quadros ou mais.
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 40) {
       scrollTo(0, y);
       await new Promise((pronto) => requestAnimationFrame(pronto));
     }
   });
   await expect(page.locator('[data-espera]')).toHaveCount(0);
+});
+
+test.describe('num celular, com a rolagem já depois do título da placa', () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+  const cena = (page: Page) => page.locator('.chamada-cena');
+  const titulo = (page: Page) => page.locator('.placa h2');
+
+  /** No fim da página, o título já saiu por cima quando a placa parte. */
+  async function irAoFim(page: Page) {
+    await page.goto('/');
+    await esperarEspera(page);
+    await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(cena(page)).toHaveAttribute('data-placa', 'vindo');
+    await expect(titulo(page)).toHaveAttribute('data-espera');
+  }
+
+  test('R-14: a placa chega com o título', async ({ page }) => {
+    await irAoFim(page);
+    await expect(cena(page)).not.toHaveAttribute('data-placa');
+    await expect(titulo(page)).not.toBeInViewport();
+    await expect(titulo(page)).toHaveCSS('opacity', '1');
+  });
+
+  test('R-14: quem volta rolando rápido no meio do caminho não perde o título', async ({
+    page,
+  }) => {
+    await irAoFim(page);
+    await page.evaluate(async () => {
+      while (scrollY > 0) {
+        scrollBy(0, -400);
+        await new Promise((pronto) => requestAnimationFrame(pronto));
+      }
+    });
+    await expect(cena(page)).not.toHaveAttribute('data-placa');
+    await expect(titulo(page)).toHaveCSS('opacity', '1');
+  });
+
+  test('R-14: reduzir o movimento no meio do caminho, e desfazer, não esconde o título', async ({
+    page,
+  }) => {
+    await irAoFim(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(cena(page)).not.toHaveAttribute('data-placa');
+    await expect(titulo(page)).toHaveCSS('opacity', '1');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(titulo(page)).toHaveCSS('opacity', '1');
+  });
 });
 
 test('R-14: no alto contraste, só o texto de verdade aparece, no título, no logo e no botão', async ({
