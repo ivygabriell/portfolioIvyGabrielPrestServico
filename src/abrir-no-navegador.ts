@@ -19,10 +19,17 @@ export async function abrirNoNavegador(
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
 
   await builtinEnvironments.jsdom.setup(globalThis, { jsdom: { html } });
-  // O jsdom não tem os dois, e o laço do bot os usa. A cena nunca entra na tela: ele não anda.
+  // O jsdom não tem os três, e os bots os usam. A cena nunca entra na tela: ninguém anda.
   vi.stubGlobal('matchMedia', () => new EventTarget());
   vi.stubGlobal(
     'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
     class {
       observe() {}
       disconnect() {}

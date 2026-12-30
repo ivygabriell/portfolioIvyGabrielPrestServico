@@ -20,7 +20,7 @@ Os números são os da tabela "Metas de qualidade" do `SPEC.md`, aprovada pela p
 ## Como ler cada meta
 
 - **Cobertura:** conta a linha nova ou mudada desde a `main`, no CI e no computador, também a de um arquivo que ainda não entrou no Git. O arquivo novo que nenhum teste importa conta como não coberto. Na `main`, a base é o commit anterior ao envio.
-- **LCP, CLS, TBT e JavaScript no Lighthouse:** a mediana de cinco medições de `/` e de `/en/`, no perfil de celular. O relatório não sai do computador que mediu.
+- **LCP, CLS, TBT e JavaScript no Lighthouse:** a mediana de cinco medições de `/`, de `/en/` e das duas páginas de 404 (`/404.html` e `/en/404.html`), no perfil de celular. O relatório não sai do computador que mediu.
 - **JavaScript na abertura:** 90 KB são 90.000 bytes comprimidos com gzip, a unidade em que a spec mediu os 69 KB do React. O build soma, em cada página, os scripts, os `modulepreload` e tudo o que eles importam. O `import()` dinâmico fica fora dessa soma: o que ele carregar na abertura é cobrado pelo `npm run lhci`, que conta os bytes da rede.
 - **Outro domínio:** no HTML conta todo endereço que o navegador busca sozinho, inclusive `preconnect` e `dns-prefetch`. O link de navegação não conta.
 - **Vulnerabilidade:** a que vem sem nota também barra, mesmo agrupada com outra que tem, e o pacote malicioso (`MAL-`) barra com qualquer nota. Sem rede, com pacote não lido ou sem acusar o pacote de controle, a verificação falha.

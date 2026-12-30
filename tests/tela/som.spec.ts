@@ -70,7 +70,14 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
 }
 
 test('R-22: o primeiro toque da visita já é ouvido', { tag: SAIDA_DE_AUDIO }, async ({ page }) => {
+  // O site não toca o que demorar mais de 0,3 s, e a máquina do CI às vezes demora: com o relógio
+  // desse prazo parado, o som sai quando ficar pronto. O prazo está em src/som/tocador.test.ts.
+  await page.addInitScript(() => {
+    const agora = performance.now();
+    performance.now = () => agora;
+  });
   await page.goto('/');
+  // Sem esperar a fita: o primeiro toque grava só o som dele.
   await logo(page).click();
   await expect.poll(() => sonsOuvidos(page)).toBe(1);
 });

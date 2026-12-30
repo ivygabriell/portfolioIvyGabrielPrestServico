@@ -27,6 +27,18 @@ const distancia = (page: Page) =>
     return Math.max(...lados.map((lado) => Math.abs(corpo[lado] - lugar[lado])));
   });
 
+/** Quanto, em pixels, os pés do bot estão longe do meio da borda de cima deste bloco. */
+const distanciaDoBloco = (page: Page, indice: number) =>
+  cena(page).evaluate((elemento, indice) => {
+    const corpo = elemento.querySelector('.bot')?.getBoundingClientRect();
+    const bloco = elemento.querySelectorAll('.ia-bloco')[indice]?.getBoundingClientRect();
+    if (!corpo || !bloco) return Infinity;
+    return Math.hypot(
+      corpo.left + corpo.width / 2 - bloco.left - bloco.width / 2,
+      corpo.bottom - bloco.top,
+    );
+  }, indice);
+
 /** O tamanho das duas barras que ligam o lugar vago aos vizinhos. */
 const ligacoes = (page: Page) =>
   page
@@ -52,13 +64,29 @@ const rolar = (page: Page, seletor: string, ponto: number, altura: number) =>
     [ponto, altura] as const,
   );
 
+/**
+ * Abre a página e para o relógio no começo da procura. Com ele andando, uma máquina lenta desenha tão
+ * poucos quadros que a medida nunca pega o bot onde ele deveria estar.
+ */
+async function pararNaProcura(page: Page) {
+  await page.clock.install();
+  await abrir(page);
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await rolar(page, '.ia-cena', 0.5, 0.5);
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(50);
+      return cena(page).getAttribute('data-cena');
+    })
+    .toBe('procura');
+}
+
 for (const width of LARGURAS) {
   test(`R-20: a ${width} px, o bot procura e termina no encaixe`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
-    await abrir(page);
-    await rolar(page, '.ia-cena', 0.5, 0.5);
-    await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
+    await pararNaProcura(page);
     expect(await distancia(page)).toBeGreaterThan(20);
+    await page.clock.resume();
     await expect(cena(page)).toHaveAttribute('data-cena', 'encaixou', { timeout: 10_000 });
     expect(await distancia(page)).toBeLessThan(1);
     await expect(bot(page)).toHaveCSS('opacity', '1');
@@ -113,24 +141,18 @@ test('R-20: a tela que estreita no meio da procura não tira o bot de cima dos b
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await abrir(page);
-  await rolar(page, '.ia-cena', 0.5, 0.5);
-  await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
+  await pararNaProcura(page);
   // Tão alta que a cena continua na tela: fora dela, a cena terminaria.
   await page.setViewportSize({ width: 360, height: 4000 });
-  const foraDosBlocos = () =>
-    cena(page).evaluate((elemento) => {
-      const corpo = elemento.querySelector('.bot')?.getBoundingClientRect();
-      if (!corpo || innerWidth !== 360 || elemento.dataset.cena !== 'procura') return Infinity;
-      const blocos = [...elemento.querySelectorAll('.ia-bloco')].slice(0, 3);
-      return Math.min(
-        ...blocos.map((bloco) => {
-          const { left, width, top } = bloco.getBoundingClientRect();
-          return Math.hypot(corpo.left + corpo.width / 2 - left - width / 2, corpo.bottom - top);
-        }),
-      );
-    });
-  await expect.poll(foraDosBlocos, { intervals: [50] }).toBeLessThan(1.5);
+  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(360);
+  // Parado em cada bloco, entre um salto e o outro: os tempos estão em src/secoes/ia/percurso.ts.
+  await page.clock.runFor(800);
+  expect(await distanciaDoBloco(page, 0)).toBeLessThan(1.5);
+  await page.clock.runFor(1000);
+  expect(await distanciaDoBloco(page, 1)).toBeLessThan(1.5);
+  await page.clock.runFor(900);
+  expect(await distanciaDoBloco(page, 2)).toBeLessThan(1.5);
+  await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
 });
 
 // O lugar vago é o que a espera esconde. Com 45% da cena à vista, ela começa logo; com menos, e

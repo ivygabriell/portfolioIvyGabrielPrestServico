@@ -6,6 +6,7 @@ import { textosDasTelas } from '../tests/textos/das-telas';
 import { folhas } from '../tests/textos/folhas';
 import { gerarPaginas } from './gerar';
 import { emLinha, textosEscritos, versao } from './ler-pagina';
+import { LISTA } from './secoes/trabalhos/lista.textos';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
@@ -112,6 +113,31 @@ it('R-02, R-16: na produção, só as duas de endereço errado pedem para não a
   ]);
 });
 
+const COM_SITE = LISTA.flatMap(({ trabalhos }) =>
+  trabalhos.filter(({ endereco }) => endereco !== ''),
+);
+
+it.each(['index.html', 'en/index.html'])(
+  'R-17: na produção, %s só traz o trabalho que tem endereço',
+  async (arquivo) => {
+    const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get(arquivo) ?? '';
+    const pagina = new DOMParser().parseFromString(html, 'text/html');
+    const links = [...pagina.querySelectorAll('#trabalhos .trabalho-acao')].map((acao) =>
+      acao.getAttribute('href'),
+    );
+    expect(links).toEqual(COM_SITE.map(({ endereco }) => endereco));
+    expect(pagina.querySelector('#trabalhos h2')).not.toBeNull();
+  },
+);
+
+it('R-17: a prévia traz os trabalhos todos, também o que não tem endereço', async () => {
+  const pagina = await lerPagina('index.html');
+  const nomes = [...pagina.querySelectorAll('#trabalhos h4')].map((nome) => nome.textContent);
+  expect(nomes).toEqual(
+    LISTA.flatMap(({ trabalhos }) => trabalhos.map(({ textos }) => textos['pt-BR'].nome)),
+  );
+});
+
 it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
   const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('index.html') ?? '';
   const pagina = new DOMParser().parseFromString(html, 'text/html');
@@ -185,8 +211,17 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
 
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
-  // O espaço separa as linhas da frase do topo.
-  const montados = [' ', textos.topo.frase.join(' '), `${curto}, ${nome}`, 'IVY'];
+  const { um, varios } = textos.trabalhos.contagem;
+  const montados = [
+    // O espaço separa as linhas da frase do topo.
+    ' ',
+    textos.topo.frase.join(' '),
+    `${curto}, ${nome}`,
+    'IVY',
+    `${textos.secoes.trabalhos} / `,
+    um,
+    ...LISTA.map(({ trabalhos }) => varios.replace('{n}', `${trabalhos.length}`)),
+  ];
   const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
   return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
 }
