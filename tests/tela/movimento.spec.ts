@@ -5,6 +5,7 @@ import { build } from 'vite';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { expect, test } from './apoio/tela';
+import { pararOTopo } from './apoio/topo';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -68,9 +69,25 @@ function compararLinhas(
 const esperarEspera = (page: Page) =>
   expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
 
+/**
+ * Quantas animações ainda vão acabar. Os fluxos de Serviços se repetem sem fim, e a transição de uma
+ * tela que o navegador pulou, por content-visibility, fica congelada.
+ */
+const entradasEmCurso = () =>
+  document
+    .getAnimations()
+    .filter(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.getComputedTiming().endTime !== Infinity &&
+        effect.target?.checkVisibility({ contentVisibilityAuto: true }),
+    ).length;
+
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
-    .locator('main h2, .duvida, .sobre-foto, .sobre-promessas li, footer .logo, footer ul')
+    .locator(
+      'main h2, .servicos-item h3, .duvida, .sobre-foto, .sobre-promessas li, footer .logo, footer ul',
+    )
     .all()) {
     await parte.scrollIntoViewIfNeeded();
     await expect(parte).toBeInViewport({ ratio: 0.6 });
@@ -163,15 +180,17 @@ for (const { caminho, textos } of PAGINAS) {
     await page.goto(caminho);
     await page.evaluate(() => document.fonts.ready);
     await esperarEspera(page);
+    // A passagem do topo não é uma entrada, e a troca que a para também não.
+    await pararOTopo(page);
+    await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
     // Os que não se movem, para medir também no meio; e todos, para medir parados.
     const partes = 'main > section, main h2, main h2 + p, footer, footer > *';
     const tudo = 'main *, footer *';
     const [partesAntes, tudoAntes] = [await lugares(page, partes), await lugares(page, tudo)];
     await rolarAteOFim(page);
     expect(await lugares(page, partes)).toEqual(partesAntes);
-    await expect
-      .poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 })
-      .toBe(0);
+    await expect.poll(() => page.evaluate(entradasEmCurso), { timeout: 5000 }).toBe(0);
     expect(await lugares(page, tudo)).toEqual(tudoAntes);
     await page.evaluate(() => {
       Element.prototype.animate = () => {

@@ -15,6 +15,8 @@ const FICAM = [
   'src/secoes/como-funciona/segurar.ts',
   // Segura a página no toque.
   'src/secoes/duvidas/segurar.ts',
+  // Idem: a frase escolhida não sai da tela quando a de cima fecha.
+  'src/secoes/servicos/segurar.ts',
   // Lê os trabalhos do HTML.
   'src/secoes/trabalhos/da-pagina.ts',
 ];

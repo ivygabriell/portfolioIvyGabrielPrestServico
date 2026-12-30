@@ -10,6 +10,8 @@ export {
 } from './como-funciona/rolar';
 export { ligarBot as ligarDuvidas, subirPalavras } from './duvidas/movimento';
 export { ligarCena as ligarIa } from './ia/cena';
+export { ligarFluxos } from './servicos/fluxos';
+export { ligarServicos } from './servicos/movimento';
 export { ligarCena as ligarMedida } from './sob-medida/cena';
 export { fotoQueSobe } from './sobre-mim/foto-que-sobe';
 export { animarEtapas } from './sobre-mim/passagem';

@@ -1,0 +1,613 @@
+// As onze frases de Serviços no navegador, nas duas línguas (R-08, com R-05, R-06, R-14 e R-21).
+import type { Page } from '@playwright/test';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
+import { esperarReact } from './apoio/react';
+import { expect, test } from './apoio/tela';
+
+const frases = (page: Page) => page.locator('#servicos h3 button');
+
+/** Espera o React e o arquivo do movimento, que traz o botão de pausa. */
+async function esperarMovimento(page: Page) {
+  await esperarReact(page);
+  await expect(page.locator('.servicos-pausa')).toHaveAttribute('data-liga');
+}
+
+/**
+ * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela e a
+ * altura da seção. O aparelho lento demora a pintar o primeiro quadro depois do clique. A troca
+ * acaba quando a lista fica dez quadros sem se animar: a transição começa um pouco depois do clique.
+ */
+const alturasNaTroca = (page: Page, qual: number, demora: number) =>
+  frases(page)
+    .nth(qual)
+    .evaluate(async (botao: HTMLButtonElement, demora) => {
+      const alturas: number[] = [];
+      const daSecao = new Set<number>();
+      const secao = botao.closest('section') ?? botao;
+      botao.click();
+      // O React responde ao clique aqui.
+      await Promise.resolve();
+      const livre = performance.now() + demora;
+      while (performance.now() < livre);
+      const lista = botao.closest('.servicos-lista');
+      for (let parados = 0; parados < 10; parados++) {
+        await new Promise((pronto) => requestAnimationFrame(pronto));
+        if (lista?.getAnimations().length) parados = 0;
+        alturas.push(Math.round(botao.getBoundingClientRect().top));
+        daSecao.add(Math.round(secao.getBoundingClientRect().height));
+      }
+      return { alturas, daSecao: [...daSecao] };
+    }, demora);
+
+/** Leva a frase a essa distância do alto da tela e espera os blocos entrarem. */
+const levar = async (page: Page, qual: number, distancia: number) => {
+  await frases(page)
+    .nth(qual)
+    .evaluate(
+      (botao, ate) =>
+        scrollBy({ top: botao.getBoundingClientRect().top - ate, behavior: 'instant' }),
+      distancia,
+    );
+  await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+  // Enquanto entra, o bloco ainda está abaixo do lugar dele.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.servicos-item')].every(
+      (item) => item.getAnimations().length === 0,
+    ),
+  );
+};
+/** Como num navegador que não segura a rolagem sozinho: https://caniuse.com/css-overflow-anchor */
+const semAncora = (page: Page) =>
+  page.evaluate(() =>
+    document.styleSheets[0]?.insertRule('* { overflow-anchor: none !important; }'),
+  );
+
+/**
+ * Abre as onze, uma por uma, e diz o que ficou fora do lugar: a altura que mudou, o texto cortado, o
+ * que o bot cobre e a frase fora da tela. Sem movimento, a tela já está no fim quando o clique volta.
+ */
+const defeitos = (page: Page) =>
+  page.locator('#servicos').evaluate(async (secao) => {
+    const achados: string[] = [];
+    const alturas = new Set<number>();
+    const bot = secao.querySelector('.bot svg');
+    if (!bot) throw new Error('não há bot em Serviços');
+    for (const botao of secao.querySelectorAll<HTMLButtonElement>('h3 button')) {
+      botao.scrollIntoView({ block: 'nearest' });
+      botao.click();
+      // O React só mostra a mudança depois do clique.
+      await new Promise((pronto) => setTimeout(pronto));
+      const onde = `${innerWidth} px, aberta ${botao.textContent}`;
+      alturas.add(Math.round(secao.getBoundingClientRect().height));
+      const { top: alto, bottom: baixo } = botao.getBoundingClientRect();
+      if (alto < -1 || baixo > innerHeight + 1)
+        achados.push(`${onde}: a frase saiu da tela, de ${alto} a ${baixo} em ${innerHeight}`);
+      const painel = botao.closest('li')?.querySelector('.servicos-painel');
+      if (!painel) throw new Error('a frase não tem painel');
+      if (painel.scrollHeight > painel.clientHeight || painel.scrollWidth > painel.clientWidth)
+        achados.push(
+          `${onde}: o serviço não cabe, ${painel.scrollWidth} em ${painel.clientWidth}, ${painel.scrollHeight} em ${painel.clientHeight}`,
+        );
+      const doBot = bot.getBoundingClientRect();
+      const pes = secao.querySelector('.servicos-aberto h3')?.getBoundingClientRect().top ?? 0;
+      if (Math.abs(doBot.bottom - pes) > 4) achados.push(`${onde}: o bot não pisa na frase`);
+      for (const parte of secao.querySelectorAll('h2, p, h3 button, .servicos-acoes button')) {
+        if (!parte.checkVisibility({ visibilityProperty: true })) continue;
+        const texto = document.createRange();
+        texto.selectNodeContents(parte);
+        const caixa = parte.getBoundingClientRect();
+        const letras = texto.getBoundingClientRect();
+        if (letras.right > caixa.right + 1 || letras.right > innerWidth || letras.left < 0)
+          achados.push(`${onde}: cortado ${parte.textContent}`);
+        const cobre = (parte.matches('button') ? [caixa] : [...texto.getClientRects()]).some(
+          ({ left, right, top, bottom }) =>
+            left < doBot.right && right > doBot.left && top < doBot.bottom && bottom > doBot.top,
+        );
+        if (cobre) achados.push(`${onde}: o bot cobre ${parte.textContent}`);
+      }
+    }
+    if (alturas.size > 1 && Math.max(...alturas) - Math.min(...alturas) > 1)
+      achados.push(`${innerWidth} px: alturas ${[...alturas]}`);
+    return achados;
+  });
+
+const LARGURAS = [320, 360, 414, 600, 768, 899, 900, 1024, 1280, 1920];
+/** O espaçamento que a WCAG 1.4.12 manda aceitar. */
+const ESPACADO =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+/**
+ * Quanto anda o texto que mais anda quando a Figtree chega, em cada largura. Antes dela, o Firefox
+ * usa a Arial, e os outros, a reserva do fonte.css.
+ */
+async function empurroes(page: Page) {
+  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  const achados: string[] = [];
+  for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const andou = await page.locator('#servicos').evaluate((secao) => {
+      const folha = document.styleSheets[0];
+      if (!folha) throw new Error('a página não tem estilo');
+      const lugares = (fonte: string) => {
+        folha.insertRule(`body, body * { font-family: ${fonte} !important; }`);
+        const alto = secao.getBoundingClientRect().top;
+        const textos = [...secao.querySelectorAll('h2, h3, p, .servicos-acoes')];
+        const lugar = textos.map((texto) => texto.getBoundingClientRect().top - alto);
+        lugar.push(secao.getBoundingClientRect().height);
+        folha.deleteRule(0);
+        return lugar;
+      };
+      const certos = lugares('Figtree');
+      return ['Arial', '"Figtree reserva"'].map((fonte) => {
+        const andaram = lugares(fonte).map((lugar, i) => Math.abs(lugar - (certos[i] ?? 0)));
+        return { fonte, px: Math.round(Math.max(...andaram)) };
+      });
+    });
+    // O mesmo limite do teste da página inteira, em moldura.spec.ts.
+    for (const { fonte, px } of andou) if (px >= 3) achados.push(`${width} px, ${fonte}: ${px} px`);
+  }
+  return achados;
+}
+/**
+ * Os textos que mudam de número de linhas entre a Figtree, a reserva e a Arial, com a letra no tamanho
+ * certo ou maior e menor na medida da FOLGA.
+ */
+async function semFolga(page: Page) {
+  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  const achados: string[] = [];
+  for (const width of [320, 330, 345, 360, 375, 390, 414, 600, 768, 820, 900, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    achados.push(
+      ...(await page.locator('#servicos').evaluate((secao, folga) => {
+        const seletor = '.servicos-item h3 button, .servicos-nome, .servicos-resumo';
+        const textos = [...secao.querySelectorAll<HTMLElement>(seletor)];
+        // O nome só tem a largura das letras: esticado, ele mostra o lugar que tem.
+        for (const texto of textos) if (texto.matches('.servicos-nome')) texto.style.width = '100%';
+        const medidas = textos.map((texto) => {
+          const e = getComputedStyle(texto);
+          return {
+            texto,
+            letra: parseFloat(e.fontSize),
+            lugar: texto.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight),
+            linhas: new Set<number>(),
+          };
+        });
+        for (const { texto, lugar } of medidas)
+          texto.style.cssText = `box-sizing: content-box; width: ${lugar}px; max-width: none; padding: 0; transition: none; line-height: 1`;
+        for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial'])
+          for (const vezes of [1 / (1 + folga), 1, 1 + folga]) {
+            for (const { texto, letra } of medidas) {
+              texto.style.fontFamily = fonte;
+              texto.style.fontSize = `${letra * vezes}px`;
+            }
+            for (const { texto, letra, linhas } of medidas)
+              linhas.add(Math.round(texto.clientHeight / (letra * vezes)));
+          }
+        for (const { texto } of medidas) texto.removeAttribute('style');
+        return medidas
+          .filter(({ linhas }) => linhas.size > 1)
+          .map(({ texto, linhas }) => `${innerWidth} px, ${[...linhas]}: ${texto.textContent}`);
+      }, FOLGA)),
+    );
+  }
+  return achados;
+}
+const fluxos = (page: Page) => page.locator('.servicos-cena-auto');
+/** Quanto cada fluxo já andou, em milissegundos. */
+const tempos = (page: Page) =>
+  fluxos(page).evaluate((cena) =>
+    cena
+      .getAnimations({ subtree: true })
+      .filter((animacao) => (animacao as CSSAnimation).animationName === 'tela-auto-anda')
+      .map(({ currentTime, playState, effect }) => ({
+        playState,
+        tempo: Number(currentTime),
+        voltas: effect?.getTiming().iterations,
+      })),
+  );
+
+for (const { caminho, textos } of [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+]) {
+  test.describe(`Serviços, em ${caminho}`, () => {
+    test('R-08: pelo teclado, Enter e espaço abrem uma frase e fecham a anterior', async ({
+      page,
+    }) => {
+      const { itens } = textos.servicos;
+      const aberta = page.locator('#servicos [aria-expanded="true"]');
+      const resumo = page.locator('.servicos-resumo').filter({ visible: true });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      await frases(page).nth(1).press('Enter');
+      await expect(aberta).toHaveText([itens[1].frase]);
+      await expect(resumo).toHaveText([itens[1].resumo]);
+      await frases(page).nth(2).press('Space');
+      await expect(aberta).toHaveText([itens[2].frase]);
+      await expect(resumo).toHaveText([itens[2].resumo]);
+      await expect(frases(page).nth(2)).toBeFocused();
+    });
+
+    test('R-08, R-06, R-15: de 320 a 1920 px, a altura não muda, e nada é cortado nem coberto', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      const achados: string[] = [];
+      for (const width of LARGURAS) {
+        await page.setViewportSize({ width, height: 800 });
+        achados.push(...(await defeitos(page)));
+      }
+      expect(achados).toEqual([]);
+    });
+
+    // https://www.w3.org/WAI/WCAG22/Understanding/text-spacing
+    test('R-14: com o texto mais espaçado, nada é cortado nem coberto', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
+      const achados: string[] = [];
+      for (const width of [320, 360, 900, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        achados.push(...(await defeitos(page)));
+      }
+      expect(achados).toEqual([]);
+    });
+
+    test('R-15: a chegada da fonte não empurra os textos de Serviços', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      expect(await empurroes(page)).toEqual([]);
+    });
+
+    test('R-15: cada texto de Serviços tem as mesmas linhas nas três fontes, com folga', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      expect(await semFolga(page)).toEqual([]);
+    });
+
+    for (const { width, como, regra } of [
+      { width: 320, como: 'com o texto de sempre', regra: '* {}' },
+      { width: 320, como: 'com o texto mais espaçado', regra: ESPACADO },
+      { width: 360, como: 'com o texto mais espaçado', regra: ESPACADO },
+    ]) {
+      test(`R-08, R-15: a ${width} px, ${como}, a ação e a pausa dos fluxos cabem no cartão`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
+        await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), regra);
+        const sobras = await page
+          .locator('.servicos-aberto .servicos-painel')
+          .evaluate((cartao) => {
+            // O texto acaba 20 px antes da borda. A linha dos botões cresce com eles: não serve de medida.
+            const fim = cartao.getBoundingClientRect().right - 20;
+            const botoes = cartao.querySelectorAll('.servicos-acoes > *');
+            return [...botoes].map((botao) => fim - botao.getBoundingClientRect().right);
+          });
+        expect(sobras).toHaveLength(2);
+        expect(Math.min(...sobras), `${sobras}`).toBeGreaterThanOrEqual(-1);
+      });
+    }
+
+    for (const { i, cor, colorScheme } of [
+      { i: 1, cor: 'verde', colorScheme: 'light' },
+      { i: 2, cor: 'mostarda', colorScheme: 'dark' },
+      { i: 3, cor: 'lilás', colorScheme: 'light' },
+      { i: 4, cor: 'cobalto', colorScheme: 'dark' },
+      { i: 10, cor: 'laranja', colorScheme: 'light' },
+    ] as const) {
+      test(`R-14: o axe não acusa nada com a frase ${cor} aberta`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.goto(caminho);
+        await esperarMovimento(page);
+        await frases(page).nth(i).click();
+        await expect(frases(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
+        expect(await violacoesDoAxe(page)).toEqual([]);
+      });
+    }
+  });
+}
+
+for (const { onde, demora } of [
+  { onde: 'num aparelho rápido', demora: 0 },
+  { onde: 'num aparelho lento', demora: 700 },
+]) {
+  test(`R-08: ${onde}, a frase escolhida fica na tela quando a de cima fecha`, async ({ page }) => {
+    await page.goto('/');
+    await esperarMovimento(page);
+    await semAncora(page);
+    await levar(page, 10, 90);
+    const { alturas, daSecao } = await alturasNaTroca(page, 10, demora);
+    expect(Math.max(...daSecao) - Math.min(...daSecao), `${daSecao}`).toBeLessThanOrEqual(1);
+    // Ela só sobe, até deixar lugar para o bot, e para ali.
+    expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...alturas), `${alturas}`).toBeLessThanOrEqual(92);
+    // O alvo é 70 px. O WebKit para em 73, e 3 px na parada não se percebem.
+    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(5);
+  });
+}
+
+test('R-08: abrir uma frase que continua à vista não rola a página', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await esperarMovimento(page);
+  await page.evaluate(() => document.fonts.ready);
+  const { antes, depois, alto } = await frases(page).evaluateAll(async (botoes) => {
+    // O WebKit só move a página alguns quadros depois.
+    const esperar = () => new Promise((pronto) => setTimeout(pronto, 200));
+    const [decima, ultima] = botoes.slice(-2) as HTMLButtonElement[];
+    decima?.click();
+    await esperar();
+    ultima?.scrollIntoView({ block: 'nearest' });
+    await esperar();
+    const antes = scrollY;
+    ultima?.click();
+    await esperar();
+    return { antes, depois: scrollY, alto: ultima?.getBoundingClientRect().top };
+  });
+  expect(alto).toBeGreaterThan(70);
+  expect(Math.abs(depois - antes), `de ${antes} a ${depois}`).toBeLessThanOrEqual(1);
+});
+
+test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os retoma', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await esperarMovimento(page);
+  await fluxos(page).scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () => (await tempos(page)).map(({ playState }) => playState))
+    .toEqual(Array(4).fill('running'));
+  expect((await tempos(page)).map(({ voltas }) => voltas)).toEqual(Array(4).fill(Infinity));
+  const pausa = page.getByRole('button', { name: 'Pausar os fluxos' });
+  await pausa.click();
+  await expect(pausa).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(async () => (await tempos(page)).map(({ playState }) => playState))
+    .toEqual(Array(4).fill('paused'));
+  const parados = await tempos(page);
+  await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 300)));
+  expect(await tempos(page)).toEqual(parados);
+  await pausa.press('Enter');
+  await expect(pausa).toHaveAttribute('aria-pressed', 'false');
+  // Do ponto em que pararam, e não do começo.
+  await expect
+    .poll(async () =>
+      (await tempos(page)).every(({ tempo }, i) => tempo > (parados[i]?.tempo ?? 0)),
+    )
+    .toBe(true);
+});
+
+for (const width of [320, 899, 900])
+  test(`R-08: a ${width} px, o fundo da frase aberta não passa da curva do cartão`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+    const passa = await page.locator('.servicos-aberto').evaluate((item) => {
+      const botao = item.querySelector('h3 button');
+      const cartao = item.querySelector('h3');
+      if (!botao || !cartao) throw new Error('não há frase aberta');
+      const curva = parseFloat(getComputedStyle(item, '::before').borderTopLeftRadius);
+      const raio = parseFloat(getComputedStyle(botao).borderTopLeftRadius);
+      const x = botao.getBoundingClientRect().left - cartao.getBoundingClientRect().left;
+      const y = botao.getBoundingClientRect().top - cartao.getBoundingClientRect().top;
+      // O ponto do canto do botão mais perto do canto do cartão, a cada 5 graus.
+      const longe = Array.from({ length: 19 }, (_, i) => (i * Math.PI) / 36).map((a) => {
+        const dx = Math.max(0, curva - (x + raio - raio * Math.cos(a)));
+        const dy = Math.max(0, curva - (y + raio - raio * Math.sin(a)));
+        return Math.hypot(dx, dy) - curva;
+      });
+      return Math.max(...longe);
+    });
+    expect(passa).toBeLessThanOrEqual(0);
+  });
+
+test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({ page }) => {
+  await page.goto('/');
+  await esperarMovimento(page);
+  await fluxos(page).scrollIntoViewIfNeeded();
+  // Um passo a caminho do seguinte: a tela dele é pulada no meio da transição.
+  await page.waitForFunction(() =>
+    document
+      .querySelector('.servicos-cena-auto')
+      ?.getAnimations({ subtree: true })
+      .some((animacao) => animacao instanceof CSSTransition),
+  );
+  await frases(page)
+    .nth(1)
+    .evaluate((botao: HTMLButtonElement) => botao.click());
+  expect(await violacoesDoAxe(page)).toEqual([]);
+});
+
+test('R-08: com movimento reduzido, os fluxos aparecem completos, sem o botão', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await esperarMovimento(page);
+  await fluxos(page).scrollIntoViewIfNeeded();
+  // Com a rolagem parada, a classe chega também aqui, e é o estilo que não anima.
+  await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
+  await expect(page.locator('.servicos-pausa')).toBeHidden();
+  expect(await tempos(page)).toEqual([]);
+});
+
+for (const width of [360, 1280]) {
+  test(`R-14: a ${width} px, o contorno do foco da frase aberta cabe no cartão, e nada o cobre`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await esperarMovimento(page);
+    // O teclado, e não o mouse, mostra o contorno.
+    await frases(page).nth(1).press('Enter');
+    await expect(frases(page).nth(1)).toHaveAttribute('aria-expanded', 'true');
+    const { fora, cobertos } = await frases(page)
+      .nth(1)
+      .evaluate((botao) => {
+        const { outlineOffset, outlineWidth, outlineStyle } = getComputedStyle(botao);
+        const { left, right, top, bottom } = botao.getBoundingClientRect();
+        const meio = parseFloat(outlineOffset) + parseFloat(outlineWidth) / 2;
+        const pontos = [
+          [(left + right) / 2, top - meio],
+          [(left + right) / 2, bottom + meio],
+          [left - meio, (top + bottom) / 2],
+          [right + meio, (top + bottom) / 2],
+        ] as const;
+        return {
+          fora:
+            outlineStyle === 'solid' ? parseFloat(outlineOffset) + parseFloat(outlineWidth) : NaN,
+          cobertos: pontos.filter(([x, y]) => document.elementFromPoint(x, y) !== botao).length,
+        };
+      });
+    expect(fora).toBeLessThanOrEqual(0);
+    expect(cobertos).toBe(0);
+  });
+}
+
+test('R-14: reduzir o movimento com os fluxos andando os deixa completos', async ({ page }) => {
+  await page.goto('/');
+  await esperarMovimento(page);
+  await fluxos(page).scrollIntoViewIfNeeded();
+  await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => tempos(page)).toEqual([]);
+  await expect(page.locator('.servicos-pausa')).toBeHidden();
+});
+
+test('R-08: no papel, os onze serviços aparecem, com letra escura e sem fundo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveCount(11);
+  const cores = await page
+    .locator('#servicos :is(h3 button, .servicos-nome, .servicos-resumo)')
+    .evaluateAll((partes) => [...new Set(partes.map((parte) => getComputedStyle(parte).color))]);
+  expect(cores).toEqual(['rgb(27, 22, 19)']);
+});
+
+test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const medidas: string[] = [];
+    Object.assign(window, { medidas });
+    addEventListener('transitionrun', ({ propertyName }) => {
+      if (/padding|grid|clip/.test(propertyName)) medidas.push(propertyName);
+    });
+  });
+  const medidas = () => page.evaluate(() => (window as unknown as { medidas: string[] }).medidas);
+  // O navegador calcula a página sem estilo antes de ele chegar.
+  let soltar = () => {};
+  const preso = new Promise<void>((pronto) => (soltar = pronto));
+  await page.route('**/*.css', async (rota) => {
+    await preso;
+    await rota.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.locator('#servicos').waitFor({ state: 'attached' });
+  await page.locator('#servicos').evaluate((secao) => secao.getBoundingClientRect().height);
+  soltar();
+  await expect(page.locator('.servicos-lista')).toHaveCSS('display', 'grid');
+  await page.waitForLoadState();
+  await esperarMovimento(page);
+  expect(await medidas()).toEqual([]);
+  // E a escolha, sim, abre aos poucos.
+  await frases(page).nth(1).click();
+  await expect.poll(medidas).toContain('grid-template-rows');
+});
+
+test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ page }) => {
+  await page.goto('/');
+  await esperarMovimento(page);
+  await page.evaluate(() => document.fonts.ready);
+  await levar(page, 8, 300);
+  const altura = () =>
+    frases(page)
+      .nth(8)
+      .evaluate((botao) => Math.round(botao.getBoundingClientRect().top));
+  // O navegador só guarda o lugar um pouco depois de a rolagem parar.
+  await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
+  await page.reload();
+  await esperarMovimento(page);
+  await expect.poll(async () => Math.abs((await altura()) - 300)).toBeLessThanOrEqual(30);
+});
+
+test.describe('se o arquivo do movimento não chega', () => {
+  test.use({ interage: false });
+
+  test('R-08, R-14: a seção fica inteira, a frase abre e continua na tela, e a pausa não aparece', async ({
+    page,
+    guarda,
+  }) => {
+    await page.route(/\/movimentos-[^/]+\.js$/, (rota) => rota.abort());
+    await page.goto('/');
+    await esperarReact(page);
+    await semAncora(page);
+    const falhou = page.waitForEvent('requestfailed');
+    await levar(page, 10, 90);
+    await falhou;
+    await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+
+    const { alturas, daSecao } = await alturasNaTroca(page, 10, 0);
+    await expect(frases(page).nth(10)).toHaveAttribute('aria-expanded', 'true');
+    await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.servicos-aberto .servicos-resumo')).toBeVisible();
+    expect(Math.max(...daSecao) - Math.min(...daSecao), `${daSecao}`).toBeLessThanOrEqual(1);
+    expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
+    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(5);
+
+    // De volta à automação: os fluxos completos, e nada no lugar da pausa.
+    await frases(page).nth(0).click();
+    await fluxos(page).scrollIntoViewIfNeeded();
+    await expect(fluxos(page)).not.toHaveClass(/fluxos-/);
+    await expect(page.locator('.servicos-pausa')).toBeHidden();
+    expect(
+      await page.locator('.servicos-pausa').evaluate((botao: HTMLElement) => {
+        botao.focus();
+        return [document.activeElement === botao, botao.offsetWidth];
+      }),
+    ).toEqual([false, 44]);
+    // O navegador escreve no console o arquivo que faltou, e só isso.
+    expect(
+      (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+    ).toEqual([]);
+  });
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const caminho of ['/', '/en/'])
+    test(`R-15: em ${caminho}, a chegada da fonte não empurra os textos de Serviços`, async ({
+      page,
+    }) => {
+      await page.goto(caminho);
+      expect(await empurroes(page)).toEqual([]);
+    });
+
+  test('R-08: as onze frases aparecem abertas, com os fluxos completos e sem o botão', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveText(
+      pt.servicos.itens.map(({ resumo }) => resumo),
+    );
+    await expect(page.locator('.servicos-pausa')).toBeHidden();
+    await expect(page.locator('.servicos-cena-auto .tela-auto-fluxo')).toHaveCount(4);
+  });
+});

@@ -108,10 +108,15 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(await destinos(page)).toEqual([[CONVERSA, textos.mensagem]]);
     });
 
-    test('R-14: o axe não acusa nada, nem com o menu aberto', async ({ page }) => {
+    // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
+    test('R-14: o axe não acusa nada', async ({ page }) => {
       await page.goto(caminho);
       expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+
+    test('R-14: o axe não acusa nada com o menu aberto', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto(caminho);
       await abrirMenu(page);
       expect(await violacoesDoAxe(page)).toEqual([]);
     });

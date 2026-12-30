@@ -40,6 +40,8 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
 
   function conferir() {
     clearTimeout(espera);
+    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+    if (signal.aborted) return;
     if (!naTela || document.hidden || reduzido.matches) return;
     const falta = ultimaRapida + ACALMAR - performance.now();
     if (falta > 0) {
