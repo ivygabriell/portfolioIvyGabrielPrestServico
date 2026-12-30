@@ -32,10 +32,12 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 | Forma | Build | Rede |
 |---|---|---|
 | Antes | 86.743 | 89.332 |
-| **Como ficou** | **81.537** | **84.121** |
+| **Como ficou** | **81.543** | **84.131** |
 | Só as cenas depois (ensaio) | 83.486 | 86.073 |
 | As cenas e o movimento comum depois (ensaio) | 82.220 | não medida |
 | As seções de baixo inteiras depois (ensaio) | 78.503 | 81.093 |
+
+A página que já abre rolada, como `/#duvidas` ou ao recarregar no meio, baixa o arquivo na hora: 90.139 bytes na rede, contra 89.480 antes, os dois já com a correção da #116. São cerca de 660 bytes a mais, o custo de vir em dois arquivos. A meta e o `npm run lhci` medem a página sem âncora, e isso não muda.
 
 ## Alternativas consideradas
 
