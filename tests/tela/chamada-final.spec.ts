@@ -172,7 +172,7 @@ test('R-05: a placa e os bots não cobrem o aviso', async ({ page }) => {
   await verChegar(page);
   await cena(page).evaluate((parte) => parte.scrollIntoView({ block: 'end' }));
   await botao(page).click();
-  const aviso = page.locator('.aviso');
+  const aviso = page.getByRole('status');
   await expect(aviso).toHaveCSS('opacity', '1');
   const coberto = await aviso.evaluate((elemento) => {
     // Ele deixa o clique passar: sem isto, o navegador não o acharia no ponto.
