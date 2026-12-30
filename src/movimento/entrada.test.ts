@@ -234,6 +234,30 @@ it('R-21: os blocos esperam fora da tela e entram um depois do outro', async () 
   expect(lista.outerHTML).toBe(LISTA);
 });
 
+it('R-14: o grupo só fica marcado, para o navegador não segurar a rolagem por ele, enquanto entra', async () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  expect(lista.dataset.entrando).toBeUndefined();
+  avisar(1);
+  expect(lista.dataset.entrando).toBe('');
+  await acabarTudo();
+  expect(lista.dataset.entrando).toBeUndefined();
+});
+
+it.each([
+  ['reduzir o movimento', () => preferencia.dispatchEvent(new Event('change'))],
+  ['desmontar', (desligar: () => void) => desligar()],
+])('R-14: ao %s no meio da entrada, o grupo deixa de ficar marcado', (_, interromper) => {
+  const lista = montar(LISTA);
+  const desligar = blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  expect(lista.dataset.entrando).toBe('');
+  interromper(desligar);
+  expect(lista.outerHTML).toBe(LISTA);
+});
+
 it('R-21: numa lista comprida, o último bloco não espera mais que 0,4 s', () => {
   blocosEmSequencia(montar(`<ul>${'<li>a</li>'.repeat(20)}</ul>`));
   avisar(0);

@@ -6,6 +6,7 @@
 import { animarBots } from '../../movimento/bots';
 import { quandoCalma } from '../../movimento/calma';
 import { ateOFim } from '../../movimento/entrada';
+import { quandoParar } from '../../movimento/quando-parar';
 
 interface Partes {
   /** O cartão que se constrói. */
@@ -20,34 +21,6 @@ const PULO = 190;
 
 /** Quanto do cartão precisa estar à vista para a cena começar. */
 const A_VISTA = 0.45;
-/** Quanto a rolagem fica parada antes de a cena começar com menos que isso à vista. */
-const PARADA = 1000;
-
-/** Chama quando a rolagem para com um pedaço do desenho à vista. A volta desliga. */
-function quandoParar(desenho: HTMLElement, comecar: () => void): () => void {
-  const fim = new AbortController();
-  const { signal } = fim;
-  let naTela = false;
-  let espera: ReturnType<typeof setTimeout> | undefined;
-  const contar = () => {
-    clearTimeout(espera);
-    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
-    if (signal.aborted) return;
-    if (naTela && !document.hidden) espera = setTimeout(comecar, PARADA);
-  };
-  const observador = new IntersectionObserver((entradas) => {
-    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
-    contar();
-  });
-  observador.observe(desenho);
-  addEventListener('scroll', contar, { signal, passive: true });
-  document.addEventListener('visibilitychange', contar, { signal });
-  return () => {
-    fim.abort();
-    observador.disconnect();
-    clearTimeout(espera);
-  };
-}
 
 /** Liga a cena. A volta desliga e deixa o desenho final. */
 export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Partes): () => void {
