@@ -1,9 +1,6 @@
 /* Sem o data-cena, este é o desenho final. Os estados que o script marca estão no fim. */
 
 /* O título desta seção é maior que o comum, e o apoio fica do outro lado. */
-#medida {
-  padding-bottom: 100px;
-}
 #medida .secao-cabeca {
   align-items: end;
   justify-content: space-between;
@@ -225,9 +222,6 @@
 }
 
 @media (min-width: 900px) {
-  #medida {
-    padding-bottom: 110px;
-  }
   #medida h2 {
     font-size: min(6.4vw, 98px);
   }
