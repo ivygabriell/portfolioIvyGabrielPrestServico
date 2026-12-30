@@ -14,10 +14,19 @@ const PAGINAS = [
 const cena = (page: Page) => page.locator('.medida');
 const desenho = (page: Page) => page.locator('.medida-construido .medida-desenho');
 
-/** Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. */
+/**
+ * Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. A cena que começa
+ * fica parada no primeiro instante: ela dura 4,7 s, e acabaria antes de uma máquina lenta olhar.
+ */
 async function abrirNaEspera(page: Page, caminho = '/') {
   await page.goto(caminho);
   await expect(cena(page)).toHaveAttribute('data-cena', 'espera');
+  await cena(page).evaluate((elemento) => {
+    new MutationObserver(() => {
+      if (elemento.getAttribute('data-cena') === 'constroi')
+        elemento.getAnimations({ subtree: true }).forEach((animacao) => animacao.pause());
+    }).observe(elemento, { attributeFilter: ['data-cena'] });
+  });
 }
 
 /** Para a rolagem com esta parte do desenho à vista, de 0 a 1, na borda de baixo da tela. */
@@ -275,7 +284,10 @@ test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinh
       if (Number(bot.style.getPropertyValue('--altura')) > 0) elemento.dataset.pulou = 'sim';
     });
     anotar.observe(bot, { attributeFilter: ['style'] });
-    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800));
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => {
+      animacao.currentTime = 3800;
+      animacao.play();
+    });
   });
   await expect(cena(page)).toHaveAttribute('data-pulou');
   await expect(cena(page)).not.toHaveAttribute('data-cena');

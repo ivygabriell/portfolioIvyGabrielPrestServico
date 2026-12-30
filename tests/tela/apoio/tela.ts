@@ -9,6 +9,7 @@
 //
 // Tempo: a máquina do CI é lenta, e o teste não pode depender dela. Meça com o relógio da página
 // parado (apoio/relogio.ts), leia na mesma tarefa do clique ou espere o estado, nunca uma espera fixa.
+// O estado que some sozinho também tem prazo: pare a animação que o tira, como em sob-medida.spec.ts.
 import { readFileSync } from 'node:fs';
 import {
   test as base,
