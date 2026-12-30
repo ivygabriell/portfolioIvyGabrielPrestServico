@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { esperarMarca } from './apoio/marca';
 import { expect, test } from './apoio/tela';
 
 const PAGINAS = [
@@ -18,7 +19,7 @@ const botao = (page: Page) => page.locator('.placa .botao');
 async function abrir(page: Page, caminho = '/') {
   await page.goto(caminho);
   await page.evaluate(() => document.fonts.ready);
-  await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+  await esperarMarca(page, '.chamada-cena', 'data-placa', 'fora');
 }
 
 /**
