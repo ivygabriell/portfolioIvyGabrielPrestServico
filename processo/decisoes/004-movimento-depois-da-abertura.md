@@ -48,7 +48,7 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 ## Consequências
 
 - Num pulo que seja a primeira interação de todas, ou numa rede lenta, a cena da seção de chegada aparece pronta.
-- O bot de Dúvidas, que não aparece sem script, só aparece quando o arquivo chega.
+- Os bots de Dúvidas e de Trabalhos, que não aparecem sem script, só aparecem quando o arquivo chega, já no lugar.
 - O HTML de Trabalhos leva três marcas (`data-id`, `data-cor` e `data-tela`) que o navegador lê. O `da-pagina.test.ts` falha se o HTML e a lista deixarem de bater.
-- Uma seção nova acrescenta uma linha em `movimentos.ts`. O `src/movimento/abertura.test.ts` acusa, pelo nome, o arquivo que voltar para a abertura.
+- Uma seção nova acrescenta uma linha em `movimentos.ts`. O `src/movimento/abertura.test.ts` acusa, pelo nome, o arquivo que voltar para a abertura, e guarda a lista do que fica nela, com o motivo.
 - O limite que aperta é o da rede: o número do build precisa ficar cerca de 2.600 bytes abaixo dele.
