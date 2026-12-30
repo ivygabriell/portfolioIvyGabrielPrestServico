@@ -119,6 +119,8 @@ it('lê a lista de verdade do Playwright, e acusa se nada rodou', () => {
   const lista = execFileSync('npx', ['playwright', 'test', '--list', '--reporter=json'], {
     encoding: 'utf8',
     env: { ...process.env, TELA_MOTOR: 'chromium' },
+    // A lista cresce a cada teste, e o padrão do Node para em 1 MB.
+    maxBuffer: 16 * 1024 * 1024,
   });
   const arquivo = join(mkdtempSync(join(tmpdir(), 'partes-')), 'todos.json');
   writeFileSync(arquivo, lista);
