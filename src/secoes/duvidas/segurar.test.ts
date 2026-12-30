@@ -5,8 +5,12 @@ import { segurarNaTela } from './segurar';
 
 /** Avisa que um bloco mudou de tamanho, se alguém ainda observa os blocos. */
 let mudarTamanho: () => void;
+/** O jsdom não anima: diz se a altura de uma resposta ainda muda. */
+let abrindo: boolean;
 beforeEach(() => {
   vi.useFakeTimers();
+  abrindo = true;
+  Element.prototype.getAnimations = () => (abrindo ? [{} as Animation] : []);
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal(
     'ResizeObserver',
@@ -25,11 +29,12 @@ beforeEach(() => {
       }
     },
   );
-  document.body.innerHTML = '<p class="duvida"></p><p class="duvida"></p>';
+  document.body.innerHTML = '<p class="duvida"><i class="duvida-resposta"></i></p>'.repeat(2);
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(Element.prototype, 'getAnimations');
 });
 
 /** O jsdom não desenha: o bloco recebe o lugar que teria. */
@@ -50,6 +55,12 @@ function tocarNaQueSobe() {
     subir() {
       medirTopo(segunda, 150);
       mudarTamanho();
+    },
+    /** O último passo da abertura, no quadro em que ela acaba. */
+    acabar() {
+      medirTopo(segunda, 140);
+      abrindo = false;
+      vi.advanceTimersByTime(20);
     },
   };
 }
@@ -72,9 +83,27 @@ it('R-12: se a pessoa rola durante a abertura, a página não a puxa de volta', 
 it('R-12: depois da abertura, um bloco que muda de tamanho não rola a página', () => {
   vi.stubGlobal('innerWidth', 360);
   const { rolar, subir } = tocarNaQueSobe();
+  abrindo = false;
   vi.advanceTimersByTime(1000);
   subir();
   expect(rolar).not.toHaveBeenCalled();
+});
+
+it('R-12: num aparelho lento, a página acompanha a pergunta até a abertura acabar', () => {
+  vi.stubGlobal('innerWidth', 360);
+  const { rolar, subir } = tocarNaQueSobe();
+  vi.advanceTimersByTime(3000);
+  subir();
+  expect(rolar.mock.calls).toEqual([[{ top: -150, behavior: 'instant' }]]);
+});
+
+it('R-12: o último passo da abertura também é compensado, e só então a página é solta', () => {
+  vi.stubGlobal('innerWidth', 360);
+  const { rolar, subir, acabar } = tocarNaQueSobe();
+  subir();
+  acabar();
+  expect(rolar.mock.calls.at(-1)).toEqual([{ top: -10, behavior: 'instant' }]);
+  expect(document.documentElement.style.getPropertyValue('overflow-anchor')).toBe('');
 });
 
 it('R-12: no computador, a página não rola', () => {

@@ -328,6 +328,35 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   });
 }
 
+test('R-12: no celular, com o aparelho ocupado depois do toque, a pergunta tocada não sai do lugar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await esperarReact(page);
+  await perguntas(page).nth(8).click();
+  await expect(page.locator('.duvida-palavra')).toHaveCount(0);
+  const { abriu, andou } = await perguntas(page)
+    .nth(9)
+    .evaluate(async (botao: HTMLElement) => {
+      const alto = () => botao.getBoundingClientRect().top;
+      scrollBy({ top: alto() - 90, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const antes = alto();
+      botao.click();
+      // O React já abriu a pergunta. No Chromium, a altura só começa a mudar no primeiro quadro, e ele
+      // atrasa: esperar uma tarefa aqui deixaria um quadro passar antes.
+      await Promise.resolve();
+      const abriu = botao.getAttribute('aria-expanded');
+      const ocupado = performance.now();
+      while (performance.now() - ocupado < 600);
+      await new Promise((pronto) => setTimeout(pronto, 900));
+      return { abriu, andou: Math.abs(alto() - antes) };
+    });
+  expect(abriu).toBe('true');
+  expect(andou).toBeLessThanOrEqual(2);
+});
+
 test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai a outro lugar', async ({
   page,
 }) => {
