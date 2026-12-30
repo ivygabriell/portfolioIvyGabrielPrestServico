@@ -278,11 +278,8 @@ test('R-10: no papel, mesmo na espera, os motivos se leem, e a marca some com os
   await abrirNaEspera(page);
   await expect(page.locator('.medida-marca')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  // O primeiro ícone tem a cor do cartão que se constrói.
-  const cobalto = await page
-    .locator('.medida-construido')
-    .evaluate((cartao) => getComputedStyle(cartao).backgroundColor);
-  await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('background-color', cobalto);
+  // O traço branco do primeiro ícone sumiria sem o fundo, que o papel não tem.
+  await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('stroke', 'rgb(27, 22, 19)');
   await expect(page.locator('.medida-marca')).toBeHidden();
   await expect(desenho(page)).toBeHidden();
   await expect(page.locator('.medida-motivos')).toBeVisible();

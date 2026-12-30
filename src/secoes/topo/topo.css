@@ -361,12 +361,10 @@
     display: none;
   }
 }
-/* No papel, o fundo colorido não sai, e a letra branca sumiria. */
+/* No papel, a palavra não tem fundo, e a margem dele sobraria. */
 @media print {
   .topo-palavra {
     padding: 0;
-    background: none;
-    color: inherit;
   }
   .topo-escolha,
   .topo-marca {

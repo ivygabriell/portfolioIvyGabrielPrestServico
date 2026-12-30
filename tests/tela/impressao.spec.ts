@@ -1,0 +1,53 @@
+// A página no papel (R-14). O navegador não imprime os fundos, a não ser que a pessoa peça: o que se
+// lê não pode depender deles. O que cada seção mostra ou esconde no papel está no teste dela.
+import type { Page } from '@playwright/test';
+import { expect, test } from './apoio/tela';
+
+/** O contraste mínimo de um texto comum com o papel branco. */
+const MINIMO = 4.5;
+
+/** O que sai no papel com a cor clara demais, ou por cima de um fundo. Os bots e as fotos são desenho. */
+const ilegiveis = (page: Page) =>
+  page.evaluate((minimo) => {
+    const luz = (cor: string) => {
+      const [r = 0, g = 0, b = 0] = (cor.match(/[\d.]+/g) ?? [])
+        .slice(0, 3)
+        .map((parte) => Number(parte) / 255)
+        .map((parte) => (parte <= 0.04045 ? parte / 12.92 : ((parte + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contraste = (cor: string) => 1.05 / (luz(cor) + 0.05);
+    const temTexto = (elemento: Element) =>
+      [...elemento.childNodes].some((no) => no instanceof Text && no.data.trim() !== '');
+    const temFundo = (elemento: Element, parte?: string) => {
+      const { backgroundColor, backgroundImage, content } = getComputedStyle(elemento, parte);
+      if (parte !== undefined && content === 'none') return false;
+      return backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none';
+    };
+    return [...document.querySelectorAll('header, header *, main, main *, footer, footer *')]
+      .filter((elemento) => !elemento.closest('.bot, .foto'))
+      .filter((elemento) => elemento.checkVisibility({ visibilityProperty: true }))
+      .flatMap((elemento) => {
+        const { color, stroke } = getComputedStyle(elemento);
+        const nome = `${elemento.className || elemento.tagName} ${elemento.textContent?.slice(0, 30)}`;
+        return [
+          ...(temTexto(elemento) && contraste(color) < minimo ? [`letra clara: ${nome}`] : []),
+          ...(elemento.matches('svg') && stroke !== 'none' && contraste(stroke) < minimo
+            ? [`traço claro: ${nome}`]
+            : []),
+          ...([undefined, '::before', '::after'].some((parte) => temFundo(elemento, parte))
+            ? [`fundo: ${nome}`]
+            : []),
+        ];
+      });
+  }, MINIMO);
+
+for (const caminho of ['/', '/en/']) {
+  test(`R-14: em ${caminho}, no papel, todo texto e ícone se lê sem o fundo`, async ({ page }) => {
+    // Quem usa o tema escuro também imprime em papel branco.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(caminho);
+    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    expect(await ilegiveis(page)).toEqual([]);
+  });
+}

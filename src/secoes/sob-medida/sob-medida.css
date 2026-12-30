@@ -402,11 +402,8 @@
     display: none;
   }
 }
-/* No papel, os aparelhos já somem, e o navegador tira o fundo do cartão. */
+/* No papel, os aparelhos já somem. */
 @media print {
-  .medida-construido {
-    color: inherit;
-  }
   .medida-desenho,
   .medida-repetir,
   .medida-marca {
