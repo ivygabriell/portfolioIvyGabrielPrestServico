@@ -140,7 +140,7 @@ test('R-14: o axe leva ao fim a cena que não acaba ao sair da tela, sem a esper
   page,
 }) => {
   await page.goto('/');
-  // Em câmera lenta, a cena de Sob medida passaria do prazo, e o axe a daria como presa.
+  // Em câmera lenta, a cena de Sob medida não acabaria sozinha no tempo do teste.
   await page.locator('.medida').evaluate((cena) => {
     new MutationObserver(() => {
       for (const animacao of cena.getAnimations()) animacao.playbackRate = 0.01;
