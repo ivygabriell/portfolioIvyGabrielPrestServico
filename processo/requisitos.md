@@ -301,7 +301,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero respostas diretas, para marcar a conversa sem medo.
 - **Regras de negócio:**
   - Dez perguntas, uma aberta por vez, começando por "Quanto custa?".
-  - Número, prazo e garantia só os que a pessoa escreveu, em `processo/textos-desenho-novo.md`. Nenhum valor em dinheiro.
+  - Número, prazo e garantia só os que a pessoa escreveu, em `processo/textos.md`. Nenhum valor em dinheiro.
 - **Casos de erro:** sem JavaScript, as dez respostas aparecem.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Abrir uma pergunta fecha a anterior, por clique e por teclado, com o estado anunciado.
