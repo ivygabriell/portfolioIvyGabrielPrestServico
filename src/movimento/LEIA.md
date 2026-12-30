@@ -21,7 +21,7 @@ Para uma seção entregar o movimento dela:
 
 Se o movimento é de um elemento só, ele pode ir direto no ref, criado fora do componente: `const trazerPlaca = refQueChega('trazerPlaca');`.
 
-O `import type` pode: ele não pesa. O `abertura.test.ts` falha com o nome do arquivo que voltar para a abertura.
+O `import type` pode: ele não pesa. O `abertura.test.ts` falha com o nome do arquivo que voltar para a abertura, também o que não está no `movimentos.ts`. O que precisa ficar nela entra na lista `FICAM` do teste, com o motivo.
 
 O que a seção precisa garantir:
 
@@ -29,7 +29,8 @@ O que a seção precisa garantir:
 - **O que já está à vista quando ele chega não se esconde nem muda de lugar.** A cena que a pessoa já vê fica pronta, sem tocar. As peças daqui já fazem isso. A exceção é a cena que se repete: ela pode começar já à vista, se partir do estado completo, sem esconder nem mudar nada de lugar, e com a rolagem calma, pelo `quandoCalma`.
 - **Ligue sobre o estado de agora, lido da tela**, e não sobre o de quando a seção montou: a pessoa pode já ter aberto outro item. Não repita a troca que já aconteceu.
 - **A parte que segura a página fica na abertura**, num arquivo só dela: o que impede a página de andar num toque, ou o que muda a altura da seção. O resto chega depois.
-- **Um botão que só serve com o movimento** aparece quando ele chega, com o lugar guardado no CSS: `quandoChegar(() => setChegou(true))`.
+- **Um botão que só serve com o movimento** aparece quando a cena liga, com o lugar guardado. Quem marca é a cena, ao lado do `addEventListener` do clique: `botao.dataset.liga = ''`, e o desligar tira a marca. No CSS da seção, `.meu-botao:not([data-liga]) { visibility: hidden; }`. O exemplo é "Ver de novo", em `src/secoes/sob-medida/`.
+- **Um bot que o movimento põe no lugar** só aparece depois de posicionado, pela medida que o próprio movimento escreve: `.bot:not([style*='--x']) { visibility: hidden; }`. Antes disso, ele estaria no lugar errado e saltaria.
 - O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
 
 ## O que usar
