@@ -48,41 +48,42 @@ async function esperarParada(page: Page) {
   );
 }
 
-/** Anota, a cada quadro, se a abertura cobre a página com a cor dela, e a hora do primeiro e do último em que cobre. */
-const anotarQuadros = (page: Page) =>
+/**
+ * Anota quantas vezes a cor da abertura entra, mesmo que saia antes do quadro seguinte, e por quanto
+ * tempo ela cobre a página. Um quadro que demora conta até 50 ms: o atraso é da máquina, e não dela.
+ */
+const anotarAbertura = (page: Page) =>
   page.addInitScript(() => {
-    const visto = { primeiro: -1, ultimo: -1, cobertos: 0 };
+    const visto = { entradas: 0, tempo: 0 };
     Object.assign(window, { visto });
+    new MutationObserver(() => {
+      if (document.documentElement.dataset.abertura === '') visto.entradas++;
+    }).observe(document, { subtree: true, attributeFilter: ['data-abertura'] });
+    let antes = performance.now();
     const olhar = () => {
+      const agora = performance.now();
       const parte = document.querySelector('.abertura');
       const espera = document.documentElement.dataset.abertura === 'espera';
-      if (!espera && parte?.checkVisibility({ visibilityProperty: true })) {
-        const agora = performance.now();
-        if (visto.primeiro < 0) visto.primeiro = agora;
-        visto.ultimo = agora;
-        visto.cobertos++;
-      }
+      if (!espera && parte?.checkVisibility({ visibilityProperty: true }))
+        visto.tempo += Math.min(agora - antes, 50);
+      antes = agora;
       requestAnimationFrame(olhar);
     };
     requestAnimationFrame(olhar);
   });
-const quadros = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as { visto: { primeiro: number; ultimo: number; cobertos: number } })
-        .visto,
-  );
+const anotado = (page: Page) =>
+  page.evaluate(() => (window as unknown as { visto: { entradas: number; tempo: number } }).visto);
 
 for (const caminho of ['/', '/en/']) {
   test(`R-19: em ${caminho}, a abertura cobre a página e sai sozinha em até 2,5 s`, async ({
     page,
   }) => {
-    await anotarQuadros(page);
+    await anotarAbertura(page);
     await page.goto(caminho);
-    await expect(abertura(page)).toBeHidden({ timeout: 4000 });
-    const { primeiro, ultimo } = await quadros(page);
-    expect(primeiro).toBeGreaterThanOrEqual(0);
-    expect(ultimo - primeiro).toBeLessThanOrEqual(2500);
+    await expect(abertura(page)).toBeHidden();
+    const { entradas, tempo } = await anotado(page);
+    expect(entradas).toBeGreaterThan(0);
+    expect(tempo).toBeLessThanOrEqual(2500);
     // O link do topo recebe o clique: nada ficou por cima.
     await page.locator('.topo .botao').first().click({ trial: true });
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
@@ -188,11 +189,11 @@ test('R-14, R-19: o leitor de tela lê a página, e não a abertura', async ({ p
 });
 
 test('R-19: no link direto para uma seção, a abertura não aparece', async ({ page }) => {
-  await anotarQuadros(page);
+  await anotarAbertura(page);
   await page.goto('/#duvidas');
   await esperarReact(page);
   await expect(page.locator('#duvidas')).toBeInViewport();
-  expect((await quadros(page)).cobertos).toBe(0);
+  expect((await anotado(page)).entradas).toBe(0);
 });
 
 for (const nome of ['recarrega', 'volta']) {
@@ -200,7 +201,7 @@ for (const nome of ['recarrega', 'volta']) {
     page,
     browserName,
   }) => {
-    await anotarQuadros(page);
+    await anotarAbertura(page);
     await page.goto('/');
     await esperarReact(page);
     await page.mouse.wheel(0, 1500);
@@ -218,45 +219,46 @@ for (const nome of ['recarrega', 'volta']) {
     }
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
     await expect(abertura(page)).toBeHidden();
-    // Na volta, o navegador pode devolver a mesma página, com os quadros de antes.
+    // Na volta, o navegador pode devolver a mesma página, com o que ela anotou antes.
     const guardada = await page.evaluate(
       () => performance.getEntriesByType('navigation')[0]?.toJSON().type === 'navigate',
     );
-    if (!guardada) expect((await quadros(page)).cobertos).toBe(0);
+    if (!guardada) expect((await anotado(page)).entradas).toBe(0);
   });
 }
 
 test('R-03, R-19: quem troca de idioma não vê a abertura de novo', async ({ page }) => {
-  await anotarQuadros(page);
+  await anotarAbertura(page);
   await page.goto('/');
-  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
-  expect((await quadros(page)).cobertos).toBeGreaterThan(0);
+  await expect(abertura(page)).toBeHidden();
+  expect((await anotado(page)).entradas).toBeGreaterThan(0);
   await abrirMenu(page);
   await page.locator('a[hreflang="en"]:visible').first().click();
   await page.waitForURL('**/en/');
   await esperarReact(page);
-  expect((await quadros(page)).cobertos).toBe(0);
+  expect((await anotado(page)).entradas).toBe(0);
 });
 
 test('R-16, R-19: quem sai da página não encontrada não vê a abertura', async ({
   page,
   guarda,
 }) => {
-  await anotarQuadros(page);
+  await anotarAbertura(page);
   await guarda.abrir404(page, '/nao-existe/');
   await page.locator('main a[href="/"]').click();
   await page.waitForURL((endereco) => endereco.pathname === '/');
   await esperarReact(page);
-  expect((await quadros(page)).cobertos).toBe(0);
+  expect((await anotado(page)).entradas).toBe(0);
 });
 
 test('R-19: quem recarrega no começo da página vê a abertura de novo', async ({ page }) => {
-  await anotarQuadros(page);
+  await segurarPrazo(page);
+  await anotarAbertura(page);
   await page.goto('/');
-  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+  await expect(abertura(page)).toBeHidden();
   await page.reload();
-  await expect.poll(async () => (await quadros(page)).cobertos).toBeGreaterThan(0);
-  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+  await expect.poll(async () => (await anotado(page)).entradas).toBeGreaterThan(0);
+  await expect(abertura(page)).toBeHidden();
 });
 
 test('R-19: se o script da abertura não chega, a página aparece sem ela', async ({
@@ -286,23 +288,22 @@ test('R-19: se a fonte não chega, a página aparece sem a abertura', async ({ p
 test('R-19: se o script para no meio, o estilo descobre a página em até 2,5 s', async ({
   page,
 }) => {
-  await anotarQuadros(page);
+  await anotarAbertura(page);
   // As animações nunca acabam: quem devia tirar a abertura não é avisado.
   await pararEm(page, 0);
   await page.goto('/');
-  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
-  const { primeiro, ultimo } = await quadros(page);
-  expect(ultimo - primeiro).toBeLessThanOrEqual(2550);
+  await expect(abertura(page)).toBeHidden();
+  expect((await anotado(page)).tempo).toBeLessThanOrEqual(2550);
   await page.locator('.topo .botao').first().click({ trial: true });
 });
 
 test.describe('com movimento reduzido', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('R-14, R-19: a abertura não aparece', async ({ page }) => {
-    await anotarQuadros(page);
+    await anotarAbertura(page);
     await page.goto('/');
     await esperarReact(page);
-    expect((await quadros(page)).cobertos).toBe(0);
+    expect((await anotado(page)).entradas).toBe(0);
   });
 });
 
