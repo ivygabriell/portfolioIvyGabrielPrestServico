@@ -58,6 +58,7 @@ export const trazerPlaca = comoRef((cena) => {
   let reta: number | undefined;
   let pulo = { altura: 0, subida: 0 };
   let relogio: ReturnType<typeof setTimeout> | undefined;
+  let largou = false;
   let desligarCalma = () => {};
   let desligarTitulo = () => {};
 
@@ -65,6 +66,7 @@ export const trazerPlaca = comoRef((cena) => {
 
   /** Para de esperar a cena chegar à tela. */
   function largarEspera() {
+    largou = true;
     observador.disconnect();
     desligarCalma();
     clearTimeout(relogio);
@@ -73,6 +75,10 @@ export const trazerPlaca = comoRef((cena) => {
   function chegar() {
     largarEspera();
     delete cena.dataset.placa;
+    // A rolagem pode já ter passado do título. Ele não espera a volta: a placa ficaria com um vazio.
+    // O que ainda está abaixo da tela espera, para subir quando a pessoa chegar, e o que já sobe segue.
+    const subindo = titulo?.dataset.separado !== undefined;
+    if (titulo && !subindo && titulo.getBoundingClientRect().top < innerHeight) desligarTitulo();
     pulo = { altura: 0, subida: 0 };
     ['--vinda', '--impulso', '--balanco'].forEach((nome) => cena.style.removeProperty(nome));
   }
@@ -142,6 +148,8 @@ export const trazerPlaca = comoRef((cena) => {
     if (naTela && cena.dataset.placa === 'fora') relogio = setTimeout(partir, PARADA);
   }
   const observador = new IntersectionObserver((entradas) => {
+    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+    if (largou) return;
     naTela = entradas.at(-1)?.isIntersecting ?? naTela;
     if (cena.dataset.placa === 'fora') contarParada();
     else if (naTela || semMovimento()) largarEspera();
