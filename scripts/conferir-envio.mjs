@@ -11,6 +11,8 @@ import { DDD } from './regras-de-dados-privados.mjs';
 const SITE = 'dist';
 /** As que os buscadores mostram. As de 404 têm noindex também na produção (R-16). */
 const PAGINAS = ['index.html', 'en/index.html'];
+const NAO_ENCONTRADAS = ['404.html', 'en/404.html'];
+const CABECALHOS = '_headers';
 const ENDERECO = /<link rel="alternate" hreflang="en" href="https:\/\/[^/"]+\/en\/"/i;
 const WHATSAPP = new RegExp(`href="https://wa\\.me/55${DDD}\\d{8,9}\\?`);
 const FOTOS = [FOTO_DO_TOPO, FOTO_DE_FRENTE].flatMap((medidas) =>
@@ -55,13 +57,20 @@ function conferirPagina(pagina) {
   return problemas;
 }
 
+/** @param {string} nome */
+const igualAoDePublic = (nome) =>
+  readFileSync(join(SITE, nome)).equals(readFileSync(join('public', nome)));
+
+/** @param {string} nome */
+const conferirCabecalhos = (nome) =>
+  igualAoDePublic(nome)
+    ? []
+    : [`${nome} não é igual ao de public/: o site iria sem os cabeçalhos de segurança.`];
+
 /** @param {string} foto */
 function conferirFoto(foto) {
-  const servida = readFileSync(join(SITE, foto));
-  if (servida.length === 0) return [`${foto} está vazia.`];
-  return servida.equals(readFileSync(join('public', foto)))
-    ? [`${foto} é a silhueta, e não a foto.`]
-    : [];
+  if (lstatSync(join(SITE, foto)).size === 0) return [`${foto} está vazia.`];
+  return igualAoDePublic(foto) ? [`${foto} é a silhueta, e não a foto.`] : [];
 }
 
 /** Tudo o que impede o envio. */
@@ -78,6 +87,9 @@ function procurarProblemas() {
   return [
     ...problemas,
     ...conferirCada(PAGINAS, conferirPagina),
+    // Basta existirem: sem elas, um endereço errado abriria uma página em branco.
+    ...conferirCada(NAO_ENCONTRADAS, () => []),
+    ...conferirCada([CABECALHOS], conferirCabecalhos),
     ...conferirCada(FOTOS, conferirFoto),
   ];
 }

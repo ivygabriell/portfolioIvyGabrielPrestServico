@@ -27,7 +27,7 @@ O site é comercial, tem só arquivos prontos e é montado no computador da pess
 - **404:** `not_found_handling: 404-page`, que serve o [`404.html` mais próximo](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages). O `en/404.html` atende tudo dentro de `/en/`, sem regra escrita.
 - **Nenhum endereço público por padrão (R-02):** `workers_dev` e `preview_urls` são `false`, e não há rota. Se alguém enviar o site ou ligar o repositório por engano, ele não ganha endereço. O endereço entra na publicação, com o ok da pessoa.
 - **O Wrangler não é dependência.** Nenhum comando de envio existe no npm, no CI ou nos ganchos, e um teste cobra isso.
-- **`npm run check:envio` confere o `dist/` logo antes do envio** (issue #131). A trava da produção age no build, e `npm run dev` grava a prévia no mesmo `dist/`. O comando recusa a prévia, a página sem o endereço do site ou sem o link do WhatsApp, a silhueta no lugar da foto, o arquivo oculto e o link simbólico. Ele só lê, e a saída não mostra o número.
+- **`npm run check:envio` confere o `dist/` logo antes do envio** (issue #131). A trava da produção age no build, e `npm run dev` grava a prévia no mesmo `dist/`. O comando recusa a prévia, a página sem o endereço do site ou sem o link do WhatsApp, a silhueta no lugar da foto, a falta de uma das páginas de 404, o `_headers` diferente do de `public/`, o arquivo oculto e o link simbólico. Ele só lê, e a saída não mostra o número.
 - **`scripts/servir.mjs` imita a Cloudflare** e recusa o que não imita. A Cloudflare ignora em silêncio uma linha errada do `_headers`; aqui ela é erro.
 
 ## O que muda para quem visita

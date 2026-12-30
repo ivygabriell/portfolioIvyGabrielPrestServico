@@ -96,6 +96,21 @@ it('R-01, R-02: o número dos testes não passa, e a recusa não o mostra', () =
   esperarRecusa(...PAGINAS.map((p) => `${p} não tem o link do WhatsApp com um número válido.`));
 });
 
+it.each(['404.html', 'en/404.html'])('R-02, R-16: sem %s, não passa', (pagina) => {
+  rmSync(join(pasta, 'dist', pagina));
+  esperarRecusa(`${pagina} não existe como arquivo comum.`);
+});
+
+it('R-02: sem o _headers, não passa', () => {
+  rmSync(join(pasta, 'dist/_headers'));
+  esperarRecusa('_headers não existe como arquivo comum.');
+});
+
+it('R-02: com um _headers diferente do de public/, não passa', () => {
+  trocar('_headers', 'nosniff', 'sniff');
+  esperarRecusa('_headers não é igual ao de public/: o site iria sem os cabeçalhos de segurança.');
+});
+
 const FOTOS = ['foto-topo-480.webp', 'foto-topo-640.webp', 'foto-topo-839.webp', 'foto-756.webp'];
 
 it.each(FOTOS)('R-02: a silhueta em %s não passa', (foto) => {
