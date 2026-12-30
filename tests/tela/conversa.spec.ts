@@ -6,6 +6,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { errosDosLugares, lugaresDe } from './apoio/acoes';
 import { abrirMenu, botaoDoMenu } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const rolagem = (page: Page) => page.evaluate(() => scrollY);
@@ -20,6 +21,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     test.beforeEach(async ({ page }) => {
       await page.clock.install();
       await page.goto(caminho);
+      await esperarReact(page);
       await page.clock.pauseAt(Date.now() + 60_000);
     });
 
@@ -29,6 +31,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(errosDosLugares(lugares, [...noCabecalho, 'topo', 'orcamento'])).toEqual([]);
       for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
         await botao.focus();
+        // O WebKit só rola até o botão um instante depois do foco.
+        await expect(botao).toBeInViewport({ ratio: 1 });
         const antes = await rolagem(page);
         await botao.press('Enter');
         await botao.press('Enter');
@@ -45,7 +49,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
 
     test('R-15: a 320 px, a caixa do aviso cabe inteira na tela', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
-      await botoes(page).first().press('Enter');
+      // O da página: vindo do computador, o do menu ainda está à vista enquanto a lista se fecha.
+      await page.getByRole('main').locator(botoes(page)).first().press('Enter');
       await expect(aviso(page)).toBeVisible();
       await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
     });

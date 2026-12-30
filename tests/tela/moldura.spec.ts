@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import type { Textos } from '../../src/textos/tipos';
 import { abrirMenu, tab } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
@@ -108,7 +109,10 @@ test('R-04: o logo do cabeçalho leva ao início, nas duas línguas', async ({ p
 
 /** Aciona o logo do rodapé pelo teclado e dá mais um Tab, que tem de seguir do cabeçalho. */
 async function seguirDoLogo(page: Page, logo: string, motor: string) {
-  await page.getByRole('link', { name: logo }).focus();
+  const doRodape = page.getByRole('link', { name: logo });
+  await doRodape.focus();
+  // O WebKit só rola até ele um instante depois do foco: antes disso, a rolagem ainda é o 0 do início.
+  await expect(doRodape).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Enter');
   await expect.poll(() => rolagem(page)).toBe(0);
   await page.keyboard.press(tab(motor));
@@ -271,9 +275,7 @@ test('R-03: um texto de apoio escondido de vez é acusado', async ({ page }) => 
 test('R-03: um texto de apoio que não está na página é acusado', async ({ page }) => {
   await page.goto('/');
   // Só depois de o React ligar a página: antes, ele acusaria a falta no console.
-  await page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
+  await esperarReact(page);
   await page.locator('#duvidas h2 + p').evaluate((parte) => parte.remove());
   expect(await apoiosSumidos(page, apoiosDe(pt))).toEqual([pt.duvidas.apoio]);
 });
