@@ -19,6 +19,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
 | Botão do som (leitor de tela) | Som | Sound |
 | Botão do tema (leitor de tela) | Tema escuro | Dark theme |
+| Abertura | IVY GABRIEL | IVY GABRIEL |
 
 ## Topo
 

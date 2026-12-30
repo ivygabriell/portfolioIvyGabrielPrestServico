@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 import { pararOTopo } from './apoio/topo';
 
@@ -569,27 +570,54 @@ async function gerarExemplo() {
 }
 
 /**
- * Põe o exemplo do contrato no fim da página, com o movimento já ligado e a página calma, e devolve a
- * cena dele. Sem isto, a espera de quando o arquivo chega seguraria a cena sozinha.
+ * Põe o exemplo do contrato no fim da página, com o movimento já ligado, a página calma e o relógio
+ * parado, e devolve a cena dele. Sem a calma, a espera de quando o arquivo chega seguraria a cena.
  */
 async function abrirExemplo(page: Page) {
   const body = await gerarExemplo();
   await page.route('/exemplo.js', (rota) => rota.fulfill({ contentType: 'text/javascript', body }));
+  await page.clock.install();
   await page.goto('/');
   await page.addScriptTag({ url: '/exemplo.js', type: 'module' });
   const cena = page.locator('#exemplo section > div');
   await expect(cena).toBeAttached();
+  await pararRelogio(page);
   await page.evaluate(() => dispatchEvent(new Event('scroll')));
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   return cena;
 }
+
+// Um bloco que sobe não pode puxar a rolagem. O Firefox ancora a página de outro jeito, e ele só roda no
+// CI: por isso as duas larguras valem em todo projeto.
+for (const width of [360, 768])
+  for (const grupo of ['.sobre-promessas', '.rodape ul'])
+    test(`R-21: a ${width} px, a página não rola sozinha enquanto ${grupo} entra`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto('/');
+      const blocos = page.locator(`${grupo} > li`);
+      await expect(blocos.first()).toHaveAttribute('data-espera');
+      const antes = await page.locator(grupo).evaluate((lista) => {
+        const { top, height } = lista.getBoundingClientRect();
+        scrollBy({ top: top + height / 2 - innerHeight, behavior: 'instant' });
+        return scrollY;
+      });
+      await expect(page.locator(`${grupo} > li[data-espera]`)).toHaveCount(0);
+      await expect
+        .poll(() =>
+          blocos.evaluateAll((itens) => itens.flatMap((item) => item.getAnimations()).length),
+        )
+        .toBe(0);
+      expect(await page.evaluate(() => scrollY)).toBe(antes);
+    });
 
 test('R-14: com movimento reduzido, a cena calma à vista não começa', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const cena = await abrirExemplo(page);
-  await cena.scrollIntoViewIfNeeded();
+  await rolarAte(cena);
   await expect(cena).toBeInViewport({ ratio: 1 });
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(cena).not.toHaveAttribute('data-comecou');
   // Ela estava ligada, e era só a preferência que a segurava.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -601,18 +629,14 @@ test('R-21: passar direto não gasta a cena calma, e ela começa quando a pessoa
 }) => {
   const cena = await abrirExemplo(page);
   await expect(page.locator('#exemplo h2')).toHaveAttribute('data-espera');
-  // Na mesma tarefa, sem um instante de calma no meio: a página para na cena e segue.
-  await page.evaluate(async () => {
-    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
-    for (const lugar of ['#exemplo section > div', 'header']) {
-      document.querySelector(lugar)?.scrollIntoView({ block: 'center' });
-      await quadro();
-      await quadro();
-    }
-  });
+  // A página para na cena por menos que os 170 ms da calma e segue.
+  await rolarAte(cena);
+  await page.clock.runFor(100);
+  await rolarAte(page.locator('header'));
   await expect(cena).not.toBeInViewport();
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(cena).not.toHaveAttribute('data-comecou');
-  await cena.scrollIntoViewIfNeeded();
+  await rolarAte(cena);
+  await page.clock.runFor(200);
   await expect(cena).toHaveAttribute('data-comecou');
 });

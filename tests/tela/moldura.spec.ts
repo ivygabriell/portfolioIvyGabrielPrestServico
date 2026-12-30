@@ -391,7 +391,8 @@ test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async 
 /** Onde cada título, texto e link começa. */
 const alturas = (page: Page) =>
   page
-    .locator('h1, h2, p, a')
+    // A abertura sai no meio da medida: ela cobre a página, e não a empurra.
+    .locator(':is(h1, h2, p, a):not(.abertura *)')
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
 /**
@@ -532,3 +533,19 @@ test('R-15: a fonte reserva tem a largura da Figtree em inglês', async ({ page 
   const diferenca = await diferencaDeLargura(page);
   expect(Math.max(...Object.values(diferenca)), JSON.stringify(diferenca)).toBeLessThan(2);
 });
+
+// "Como funciona" fica de fora: ela tem 100 px parada e nenhum enquanto a rolagem desenha.
+for (const { width, embaixo } of [
+  { width: 360, embaixo: '100px' },
+  { width: 899, embaixo: '100px' },
+  { width: 900, embaixo: '110px' },
+  { width: 1920, embaixo: '110px' },
+])
+  test(`R-15: a ${width} px, o espaço embaixo de cada seção é o do desenho aprovado`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    for (const id of ['servicos', 'medida', 'trabalhos', 'quem', 'duvidas'])
+      await expect(page.locator(`#${id}`)).toHaveCSS('padding-bottom', embaixo);
+  });

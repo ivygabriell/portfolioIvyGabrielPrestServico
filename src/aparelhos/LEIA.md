@@ -126,6 +126,7 @@ Uma parte pode ter as duas.
 
 - `quadro-notebook` e `quadro-celular` servem para um aparelho só. Para dois juntos, crie uma classe com `--quadro-largura` e `--quadro-altura` e dê o lugar de cada um com `--x`, `--y` e `--s`.
 - Para uma tela que não muda com a largura, como a da IA, fixe `--largura-da-tela`.
+- Em Sob medida, o detalhe do notebook sai da largura do desenho inteiro, com o celular, e não do quadro dele. Por isso os limites de 470 e 820 px moram em dois arquivos: `src/aparelhos/aparelho.css` e `src/secoes/sob-medida/sob-medida.css`. Mude os dois juntos.
 
 ## Fotos
 

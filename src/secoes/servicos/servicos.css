@@ -582,16 +582,10 @@
     opacity: 1;
   }
 }
-/* A impressora não pinta os fundos: a letra branca sumiria. */
+/* No papel, o nome não tem fundo, e a margem dele sobraria. */
 @media print {
-  .servicos-item {
-    --fundo: none;
-    --frente: var(--tinta-fixa);
-  }
   .servicos-item .servicos-nome {
     padding: 0;
-    background: none;
-    color: var(--frente);
   }
   .servicos-cena,
   .servicos-acoes,

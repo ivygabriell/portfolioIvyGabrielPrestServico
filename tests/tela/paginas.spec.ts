@@ -1,7 +1,9 @@
-import { DURACAO_DO_AVISO } from '../../src/conversa';
+import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
+import { contrastesRuins } from './apoio/contraste';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -28,12 +30,13 @@ test('R-14: o axe não acusa nada em inglês', async ({ page }) => {
 });
 
 test('R-14: o axe mede com a passagem do topo parada', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/');
   await violacoesDoAxe(page);
   const frase = page.locator('.topo-entra');
   const medida = await frase.textContent();
   // Mais que um passo dela, que é de 3,4 s.
-  await page.waitForTimeout(4000);
+  await page.clock.runFor(4000);
   await expect(frase).toHaveText(medida ?? '');
 });
 
@@ -54,13 +57,7 @@ for (const { caminho, textos } of [
 
   test(`R-14: em ${caminho}, o axe não acusa nada com o aviso à vista`, async ({ page }) => {
     await page.goto(caminho);
-    // O axe não anda com o relógio parado: aqui só a contagem do aviso não corre.
-    await page.evaluate((duracao) => {
-      const original = window.setTimeout.bind(window);
-      const semOAviso = (acao: () => void, ms?: number) =>
-        ms === duracao ? 0 : original(acao, ms);
-      Object.assign(window, { setTimeout: semOAviso });
-    }, DURACAO_DO_AVISO);
+    await segurarAviso(page);
     await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await violacoesDoAxe(page)).toEqual([]);
@@ -137,6 +134,150 @@ test('R-14: o axe acusa um contraste ruim na placa, que só aparece quando os bo
     document.styleSheets[0]?.insertRule('.placa h2 + p { color: #7f97e8 !important; }');
   });
   expect(await violacoesDoAxe(page)).toEqual([expect.stringContaining('color-contrast')]);
+});
+
+test.describe('onde o axe não decide, a conta pela imagem', () => {
+  // A captura no WebKit viola a CSP, como conta o tela.ts.
+  test.use({ bypassCSP: true, viewport: { width: 360, height: 640 } });
+
+  test('R-14: acusa um contraste ruim na placa', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule('.placa h2 + p { color: #7f97e8 !important; }');
+    });
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: p "São 30 minutos.* tem 2\.[34]\d:1/),
+    ]);
+  });
+
+  test('R-14: acusa um contraste ruim no menu aberto', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule(
+        '#cabecalho-lista li:first-child a { color: #999 !important; }',
+      );
+    });
+    await botaoDoMenu(page).click();
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: a "Serviços" tem 2\.8\d:1/),
+    ]);
+  });
+
+  test('R-14: acusa um contraste ruim na pergunta aberta de Dúvidas, que o axe pula', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule(
+        '#duvidas [aria-disabled="true"] * { color: #7f97e8 !important; }',
+      );
+    });
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: span "Quanto custa\?" tem 2\.[34]\d:1/),
+    ]);
+  });
+
+  /** Um texto claro no começo da página, dentro de uma caixa de 100 px que pode cortá-lo. */
+  const porTexto = (page: Page, { aEsquerda, coberto }: { aEsquerda: number; coberto: boolean }) =>
+    page.evaluate(
+      ({ aEsquerda, coberto }) => {
+        const caixa = document.createElement('div');
+        caixa.style.cssText = 'position: relative; width: 100px; height: 40px; overflow: hidden';
+        const texto = document.createElement('p');
+        texto.className = 'de-prova';
+        texto.textContent = 'Prova';
+        texto.style.cssText = `position: absolute; left: ${aEsquerda}px; margin: 0; color: #eee`;
+        const tampa = document.createElement('div');
+        tampa.style.cssText = 'position: absolute; inset: 0; background: #fff';
+        caixa.append(texto, ...(coberto ? [tampa] : []));
+        document.body.prepend(caixa);
+      },
+      { aEsquerda, coberto },
+    );
+
+  test('R-14: não cobra o texto que uma caixa corta por inteiro', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 120, coberto: false });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([]);
+  });
+
+  test('R-14: acusa o texto que outra coisa cobre, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: true });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: p.de-prova "Prova" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa o texto que não para de andar, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    await page.locator('.de-prova').evaluate((texto: HTMLElement) => {
+      let passos = 0;
+      setInterval(() => (texto.style.left = `${(passos += 1) / 10}px`), 10);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: p.de-prova "Prova" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa o campo que o axe não decidiu, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const campo = document.createElement('input');
+      campo.className = 'de-prova';
+      document.body.prepend(campo);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: input.de-prova "" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa uma palavra ilegível no meio de um parágrafo longo', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const caixa = document.createElement('div');
+      caixa.style.cssText = 'position: relative; width: 300px; background: #fff';
+      const mancha = document.createElement('div');
+      mancha.style.cssText = 'position: absolute; width: 60px; height: 24px; background: #222';
+      const texto = document.createElement('p');
+      texto.className = 'de-prova';
+      texto.textContent = 'Uma frase comprida. '.repeat(30);
+      texto.style.cssText =
+        'position: relative; margin: 0; font: 16px/24px sans-serif; color: #222';
+      caixa.append(mancha, texto);
+      document.body.prepend(caixa);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      expect.stringMatching(/^color-contrast: p\.de-prova "Uma frase.* tem 1\.00:1/),
+    ]);
+  });
+
+  test('R-14: mede de novo o texto que sai do lugar no meio da conta', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    // Como a câmera de Como funciona, que a captura da página inteira acorda.
+    await page.locator('.de-prova').evaluate((texto: HTMLElement) => {
+      new MutationObserver((_, observador) => {
+        observador.disconnect();
+        texto.style.left = '50px';
+      }).observe(texto, { attributeFilter: ['style'] });
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      expect.stringContaining('p.de-prova "Prova" tem 1.'),
+    ]);
+  });
+
+  test('R-14: devolve a página como estava', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    const antes = await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML);
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      expect.stringContaining('p.de-prova "Prova" tem 1.'),
+    ]);
+    expect(await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML)).toBe(antes);
+    await expect(page.locator('[data-contraste], [style*="text-fill-color"]')).toHaveCount(0);
+  });
 });
 
 test('R-14: o axe só mede depois que cada cena chega ao fim', async ({ page }) => {

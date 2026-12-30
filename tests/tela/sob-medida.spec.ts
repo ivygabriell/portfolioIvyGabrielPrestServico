@@ -14,10 +14,19 @@ const PAGINAS = [
 const cena = (page: Page) => page.locator('.medida');
 const desenho = (page: Page) => page.locator('.medida-construido .medida-desenho');
 
-/** Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. */
+/**
+ * Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. A cena que começa
+ * fica parada no primeiro instante: ela dura 4,7 s, e acabaria antes de uma máquina lenta olhar.
+ */
 async function abrirNaEspera(page: Page, caminho = '/') {
   await page.goto(caminho);
   await expect(cena(page)).toHaveAttribute('data-cena', 'espera');
+  await cena(page).evaluate((elemento) => {
+    new MutationObserver(() => {
+      if (elemento.getAttribute('data-cena') === 'constroi')
+        elemento.getAnimations({ subtree: true }).forEach((animacao) => animacao.pause());
+    }).observe(elemento, { attributeFilter: ['data-cena'] });
+  });
 }
 
 /** Para a rolagem com esta parte do desenho à vista, de 0 a 1, na borda de baixo da tela. */
@@ -244,17 +253,33 @@ test('R-10: "Ver de novo" no meio da cena recomeça do início', async ({ page }
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
 });
 
-test('R-10: no papel, mesmo na espera, os motivos têm cor, e a marca some com os aparelhos', async ({
+// O notebook escolhe quanto detalhe mostra pela largura do desenho inteiro, com o celular e a planta: só
+// pela dele, a cafeteria perdia o menu e um dos produtos.
+for (const { width, height, pronto, construido } of [
+  { width: 360, height: 740, pronto: 560, construido: 560 },
+  { width: 768, height: 1024, pronto: 900, construido: 900 },
+  { width: 1280, height: 720, pronto: 560, construido: 900 },
+  { width: 1920, height: 1080, pronto: 900, construido: 1091 },
+])
+  test(`R-10: a ${width} px, cada notebook mostra o detalhe do desenho aprovado`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const larguras = page
+      .locator('.medida .tela-de-notebook')
+      .evaluateAll((telas) => telas.map(({ clientWidth }) => clientWidth));
+    expect(await larguras).toEqual([pronto, construido]);
+  });
+
+test('R-10: no papel, mesmo na espera, os motivos se leem, e a marca some com os aparelhos', async ({
   page,
 }) => {
   await abrirNaEspera(page);
   await expect(page.locator('.medida-marca')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  // O primeiro ícone tem a cor do cartão que se constrói.
-  const cobalto = await page
-    .locator('.medida-construido')
-    .evaluate((cartao) => getComputedStyle(cartao).backgroundColor);
-  await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('background-color', cobalto);
+  // O traço branco do primeiro ícone sumiria sem o fundo, que o papel não tem.
+  await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('stroke', 'rgb(27, 22, 19)');
   await expect(page.locator('.medida-marca')).toBeHidden();
   await expect(desenho(page)).toBeHidden();
   await expect(page.locator('.medida-motivos')).toBeVisible();
@@ -266,15 +291,21 @@ test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinh
   await abrirNaEspera(page);
   await mostrarParte(page, 1);
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
-  const pulou = page.waitForFunction(() => {
-    const bot = document.querySelector<HTMLElement>('.medida .bot');
-    return Number(bot?.style.getPropertyValue('--altura')) > 0;
+  // Quase no fim: o que falta corre no tempo de verdade. Cada altura do bot fica anotada: o pulo é
+  // curto, e quem só olha de vez em quando pode não o ver.
+  await cena(page).evaluate((elemento) => {
+    const bot = elemento.querySelector<HTMLElement>('.bot');
+    if (!bot) throw new Error('não há bot em Sob medida');
+    const anotar = new MutationObserver(() => {
+      if (Number(bot.style.getPropertyValue('--altura')) > 0) elemento.dataset.pulou = 'sim';
+    });
+    anotar.observe(bot, { attributeFilter: ['style'] });
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => {
+      animacao.currentTime = 3800;
+      animacao.play();
+    });
   });
-  // Quase no fim: o que falta corre no tempo de verdade.
-  await cena(page).evaluate((elemento) =>
-    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800)),
-  );
-  await pulou;
+  await expect(cena(page)).toHaveAttribute('data-pulou');
   await expect(cena(page)).not.toHaveAttribute('data-cena');
 });
 

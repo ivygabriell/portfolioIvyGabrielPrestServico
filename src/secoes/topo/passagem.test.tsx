@@ -61,6 +61,7 @@ function montar({ reduzido }: { reduzido: boolean }) {
 }
 afterEach(() => {
   desmontar();
+  delete document.documentElement.dataset.abertura;
   esconderAba(false);
   Reflect.deleteProperty(Element.prototype, 'animate');
   vi.useRealTimers();
@@ -118,6 +119,36 @@ it('R-15: depois de voltar ao começo, nenhum relógio continua', () => {
   expect(vi.getTimerCount()).toBe(0);
 });
 
+function abrirComAbertura() {
+  document.documentElement.dataset.abertura = '';
+  montar({ reduzido: false });
+}
+const sairDaAbertura = () =>
+  act(() => {
+    delete document.documentElement.dataset.abertura;
+    dispatchEvent(new Event('fim-da-abertura'));
+  });
+
+it('R-19: a passagem só começa a contar depois que a abertura sai', () => {
+  abrirComAbertura();
+  passar(10_000);
+  expect(palavra()).toBe(COMECO);
+  sairDaAbertura();
+  passar(3399);
+  expect(palavra()).toBe(COMECO);
+  passar(1);
+  expect(palavra()).not.toBe(COMECO);
+});
+
+it('R-07, R-19: escolher um serviço antes de a abertura sair não deixa a passagem começar', () => {
+  abrirComAbertura();
+  act(() => botao('Sistema')?.click());
+  const escolhida = palavra();
+  sairDaAbertura();
+  passar(20_000);
+  expect(palavra()).toBe(escolhida);
+});
+
 it('R-14: com movimento reduzido ela não anda, e começa quando a pessoa o desliga', () => {
   montar({ reduzido: true });
   passar(20_000);
@@ -142,6 +173,31 @@ it('R-07: escolher um serviço para a passagem nele', () => {
   act(() => botao('Site')?.click());
   passar(20_000);
   expect(palavra()).toBe('O site certo');
+});
+
+it.each(['h1', '.topo-disco', '.topo-apoio'])(
+  'R-07: um toque em %s para a passagem na frase que está na tela',
+  (parte) => {
+    passar(6800);
+    act(() => document.querySelector<HTMLElement>(parte)?.click());
+    passar(20_000);
+    expect(palavra()).toBe('A automação certa');
+  },
+);
+
+it('R-07: um toque antes da primeira troca deixa a frase do começo', () => {
+  act(() => document.querySelector<HTMLElement>('h1')?.click());
+  passar(20_000);
+  expect(palavra()).toBe(COMECO);
+});
+
+it('R-07: rolar a página com o dedo no topo não para a passagem', () => {
+  const titulo = document.querySelector('h1');
+  // O navegador não manda o clique de um dedo que rolou.
+  for (const nome of ['pointerdown', 'touchstart', 'touchmove', 'pointercancel', 'touchend'])
+    act(() => titulo?.dispatchEvent(new Event(nome, { bubbles: true })));
+  passar(3400);
+  expect(palavra()).toBe('A IA certa');
 });
 
 it('R-07: tocar no serviço que está passando também para', () => {
