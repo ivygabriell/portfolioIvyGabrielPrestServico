@@ -55,6 +55,8 @@ afterEach(() => {
   desligar();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
+  Reflect.deleteProperty(Element.prototype, 'animate');
 });
 
 function achar(seletor: string) {
@@ -267,12 +269,86 @@ it('R-21: a placa vem reta até as letras do título serem medidas, e só depois
   expect(Math.max(...Array.from({ length: 10 }, inclinar))).toBeGreaterThan(0.1);
 });
 
+it('R-14: a placa que chega com o título fora da tela já o traz à vista', () => {
+  partir();
+  const titulo = achar('.placa h2');
+  // A rolagem já passou do título: ele fica acima da tela a viagem inteira.
+  observadores.filter(({ alvo }) => alvo === titulo).forEach((dele) => dele.avisar(false));
+  expect(titulo.dataset.espera).toBe('');
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(titulo.dataset.espera).toBeUndefined();
+});
+
+it('R-21: a placa que chega com o título ainda abaixo da tela o deixa à espera, para ele subir', () => {
+  partir();
+  const titulo = achar('.placa h2');
+  // Só a beirada da cena está à vista.
+  titulo.getBoundingClientRect = () => new DOMRect(0, ALTURA_DA_TELA + 50, 300, 100);
+  observadores.filter(({ alvo }) => alvo === titulo).forEach((dele) => dele.avisar(false));
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(titulo.dataset.espera).toBe('');
+});
+
+it('R-14: a placa que chega antes do primeiro aviso do título não o deixa sumir depois', () => {
+  partir();
+  const titulo = achar('.placa h2');
+  const doTitulo = observadores.filter(({ alvo }) => alvo === titulo);
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  doTitulo.forEach((atrasado) => atrasado.avisar(false));
+  expect(titulo.dataset.espera).toBeUndefined();
+});
+
+it('R-21: a placa que chega não corta as letras do título que já sobem', () => {
+  Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 10, 20);
+  const cancel = vi.fn();
+  Element.prototype.animate = () =>
+    ({ cancel, finished: new Promise(() => {}) }) as unknown as Animation;
+  partir();
+  const titulo = achar('.placa h2');
+  const doTitulo = observadores.filter(({ alvo }) => alvo === titulo);
+  doTitulo.forEach((dele) => dele.avisar(false));
+  doTitulo.forEach((dele) => dele.avisar(true));
+  expect(titulo.querySelectorAll('.letras')).toHaveLength(1);
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(titulo.querySelectorAll('.letras')).toHaveLength(1);
+  expect(cancel).not.toHaveBeenCalled();
+});
+
 it('R-13: desmontar na espera devolve a placa ao lugar e solta os observadores', () => {
   ligar();
   expect(fase()).toBe('fora');
   desligar();
   expect(fase()).toBeUndefined();
   expect(observadores).toEqual([]);
+});
+
+// O Firefox e o WebKit entregam depois do disconnect o aviso que já estava a caminho.
+it.each([
+  ['desmontar', () => desligar()],
+  ['imprimir', () => window.dispatchEvent(new Event('beforeprint'))],
+])('R-13: um aviso que chega depois de %s não esconde a placa de novo', (_, devolver) => {
+  desligar = trazerPlaca(cena());
+  const daCena = observadores.filter(({ alvo }) => alvo === cena());
+  devolver();
+  daCena.forEach((atrasado) => atrasado.avisar(false));
+  expect(fase()).toBeUndefined();
+});
+
+it('R-13: um aviso atrasado no caminho não manda a placa de volta', () => {
+  desligar = trazerPlaca(cena());
+  // O último é o da placa. O laço dos bots tem o dele, e com a cena fora da tela a põe no lugar.
+  const daPlaca = observadores.at(-1);
+  avisar();
+  passar(1000);
+  rolarAte(100);
+  passar(50);
+  expect(fase()).toBe('vindo');
+  daPlaca?.avisar(false);
+  expect(fase()).toBe('vindo');
 });
 
 it('R-13: desmontar no caminho devolve a placa ao lugar e solta tudo', () => {
