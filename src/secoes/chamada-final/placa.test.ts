@@ -138,6 +138,22 @@ it('R-13: a cena já à vista quando o script chega fica como está', () => {
   expect(medida('--vinda')).toBe(0);
 });
 
+it('R-13: a cena já à vista quando o script chega fica como está também depois de sair e voltar', () => {
+  topo = 100;
+  desligar = trazerPlaca(cena());
+  // O último é o da placa, e um aviso dele ainda pode chegar depois do disconnect.
+  const daPlaca = observadores.at(-1);
+  avisar();
+  rolarAte(2000);
+  daPlaca?.avisar(false);
+  expect(fase()).toBeUndefined();
+  passar(1000);
+  rolarAte(100);
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(medida('--vinda')).toBe(0);
+});
+
 it('R-13: com 30% da cena à vista a placa ainda espera, e com 50% ela vem', () => {
   ligar();
   rolarAte(ALTURA_DA_TELA - 150);
@@ -154,6 +170,19 @@ it('R-13: só uma beirada à vista e a rolagem parada, a placa também vem', () 
   passar(800);
   expect(fase()).toBe('fora');
   passar(300);
+  expect(fase()).toBe('vindo');
+});
+
+it('R-13: parada com a aba escondida, a placa espera a pessoa voltar', () => {
+  ligar();
+  rolarAte(ALTURA_DA_TELA - 12);
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  passar(5000);
+  expect(fase()).toBe('fora');
+  escondida.mockRestore();
+  document.dispatchEvent(new Event('visibilitychange'));
+  passar(1050);
   expect(fase()).toBe('vindo');
 });
 
