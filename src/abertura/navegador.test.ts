@@ -82,6 +82,17 @@ it('R-19: a abertura não aparece no link direto para uma seção', async () => 
   expect(pedidas).toEqual([]);
 });
 
+it.each([
+  { de: 'do próprio site', referrer: `${location.origin}/en/`, aparece: false },
+  { de: 'de outro site', referrer: 'https://example.com/', aparece: true },
+  // Só o começo do endereço é igual.
+  { de: 'de um site parecido', referrer: `${location.origin}.example.com/`, aparece: true },
+])('R-19: para quem vem $de, a abertura aparece: $aparece', async ({ referrer, aparece }) => {
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
+  await abrirPronta();
+  expect(aberta()).toBe(aparece);
+});
+
 it('R-19: a abertura não aparece com movimento reduzido', async () => {
   reduzido = true;
   await abrirPronta();

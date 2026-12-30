@@ -1,6 +1,7 @@
 // A abertura com o nome (R-19, R-14, R-15), no navegador. As regras de quando ela aparece e a ordem das
 // animações estão em src/abertura/navegador.test.ts.
 import type { Page } from '@playwright/test';
+import { botaoDoMenu } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
@@ -214,6 +215,32 @@ for (const nome of ['recarrega', 'volta']) {
     if (!guardada) expect((await quadros(page)).cobertos).toBe(0);
   });
 }
+
+test('R-03, R-19: quem troca de idioma não vê a abertura de novo', async ({ page }) => {
+  await anotarQuadros(page);
+  await page.goto('/');
+  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+  expect((await quadros(page)).cobertos).toBeGreaterThan(0);
+  // No celular, o link fica dentro do menu.
+  const menu = botaoDoMenu(page);
+  if (await menu.isVisible()) await menu.click();
+  await page.locator('a[hreflang="en"]:visible').first().click();
+  await page.waitForURL('**/en/');
+  await esperarReact(page);
+  expect((await quadros(page)).cobertos).toBe(0);
+});
+
+test('R-16, R-19: quem sai da página não encontrada não vê a abertura', async ({
+  page,
+  guarda,
+}) => {
+  await anotarQuadros(page);
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.locator('main a[href="/"]').click();
+  await page.waitForURL((endereco) => endereco.pathname === '/');
+  await esperarReact(page);
+  expect((await quadros(page)).cobertos).toBe(0);
+});
 
 test('R-19: quem recarrega no começo da página vê a abertura de novo', async ({ page }) => {
   await anotarQuadros(page);

@@ -82,7 +82,9 @@ function abrir() {
   requestAnimationFrame(() => void correr().then(terminar, terminar));
 }
 
-if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
+// Quem vem de outra página do site, como na troca de idioma, já viu a abertura.
+const jaViu = document.referrer.startsWith(`${location.origin}/`);
+if (!location.hash && !jaViu && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
 
 // Só para o TypeScript: o build o tira, e o script sai sem import nem export.
 export {};
