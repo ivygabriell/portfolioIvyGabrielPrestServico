@@ -37,9 +37,9 @@ export const lerLista = (pagina: ParentNode): CategoriaDaPagina[] =>
     cor: categoria.dataset.cor as CategoriaDaPagina['cor'],
     trabalhos: [...categoria.querySelectorAll<HTMLElement>('.trabalho')].map((cartao) => ({
       tela: cartao.dataset.tela as TrabalhoDaPagina['tela'],
-      endereco: cartao.querySelector('a')?.getAttribute('href') ?? '',
-      nome: textoDe(cartao, 'h4'),
-      frase: textoDe(cartao, 'p'),
+      endereco: cartao.querySelector('a.trabalho-acao')?.getAttribute('href') ?? '',
+      nome: textoDe(cartao, '.trabalho-texto h4'),
+      frase: textoDe(cartao, '.trabalho-texto p'),
     })),
   }));
 
