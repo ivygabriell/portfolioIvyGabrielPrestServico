@@ -397,7 +397,10 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         await semMovimento(page);
         await page.setViewportSize({ width, height: 800 });
         await page.goto(caminho, { waitUntil: 'domcontentloaded' });
-        await page.evaluate(() => document.fonts.ready);
+        // Com a foto presa, o WebKit não cumpre o document.fonts.ready.
+        await expect
+          .poll(() => page.evaluate(() => document.fonts.check('800 16px Figtree')))
+          .toBe(true);
         const carregada = () =>
           page
             .locator('.topo .foto')
@@ -473,6 +476,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       const pilula = page.locator('.topo-palavra');
       const largura = () => pilula.evaluate((parte) => parte.getBoundingClientRect().width);
       const antes = await largura();
+      // A da IA é a mais curta nas duas línguas: a pílula muda bastante.
       // Escolhe e para a troca no começo, na mesma tarefa: nenhum tempo passa no meio.
       const animadas = await page.evaluate(async (nome) => {
         const alvo = [...document.querySelectorAll<HTMLElement>('.topo-escolha button')];
@@ -488,9 +492,9 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
           animacao.currentTime = 0;
         }
         return doScript.length;
-      }, automacao.nome);
+      }, ia.nome);
       // Cada letra, sem o espaço, a palavra que entra e a pílula.
-      expect(animadas).toBe(`${topo.frase[0]}${automacao.palavra}`.replaceAll(' ', '').length + 2);
+      expect(animadas).toBe(`${topo.frase[0]}${ia.palavra}`.replaceAll(' ', '').length + 2);
       // A pílula ainda tem a largura antiga, e a palavra nova não quebra a linha dentro dela.
       const alturaDaPilula = await pilula.evaluate((parte) => parte.clientHeight);
       const altoDaLetra = await pilula.evaluate((parte) =>
