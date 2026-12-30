@@ -147,9 +147,10 @@ test('R-07, R-19: a passagem do topo só começa depois que a abertura sai', asy
   await page.clock.runFor(10_000);
   const servico = page.locator('.topo-escolha [aria-pressed="true"]');
   await expect(servico).toHaveCount(0);
+  // Parado, o relógio só anda pelo runFor, por mais que a máquina demore a responder.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
   await page.keyboard.press('Shift');
   await expect(abertura(page)).toBeHidden();
-  // O relógio também anda sozinho: a folga é para isso.
   await page.clock.runFor(1500);
   await expect(servico).toHaveCount(0);
   await page.clock.runFor(2500);
