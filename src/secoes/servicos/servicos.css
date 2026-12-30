@@ -1,0 +1,602 @@
+/* A lista é uma grade: cada frase tem a sua linha, e cada serviço, a linha embaixo dela. Todos os itens
+   ocupam a grade inteira, um sobre o outro, e os serviços fechados esperam, invisíveis, na linha do
+   aberto. Assim ela tem sempre a altura do maior, sem medir nada no navegador, e a página não muda de
+   altura ao trocar. */
+.servicos-lista {
+  --lado-do-item: 20px;
+  --espaco-do-bot: 62px;
+  --canto: 24px;
+  --bd: 44px;
+  /* Só anima depois da primeira escolha: o Safari animaria as medidas também quando o estilo
+     chega, e empurraria a página na abertura. */
+  --troca: 0s;
+  /* Uma linha com 0fr, ou menor que o espaço em volta do serviço, sai da conta das frações: a lista
+     inteira encolheria no começo da troca, e a frase escolhida pularia. Por isso, quase zero aqui e
+     o mínimo zero em cada linha. */
+  --fechada: 0.0001fr;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    auto minmax(0, var(--l1, var(--fechada)))
+    auto minmax(0, var(--l2, var(--fechada)))
+    auto minmax(0, var(--l3, var(--fechada)))
+    auto minmax(0, var(--l4, var(--fechada)))
+    auto minmax(0, var(--l5, var(--fechada)))
+    auto minmax(0, var(--l6, var(--fechada)))
+    auto minmax(0, var(--l7, var(--fechada)))
+    auto minmax(0, var(--l8, var(--fechada)))
+    auto minmax(0, var(--l9, var(--fechada)))
+    auto minmax(0, var(--l10, var(--fechada)))
+    auto minmax(0, var(--l11, var(--fechada)));
+  transition: grid-template-rows var(--troca) var(--saida);
+  /* O navegador segura a rolagem por uma parte que esteja à vista. O serviço e o bot descem com a
+     frase aberta, e a página desceria com eles. Aqui, quem segura a frase é o segurar.ts. */
+  overflow-anchor: none;
+}
+.servicos-lista[data-em-uso] {
+  --troca: 0.5s;
+}
+[data-aberta='1'] {
+  --aberta: 1;
+  --l1: 1fr;
+}
+[data-aberta='2'] {
+  --aberta: 2;
+  --l2: 1fr;
+}
+[data-aberta='3'] {
+  --aberta: 3;
+  --l3: 1fr;
+}
+[data-aberta='4'] {
+  --aberta: 4;
+  --l4: 1fr;
+}
+[data-aberta='5'] {
+  --aberta: 5;
+  --l5: 1fr;
+}
+[data-aberta='6'] {
+  --aberta: 6;
+  --l6: 1fr;
+}
+[data-aberta='7'] {
+  --aberta: 7;
+  --l7: 1fr;
+}
+[data-aberta='8'] {
+  --aberta: 8;
+  --l8: 1fr;
+}
+[data-aberta='9'] {
+  --aberta: 9;
+  --l9: 1fr;
+}
+[data-aberta='10'] {
+  --aberta: 10;
+  --l10: 1fr;
+}
+[data-aberta='11'] {
+  --aberta: 11;
+  --l11: 1fr;
+}
+
+.servicos-lista > ul,
+.servicos-item {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* O item cobre os outros: só a frase e o serviço dele recebem o toque. */
+.servicos-item {
+  pointer-events: none;
+}
+.servicos-item > * {
+  pointer-events: auto;
+}
+.servicos-item:nth-child(1) {
+  --ordem: 1;
+}
+.servicos-item:nth-child(2) {
+  --ordem: 2;
+}
+.servicos-item:nth-child(3) {
+  --ordem: 3;
+}
+.servicos-item:nth-child(4) {
+  --ordem: 4;
+}
+.servicos-item:nth-child(5) {
+  --ordem: 5;
+}
+.servicos-item:nth-child(6) {
+  --ordem: 6;
+}
+.servicos-item:nth-child(7) {
+  --ordem: 7;
+}
+.servicos-item:nth-child(8) {
+  --ordem: 8;
+}
+.servicos-item:nth-child(9) {
+  --ordem: 9;
+}
+.servicos-item:nth-child(10) {
+  --ordem: 10;
+}
+.servicos-item:nth-child(11) {
+  --ordem: 11;
+}
+
+.servicos-laranja {
+  --fundo: var(--laranja);
+  --frente: var(--tinta-fixa);
+}
+.servicos-mostarda {
+  --fundo: var(--mostarda);
+  --frente: var(--tinta-fixa);
+}
+.servicos-lilas {
+  --fundo: #8fa5ee;
+  --frente: var(--tinta-fixa);
+}
+.servicos-verde {
+  --fundo: var(--verde);
+  --frente: #fff;
+}
+.servicos-cobalto {
+  --fundo: var(--cobalto);
+  --frente: #fff;
+}
+
+/* O cartão, atrás da frase e do serviço. */
+.servicos-item::before {
+  content: '';
+  grid-area: calc(2 * var(--ordem) - 1) / 1 / span 2;
+  margin: 1px 0 6px;
+  border-radius: var(--canto);
+  background: var(--fundo);
+  clip-path: inset(0 0 100% 0 round var(--canto));
+  opacity: 0;
+  transition:
+    clip-path var(--troca) var(--saida),
+    opacity 0.2s 0.15s;
+}
+.servicos-aberto::before {
+  clip-path: inset(0 0 0 0 round var(--canto));
+  opacity: 1;
+  transition:
+    clip-path var(--troca) var(--saida),
+    opacity 0.1s;
+}
+/* O fio entre duas frases fechadas. */
+.servicos-item::after {
+  content: '';
+  grid-area: calc(2 * var(--ordem) - 1) / 1;
+  align-self: end;
+  height: 1.5px;
+  background: var(--fio);
+}
+.servicos-aberto::after,
+.servicos-item:has(+ .servicos-aberto)::after,
+.servicos-item:last-child::after {
+  display: none;
+}
+
+/* A largura do texto é a mesma aberta e fechada, para a frase não mudar de linha nem a seção de
+   altura. Fechada, o botão acaba antes do bot, que pisa na frase de baixo. */
+.servicos-item h3 {
+  position: relative;
+  grid-area: calc(2 * var(--ordem) - 1) / 1;
+  margin-top: 1px;
+  padding-right: var(--espaco-do-bot);
+  font-weight: 800;
+  /* Um pouco menor no celular estreito, para caber a largura da frase, lá embaixo. */
+  font-size: min(6.4vw, 8.2vw - 7.6px, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  transition:
+    padding var(--troca) var(--saida),
+    color 0.25s;
+}
+.servicos-aberto h3 {
+  /* Em cima, os pés do bot. */
+  padding: 2px calc(var(--espaco-do-bot) - var(--lado-do-item)) 0 var(--lado-do-item);
+  color: var(--frente);
+}
+.servicos-item h3 button {
+  /* Lugar para o contorno do foco à esquerda do texto, que não sai do lugar. */
+  --lado-do-foco: 10px;
+  display: block;
+  width: calc(100% + var(--lado-do-foco));
+  margin-left: calc(-1 * var(--lado-do-foco));
+  padding: 0.5em max(0px, 100% - var(--linha-da-frase)) 0.55em var(--lado-do-foco);
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-wrap: balance;
+  transition:
+    transform 0.3s var(--saida),
+    padding var(--troca) var(--saida);
+}
+.servicos-aberto h3 button {
+  padding-top: calc(0.6em - 2px);
+  /* O fundo dele não passa da curva do cartão. */
+  border-radius: 14px;
+  cursor: default;
+  transition:
+    padding var(--troca) var(--saida),
+    background-color 0s var(--troca);
+}
+/* A cor do cartão também atrás do texto, assim que ele termina de abrir: o cartão não é pai do
+   texto, e sem ela as ferramentas não medem o contraste do serviço. A frase aberta, o axe não mede
+   nem assim, porque pula o que é aria-disabled. */
+.servicos-aberto h3 button,
+.servicos-aberto .servicos-texto {
+  background-color: var(--fundo);
+}
+.servicos-aberto .servicos-texto {
+  transition: background-color 0s var(--troca);
+}
+/* Só aparece no alto contraste. */
+.servicos-item h3 button:not(:focus-visible),
+.servicos-pausa:not(:focus-visible) {
+  outline: 1px solid transparent;
+}
+.servicos-aberto :focus-visible {
+  outline-color: var(--frente);
+}
+/* Para dentro: em volta, ele sairia do cartão em cima e ficaria atrás da cena embaixo. */
+.servicos-aberto h3 button:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .servicos-item:not(.servicos-aberto) h3 button:hover {
+    transform: translateX(16px);
+  }
+}
+
+.servicos-painel {
+  position: relative;
+  grid-area: calc(2 * var(--aberta)) / 1;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 0;
+  margin-bottom: 6px;
+  padding: 0 var(--lado-do-item) 22px;
+  border-radius: 0 0 var(--canto) var(--canto);
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+.servicos-aberto .servicos-painel {
+  color: var(--frente);
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s 0.15s;
+}
+.servicos-nome {
+  --lado: 14px;
+  width: fit-content;
+  max-width: calc(var(--linha-do-nome) + 2 * var(--lado));
+  padding: 8px var(--lado);
+  border-radius: 20px;
+  background: var(--frente);
+  color: var(--fundo);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.servicos-resumo {
+  max-width: var(--linha-do-resumo);
+  margin: 12px 0 10px;
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.servicos-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 359px) {
+  .servicos-acoes .botao {
+    padding: 0 16px;
+  }
+}
+/* Claro também no tema escuro, como as telas. */
+.servicos-acoes .botao {
+  background: #fbf7f0;
+  color: var(--tinta-fixa);
+}
+@media (hover: hover) {
+  .servicos-acoes .botao:hover {
+    background: #fff;
+    color: var(--tinta-fixa);
+  }
+}
+.servicos-pausa {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tinta-fixa);
+  color: #fbf7f0;
+}
+/* Fora do Tab e do leitor de tela, com o lugar guardado. */
+.servicos-pausa:not([data-liga]) {
+  visibility: hidden;
+}
+.servicos-pausa:focus-visible {
+  border-radius: 50%;
+}
+.servicos-pausa svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.servicos-pausa[aria-pressed='true'] svg {
+  fill: currentColor;
+  stroke-width: 2;
+}
+
+/* A cena, medida em em. */
+.servicos-cena {
+  order: -1;
+  justify-self: center;
+  width: 44em;
+  height: 27.6em;
+  font-size: min(calc((100vw - 80px) / 44), 10px);
+}
+/* O celular é mais alto que o lugar, e o resto dele se apaga. */
+.servicos-cena-atendimento,
+.servicos-cena-cliente {
+  --largura-do-celular: 26.6em;
+  overflow: hidden;
+  mask: linear-gradient(#000 88%, transparent);
+}
+.servicos-cena-cliente {
+  --largura-do-celular: 18.3em;
+}
+:is(.servicos-cena-atendimento, .servicos-cena-cliente) > div {
+  width: var(--largura-do-celular);
+  margin: 0 auto;
+}
+/* A cena fechada não monta a tela nem busca as fotos dela. */
+@media (scripting: enabled) {
+  .servicos-item:not(.servicos-aberto) .tela {
+    content-visibility: hidden;
+  }
+}
+.servicos-marca {
+  margin-top: 14px;
+  color: var(--cinza);
+  font-size: 14px;
+  text-align: right;
+}
+
+/* O bot pisa no canto da frase aberta, da cor dela. O --y é a distância que falta, na troca. */
+.servicos-lista > .bot {
+  --corpo: var(--fundo);
+  --olhos: var(--frente);
+  top: 3px;
+  left: calc(100% - 38px);
+  z-index: 1;
+  grid-area: calc(2 * var(--aberta) - 1) / 1;
+}
+#servicos > .secao-cabeca {
+  margin-bottom: 52px;
+}
+
+@media (min-width: 900px) {
+  .servicos-lista {
+    --lado-do-item: 32px;
+    --espaco-do-bot: 160px;
+    --canto: 30px;
+    --bd: 60px;
+  }
+  .servicos-item h3 {
+    font-size: min(3vw, 45px);
+  }
+  .servicos-item h3 button {
+    padding: 0.22em 0 0.28em var(--lado-do-foco);
+    text-wrap: wrap;
+  }
+  .servicos-aberto h3 button {
+    padding-top: calc(0.42em - 2px);
+  }
+  .servicos-painel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-content: stretch;
+    align-items: end;
+    padding: 6px var(--lado-do-item) 28px;
+  }
+  .servicos-nome {
+    --lado: 18px;
+    padding: 0 var(--lado);
+    font-size: 20px;
+    line-height: 40px;
+  }
+  .servicos-resumo {
+    margin-top: 14px;
+    font-size: clamp(20px, 1.8vw, 25px);
+  }
+  .servicos-cena {
+    order: 0;
+    align-self: center;
+    width: 49em;
+    height: 30.7em;
+    font-size: min(13.6px, 0.98vw);
+  }
+  /* Até a borda do cartão, que o corta. */
+  .servicos-cena-atendimento,
+  .servicos-cena-cliente {
+    --largura-do-celular: 25em;
+    align-self: end;
+    height: calc(30.7em + 28px);
+    margin-bottom: -28px;
+    mask: none;
+  }
+  .servicos-cena-cliente {
+    --largura-do-celular: 23em;
+  }
+  .servicos-lista > .bot {
+    left: calc(100% - 110px);
+  }
+  #servicos > .secao-cabeca {
+    margin-bottom: 28px;
+    padding-right: 150px;
+  }
+}
+
+/* A largura de cada texto, medida na letra dele. Com a letra 2,5% mais larga ou 5% mais estreita, como
+   pode sair em outro sistema, a Figtree, a reserva e a Arial, que o Firefox usa na espera, quebram o
+   texto nas mesmas linhas, nas duas línguas: a página não anda quando a fonte chega. Se um texto mudar, o servicos.spec.ts diz se a largura dele
+   ainda serve. */
+.servicos-item {
+  --linha-da-frase: 11.5em;
+  --linha-do-nome: 12.2em;
+  --linha-do-resumo: 12.3em;
+}
+.servicos-item:is(:nth-child(1), :nth-child(5), :nth-child(9)) {
+  --linha-do-resumo: 10.7em;
+}
+.servicos-item:is(:nth-child(6), :nth-child(7)) {
+  --linha-da-frase: 10em;
+}
+.servicos-item:nth-child(11) {
+  --linha-da-frase: 11.65em;
+  --linha-do-resumo: 12.5em;
+}
+@media (min-width: 720px) {
+  .servicos-item:nth-child(n) {
+    --linha-da-frase: 15.05em;
+  }
+  .servicos-item:nth-child(7) {
+    --linha-da-frase: 13.8em;
+  }
+}
+@media (min-width: 900px) {
+  .servicos-item:nth-child(n) {
+    --linha-da-frase: 100%;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px), (min-width: 940px) and (max-width: 1019px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 14.17em;
+  }
+  .servicos-item:nth-child(2) {
+    --linha-do-nome: 13.7em;
+  }
+  .servicos-item:nth-child(11) {
+    --linha-do-nome: 12.2em;
+  }
+}
+@media (min-width: 390px) and (max-width: 419px), (min-width: 1020px) and (max-width: 1103px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 16.2em;
+  }
+  .servicos-item:nth-child(8) {
+    --linha-do-nome: 14.17em;
+  }
+}
+@media (min-width: 420px) and (max-width: 899px), (min-width: 1104px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-nome: 100%;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px), (min-width: 900px) and (max-width: 959px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 13.5em;
+  }
+}
+@media (min-width: 390px) and (max-width: 499px), (min-width: 960px) and (max-width: 1259px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 16.3em;
+  }
+  .servicos-item:is(:nth-child(4), :nth-child(10)) {
+    --linha-do-resumo: 15.5em;
+  }
+  .servicos-item:nth-child(11) {
+    --linha-do-resumo: 15.95em;
+  }
+}
+@media (min-width: 500px) and (max-width: 899px), (min-width: 1260px) {
+  .servicos-item:nth-child(n) {
+    --linha-do-resumo: 20.6em;
+  }
+  .servicos-item:nth-child(5) {
+    --linha-do-resumo: 19.2em;
+  }
+}
+
+/* Parados, os fluxos aparecem completos, e não há o que pausar. */
+@media (scripting: none), (prefers-reduced-motion: reduce), print {
+  .servicos-pausa {
+    display: none;
+  }
+}
+
+/* Sem script, ninguém abre nada, e no papel também não: os onze serviços ficam abertos, cada um
+   embaixo do outro. */
+@media (scripting: none), print {
+  .servicos-lista,
+  .servicos-lista > ul,
+  .servicos-item {
+    display: block;
+  }
+  .servicos-item {
+    margin-bottom: 6px;
+    border-radius: var(--canto);
+    background: var(--fundo);
+    color: var(--frente);
+    break-inside: avoid;
+  }
+  .servicos-item::before,
+  .servicos-item::after {
+    display: none;
+  }
+  .servicos-item h3 {
+    padding: 2px calc(var(--espaco-do-bot) - var(--lado-do-item)) 0 var(--lado-do-item);
+    color: var(--frente);
+  }
+  .servicos-item .servicos-painel {
+    color: var(--frente);
+    visibility: visible;
+    opacity: 1;
+  }
+}
+/* A impressora não pinta os fundos: a letra branca sumiria. */
+@media print {
+  .servicos-item {
+    --fundo: none;
+    --frente: var(--tinta-fixa);
+  }
+  .servicos-item .servicos-nome {
+    padding: 0;
+    background: none;
+    color: var(--frente);
+  }
+  .servicos-cena,
+  .servicos-acoes,
+  .servicos-marca,
+  .servicos-lista > .bot {
+    display: none;
+  }
+}

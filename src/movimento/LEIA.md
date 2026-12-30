@@ -57,11 +57,12 @@ Os `ref` da tabela vêm do `refs.ts`.
 - Com movimento reduzido, o `comecar` não é chamado. Se a pessoa reduz o movimento no meio da cena, quem para é a seção.
 - A cena que passa de 5 segundos ou se repete precisa de um botão que a pausa (WCAG 2.2.2).
 - `quandoCalma(cena, comecar, 0.3)` muda quanto da cena precisa estar à vista. A mais alta que a tela conta pela parte da tela que ocupa.
+- `quandoParar(parte, comecar)` começa a cena 1 segundo depois de a rolagem parar com só um pedaço à vista. Use junto com o `quandoCalma`, e desligue os dois quando ela começar ou sair.
 - O título e o botão têm um estilo só: uma palavra de outra cor ou peso lá dentro ganharia, no movimento, o estilo do título. Um texto em `.so-leitor` pode ficar lá dentro: ele não se move nem aparece.
 - Os blocos são os que existem ao montar. Um grupo que muda os filhos depois não anima os novos.
 - Para um aparelho entrar em sequência, o bloco é o elemento em volta do `<Aparelho>`, nunca uma parte de dentro da tela. A espera do bloco é passageira: para trocar de tela, vale a receita de `src/aparelhos/LEIA.md`, sem `opacity`.
 - O `ref` já é a função. Quem também precisa do elemento o pega por outro caminho, como o elemento de fora.
-- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`.
+- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`. A exceção é o `segurar.ts` de Serviços: ele fica na abertura, antes de o laço dos bots da seção chegar, e só pede quadros durante a troca. Lá, nenhum item muda de tamanho, e um `ResizeObserver` não avisaria.
 
 ## Nos testes
 
