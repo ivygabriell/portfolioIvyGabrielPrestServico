@@ -109,7 +109,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | 3 | **Construo** · Sigo padrões de qualidade, do jeito que a sua empresa precisa. | **I build** · I follow quality standards, the way your company needs. |
 | 4 | **Entrego** · Quem começou o projeto é quem entrega na sua mão. | **I deliver** · The person who started the project is the one who hands it to you. |
 | Faixa | O que você pode esperar de mim | What you can expect from me |
-| Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · I agree everything before we start · I send updates every week |
+| Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · We agree on everything before we start · I send updates every week |
 | Descrição da foto | Foto de Ivy Gabriel | Photo of Ivy Gabriel |
 | Nos objetos das etapas | Me conta · como é hoje? · agora · Pedidos · Agendar · pedidos · Testes passando · Entregue · No ar · Equipe treinada · Código seu | How does it · work today? · now · Orders · Book · orders · Tests passing · Delivered · Live · Team trained · You own the code |
 

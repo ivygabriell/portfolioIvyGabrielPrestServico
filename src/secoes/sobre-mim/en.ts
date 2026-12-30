@@ -18,7 +18,7 @@ export const quem: Forma<typeof pt> = {
   promessas: [
     'Your voice is the one that counts',
     "I'm transparent at every step",
-    'I agree everything before we start',
+    'We agree on everything before we start',
     'I send updates every week',
   ],
   foto: 'Photo of Ivy Gabriel',
