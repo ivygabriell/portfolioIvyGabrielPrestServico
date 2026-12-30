@@ -198,14 +198,58 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
   test('R-14: não cobra o texto que uma caixa corta por inteiro', async ({ page }) => {
     await page.goto('/');
     await porTexto(page, { aEsquerda: 120, coberto: false });
-    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([]);
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([]);
   });
 
   test('R-14: acusa o texto que outra coisa cobre, porque não deu para medir', async ({ page }) => {
     await page.goto('/');
     await porTexto(page, { aEsquerda: 0, coberto: true });
-    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
-      'color-contrast: p.de-prova "Prova" não tem nenhum ponto à vista',
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: p.de-prova "Prova" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa o texto que não para de andar, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    await page.locator('.de-prova').evaluate((texto: HTMLElement) => {
+      let passos = 0;
+      setInterval(() => (texto.style.left = `${(passos += 1) / 10}px`), 10);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: p.de-prova "Prova" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa o campo que o axe não decidiu, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const campo = document.createElement('input');
+      campo.className = 'de-prova';
+      document.body.prepend(campo);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      'color-contrast: input.de-prova "" não deu para medir',
+    ]);
+  });
+
+  test('R-14: acusa uma palavra ilegível no meio de um parágrafo longo', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const caixa = document.createElement('div');
+      caixa.style.cssText = 'position: relative; width: 300px; background: #fff';
+      const mancha = document.createElement('div');
+      mancha.style.cssText = 'position: absolute; width: 60px; height: 24px; background: #222';
+      const texto = document.createElement('p');
+      texto.className = 'de-prova';
+      texto.textContent = 'Uma frase comprida. '.repeat(30);
+      texto.style.cssText =
+        'position: relative; margin: 0; font: 16px/24px sans-serif; color: #222';
+      caixa.append(mancha, texto);
+      document.body.prepend(caixa);
+    });
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
+      expect.stringMatching(/^color-contrast: p\.de-prova "Uma frase.* tem 1\.00:1/),
     ]);
   });
 
@@ -219,7 +263,7 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
         texto.style.left = '50px';
       }).observe(texto, { attributeFilter: ['style'] });
     });
-    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
       expect.stringContaining('p.de-prova "Prova" tem 1.'),
     ]);
   });
@@ -228,7 +272,7 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
     await page.goto('/');
     await porTexto(page, { aEsquerda: 0, coberto: false });
     const antes = await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML);
-    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
+    expect(await contrastesRuins(page, { semDecisao: ['.de-prova'] })).toEqual([
       expect.stringContaining('p.de-prova "Prova" tem 1.'),
     ]);
     expect(await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML)).toBe(antes);

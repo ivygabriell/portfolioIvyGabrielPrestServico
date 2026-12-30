@@ -27,6 +27,6 @@ it('R-14: um texto no mínimo exato não é acusado, dentro ou fora da lista', (
 
 it('R-14: um texto que não deu para medir é acusado', () => {
   expect(acusar({ ...texto, contraste: undefined }, LISTA)).toEqual([
-    'color-contrast: site: b "Pousada" não tem nenhum ponto à vista',
+    'color-contrast: site: b "Pousada" não deu para medir',
   ]);
 });

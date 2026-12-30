@@ -9,7 +9,8 @@
 
 /**
  * A tela, o elemento e o texto, com o contraste medido em 2026-12-30. Vale o pior dos três tamanhos da
- * página: sobre a foto da pousada, ele muda com a largura.
+ * página: sobre a foto da pousada, ele muda com a largura. O mínimo é o do tamanho das letras antes de a
+ * tela encolher: a frase da pousada conta como texto grande.
  */
 export const ABAIXO_DO_MINIMO: Partial<Record<string, number>> = {
   'atendimento: small "9:38"': 3.72,
@@ -41,13 +42,13 @@ const FOLGA = 0.1;
 interface Medida {
   nome: string;
   minimo: number;
-  /** Sem nenhum ponto da letra à vista, não há contraste. */
+  /** Nada, se não deu para medir: coberto, andando ou sem texto próprio. */
   contraste: number | undefined;
 }
 
 /** O que há de errado com o contraste de um texto, no formato do axe, ou nada. */
 export function acusar({ nome, minimo, contraste }: Medida, lista = ABAIXO_DO_MINIMO): string[] {
-  if (contraste === undefined) return [`color-contrast: ${nome} não tem nenhum ponto à vista`];
+  if (contraste === undefined) return [`color-contrast: ${nome} não deu para medir`];
   if (contraste >= Math.min(minimo, (lista[nome] ?? Infinity) - FOLGA)) return [];
   return [`color-contrast: ${nome} tem ${contraste.toFixed(2)}:1, e o mínimo é ${minimo}:1`];
 }

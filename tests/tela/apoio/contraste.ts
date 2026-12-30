@@ -41,19 +41,29 @@ const TINTAS: Cor[] = [
 ];
 /** Quanto a letra precisa cobrir do ponto. Numa letra miúda, nenhum fica coberto por inteiro. */
 const COBERTURA = 0.3;
-/** A parte das letras que pode cruzar um traço fino do fundo, como a grade de Sob medida. */
+/** A parte das letras de cada linha que pode cruzar um traço fino do fundo, como a grade de Sob medida. */
 const SOBRE_TRACO = 0.05;
 
+interface Alvos {
+  /** O que o axe não decidiu. Um deles sem texto próprio, como um campo, não dá para medir. */
+  semDecisao: string[];
+  /** O que o axe pula sem dizer. Destes, só o que tem texto próprio. */
+  pulados?: string[];
+}
+
 /**
- * Marca os elementos com texto próprio e lê a cor, o tamanho e o lugar de cada um. Ficam de fora:
- * - as telas dos aparelhos nas páginas, porque a bancada mede todas elas, nas duas línguas;
+ * Marca cada elemento e lê a cor, o tamanho e o lugar do texto dele. Ficam de fora:
+ * - os desenhos das páginas, os .aparelho, que têm aria-hidden. A bancada mede as telas, nas duas
+ *   línguas. As figuras de Como funciona e os objetos de Sobre mim ninguém mede: vale para eles a
+ *   decisão do contraste-das-telas.ts. O mais fraco são os números de linha do código, com 3,79:1;
  * - o texto que o menu aberto cobre, porque os testes com ele fechado o medem;
- * - o que uma caixa corta por inteiro, como as etapas de Como funciona fora da câmera: ninguém o vê.
- *   O axe só descarta o que sai pela esquerda ou por cima.
+ * - o que uma caixa corta por inteiro, como as etapas de Como funciona fora da câmera e as abas de
+ *   Trabalhos que esperam a rolagem. Os tamanhos maiores e o clique em cada aba o trazem à vista. O
+ *   axe só descarta o que sai pela esquerda ou por cima.
  */
-const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
+const lerTextos = (page: Page, { semDecisao, pulados = [] }: Alvos): Promise<Texto[]> =>
   page.evaluate(
-    ({ seletores, marca }) => {
+    ({ semDecisao, pulados, marca }) => {
       const pintura = document.createElement('canvas').getContext('2d', {
         willReadFrequently: true,
       });
@@ -80,27 +90,33 @@ const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
           if (getComputedStyle(caixa).overflow !== 'visible') cortes.push(caixa);
         return cortes;
       };
-      const achados = seletores.flatMap((seletor) => [...document.querySelectorAll(seletor)]);
+      const achar = (seletores: string[]) =>
+        seletores.flatMap((seletor) => [...document.querySelectorAll(seletor)]);
+      const textosDe = (elemento: Element) =>
+        [...elemento.childNodes].filter((no) => no instanceof Text && no.data.trim());
+      const achados = [
+        ...achar(semDecisao),
+        ...achar(pulados).filter((elemento) => textosDe(elemento).length > 0),
+      ];
       let marcados = 0;
       return [...new Set(achados)].flatMap((elemento) => {
         const lugar = elemento.closest('.bancada-tela');
         if (elemento.closest('.aparelho') && !lugar) return [];
         const cortes = cortesDe(elemento);
-        const linhas = [...elemento.childNodes].flatMap((no) => {
-          if (!(no instanceof Text) || !no.data.trim()) return [];
+        const textos = textosDe(elemento);
+        const linhas = textos.flatMap((no) => {
           const trecho = document.createRange();
           trecho.selectNodeContents(no);
           return [...trecho.getClientRects()].filter((linha) =>
             cortes.every((caixa) => cruza(linha, caixa)),
           );
         });
-        if (linhas.length === 0) return [];
+        if (textos.length > 0 && linhas.length === 0) return [];
         if (menu && !menu.contains(elemento) && linhas.some((linha) => cruza(linha, menu)))
           return [];
         const estilo = getComputedStyle(elemento);
-        const emSvg = elemento instanceof SVGElement;
-        const { cor, alfa } = separar(emSvg ? estilo.fill : estilo.webkitTextFillColor);
-        let total = alfa * (emSvg ? Number(estilo.fillOpacity) : 1);
+        const { cor, alfa } = separar(estilo.webkitTextFillColor);
+        let total = alfa;
         for (let parte: Element | null = elemento; parte; parte = parte.parentElement)
           total *= Number(getComputedStyle(parte).opacity);
         const tamanho = parseFloat(estilo.fontSize);
@@ -124,7 +140,7 @@ const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
         ];
       });
     },
-    { seletores, marca: MARCA },
+    { semDecisao, pulados, marca: MARCA },
   );
 
 /**
@@ -136,8 +152,7 @@ const pintar = (page: Page, tintas: string[]) =>
     ({ tintas, marca }) => {
       for (const elemento of document.querySelectorAll<HTMLElement>(`[${marca}]`)) {
         const tinta = tintas[Number(elemento.getAttribute(marca))] ?? 'transparent';
-        const propriedade = elemento instanceof SVGElement ? 'fill' : '-webkit-text-fill-color';
-        elemento.style.setProperty(propriedade, tinta, 'important');
+        elemento.style.setProperty('-webkit-text-fill-color', tinta, 'important');
         const aparelho = elemento.closest<HTMLElement>('.tela');
         aparelho?.style.setProperty('content-visibility', 'visible');
       }
@@ -151,7 +166,6 @@ const limpar = (page: Page) =>
     for (const elemento of document.querySelectorAll<HTMLElement>(`[${marca}]`)) {
       elemento.removeAttribute(marca);
       for (const [parte, propriedade] of [
-        [elemento, 'fill'],
         [elemento, '-webkit-text-fill-color'],
         [elemento.closest<HTMLElement>('.tela'), 'content-visibility'],
       ] as const) {
@@ -227,26 +241,39 @@ function cobertura(antes: Cor, depois: Cor, tinta: Cor) {
   return vezes(resto, resto) < 30 ** 2 ? parte : 0;
 }
 
-/** O contraste em cada ponto à vista das letras, do menor para o maior. */
-function medir({ cor, alfa, caixas }: Texto, tinta: Cor, sem: Imagem, com: Imagem) {
+/** O contraste de uma linha: o pior ponto das letras, fora os que cruzam um traço fino. */
+function medirLinha({ cor, alfa }: Texto, caixa: Caixa, tinta: Cor, { sem, com }: Fotos) {
   const razoes: number[] = [];
-  for (const { x, y, largura, altura } of caixas) {
-    const [direita, fim] = [Math.min(sem.largura, x + largura), Math.min(sem.altura, y + altura)];
-    for (let linha = Math.max(0, Math.floor(y)); linha < fim; linha += 1)
-      for (let coluna = Math.max(0, Math.floor(x)); coluna < direita; coluna += 1) {
-        const i = (linha * sem.largura + coluna) * 3;
-        const fundo = lerPonto(sem, i);
-        if (cobertura(fundo, lerPonto(com, i), tinta) < COBERTURA * alfa) continue;
-        const letra = cor.map((canal, c) => canal * alfa + (fundo[c] ?? 0) * (1 - alfa)) as Cor;
-        razoes.push(contraste(letra, fundo));
-      }
-  }
-  return razoes.sort((a, b) => a - b);
+  const direita = Math.min(sem.largura, caixa.x + caixa.largura);
+  const fim = Math.min(sem.altura, caixa.y + caixa.altura);
+  for (let y = Math.max(0, Math.floor(caixa.y)); y < fim; y += 1)
+    for (let x = Math.max(0, Math.floor(caixa.x)); x < direita; x += 1) {
+      const i = (y * sem.largura + x) * 3;
+      const fundo = lerPonto(sem, i);
+      if (cobertura(fundo, lerPonto(com, i), tinta) < COBERTURA * alfa) continue;
+      const letra = cor.map((canal, c) => canal * alfa + (fundo[c] ?? 0) * (1 - alfa)) as Cor;
+      razoes.push(contraste(letra, fundo));
+    }
+  razoes.sort((a, b) => a - b);
+  return razoes[Math.floor(razoes.length * SOBRE_TRACO)];
 }
 
-/** As duas capturas, com os textos no lugar em que elas os pegaram. */
-async function fotografar(page: Page, seletores: string[]) {
-  const textos = await lerTextos(page, seletores);
+/** O contraste da pior linha. Sem nenhuma, ou com uma que não deu para medir, não há contraste. */
+function medir(texto: Texto, tinta: Cor, fotos: Fotos) {
+  const linhas = texto.caixas.map((caixa) => medirLinha(texto, caixa, tinta, fotos));
+  return linhas.length > 0 && linhas.every((linha) => linha !== undefined)
+    ? Math.min(...linhas)
+    : undefined;
+}
+
+interface Fotos {
+  sem: Imagem;
+  com: Imagem;
+}
+
+/** As duas capturas, com os textos no lugar em que elas os pegaram, e quais andaram no meio. */
+async function fotografar(page: Page, alvos: Alvos) {
+  const textos = await lerTextos(page, alvos);
   const tintas = escolherTintas(textos);
   await pintar(page, []);
   const sem = await capturar(page);
@@ -255,26 +282,30 @@ async function fotografar(page: Page, seletores: string[]) {
     tintas.map((tinta) => `rgb(${tinta.join()})`),
   );
   const com = await capturar(page);
-  const depois = await lerTextos(page, seletores);
-  return { textos, tintas, sem, com, andou: lugares(textos) !== lugares(depois) };
+  const lugar = ({ nome, caixas }: Texto) => JSON.stringify([nome, caixas]);
+  const depois = new Set((await lerTextos(page, alvos)).map(lugar));
+  const andaram = new Set(textos.filter((texto) => !depois.has(lugar(texto))));
+  return { textos, tintas, fotos: { sem, com }, andaram };
 }
-const lugares = (textos: Texto[]) => JSON.stringify(textos.map(({ caixas }) => caixas));
 
 /** Na captura da página inteira, uma cena acha que entrou na tela e pode andar no meio da conta. */
 const TENTATIVAS = 3;
 
-/** O que está abaixo do mínimo, ou que não deu para medir, entre os textos destes seletores. */
-export async function contrastesRuins(page: Page, seletores: string[]): Promise<string[]> {
+/** O que está abaixo do mínimo, ou que não deu para medir, entre os textos destes elementos. */
+export async function contrastesRuins(page: Page, alvos: Alvos): Promise<string[]> {
   try {
-    let fotos = await fotografar(page, seletores);
-    for (let i = 1; fotos.andou && i < TENTATIVAS; i += 1) {
+    let medida = await fotografar(page, alvos);
+    for (let i = 1; medida.andaram.size > 0 && i < TENTATIVAS; i += 1) {
       await limpar(page);
-      fotos = await fotografar(page, seletores);
+      medida = await fotografar(page, alvos);
     }
-    const { textos, tintas, sem, com } = fotos;
+    const { textos, tintas, fotos, andaram } = medida;
     return textos.flatMap((texto, i) => {
-      const razoes = medir(texto, tintas[i] ?? [255, 0, 255], sem, com);
-      return acusar({ ...texto, contraste: razoes[Math.floor(razoes.length * SOBRE_TRACO)] });
+      const tinta = tintas[i] ?? [255, 0, 255];
+      return acusar({
+        ...texto,
+        contraste: andaram.has(texto) ? undefined : medir(texto, tinta, fotos),
+      });
     });
   } finally {
     await limpar(page);

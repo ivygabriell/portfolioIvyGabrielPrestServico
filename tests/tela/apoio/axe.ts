@@ -113,8 +113,12 @@ const presos = (page: Page) =>
 const PULADOS = ['[aria-disabled="true"]', '[aria-disabled="true"] *'];
 
 /**
- * Só o Chromium confere o que o axe não decide: no WebKit, a captura viola a CSP do site. As cores vêm
- * do mesmo CSS, e em 2026-12-30 os dois deram o mesmo contraste. Um teste sem a CSP pede em qualquer um.
+ * Só o Chromium confere o que o axe não decide. No WebKit, a captura viola a CSP do site. O Firefox só
+ * roda no CI, e o tempo da conta nele não foi medido. As cores vêm do mesmo CSS, e em 2026-12-30 o
+ * Chromium e o WebKit deram o mesmo contraste. O risco: uma cor que só um motor desenha diferente não é
+ * vista. Um teste sem a CSP pede a conta em qualquer um.
+ *
+ * Em nenhum deles se mede o texto de um pseudo-elemento, nem as cores do foco e do ponteiro em cima.
  */
 const noChromium = (page: Page) => page.context().browser()?.browserType().name() === 'chromium';
 
@@ -143,7 +147,7 @@ export async function violacoesDoAxe(
   const semDecisao = incomplete
     .filter(({ id }) => id === 'color-contrast')
     .flatMap(({ nodes }) => nodes.map(({ target }) => target.join(' ')));
-  const ruins = pelaImagem ? await contrastesRuins(page, [...semDecisao, ...PULADOS]) : [];
+  const ruins = pelaImagem ? await contrastesRuins(page, { semDecisao, pulados: PULADOS }) : [];
   // Depois da medida: o que se escondeu no meio dela também aparece aqui.
   expect(await presos(page), 'o axe não mediu o que continua escondido ou em movimento').toEqual(
     [],
