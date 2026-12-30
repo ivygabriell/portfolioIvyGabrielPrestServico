@@ -1,9 +1,10 @@
-// Serve o dist/ como a Vercel faria com o vercel.json: npm run servir. Imita só o que o site
-// usa; qualquer outro recurso do vercel.json é erro, para o teste não passar por engano.
-// https://vercel.com/docs/project-configuration/vercel-json
-import { existsSync, readFileSync, statSync } from 'node:fs';
+// Serve o dist/ como a Cloudflare faria com o wrangler.json e o _headers: npm run servir. Imita só o
+// que o site usa; qualquer outro recurso é erro, para o teste não passar por engano. O ETag e o
+// Cache-Control dela não são imitados.
+// https://developers.cloudflare.com/workers/static-assets/
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
@@ -19,153 +20,189 @@ const TIPOS = {
   '.woff2': 'font/woff2',
 };
 
+// Mudam a resposta: só estes valores são imitados.
+const ASSETS = {
+  directory: './dist',
+  html_handling: 'force-trailing-slash',
+  not_found_handling: '404-page',
+};
+// Não mudam a resposta: dizem o nome do site e se ele ganha um endereço público.
+const SEM_RESPOSTA = ['name', 'compatibility_date', 'workers_dev', 'preview_urls'];
+const MAXIMO_DA_LINHA = 2000;
+
 /**
- * @param {object} objeto
- * @param {string[]} aceitas
- * @param {string} onde
+ * @param {string} oQue
+ * @returns {never}
  */
-function recusarOutrasChaves(objeto, aceitas, onde) {
-  const outras = Object.keys(objeto).filter((chave) => !aceitas.includes(chave));
-  if (outras.length > 0)
-    throw new Error(`scripts/servir.mjs não entende ${outras.join(', ')} em ${onde}.`);
+function recusar(oQue) {
+  throw new Error(`scripts/servir.mjs não imita ${oQue}.`);
+}
+
+/** @param {string} arquivo */
+function conferirConfiguracao(arquivo) {
+  const { assets = {}, ...resto } = JSON.parse(readFileSync(arquivo, 'utf8'));
+  for (const campo of Object.keys(resto))
+    if (!SEM_RESPOSTA.includes(campo)) recusar(`${campo}, do wrangler.json`);
+  for (const campo of Object.keys({ ...ASSETS, ...assets })) {
+    const imitado = Object.entries(ASSETS).find(([nome]) => nome === campo)?.[1];
+    if (imitado === undefined || assets[campo] !== imitado)
+      recusar(`assets.${campo}: ${assets[campo]}, do wrangler.json`);
+  }
 }
 
 /**
- * Só texto fixo e (.*). Os outros padrões da Vercel são recusados.
- * @param {string} source
+ * O caminho de uma regra do _headers: texto fixo e, no máximo, um asterisco.
+ * @param {string} linha
  */
-function padrao(source) {
-  const partes = source.split('(.*)');
-  if (!source.startsWith('/') || partes.some((parte) => /[^\w\-./]/.test(parte)))
-    throw new Error(`scripts/servir.mjs não entende o source ${source}.`);
-  return new RegExp(`^${partes.map((parte) => parte.replaceAll('.', '\\.')).join('.*')}$`);
+function lerCaminho(linha) {
+  if (!/^\/[\w\-./]*\*?[\w\-./]*$/.test(linha) || linha.includes('..'))
+    recusar(`o caminho ${linha}, do _headers`);
+  return new RegExp(`^${linha.replaceAll('.', '\\.').replace('*', '.*')}$`);
 }
 
 /**
- * As regras de rewrites. O statusCode está no esquema oficial, mas não na página da documentação.
- * https://openapi.vercel.sh/vercel.json
- * @param {{ source: string, destination: string, statusCode?: number }[]} rewrites
+ * As regras do _headers. A Cloudflare ignora em silêncio a linha que não entende, e o site iria ao
+ * ar sem o cabeçalho: aqui ela é erro.
+ * https://developers.cloudflare.com/workers/static-assets/headers/#attach-a-header
+ * @param {string} texto
  */
-function lerRewrites(rewrites) {
-  return rewrites.map((regra) => {
-    const { source, destination, statusCode = 200 } = regra;
-    recusarOutrasChaves(regra, ['source', 'destination', 'statusCode'], `rewrites (${source})`);
-    if (!/^\/(?!\/)[\w\-./]*$/.test(destination))
-      throw new Error(`scripts/servir.mjs não entende o destination ${destination}.`);
-    return { padrao: padrao(source), destination, codigo: statusCode };
-  });
-}
-
-/** @param {{ headers?: { source: string, headers: { key: string, value: string }[] }[] }} config */
-function lerCabecalhos(config) {
-  const regras = config.headers ?? [];
+function lerCabecalhos(texto) {
+  /** @type {{ caminho: RegExp, cabecalhos: [nome: string, valor: string][] }[]} */
+  const regras = [];
   const usados = new Set();
-  return regras.map((regra) => {
-    recusarOutrasChaves(regra, ['source', 'headers'], `headers (${regra.source})`);
-    for (const { key } of regra.headers) {
-      // A documentação não diz qual das duas regras valeria.
-      const nome = key.toLowerCase();
-      if (usados.has(nome)) throw new Error(`o vercel.json define ${nome} mais de uma vez.`);
-      usados.add(nome);
+  for (const linha of texto.split('\n').map((inteira) => inteira.trim())) {
+    if (linha === '' || linha.startsWith('#')) continue;
+    if (linha.length > MAXIMO_DA_LINHA) recusar('uma linha com mais de 2.000 letras, no _headers');
+    if (/^(\/|\S+:\/\/)/.test(linha)) {
+      regras.push({ caminho: lerCaminho(linha), cabecalhos: [] });
+      continue;
     }
-    return { padrao: padrao(regra.source), headers: regra.headers };
+    const [, nome = '', valor = ''] = /^([\w-]+):\s*(\S.*)$/.exec(linha) ?? [];
+    const regra = regras.at(-1);
+    if (!regra || nome === '' || valor.includes(':splat')) recusar(`a linha ${linha}, do _headers`);
+    // Em duas regras, a Cloudflare juntaria os valores com vírgula, e a política mudaria.
+    if (usados.has(nome.toLowerCase())) recusar(`${nome} mais de uma vez, no _headers`);
+    usados.add(nome.toLowerCase());
+    regra.cabecalhos.push([nome, valor]);
+  }
+  if (regras.some(({ cabecalhos }) => cabecalhos.length === 0))
+    recusar('uma regra sem cabeçalho, no _headers');
+  return regras;
+}
+
+/**
+ * Os arquivos do dist/ pelo endereço. Como na Cloudflare, só existe o que estava na pasta na hora
+ * do envio, e a letra maiúscula conta.
+ * @param {string} dist
+ */
+function lerArquivos(dist) {
+  const daPasta = readdirSync(dist, { recursive: true, withFileTypes: true })
+    .filter((item) => item.isFile())
+    .map((item) => join(item.parentPath, item.name));
+  const arquivos = new Map(
+    daPasta.map((arquivo) => [
+      `/${relative(dist, arquivo).split(sep).join('/')}`,
+      readFileSync(arquivo),
+    ]),
+  );
+  for (const especial of ['/_redirects', '/.assetsignore', '/_worker.js'])
+    if (arquivos.has(especial)) recusar(`${especial.slice(1)}, no dist/`);
+  for (const nome of arquivos.keys()) {
+    const endereco = nome.replace(/\/index\.html$/, '/');
+    if (endereco !== nome && arquivos.has(`${endereco.slice(0, -1)}.html`))
+      recusar(`duas páginas para ${endereco}, no dist/`);
+  }
+  arquivos.delete('/_headers');
+  return arquivos;
+}
+
+/**
+ * Decodifica cada parte do caminho e junta as barras repetidas, que levariam a outro site.
+ * @param {string} caminho
+ */
+function decodificar(caminho) {
+  const partes = caminho.split('/').map((parte) => {
+    try {
+      return decodeURIComponent(parte);
+    } catch {
+      return parte;
+    }
   });
+  return partes.join('/').replace(/\/+/g, '/');
 }
 
-/** @param {string} arquivo */
-function lerRegras(arquivo) {
-  const config = JSON.parse(readFileSync(arquivo, 'utf8'));
-  // O git só decide quando a Vercel publica: não muda a resposta.
-  const aceitas = ['$schema', 'git', 'headers', 'rewrites', 'trailingSlash'];
-  recusarOutrasChaves(config, aceitas, 'vercel.json');
-  if (config.trailingSlash !== true)
-    throw new Error('scripts/servir.mjs só imita a Vercel com trailingSlash: true.');
-  return { cabecalhos: lerCabecalhos(config), rewrites: lerRewrites(config.rewrites ?? []) };
+/** @param {string} caminho */
+const codificar = (caminho) => caminho.split('/').map(encodeURIComponent).join('/');
+
+/** @typedef {ReturnType<typeof lerArquivos>} Arquivos */
+
+/**
+ * O nome da página de um endereço com a barra final, ou undefined.
+ * @param {Arquivos} arquivos @param {string} endereco
+ */
+const acharPagina = (arquivos, endereco) =>
+  [`${endereco}index.html`, `${endereco.slice(0, -1)}.html`].find((nome) => arquivos.has(nome));
+
+/**
+ * O 404.html da pasta mais próxima, subindo até a raiz, ou undefined.
+ * https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages
+ * @param {Arquivos} arquivos @param {string} caminho
+ */
+function acharNaoEncontrada(arquivos, caminho) {
+  const pastas = caminho.split('/').slice(0, -1);
+  return pastas
+    .map((_, indice) => `${pastas.slice(0, indice + 1).join('/')}/404.html`)
+    .findLast((nome) => arquivos.has(nome));
 }
 
 /**
- * O caminho com uma barra só no início. Com duas, ou com a barra invertida, que o navegador lê como
- * barra, o redirecionamento levaria a outro site.
- * @param {string} caminho
+ * O arquivo e o código da resposta, ou o endereço certo da página.
+ * https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/#force-trailing-slashes
+ * @param {Arquivos} arquivos
+ * @param {string} caminho Já decodificado.
+ * @returns {{ nome?: string, codigo?: number, destino: string }}
  */
-function comUmaBarraNoInicio(caminho) {
-  return caminho.replace(/^[/\\]*/, '/');
+function escolherResposta(arquivos, caminho) {
+  if (arquivos.has(caminho) && !caminho.endsWith('.html'))
+    return { nome: caminho, codigo: 200, destino: caminho };
+  const comBarra = caminho.endsWith('/')
+    ? caminho
+    : `${caminho.replace(/(\/index)?(\.html)?$/, '')}/`;
+  const pagina = acharPagina(arquivos, comBarra);
+  if (pagina) return { nome: pagina, codigo: 200, destino: comBarra };
+  return { nome: acharNaoEncontrada(arquivos, caminho), codigo: 404, destino: caminho };
 }
 
-/** @param {string} arquivo */
-function ehArquivo(arquivo) {
-  try {
-    return statSync(arquivo, { throwIfNoEntry: false })?.isFile() ?? false;
-  } catch (erro) {
-    // Um nome que o sistema não aceita, de tão longo, não existe no dist/.
-    if (erro instanceof Error && 'code' in erro && erro.code === 'ENAMETOOLONG') return false;
-    throw erro;
-  }
-}
-
-/**
- * O arquivo do dist/ que responde ao caminho, ou undefined.
- * @param {string} dist
- * @param {string} caminho
- */
-function acharArquivo(dist, caminho) {
-  let nome;
-  try {
-    nome = decodeURIComponent(caminho);
-  } catch {
-    return undefined;
-  }
-  const arquivo = join(dist, nome.endsWith('/') ? `${nome}index.html` : nome);
-  const dentro = arquivo.startsWith(dist + sep) && !nome.includes('\0');
-  return dentro && ehArquivo(arquivo) ? arquivo : undefined;
-}
-
-/**
- * O arquivo e o código da resposta. Primeiro o arquivo que existe, depois a regra de rewrites e,
- * por fim, o 404.html da raiz.
- * https://vercel.com/docs/routing/custom-404-pages#add-a-404.html-file-to-a-static-site
- * @param {string} dist
- * @param {string} caminho
- * @param {ReturnType<typeof lerRewrites>} rewrites
- */
-function escolherResposta(dist, caminho, rewrites) {
-  const pedido = acharArquivo(dist, caminho);
-  if (pedido) return { arquivo: pedido, codigo: 200 };
-  const regra = rewrites.find((rewrite) => rewrite.padrao.test(caminho));
-  const daRegra = regra && acharArquivo(dist, regra.destination);
-  if (daRegra) return { arquivo: daRegra, codigo: regra.codigo };
-  return { arquivo: acharArquivo(dist, '/404.html'), codigo: 404 };
-}
-
-/** @param {string} pasta A pasta com o vercel.json e o dist/. */
+/** @param {string} pasta A pasta com o wrangler.json e o dist/. */
 export function criarServidor(pasta) {
-  const { cabecalhos, rewrites } = lerRegras(join(pasta, 'vercel.json'));
+  conferirConfiguracao(join(pasta, 'wrangler.json'));
   const dist = resolve(pasta, 'dist');
   if (!existsSync(dist)) throw new Error('falta o dist/: rode npm run build antes.');
+  const regras = lerCabecalhos(readFileSync(join(dist, '_headers'), 'utf8'));
+  const arquivos = lerArquivos(dist);
 
   return createServer((pedido, resposta) => {
-    const [pedida = '/', ...busca] = (pedido.url ?? '/').split('?');
-    const caminho = comUmaBarraNoInicio(pedida);
-    for (const regra of cabecalhos)
-      if (regra.padrao.test(caminho))
-        for (const { key, value } of regra.headers) resposta.setHeader(key, value);
+    // O URL lê o endereço como o navegador: a barra invertida vira a comum.
+    const { pathname, search } = new URL(`http://127.0.0.1/${pedido.url?.replace(/^\//, '')}`);
+    for (const { caminho, cabecalhos } of regras)
+      if (caminho.test(pathname))
+        for (const [nome, valor] of cabecalhos) resposta.setHeader(nome, valor);
 
-    // Sem barra no fim e sem extensão: 308 para o mesmo endereço com a barra.
-    // https://vercel.com/docs/project-configuration/vercel-json#trailingslash
-    if (!caminho.endsWith('/') && extname(caminho) === '') {
-      resposta.writeHead(308, { location: [`${caminho}/`, ...busca].join('?') }).end();
+    const { nome, codigo = 404, destino } = escolherResposta(arquivos, decodificar(pathname));
+    const bytes = nome === undefined ? undefined : arquivos.get(nome);
+    if (nome === undefined || bytes === undefined) {
+      resposta.writeHead(404).end();
       return;
     }
-    const { arquivo, codigo } = escolherResposta(dist, caminho, rewrites);
-    if (!arquivo) {
-      resposta.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('404');
+    // Também na 404: a Cloudflare primeiro acerta o endereço.
+    if (codificar(destino) !== pathname) {
+      resposta.writeHead(307, { location: codificar(destino) + search }).end();
       return;
     }
-    const tipo = TIPOS[extname(arquivo)] ?? 'application/octet-stream';
+    const tipo = TIPOS[extname(nome)] ?? 'application/octet-stream';
     resposta.setHeader('content-type', tipo);
-    const bytes = readFileSync(arquivo);
-    // A Vercel comprime o texto para o navegador que aceita, e o Lighthouse mede o que chega.
-    // https://vercel.com/docs/how-vercel-cdn-works/compression
+    // A Cloudflare comprime o texto para o navegador que aceita, e o Lighthouse mede o que chega.
+    // https://developers.cloudflare.com/speed/optimization/content/compression/
     const comprimir = /^text|svg/.test(tipo) && /gzip/.test(`${pedido.headers['accept-encoding']}`);
     if (comprimir) resposta.setHeader('content-encoding', 'gzip');
     resposta.writeHead(codigo).end(comprimir ? gzipSync(bytes) : bytes);
