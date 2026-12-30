@@ -208,7 +208,7 @@
         "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
         "src/secoes/chamada-final/chamada-final.css": "1111c0c800eb",
         "src/secoes/chamada-final/en.ts": "1cb9dc1e1633",
-        "src/secoes/chamada-final/placa.ts": "1215857d5788",
+        "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
         "src/secoes/como-funciona/como-funciona.css": "e7531de62fd9",
@@ -224,9 +224,9 @@
         "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
         "src/secoes/duvidas/duvidas.css": "32da27e47ada",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
-        "src/secoes/duvidas/movimento.ts": "81cbab69c658",
+        "src/secoes/duvidas/movimento.ts": "48f470784606",
         "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
-        "src/secoes/duvidas/segurar.ts": "1de445827875",
+        "src/secoes/duvidas/segurar.ts": "67e25605eabb",
         "src/secoes/ia/Ia.tsx": "1f2f31ac8b57",
         "src/secoes/ia/cena.ts": "b0cca7d9e313",
         "src/secoes/ia/en.ts": "e1d5bddea39f",
@@ -244,7 +244,7 @@
         "src/secoes/servicos/servicos.css": "b3ab8f56b731",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "2e9e4f35c01d",
-        "src/secoes/sob-medida/cena.ts": "b4a685eb0874",
+        "src/secoes/sob-medida/cena.ts": "55528aeedbed",
         "src/secoes/sob-medida/en.ts": "03143940acfa",
         "src/secoes/sob-medida/pt.ts": "b8962e98953b",
         "src/secoes/sob-medida/sob-medida.css": "d42ff8066469",
@@ -275,7 +275,8 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "3d85ec45026c"
+      "text": "3d85ec45026c",
+      "note": "a espera e a pausa no aperto foram para o movimento comum; o que R-10, R-12, R-13 e R-21 prometem não mudou"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -366,20 +367,22 @@
         "src/fotos/fotos.css": "6e9f44705d34",
         "src/fotos/fotos.tsx": "69d6d2415538",
         "src/fotos/medidas.mjs": "40211d6dc24d",
-        "src/movimento/LEIA.md": "51dba6e05038",
+        "src/movimento/LEIA.md": "e68727846f3b",
+        "src/movimento/aperto.ts": "c717c61624b2",
         "src/movimento/bots.ts": "42eb4d44f190",
         "src/movimento/calma.ts": "34e1e430aa61",
         "src/movimento/contas.ts": "3d88c42246f1",
         "src/movimento/depois.ts": "35071ee56b74",
-        "src/movimento/entrada.ts": "239b9238da71",
+        "src/movimento/entrada.ts": "18ae20f59883",
         "src/movimento/laco.ts": "d8d0f0a6e995",
         "src/movimento/letras.ts": "f4337c32a63b",
-        "src/movimento/movimento.css": "dc8e225730cb",
+        "src/movimento/movimento.css": "74e98d4e5493",
         "src/movimento/quando-parar.ts": "5dea428215c0",
         "src/movimento/refs.ts": "da24cc0e45a0",
         "src/previa.ts": "5b8c0e844cd8"
       },
-      "text": "ca63d6454dbf"
+      "text": "ca63d6454dbf",
+      "note": "o aperto.ts é um detalhe do contrato do movimento, que o capítulo cita; o laço, o estado parado e o arquivo depois da abertura continuam iguais"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",
