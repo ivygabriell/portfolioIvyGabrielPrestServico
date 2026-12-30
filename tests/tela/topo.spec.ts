@@ -469,18 +469,26 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         expect(achados).toEqual([]);
       });
 
-    for (const colorScheme of ['light', 'dark'] as const)
-      test(`R-14, R-18: o axe não acusa nada em nenhuma escolha, no tema ${colorScheme}`, async ({
+    // Uma medida da página inteira por teste: as seis juntas chegavam perto do limite de tempo.
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${colorScheme}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
         await page.goto(caminho);
         expect(await violacoesDoAxe(page)).toEqual([]);
-        for (const nome of nomes) {
-          await botao(page, nome).click();
-          expect(await violacoesDoAxe(page), nome).toEqual([]);
-        }
       });
+
+      for (const nome of nomes)
+        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${colorScheme}`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+          await page.goto(caminho);
+          await escolher(page, nome);
+          expect(await violacoesDoAxe(page)).toEqual([]);
+        });
+    }
 
     test('R-07: as letras entram e saem, a pílula muda de largura e tudo para', async ({
       page,
