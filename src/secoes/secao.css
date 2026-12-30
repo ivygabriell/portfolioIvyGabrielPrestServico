@@ -1,5 +1,10 @@
 .secao {
-  padding: 56px var(--lado) 110px;
+  padding: 56px var(--lado) 100px;
+}
+@media (min-width: 900px) {
+  .secao {
+    padding-bottom: 110px;
+  }
 }
 .secao-cabeca {
   display: flex;

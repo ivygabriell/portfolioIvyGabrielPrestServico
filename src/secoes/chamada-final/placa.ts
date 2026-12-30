@@ -1,46 +1,21 @@
 // Os bots trazem a placa (R-13, R-21, R-14). Os números são os do protótipo aprovado.
+import { acompanharAperto } from '../../movimento/aperto';
 import { animarBots } from '../../movimento/bots';
 import { quandoCalma } from '../../movimento/calma';
 import { avancarPulo } from '../../movimento/contas';
 import { comoRef, semMovimento } from '../../movimento/entrada';
 import { tituloQueSobe } from '../../movimento/letras';
+import { quandoParar } from '../../movimento/quando-parar';
 
 /** Quanto dura a viagem, em milissegundos. */
 const VIAGEM = 2100;
 /** O tempo entre um passo e o outro. */
 const PASSO = 150;
-/** Com menos da cena à vista do que a viagem pede, ela começa depois deste tempo sem rolagem. */
-const PARADA = 1000;
-/** O clique do toque só vem um pouco depois de o dedo sair. */
-const DEPOIS_DE_SOLTAR = 100;
-/** Arrastar um link ou abrir o menu dele engole o aviso de que a pessoa soltou. */
+/** Quanto a viagem fica parada, no máximo, por um aperto. */
 const PRAZO_DO_APERTO = 1000;
 
 /** Em quanto tempo a placa passa de reta ao balanço inteiro. */
 const COMECO_DO_BALANCO = 300;
-
-/**
- * Diz se a pessoa aperta a cena agora. Quem se move para enquanto isso: senão, o botão sairia de
- * baixo do ponteiro, e o clique se perderia.
- */
-function acompanharAperto(cena: HTMLElement, signal: AbortSignal): () => boolean {
-  let apertada = false;
-  let espera: ReturnType<typeof setTimeout> | undefined;
-  const soltarEm = (ms: number) => {
-    clearTimeout(espera);
-    espera = setTimeout(() => (apertada = false), ms);
-  };
-  const apertar = ({ button }: PointerEvent) => {
-    if (button !== 0) return;
-    apertada = true;
-    soltarEm(PRAZO_DO_APERTO);
-  };
-  const soltar = () => soltarEm(DEPOIS_DE_SOLTAR);
-  cena.addEventListener('pointerdown', apertar, { signal });
-  addEventListener('pointerup', soltar, { signal });
-  addEventListener('pointercancel', soltar, { signal });
-  return () => apertada;
-}
 
 /**
  * Traz a placa uma vez, quando a cena chega à tela. Até lá ela espera transparente, no lugar: o
@@ -51,15 +26,14 @@ export const trazerPlaca = comoRef((cena) => {
   const { signal } = fim;
   const botao = cena.querySelector('.botao');
   const titulo = cena.querySelector('h2');
-  const apertada = acompanharAperto(cena, signal);
+  let apertada = false;
   let andado = 0;
   let ultimo: number | undefined;
   let passos = 0;
   let reta: number | undefined;
   let pulo = { altura: 0, subida: 0 };
-  let relogio: ReturnType<typeof setTimeout> | undefined;
   let largou = false;
-  let desligarCalma = () => {};
+  let pararDeEsperar = () => {};
   let desligarTitulo = () => {};
 
   const por = (nome: string, valor: string) => cena.style.setProperty(nome, valor);
@@ -68,8 +42,7 @@ export const trazerPlaca = comoRef((cena) => {
   function largarEspera() {
     largou = true;
     observador.disconnect();
-    desligarCalma();
-    clearTimeout(relogio);
+    pararDeEsperar();
   }
   /** A placa no lugar, de onde quer que ela esteja. */
   function chegar() {
@@ -84,7 +57,7 @@ export const trazerPlaca = comoRef((cena) => {
   }
 
   function viajar(agora: number) {
-    if (!apertada()) andado += agora - (ultimo ?? agora);
+    if (!apertada) andado += agora - (ultimo ?? agora);
     ultimo = agora;
     const avanco = Math.min(1, andado / VIAGEM);
     if (avanco === 1) {
@@ -141,25 +114,27 @@ export const trazerPlaca = comoRef((cena) => {
     acordar();
   }
 
-  let naTela = false;
-  /** A rolagem pode parar com só uma beirada da cena à vista: a placa não fica escondida ali. */
-  function contarParada() {
-    clearTimeout(relogio);
-    if (naTela && cena.dataset.placa === 'fora') relogio = setTimeout(partir, PARADA);
-  }
   const observador = new IntersectionObserver((entradas) => {
     // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
     if (largou) return;
-    naTela = entradas.at(-1)?.isIntersecting ?? naTela;
-    if (cena.dataset.placa === 'fora') contarParada();
-    else if (naTela || semMovimento()) largarEspera();
-    else {
-      cena.dataset.placa = 'fora';
-      desligarCalma = quandoCalma(cena, partir, 0.4);
-      addEventListener('scroll', contarParada, { signal, passive: true });
-    }
+    largarEspera();
+    if (entradas.at(-1)?.isIntersecting || semMovimento()) return;
+    cena.dataset.placa = 'fora';
+    const desligarCalma = quandoCalma(cena, partir, 0.4);
+    // A rolagem pode parar com só uma beirada da cena à vista: a placa não fica escondida ali.
+    const desligarParada = quandoParar(cena, partir);
+    pararDeEsperar = () => {
+      desligarCalma();
+      desligarParada();
+    };
   });
   observador.observe(cena);
+
+  const soltarAperto = acompanharAperto(cena, {
+    apertar: () => (apertada = true),
+    soltar: () => (apertada = false),
+    prazo: PRAZO_DO_APERTO,
+  });
 
   function impulsionar() {
     if (cena.dataset.placa || pulo.altura > 0 || semMovimento()) return;
@@ -181,6 +156,7 @@ export const trazerPlaca = comoRef((cena) => {
 
   return () => {
     fim.abort();
+    soltarAperto();
     desligarTitulo();
     desligar();
     chegar();

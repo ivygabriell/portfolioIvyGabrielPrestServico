@@ -6,6 +6,12 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 18px var(--lado) 84px;
+  /* O toque para a passagem, e por isso o iPhone piscaria a seção inteira. */
+  -webkit-tap-highlight-color: transparent;
+}
+/* A cor é herdada: nos botões e links, volta a do navegador. */
+.topo :is(a, button) {
+  -webkit-tap-highlight-color: initial;
 }
 /* A cor do serviço escolhido e a da letra em cima dela. */
 .topo[data-servico='ia'] {
@@ -151,7 +157,7 @@
 .topo-tela {
   /* A tela é pequena em qualquer largura. */
   --largura-da-tela: 620;
-  --largura: 55%;
+  --largura: 52.5%;
   --esquerda: 3%;
   --alto: 88%;
 
@@ -283,14 +289,21 @@
   gap: 6px;
   margin-top: 108px;
 }
-/* A mesma folga: duas filas até aqui, e uma depois. */
+/* A mesma folga: duas filas até aqui, e uma depois. A fila única fica embaixo do disco, à direita; as
+   duas, embaixo do texto. */
 @media (max-width: 489px) {
   .topo-escolha {
     max-width: 400px;
   }
 }
+@media (min-width: 490px) {
+  .topo-escolha {
+    align-self: flex-end;
+  }
+}
 @media (max-width: 559px) {
   .topo:lang(en) .topo-escolha {
+    align-self: auto;
     max-width: 465px;
   }
 }
@@ -361,12 +374,10 @@
     display: none;
   }
 }
-/* No papel, o fundo colorido não sai, e a letra branca sumiria. */
+/* No papel, a palavra não tem fundo, e a margem dele sobraria. */
 @media print {
   .topo-palavra {
     padding: 0;
-    background: none;
-    color: inherit;
   }
   .topo-escolha,
   .topo-marca {
@@ -421,6 +432,7 @@
     font-size: 15px;
   }
   .topo-tela {
+    --largura: 55%;
     --esquerda: 4%;
     --alto: 89%;
   }

@@ -5,6 +5,12 @@
     opacity: 0;
   }
 }
+/* O navegador segura a rolagem por um bloco à vista, e no WebKit a página andava até 26 px com ele. Só
+   durante a entrada: depois, essa referência protege quem está lendo. Quem confere no navegador é "sem
+   mexer na rolagem", em conversa.spec.ts (#116). */
+[data-entrando] {
+  overflow-anchor: none;
+}
 /* Sem peso: o elemento que já tem a própria posição continua com ela. */
 :where([data-separado]) {
   position: relative;

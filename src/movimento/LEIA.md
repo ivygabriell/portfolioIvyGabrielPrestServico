@@ -31,7 +31,7 @@ O que a seção precisa garantir:
 - **A parte que segura a página fica na abertura**, num arquivo só dela: o que impede a página de andar num toque, ou o que muda a altura da seção. O resto chega depois.
 - **Um botão que só serve com o movimento** aparece quando a cena liga, com o lugar guardado. Quem marca é a cena, ao lado do `addEventListener` do clique: `botao.dataset.liga = ''`, e o desligar tira a marca. No CSS da seção, `.meu-botao:not([data-liga]) { visibility: hidden; }`. O exemplo é "Ver de novo", em `src/secoes/sob-medida/`.
 - **Um bot que o movimento põe no lugar** só aparece depois de posicionado, pela medida que o próprio movimento escreve: `.bot:not([style*='--x']) { visibility: hidden; }`. Antes disso, ele estaria no lugar errado e saltaria.
-- O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
+- O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `quando-parar.ts`, o `aperto.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
 
 ## O que usar
 
@@ -49,6 +49,7 @@ Os `ref` da tabela vêm do `refs.ts`.
 - Cada entrada acontece uma vez e não desloca a página.
 - O estado escondido (`data-espera`) é posto pelo script, só no que está fora da tela. Sem script, no papel e com movimento reduzido, tudo aparece no lugar. O que já está à vista quando o script chega não se move.
 - O texto de verdade nunca sai da página: por cima dele se move uma cópia, que só existe durante o movimento e não é texto para o leitor de tela, a busca nem o `textContent`.
+- Enquanto os blocos entram, o navegador não segura a rolagem por eles, e a página não anda junto. Depois, ele volta a segurar.
 - O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para por até 600 ms, e o clique vale.
 
 ## O que a seção cuida
@@ -57,12 +58,13 @@ Os `ref` da tabela vêm do `refs.ts`.
 - Com movimento reduzido, o `comecar` não é chamado. Se a pessoa reduz o movimento no meio da cena, quem para é a seção.
 - A cena que passa de 5 segundos ou se repete precisa de um botão que a pausa (WCAG 2.2.2).
 - `quandoCalma(cena, comecar, 0.3)` muda quanto da cena precisa estar à vista. A mais alta que a tela conta pela parte da tela que ocupa.
-- `quandoParar(parte, comecar)` começa a cena 1 segundo depois de a rolagem parar com só um pedaço à vista. Use junto com o `quandoCalma`, e desligue os dois quando ela começar ou sair.
+- `quandoParar(parte, comecar)` começa a cena 1 segundo depois de a rolagem parar com só um pedaço à vista. Use junto com o `quandoCalma`, e desligue os dois quando ela começar ou sair. Serve à cena que espera vazia ou escondida: IA, Serviços, Sob medida e Chamada final.
+- `acompanharAperto(alvo, { apertar, soltar, prazo })` avisa quando a pessoa aperta algo no alvo e 100 ms depois de ela soltar. Use quando o que se move leva junto um link ou um botão: pare o movimento no `apertar` e siga no `soltar`. O `prazo` é o máximo da parada, para quando o aviso de soltar não vem. Os blocos em sequência já fazem isso.
 - O título e o botão têm um estilo só: uma palavra de outra cor ou peso lá dentro ganharia, no movimento, o estilo do título. Um texto em `.so-leitor` pode ficar lá dentro: ele não se move nem aparece.
 - Os blocos são os que existem ao montar. Um grupo que muda os filhos depois não anima os novos.
 - Para um aparelho entrar em sequência, o bloco é o elemento em volta do `<Aparelho>`, nunca uma parte de dentro da tela. A espera do bloco é passageira: para trocar de tela, vale a receita de `src/aparelhos/LEIA.md`, sem `opacity`.
 - O `ref` já é a função. Quem também precisa do elemento o pega por outro caminho, como o elemento de fora.
-- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`. A exceção é o `segurar.ts` de Serviços: ele fica na abertura, antes de o laço dos bots da seção chegar, e só pede quadros durante a troca. Lá, nenhum item muda de tamanho, e um `ResizeObserver` não avisaria.
+- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`. As exceções são o `segurar.ts` de Serviços e o de Dúvidas: eles ficam na abertura, antes de o laço dos bots da seção chegar, e só pedem quadros durante a troca, até ela parar. Em Serviços, nenhum item muda de tamanho, e um `ResizeObserver` não avisaria.
 
 ## Nos testes
 

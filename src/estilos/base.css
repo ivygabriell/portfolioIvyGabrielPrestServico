@@ -84,3 +84,16 @@ main:focus {
     transition: none !important;
   }
 }
+
+/* O papel é branco, e o navegador só imprime os fundos se a pessoa pedir. Sem eles e com a letra escura,
+   tudo se lê dos dois jeitos. Um ícone de traço usa a cor da letra. */
+@media print {
+  body *,
+  body *::before,
+  body *::after {
+    background: none !important;
+    color: var(--tinta) !important;
+    /* A folha pode ser desenhada antes de uma transição acabar. */
+    transition: none !important;
+  }
+}

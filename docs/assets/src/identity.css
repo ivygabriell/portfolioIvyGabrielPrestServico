@@ -1,0 +1,34 @@
+/* Gerado por identity.mjs a partir de identity.json. Não edite aqui. */
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  src: url('../../../public/figtree.woff2');
+}
+:root {
+  --bg: #fbf7f0;
+  --surface: #efe6da;
+  --ink: #1b1613;
+  --muted: #655a51;
+  --line: #dccfbf;
+  --accent: #f24a1d;
+  --on-accent: #1b1613;
+  --mostarda: #f0b323;
+  --cobalto: #2d4fd1;
+  --verde: #1e7a57;
+  --tinta-fixa: #1b1613;
+  --font-heading: Figtree, Arial, sans-serif;
+  --font-body: Figtree, Arial, sans-serif;
+  --font-mono: Menlo, 'Liberation Mono', monospace;
+  --radius: 18px;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1613;
+    --surface: #2e2621;
+    --ink: #fbf7f0;
+    --muted: #bdb0a4;
+    --line: #453b34;
+    --accent: #f24a1d;
+    --on-accent: #1b1613;
+  }
+}

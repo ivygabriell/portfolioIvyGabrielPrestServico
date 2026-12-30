@@ -379,6 +379,12 @@
   .sobre-painel .bot {
     display: none;
   }
+  /* Ela fica em cima da foto: é o único fundo que o papel precisa ter. */
+  .sobre-legenda {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   /* O fundo dos ícones não imprime, e o traço branco sumiria. */
   .sobre-promessas svg {
     stroke: var(--tinta);
