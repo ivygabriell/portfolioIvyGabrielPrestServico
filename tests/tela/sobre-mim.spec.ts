@@ -428,8 +428,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           await page.goto(caminho);
           await esperarFontes(page);
           for (const width of [
-            320, 330, 345, 360, 375, 380, 385, 390, 395, 412, 419, 420, 430, 480, 600, 768, 899,
-            900,
+            320, 330, 345, 360, 375, 380, 385, 390, 395, 412, 419, 420, 430, 459, 460, 480, 600,
+            768, 899, 900, 960, 1023, 1024, 1280,
           ])
             await conferirLinhas(page, width, '.sobre-promessas span');
         });
