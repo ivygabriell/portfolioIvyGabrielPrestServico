@@ -1,7 +1,9 @@
+import type { Page } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { contrastesRuins } from './apoio/contraste';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -180,12 +182,62 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
     ]);
   });
 
-  test('R-14: não muda nada na página', async ({ page }) => {
+  /** Um texto claro no começo da página, dentro de uma caixa de 100 px que pode cortá-lo. */
+  const porTexto = (page: Page, { aEsquerda, coberto }: { aEsquerda: number; coberto: boolean }) =>
+    page.evaluate(
+      ({ aEsquerda, coberto }) => {
+        const caixa = document.createElement('div');
+        caixa.style.cssText = 'position: relative; width: 100px; height: 40px; overflow: hidden';
+        const texto = document.createElement('p');
+        texto.className = 'de-prova';
+        texto.textContent = 'Prova';
+        texto.style.cssText = `position: absolute; left: ${aEsquerda}px; margin: 0; color: #eee`;
+        const tampa = document.createElement('div');
+        tampa.style.cssText = 'position: absolute; inset: 0; background: #fff';
+        caixa.append(texto, ...(coberto ? [tampa] : []));
+        document.body.prepend(caixa);
+      },
+      { aEsquerda, coberto },
+    );
+
+  test('R-14: não cobra o texto que uma caixa corta por inteiro', async ({ page }) => {
     await page.goto('/');
-    await violacoesDoAxe(page, { pelaImagem: false });
-    const antes = await page.locator('body').innerHTML();
-    await violacoesDoAxe(page, { pelaImagem: true });
-    expect(await page.locator('body').innerHTML()).toBe(antes);
+    await porTexto(page, { aEsquerda: 120, coberto: false });
+    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([]);
+  });
+
+  test('R-14: acusa o texto que outra coisa cobre, porque não deu para medir', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: true });
+    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
+      'color-contrast: p.de-prova "Prova" não tem nenhum ponto à vista',
+    ]);
+  });
+
+  test('R-14: mede de novo o texto que sai do lugar no meio da conta', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    // Como a câmera de Como funciona, que a captura da página inteira acorda.
+    await page.locator('.de-prova').evaluate((texto: HTMLElement) => {
+      new MutationObserver((_, observador) => {
+        observador.disconnect();
+        texto.style.left = '50px';
+      }).observe(texto, { attributeFilter: ['style'] });
+    });
+    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
+      expect.stringContaining('p.de-prova "Prova" tem 1.'),
+    ]);
+  });
+
+  test('R-14: devolve a página como estava', async ({ page }) => {
+    await page.goto('/');
+    await porTexto(page, { aEsquerda: 0, coberto: false });
+    const antes = await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML);
+    expect(await contrastesRuins(page, ['.de-prova'])).toEqual([
+      expect.stringContaining('p.de-prova "Prova" tem 1.'),
+    ]);
+    expect(await page.locator('.de-prova').evaluate(({ outerHTML }) => outerHTML)).toBe(antes);
+    await expect(page.locator('[data-contraste], [style*="text-fill-color"]')).toHaveCount(0);
   });
 });
 
