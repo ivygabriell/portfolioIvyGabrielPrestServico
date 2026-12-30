@@ -9,7 +9,8 @@
 
 /**
  * A tela, o elemento e o texto, com o contraste medido em 2026-12-30. Vale o pior dos três tamanhos da
- * página: sobre a foto da pousada, ele muda com a largura. O mínimo é o do tamanho das letras antes de a
+ * página: sobre a foto da pousada, ele muda com a largura. Nela, a letra do Linux, no CI, também muda a
+ * medida: vale o pior entre ele e o Mac. O mínimo é o do tamanho das letras antes de a
  * tela encolher: a frase da pousada conta como texto grande.
  */
 export const ABAIXO_DO_MINIMO: Partial<Record<string, number>> = {
@@ -24,10 +25,10 @@ export const ABAIXO_DO_MINIMO: Partial<Record<string, number>> = {
   'pizza: small "19:53"': 3.72,
   'pizza: span "Mensagem"': 4.41,
   'pizza: span "Message"': 4.41,
-  'pousada: b "Um fim de semana na serra."': 2.23,
-  'pousada: b "A weekend in the mountains."': 2.2,
-  'pousada: span.tela-pagina-apoio "Café da manhã incluso."': 1.86,
-  'pousada: span.tela-pagina-apoio "Breakfast included."': 1.89,
+  'pousada: b "Um fim de semana na serra."': 2.06,
+  'pousada: b "A weekend in the mountains."': 2.09,
+  'pousada: span.tela-pagina-apoio "Café da manhã incluso."': 1.76,
+  'pousada: span.tela-pagina-apoio "Breakfast included."': 1.79,
   'robo: small "9:39"': 3.53,
   'robo: span "Mensagem"': 4.41,
   'robo: span "Message"': 4.41,
