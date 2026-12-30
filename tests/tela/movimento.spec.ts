@@ -85,7 +85,7 @@ const entradasEmCurso = () =>
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
     .locator(
-      'main h2, .servicos-item h3, .sobre-foto, .sobre-promessas li, footer .logo, footer ul',
+      'main h2, .servicos-item h3, .duvida, .sobre-foto, .sobre-promessas li, footer .logo, footer ul',
     )
     .all()) {
     await parte.scrollIntoViewIfNeeded();
@@ -137,7 +137,7 @@ for (const { caminho, textos } of PAGINAS) {
     await titulo.locator('h2').scrollIntoViewIfNeeded();
     await expect(titulo.locator('.letras')).toHaveCount(1);
     await expect(titulo).toMatchAriaSnapshot(lido);
-    const nomes = await titulo.getByRole('heading').allInnerTexts();
+    const nomes = await titulo.getByRole('heading', { level: 2 }).allInnerTexts();
     expect(nomes).toEqual([textos.secoes.duvidas]);
   });
 

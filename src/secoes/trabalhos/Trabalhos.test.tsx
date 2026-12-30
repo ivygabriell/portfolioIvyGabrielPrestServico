@@ -12,6 +12,7 @@ import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import type { Textos } from '../../textos/tipos';
+import { ListaDaPagina, montarLista } from './da-pagina';
 import type { Categoria, Trabalho } from './lista.textos';
 import { Trabalhos } from './Trabalhos';
 
@@ -68,8 +69,15 @@ afterEach(async () => {
 
 const naPrevia = (textos: Textos, lista = EXEMPLOS) => (
   <Previa value={true}>
-    <Trabalhos textos={textos} lista={lista} />
+    <ListaDaPagina value={montarLista(lista, textos.lang, true)}>
+      <Trabalhos textos={textos} />
+    </ListaDaPagina>
   </Previa>
+);
+const naProducao = (lista: Categoria[]) => (
+  <ListaDaPagina value={montarLista(lista, 'pt-BR', false)}>
+    <Trabalhos textos={pt} />
+  </ListaDaPagina>
 );
 const montar = (lista = EXEMPLOS) => act(async () => raiz.render(naPrevia(pt, lista)));
 
@@ -220,14 +228,14 @@ it('R-17: na produção, só aparecem os trabalhos com endereço e as categorias
       cada.tela === 'site' ? cada : { ...cada, endereco: '' },
     ),
   }));
-  await act(async () => raiz.render(<Trabalhos textos={pt} lista={lista} />));
+  await act(async () => raiz.render(naProducao(lista)));
   expect(abas().map((aba) => aba.textContent)).toEqual(['Sites']);
   expect([...document.querySelectorAll('h4')].map((h4) => h4.textContent)).toEqual(['Loja']);
   expect(aviso()).toBeNull();
 });
 
 it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', async () => {
-  await act(async () => raiz.render(<Trabalhos textos={pt} lista={EXEMPLOS} />));
+  await act(async () => raiz.render(naProducao(EXEMPLOS)));
   expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
 });
 

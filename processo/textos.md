@@ -137,12 +137,16 @@ O inglês da linha "Nos objetos das etapas" foi aprovado pela Lead em 2026-12-29
 | Português | Inglês |
 |---|---|
 | O que se pergunta antes de contratar. | What people ask before hiring. |
-| **Quanto custa?** Cobro por projeto. Você vê o valor no orçamento, antes de começar. | **How much does it cost?** I charge per project. You see the price in the quote, before we start. |
-| **Quanto tempo leva?** Depende do projeto. Você vê o prazo no orçamento, antes de começar. | **How long does it take?** It depends on the project. You see the timeline in the quote, before we start. |
-| **Preciso entender de tecnologia?** Não. Você conta o problema do seu jeito, e eu cuido da parte técnica. | **Do I need to understand technology?** No. You describe the problem in your own words, and I take care of the technical side. |
-| **E depois da entrega?** Tem suporte. O prazo e o alcance dependem do contrato. | **What happens after delivery?** Support is available. Its length and scope depend on the contract. |
-| **De quem fica o código?** É seu. O código do projeto fica com o cliente. | **Who owns the code?** You do. The project's code stays with the client. |
-| **E se uma ferramenta pronta resolver?** Pode acontecer. Se o seu processo é comum, uma ferramenta pronta pode bastar. | **What if an off-the-shelf tool solves it?** That can happen. If your process is a common one, an off-the-shelf tool may be enough. |
+| **Quanto custa?** O valor é adaptado à sua operação. Você recebe o preço fechado antes de começar. | **How much does it cost?** The price is adapted to your operation. You get a fixed price before we start. |
+| **Vou ter algum custo por mês?** Depende do tipo de projeto, mas tudo é mapeado antes de começar. | **Will I have any monthly cost?** It depends on the type of project, but everything is mapped out before we start. |
+| **Quanto tempo leva?** Coloco o prazo na proposta. Projetos pequenos costumam levar de 1 a 3 semanas. | **How long does it take?** I put the timeline in the proposal. Small projects usually take 1 to 3 weeks. |
+| **Preciso entender de tecnologia?** Não. Você explica como trabalha e eu cuido do resto. | **Do I need to understand technology?** No. You explain how you work and I take care of the rest. |
+| **Posso pedir ajustes?** Sim. Combinamos os ajustes antes de começar. | **Can I ask for changes?** Yes. We agree on the changes before we start. |
+| **E depois da entrega?** Faço correções por 15 dias e ofereço planos de suporte. | **What happens after delivery?** I make corrections for 15 days and offer support plans. |
+| **De quem fica o código?** Seu, após o pagamento final. | **Who owns the code?** You do, after the final payment. |
+| **E se uma ferramenta pronta resolver?** Eu aviso na nossa conversa, antes de você gastar. | **What if an off-the-shelf tool solves it?** I’ll tell you in our conversation, before you spend anything. |
+| **Você continua um projeto que outra pessoa começou?** Sim. Primeiro analiso o projeto e como ele foi construído. Depois digo o que dá para aproveitar, o que precisa mudar e quanto custa. | **Do you continue a project someone else started?** Yes. First I look at the project and how it was built. Then I tell you what can be reused, what has to change and how much it costs. |
+| **Preciso refazer tudo do zero?** Nem sempre. Se der para aproveitar, eu aproveito. Se refazer sair melhor, explico o motivo antes de você decidir. | **Do I have to rebuild everything?** Not always. If it can be reused, I reuse it. If rebuilding is better, I explain why before you decide. |
 
 ## Chamada final
 

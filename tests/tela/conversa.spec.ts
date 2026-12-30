@@ -32,7 +32,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
         await botao.focus();
         // O WebKit só rola até o botão um instante depois do foco.
-        await expect(botao).toBeInViewport({ ratio: 1 });
+        // A rolagem para numa fração de pixel: por isso 0.99, e não 1.
+        await expect(botao).toBeInViewport({ ratio: 0.99 });
         const antes = await rolagem(page);
         await botao.press('Enter');
         await botao.press('Enter');

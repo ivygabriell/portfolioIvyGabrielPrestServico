@@ -4,7 +4,7 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`; uma seção
 
 ## O movimento chega depois da abertura
 
-O código que move as seções fica num arquivo à parte, `src/secoes/movimentos.ts`. O navegador o pede na primeira interação da pessoa: rolar, mover o ponteiro, tocar ou usar uma tecla. A página que já abre rolada o pede na hora. O porquê e os números estão em `processo/decisoes/003-movimento-depois-da-abertura.md`.
+O código que move as seções fica num arquivo à parte, `src/secoes/movimentos.ts`. O navegador o pede na primeira interação da pessoa: rolar, mover o ponteiro, tocar ou usar uma tecla. A página que já abre rolada o pede na hora. O porquê e os números estão em `processo/decisoes/004-movimento-depois-da-abertura.md`.
 
 Para uma seção entregar o movimento dela:
 
@@ -26,7 +26,7 @@ O `import type` pode: ele não pesa. O `abertura.test.ts` falha com o nome do ar
 O que a seção precisa garantir:
 
 - **Antes de o arquivo chegar, a seção está inteira e parada, e tudo o que responde ao toque responde.** Ele pode atrasar ou não chegar nunca. Não esconda nada à espera dele.
-- **O que já está à vista quando ele chega não se esconde nem muda de lugar.** A cena que a pessoa já vê fica pronta, sem tocar. As peças daqui já fazem isso.
+- **O que já está à vista quando ele chega não se esconde nem muda de lugar.** A cena que a pessoa já vê fica pronta, sem tocar. As peças daqui já fazem isso. A exceção é a cena que se repete: ela pode começar já à vista, se partir do estado completo, sem esconder nem mudar nada de lugar, e com a rolagem calma, pelo `quandoCalma`.
 - **Ligue sobre o estado de agora, lido da tela**, e não sobre o de quando a seção montou: a pessoa pode já ter aberto outro item. Não repita a troca que já aconteceu.
 - **A parte que segura a página fica na abertura**, num arquivo só dela: o que impede a página de andar num toque, ou o que muda a altura da seção. O resto chega depois.
 - **Um botão que só serve com o movimento** aparece quando ele chega, com o lugar guardado no CSS: `quandoChegar(() => setChegou(true))`.

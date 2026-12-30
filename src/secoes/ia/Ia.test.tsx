@@ -72,6 +72,8 @@ beforeEach(async () => {
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Ia textos={pt} />));
   await act(interagir);
+  // A página acalma: a rolagem que pediu o arquivo já passou.
+  vi.advanceTimersByTime(200);
 });
 afterEach(() => {
   vi.useRealTimers();

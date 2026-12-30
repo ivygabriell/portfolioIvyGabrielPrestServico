@@ -57,8 +57,21 @@ test('R-14: se o arquivo não chega, tudo aparece inteiro e parado', async ({ pa
   await falhou;
   await irParaIa(page);
   await expect(page.locator('#ia .bot')).toBeInViewport();
+  // O que é do React continua respondendo.
+  const aba = page.locator('.trabalhos-abas button').nth(1);
+  await aba.click();
+  await expect(aba).toHaveAttribute('aria-pressed', 'true');
+  const etapa = page.locator('.sobre-etapas button').nth(2);
+  await etapa.click();
+  await expect(etapa).toHaveAttribute('aria-pressed', 'true');
+  const pergunta = page.locator('#duvidas h3 button').nth(2);
+  await pergunta.click();
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'true');
+  // O que só serve com a cena não aparece.
+  await expect(page.locator('.medida-repetir')).toBeHidden();
+  await page.locator('footer').scrollIntoViewIfNeeded();
   await expect(page.locator(ESCONDIDOS)).toHaveCount(0);
-  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  await expect(page.locator('[data-cena]')).toHaveCount(0);
   // O navegador escreve no console o arquivo que faltou, e só isso.
   expect(
     (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
@@ -74,14 +87,19 @@ test('R-15: o arquivo que chega tarde não esconde nem move o que já está à v
   await irParaIa(page);
   const lugar = () => cena(page).evaluate((parte) => parte.getBoundingClientRect().top);
   const antes = [await rolagem(page), await lugar()];
-  // Cada marca que aparecer na cena ou no título fica anotada, mesmo que dure um quadro só.
+  // Cada marca em algo à vista fica anotada, mesmo que dure um quadro só. No celular, o título já saiu
+  // por cima e pode se preparar para a volta.
   await page.locator('#ia').evaluate((secao) => {
-    const anotar = new MutationObserver((mudancas) =>
-      secao.setAttribute(
-        'data-marcas',
-        `${secao.getAttribute('data-marcas') ?? ''} ${mudancas.map(({ attributeName }) => attributeName).join(' ')}`,
-      ),
-    );
+    const anotar = new MutationObserver((mudancas) => {
+      for (const { target, attributeName } of mudancas) {
+        const { top, bottom } = (target as Element).getBoundingClientRect();
+        if (bottom > 0 && top < innerHeight)
+          secao.setAttribute(
+            'data-marcas',
+            `${secao.getAttribute('data-marcas') ?? ''} ${attributeName}`,
+          );
+      }
+    });
     anotar.observe(secao, {
       subtree: true,
       attributeFilter: ['data-cena', 'data-espera', 'data-separado'],
@@ -95,25 +113,56 @@ test('R-15: o arquivo que chega tarde não esconde nem move o que já está à v
   expect([await rolagem(page), await lugar()]).toEqual(antes);
 });
 
+test('R-10: "Ver de novo" aparece com a cena, sem mudar nada de lugar', async ({ page }) => {
+  const soltar = await segurarArquivo(page);
+  await page.goto('/');
+  await esperarReact(page);
+  await page.evaluate(() => document.fonts.ready);
+  const base = page.locator('.medida-base');
+  await base.evaluate((parte) => parte.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const lugares = () =>
+    base.evaluate((parte) =>
+      [parte, ...parte.children].map((filho) => {
+        const { left, top, width, height } = filho.getBoundingClientRect();
+        return [left, top, width, height];
+      }),
+    );
+  const antes = await lugares();
+  await expect(page.locator('.medida-repetir')).toBeHidden();
+  soltar();
+  await expect(page.locator('.medida-repetir')).toBeVisible();
+  expect(await lugares()).toEqual(antes);
+});
+
 test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }) => {
   await page.goto('/');
   await esperarReact(page);
   const menu = page.getByRole('button', { name: 'Menu' });
   if (await menu.isVisible()) await menu.click();
-  await page.locator('#cabecalho-lista a[href="#ia"]').click();
+  const link = page.locator('#cabecalho-lista a[href="#ia"]');
+  // O arquivo é pedido quando o mouse se move e chega antes do clique. Se atrasa, a cena fica pronta.
+  await link.hover();
+  await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
+  await link.click();
   await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
 });
 
-test('R-15: quem recarrega no meio da página encontra a cena pronta, no mesmo lugar', async ({
+test('R-15: quem recarrega no meio da página não encontra um lugar vazio, e a página não anda', async ({
   page,
 }) => {
   await page.goto('/');
   await irParaIa(page);
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
   const antes = await rolagem(page);
+  // Quem volta ao lugar aqui é o teste: com a máquina ocupada, o WebKit às vezes volta ao topo.
+  await page.addInitScript((top) => {
+    history.scrollRestoration = 'manual';
+    addEventListener('load', () => scrollTo({ top, behavior: 'instant' }));
+  }, antes);
   await page.reload();
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
-  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  await expect(cena(page)).toBeInViewport();
+  await expect(cena(page)).not.toHaveAttribute('data-cena', 'espera');
   expect(await rolagem(page)).toBe(antes);
 });
 

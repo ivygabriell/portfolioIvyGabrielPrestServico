@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+// A lista que o navegador lê do HTML pronto é a mesma que o build pôs lá (R-17, R-03).
+import { beforeAll, expect, it, vi } from 'vitest';
+import { gerarPaginas } from '../../gerar';
+import { lerLista, montarLista } from './da-pagina';
+import { LISTA, type Categoria } from './lista.textos';
+
+// No jsdom, SSR é falso, e as telas de exemplo esperariam para sempre.
+vi.stubEnv('SSR', true);
+
+const ARQUIVOS = { pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' };
+let paginas: Awaited<ReturnType<typeof gerarPaginas>>;
+beforeAll(async () => {
+  paginas = await gerarPaginas(ARQUIVOS);
+});
+const abrir = (arquivo: string) =>
+  new DOMParser().parseFromString(paginas.get(arquivo) ?? '', 'text/html');
+
+it('R-17: em português, o navegador lê do HTML a mesma lista do build', () => {
+  expect(lerLista(abrir('index.html'))).toEqual(montarLista(LISTA, 'pt-BR', true));
+});
+
+it('R-17: em inglês, o navegador lê do HTML a mesma lista do build', () => {
+  expect(lerLista(abrir('en/index.html'))).toEqual(montarLista(LISTA, 'en', true));
+});
+
+it('R-17: a página sem Trabalhos dá uma lista vazia', () => {
+  expect(lerLista(abrir('404.html'))).toEqual([]);
+});
+
+const COM_E_SEM: Categoria[] = [
+  {
+    id: 'sites',
+    cor: 'laranja',
+    trabalhos: [
+      {
+        tela: 'site',
+        endereco: 'https://loja.example/',
+        textos: { 'pt-BR': { nome: 'Loja', frase: 'Uma.' }, en: { nome: 'Store', frase: 'One.' } },
+      },
+      {
+        tela: 'cafe',
+        endereco: '',
+        textos: {
+          'pt-BR': { nome: 'Café', frase: 'Duas.' },
+          en: { nome: 'Coffee', frase: 'Two.' },
+        },
+      },
+    ],
+  },
+];
+
+it('R-17: na produção, a lista traz só o que tem endereço, na língua da página', () => {
+  expect(montarLista(COM_E_SEM, 'en', false)).toEqual([
+    {
+      id: 'sites',
+      cor: 'laranja',
+      trabalhos: [
+        { tela: 'site', endereco: 'https://loja.example/', nome: 'Store', frase: 'One.' },
+      ],
+    },
+  ]);
+});

@@ -4,6 +4,7 @@ import { pedirMovimento } from './movimento/depois';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { Previa, lerPrevia } from './previa';
+import { ListaDaPagina, lerLista } from './secoes/trabalhos/da-pagina';
 import { ligarSom } from './som';
 import type { Textos } from './textos/tipos';
 
@@ -16,7 +17,9 @@ export function ligar(textos: Textos) {
     document,
     <LinkDaConversa value={lerLink(document)}>
       <Previa value={lerPrevia(document)}>
-        <Pagina textos={textos} />
+        <ListaDaPagina value={lerLista(document)}>
+          <Pagina textos={textos} />
+        </ListaDaPagina>
       </Previa>
     </LinkDaConversa>,
   );

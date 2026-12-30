@@ -2,7 +2,7 @@
 // O que não pode voltar para o JavaScript da abertura (CONSTRAINTS.md). A soma dos bytes só acusa
 // quando o limite já passou; aqui, o nome do arquivo que voltou aparece na hora.
 import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
@@ -25,10 +25,13 @@ it('R-21: a abertura não leva o movimento que chega depois', async () => {
   const modulos = [...abertura].flatMap((script) => script.modulos);
   expect(modulos).toContain('src/movimento/depois.ts');
 
-  // O que as seções entregam no movimentos.ts.
+  // Os trabalhos vêm do HTML pronto.
+  expect(modulos).not.toContain('src/secoes/trabalhos/lista.textos.ts');
+
+  // O que chega depois é o que o movimentos.ts entrega, sem o bot, que a primeira tela também usa.
   const entregues = [
-    ...readFileSync('src/secoes/movimentos.ts', 'utf8').matchAll(/from '\.(\/.+)'/g),
-  ].map(([, caminho]) => `src/secoes${caminho}.ts`);
+    ...readFileSync('src/secoes/movimentos.ts', 'utf8').matchAll(/from '(.+)'/g),
+  ].map(([, caminho = '']) => `${join('src/secoes', caminho)}.ts`);
   expect(entregues).toContain('src/secoes/ia/cena.ts');
   const depois = scripts.find(({ modulos }) => modulos.includes('src/secoes/movimentos.ts'));
   expect(modulos.filter((nome) => entregues.includes(nome))).toEqual([]);

@@ -3,11 +3,11 @@ import { Ilha } from '../../aparelhos/Ilha';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
 import { FotoDeFrente } from '../../fotos/fotos';
+import { quandoChegar, refQueChega } from '../../movimento/depois';
 import { blocosEmSequencia, tituloQueSobe } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
-import { fotoQueSobe } from './foto-que-sobe';
 import { Objeto } from './objetos';
-import { animarEtapas } from './passagem';
+import type { animarEtapas } from './passagem';
 import './sobre-mim.css';
 
 /** A cor, o objeto e o bot de cada etapa, na ordem dos textos. */
@@ -17,6 +17,8 @@ const ETAPAS = [
   { cor: 'laranja', objeto: 'codigo', bot: 'tinta' },
   { cor: 'verde', objeto: 'entrega', bot: 'mostarda' },
 ] as const;
+
+const fotoQueSobe = refQueChega('fotoQueSobe');
 
 /** O mouse que só atravessa uma etapa não a escolhe. */
 const ESPERA_DO_MOUSE = 140;
@@ -43,18 +45,19 @@ export function SobreMim({ textos }: { textos: Textos }) {
   const quadro = useRef<HTMLDivElement>(null);
   const painel = useRef<HTMLDivElement>(null);
   const cena = useRef<ReturnType<typeof animarEtapas>>(undefined);
+  /** A pessoa já escolheu: a passagem não começa, mesmo que o arquivo dela só chegue depois. */
+  const escolheu = useRef(false);
   const espera = useRef<number>(undefined);
   const { cor: corDaEtapa, bot } = ETAPAS[escolhida] ?? ETAPAS[0];
 
   useEffect(() => {
     if (!quadro.current || !painel.current) return;
-    cena.current = animarEtapas({
-      quadro: quadro.current,
-      painel: painel.current,
-      quantas: ETAPAS.length,
-      mostrar: setEscolhida,
+    const partes = { quadro: quadro.current, painel: painel.current };
+    const desligar = quandoChegar(({ animarEtapas }) => {
+      cena.current = animarEtapas({ ...partes, quantas: ETAPAS.length, mostrar: setEscolhida });
+      if (escolheu.current) cena.current.pararPassagem();
+      return cena.current.desligar;
     });
-    const { desligar } = cena.current;
     return () => {
       clearTimeout(espera.current);
       desligar();
@@ -64,9 +67,13 @@ export function SobreMim({ textos }: { textos: Textos }) {
   // Ao abrir a página ele não pula: o laço ainda não sabe se o painel está na tela.
   useEffect(() => cena.current?.pular(), [escolhida]);
 
+  function pararPassagem() {
+    escolheu.current = true;
+    cena.current?.pararPassagem();
+  }
   function escolher(etapa: number) {
     clearTimeout(espera.current);
-    cena.current?.pararPassagem();
+    pararPassagem();
     setEscolhida(etapa);
   }
   function aoMover({ pointerType, movementX, movementY }: PointerEvent, etapa: number) {
@@ -115,7 +122,7 @@ export function SobreMim({ textos }: { textos: Textos }) {
                 onPointerLeave={aoSair}
                 onFocus={({ currentTarget }) => {
                   // Quem chega pelo teclado lê com calma, sem a etapa trocar sozinha.
-                  if (currentTarget.matches(':focus-visible')) cena.current?.pararPassagem();
+                  if (currentTarget.matches(':focus-visible')) pararPassagem();
                 }}
               >
                 {nome}
