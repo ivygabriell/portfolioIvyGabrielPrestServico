@@ -53,6 +53,16 @@ for (const caminho of ['/', '/en/']) {
   });
 }
 
+test('R-14, R-16: na página não encontrada, no papel, todo texto e ícone se lê sem o fundo', async ({
+  page,
+  guarda,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await guarda.abrir404(page, '/nao-existe/');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  expect(await ilegiveis(page)).toEqual([]);
+});
+
 test('R-11, R-14: no papel, a legenda em cima da foto tem fundo branco, mesmo sem os outros fundos', async ({
   page,
 }) => {
