@@ -6,6 +6,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { semAbertura } from './apoio/abertura';
 import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
 import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
@@ -190,16 +191,12 @@ for (const { caminho, textos } of PAGINAS) {
 }
 
 /**
- * Quantas linhas tem cada texto da seção com uma fonte só, já carregada em todos os pesos. Cada
- * parágrafo é medido também 2,5% mais estreito e mais largo: as letras do Linux não têm a largura das
- * do Mac, e o que está perto da quebra muda de linhas de um para o outro.
+ * Quantas linhas tem cada texto da seção com cada fonte, já carregada em todos os pesos. Cada parágrafo
+ * é medido também mais estreito e mais largo, na medida da FOLGA: o que está perto da quebra muda de
+ * linhas de um sistema para outro. As fontes vão numa chamada só: cada chamada custa caro no WebKit.
  */
-const linhasCom = (page: Page, fonte: string) =>
-  secao(page).evaluate(async (parte, fonte) => {
-    await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
-    document.body.style.fontFamily = `"${fonte}"`;
-    // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
-    for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+const linhasPorFonte = (page: Page) =>
+  secao(page).evaluate(async (parte, folga) => {
     const linhas = (texto: Element) =>
       Math.round(
         texto.getBoundingClientRect().height / parseFloat(getComputedStyle(texto).lineHeight),
@@ -210,36 +207,60 @@ const linhasCom = (page: Page, fonte: string) =>
       texto.style.cssText = '';
       return quantas;
     };
-    return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
-      const { width } = texto.getBoundingClientRect();
-      // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
-      const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
-      const folga = texto.matches('p') && !solto ? [0.975, 1.025] : [];
-      const contas = new Set([linhas(texto), ...folga.map((f) => naLargura(texto, width * f))]);
-      return `${texto.textContent}: ${[...contas].join(' ou ')}`;
-    });
-  }, fonte);
+    const com = async (fonte: string) => {
+      await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
+      document.body.style.fontFamily = `"${fonte}"`;
+      // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
+      for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+      return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
+        const { width } = texto.getBoundingClientRect();
+        // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
+        const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
+        const larguras = texto.matches('p') && !solto ? [1 - folga, 1 + folga] : [];
+        const contas = new Set([
+          linhas(texto),
+          ...larguras.map((f) => naLargura(texto, width * f)),
+        ]);
+        return `${texto.textContent}: ${[...contas].join(' ou ')}`;
+      });
+    };
+    return {
+      final: await com('Figtree'),
+      reserva: await com('Figtree reserva'),
+      arial: await com('Arial'),
+    };
+  }, FOLGA);
 
 // Enquanto a Figtree não chega, o Chromium e o WebKit usam a reserva; o Firefox, a Arial.
 for (const caminho of ['/', '/en/'])
   for (const { como, reducedMotion, tamanhos } of [
     {
-      como: 'parada',
+      como: 'parada, até 370 de largura',
       reducedMotion: 'reduce',
-      tamanhos: [
-        320, 328, 330, 340, 341, 345, 351, 355, 356, 360, 370, 379, 380, 383, 384, 390, 412, 768,
-        900, 1024, 1085, 1086, 1280,
-      ].map((largura) => [largura, 720] as const),
+      tamanhos: [320, 328, 330, 340, 341, 345, 351, 355, 356, 360, 370].map(
+        (largura) => [largura, 720] as const,
+      ),
     },
     {
-      como: 'rolando',
+      como: 'parada, de 379 de largura em diante',
+      reducedMotion: 'reduce',
+      tamanhos: [379, 380, 383, 384, 390, 412, 768, 900, 1024, 1085, 1086, 1280].map(
+        (largura) => [largura, 720] as const,
+      ),
+    },
+    {
+      como: 'rolando, a 640 de altura',
       reducedMotion: 'no-preference',
-      tamanhos: [
-        ...[320, 330, 340, 345, 351, 355, 356, 360, 375].map((largura) => [largura, 640] as const),
-        ...[320, 330, 345, 360, 370, 375, 390, 412, 768, 900, 1024, 1280].map(
-          (largura) => [largura, 780] as const,
-        ),
-      ],
+      tamanhos: [320, 330, 340, 345, 351, 355, 356, 360, 375].map(
+        (largura) => [largura, 640] as const,
+      ),
+    },
+    {
+      como: 'rolando, a 780 de altura',
+      reducedMotion: 'no-preference',
+      tamanhos: [320, 330, 345, 360, 370, 375, 390, 412, 768, 900, 1024, 1280].map(
+        (largura) => [largura, 780] as const,
+      ),
     },
   ] as const)
     test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({
@@ -247,14 +268,14 @@ for (const caminho of ['/', '/en/'])
     }) => {
       await page.emulateMedia({ reducedMotion });
       await page.goto(caminho);
-      await expect(secao(page).locator('.bot')).toHaveCount(como === 'rolando' ? 1 : 0);
+      await expect(secao(page).locator('.bot')).toHaveCount(reducedMotion === 'reduce' ? 0 : 1);
       for (const [width, height] of tamanhos) {
         await page.setViewportSize({ width, height });
-        const final = await linhasCom(page, 'Figtree');
+        const { final, reserva, arial } = await linhasPorFonte(page);
         const naQuebra = final.filter((texto) => / ou \d+$/.test(texto));
         expect.soft(naQuebra, `perto da quebra, ${width}x${height}`).toEqual([]);
-        for (const antes of ['Figtree reserva', 'Arial'])
-          expect.soft(await linhasCom(page, antes), `${antes}, ${width}x${height}`).toEqual(final);
+        expect.soft(reserva, `Figtree reserva, ${width}x${height}`).toEqual(final);
+        expect.soft(arial, `Arial, ${width}x${height}`).toEqual(final);
       }
     });
 
