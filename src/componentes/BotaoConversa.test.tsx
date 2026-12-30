@@ -21,6 +21,13 @@ beforeEach(() => {
       disconnect() {}
     },
   );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   raiz = createRoot(document);
 });
 afterEach(() => act(async () => raiz.unmount()));

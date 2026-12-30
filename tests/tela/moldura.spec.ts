@@ -112,7 +112,8 @@ async function seguirDoLogo(page: Page, logo: string, motor: string) {
   const doRodape = page.getByRole('link', { name: logo });
   await doRodape.focus();
   // O WebKit só rola até ele um instante depois do foco: antes disso, a rolagem ainda é o 0 do início.
-  await expect(doRodape).toBeInViewport({ ratio: 1 });
+  // A rolagem para numa fração de pixel: por isso 0.99, e não 1.
+  await expect(doRodape).toBeInViewport({ ratio: 0.99 });
   await page.keyboard.press('Enter');
   await expect.poll(() => rolagem(page)).toBe(0);
   await page.keyboard.press(tab(motor));
