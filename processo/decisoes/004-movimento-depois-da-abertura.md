@@ -32,6 +32,7 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 | Forma | Build | Rede |
 |---|---|---|
 | Antes | 86.743 | 89.332 |
+| **Como ficou** | **81.537** | **84.121** |
 | Só as cenas depois (ensaio) | 83.486 | 86.073 |
 | As cenas e o movimento comum depois (ensaio) | 82.220 | não medida |
 | As seções de baixo inteiras depois (ensaio) | 78.503 | 81.093 |

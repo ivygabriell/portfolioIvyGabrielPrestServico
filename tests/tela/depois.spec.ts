@@ -87,14 +87,19 @@ test('R-15: o arquivo que chega tarde não esconde nem move o que já está à v
   await irParaIa(page);
   const lugar = () => cena(page).evaluate((parte) => parte.getBoundingClientRect().top);
   const antes = [await rolagem(page), await lugar()];
-  // Cada marca que aparecer na cena ou no título fica anotada, mesmo que dure um quadro só.
+  // Cada marca em algo à vista fica anotada, mesmo que dure um quadro só. No celular, o título já saiu
+  // por cima e pode se preparar para a volta.
   await page.locator('#ia').evaluate((secao) => {
-    const anotar = new MutationObserver((mudancas) =>
-      secao.setAttribute(
-        'data-marcas',
-        `${secao.getAttribute('data-marcas') ?? ''} ${mudancas.map(({ attributeName }) => attributeName).join(' ')}`,
-      ),
-    );
+    const anotar = new MutationObserver((mudancas) => {
+      for (const { target, attributeName } of mudancas) {
+        const { top, bottom } = (target as Element).getBoundingClientRect();
+        if (bottom > 0 && top < innerHeight)
+          secao.setAttribute(
+            'data-marcas',
+            `${secao.getAttribute('data-marcas') ?? ''} ${attributeName}`,
+          );
+      }
+    });
     anotar.observe(secao, {
       subtree: true,
       attributeFilter: ['data-cena', 'data-espera', 'data-separado'],
