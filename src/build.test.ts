@@ -31,7 +31,7 @@ const lerPagina = (arquivo: string) => new DOMParser().parseFromString(ler(arqui
 
 /** O caminho do script que a página carrega. */
 function scriptDe(arquivo: string): string {
-  const src = lerPagina(arquivo).querySelector('script')?.getAttribute('src');
+  const src = lerPagina(arquivo).querySelector('script[type="module"]')?.getAttribute('src');
   if (!src) throw new Error(`${arquivo} não carrega nenhum script`);
   return src;
 }
@@ -64,11 +64,22 @@ it('en/index.html não traz nada em linha', () => {
 
 // Os scripts do Vite usam import: sem type="module", o navegador os recusa.
 it('a página em português carrega o script como módulo', () => {
-  expect(lerPagina('index.html').querySelector('script')?.type).toBe('module');
+  expect(lerPagina('index.html').querySelector<HTMLScriptElement>('body script')?.type).toBe(
+    'module',
+  );
 });
 
 it('a página em inglês carrega o script como módulo', () => {
-  expect(lerPagina('en/index.html').querySelector('script')?.type).toBe('module');
+  expect(lerPagina('en/index.html').querySelector<HTMLScriptElement>('body script')?.type).toBe(
+    'module',
+  );
+});
+
+// Sem type="module", um import ou um export pararia o script com erro.
+it('R-19: o script da abertura sai sem import nem export', () => {
+  const src = lerPagina('index.html').head.querySelector('script')?.getAttribute('src') ?? '';
+  expect(src).toMatch(/^\/assets\/abertura-[\w-]{8}\.js$/);
+  expect(ler(src)).not.toMatch(/\b(?:import|export)\b/);
 });
 
 /** Todo o JavaScript que a página alcança: o que ela pede e o que cada script importa, também por import(). */

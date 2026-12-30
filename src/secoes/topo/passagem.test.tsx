@@ -61,6 +61,7 @@ function montar({ reduzido }: { reduzido: boolean }) {
 }
 afterEach(() => {
   desmontar();
+  delete document.documentElement.dataset.abertura;
   esconderAba(false);
   Reflect.deleteProperty(Element.prototype, 'animate');
   vi.useRealTimers();
@@ -116,6 +117,36 @@ it('R-07: depois de voltar ao começo, não recomeça', () => {
 it('R-15: depois de voltar ao começo, nenhum relógio continua', () => {
   passar(3400 * 6);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+function abrirComAbertura() {
+  document.documentElement.dataset.abertura = '';
+  montar({ reduzido: false });
+}
+const sairDaAbertura = () =>
+  act(() => {
+    delete document.documentElement.dataset.abertura;
+    dispatchEvent(new Event('fim-da-abertura'));
+  });
+
+it('R-19: a passagem só começa a contar depois que a abertura sai', () => {
+  abrirComAbertura();
+  passar(10_000);
+  expect(palavra()).toBe(COMECO);
+  sairDaAbertura();
+  passar(3399);
+  expect(palavra()).toBe(COMECO);
+  passar(1);
+  expect(palavra()).not.toBe(COMECO);
+});
+
+it('R-07, R-19: escolher um serviço antes de a abertura sair não deixa a passagem começar', () => {
+  abrirComAbertura();
+  act(() => botao('Sistema')?.click());
+  const escolhida = palavra();
+  sairDaAbertura();
+  passar(20_000);
+  expect(palavra()).toBe(escolhida);
 });
 
 it('R-14: com movimento reduzido ela não anda, e começa quando a pessoa o desliga', () => {

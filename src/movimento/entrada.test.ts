@@ -22,6 +22,8 @@ interface Pedida {
 }
 /** Quanto do alvo está à vista e, se não for 100 px, a altura dele. */
 let avisar: (parte: number, altura?: number) => void;
+/** O aviso que já estava a caminho: o Firefox e o WebKit o entregam depois do disconnect. */
+let avisarAtrasado: typeof avisar;
 let observando: boolean;
 let pedidas: Pedida[];
 let preferencia: EventTarget & { matches: boolean };
@@ -33,7 +35,7 @@ beforeEach(() => {
     'IntersectionObserver',
     class {
       constructor(aoMudar: (entradas: Entrada[]) => void) {
-        avisar = (parte, altura = 100) => {
+        avisarAtrasado = (parte, altura = 100) => {
           const topo = JANELA - parte * altura;
           const entrada = {
             isIntersecting: parte > 0,
@@ -41,7 +43,10 @@ beforeEach(() => {
             intersectionRect: new DOMRect(0, topo, 300, parte * altura),
             rootBounds: new DOMRect(0, 0, 1024, JANELA),
           };
-          if (observando) aoMudar([entrada]);
+          aoMudar([entrada]);
+        };
+        avisar = (...medida) => {
+          if (observando) avisarAtrasado(...medida);
         };
       }
       observe() {
@@ -244,6 +249,27 @@ it('R-14: o foco num bloco que espera mostra todos na hora, sem movimento', () =
   expect(esperando()).toBe(0);
   avisar(1);
   expect(pedidas).toEqual([]);
+});
+
+it('R-14: um aviso que chega depois do foco não esconde os blocos', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  // O foco vem entre o navegador medir a lista, fora da tela, e avisar.
+  const link = lista.querySelector('a');
+  vi.spyOn(link as HTMLElement, 'matches').mockReturnValue(true);
+  link?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  avisarAtrasado(0);
+  expect(esperando()).toBe(0);
+});
+
+it('R-21: um aviso que chega depois de o título começar a subir não o faz subir de novo', () => {
+  tituloQueSobe(montar(TITULO));
+  avisar(0);
+  avisar(0.5);
+  const primeiras = pedidas.length;
+  avisarAtrasado(0.8);
+  expect(pedidas).toHaveLength(primeiras);
+  expect(document.querySelectorAll('.letras')).toHaveLength(1);
 });
 
 it('R-14: o foco num bloco que ainda entra o põe no lugar na hora', () => {

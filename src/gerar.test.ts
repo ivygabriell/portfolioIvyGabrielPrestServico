@@ -17,6 +17,7 @@ vi.stubEnv('SSR', true);
 const ARQUIVOS = {
   pt: '/assets/navegador.pt.js',
   en: '/assets/navegador.en.js',
+  abertura: '/assets/abertura.js',
   estilo: '/assets/style.css',
 };
 
@@ -79,11 +80,27 @@ it('a página em inglês não traz nada em linha', async () => {
   expect(emLinha(await lerPagina('en/index.html'))).toEqual([]);
 });
 
-it('cada página carrega só o script do seu idioma', async () => {
+it('cada página carrega só o script da abertura e o do seu idioma, nesta ordem', async () => {
   const scripts = (pagina: Document) =>
     [...pagina.querySelectorAll('script')].map((script) => script.getAttribute('src'));
-  expect(scripts(await lerPagina('index.html'))).toEqual([ARQUIVOS.pt]);
-  expect(scripts(await lerPagina('en/index.html'))).toEqual([ARQUIVOS.en]);
+  expect(scripts(await lerPagina('index.html'))).toEqual([ARQUIVOS.abertura, ARQUIVOS.pt]);
+  expect(scripts(await lerPagina('en/index.html'))).toEqual([ARQUIVOS.abertura, ARQUIVOS.en]);
+});
+
+it('R-19: o script da abertura roda antes da primeira pintura: no <head>, sem async nem módulo', async () => {
+  const script = (await lerPagina('index.html')).head.querySelector('script');
+  expect(script?.getAttributeNames()).toEqual(['src']);
+});
+
+it('R-19: o nome da abertura está no HTML, escondido e fora do leitor de tela', async () => {
+  const abertura = (await lerPagina('index.html')).querySelector('.abertura');
+  expect(abertura?.textContent).toBe('IVYGABRIEL');
+  expect(abertura?.hasAttribute('hidden')).toBe(true);
+  expect(abertura?.getAttribute('aria-hidden')).toBe('true');
+});
+
+it('R-16, R-19: a página não encontrada não tem abertura', async () => {
+  expect(await gerar('404.html')).not.toMatch(/abertura/);
 });
 
 const robots = (html: string) =>
@@ -209,6 +226,9 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
   expect(secoes(await lerPagina('en/index.html'))).toEqual(SECOES);
 });
 
+/** O espaço entre as partes de uma frase, e a inicial de Marina, na figura de "Como funciona". */
+const SEM_LISTA = [' ', 'M'];
+
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
   const { um, varios } = textos.trabalhos.contagem;
@@ -223,7 +243,11 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
     ...LISTA.map(({ trabalhos }) => varios.replace('{n}', `${trabalhos.length}`)),
   ];
   const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
-  return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
+  // O nome da abertura sai em letras soltas: quem o confere é o teste dela.
+  pagina.querySelector('.abertura')?.remove();
+  return textosEscritos(pagina.body).filter(
+    (texto) => !aprovados.has(texto) && !SEM_LISTA.includes(texto),
+  );
 }
 
 it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {

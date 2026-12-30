@@ -56,9 +56,11 @@ export function entrarUmaVez(alvo: HTMLElement, { partes, visivel, mover }: Entr
   if (semMovimento()) return () => {};
   const fim = new AbortController();
   let esperando = false;
+  let mostrou = false;
   let parar = () => {};
 
   const mostrar = () => {
+    mostrou = true;
     observador.disconnect();
     partes.forEach((parte) => delete parte.dataset.espera);
   };
@@ -70,7 +72,8 @@ export function entrarUmaVez(alvo: HTMLElement, { partes, visivel, mover }: Entr
   const observador = new IntersectionObserver(
     (entradas) => {
       const ultima = entradas.at(-1);
-      if (!ultima) return;
+      // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+      if (!ultima || mostrou) return;
       const { isIntersecting } = ultima;
       if (!esperando && !isIntersecting) {
         esperando = true;

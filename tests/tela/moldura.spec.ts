@@ -391,7 +391,8 @@ test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async 
 /** Onde cada título, texto e link começa. */
 const alturas = (page: Page) =>
   page
-    .locator('h1, h2, p, a')
+    // A abertura sai no meio da medida: ela cobre a página, e não a empurra.
+    .locator(':is(h1, h2, p, a):not(.abertura *)')
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
 /**
@@ -449,34 +450,41 @@ async function empurraoDaFonte(page: Page, caminho: string, motor: string): Prom
   return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
 }
 
-// O Chrome só conta no CLS o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
-test('R-15: a chegada da fonte não empurra a página em português', async ({
-  page,
-  browserName,
-}) => {
-  expect(await empurraoDaFonte(page, '/', browserName)).toBeLessThan(3);
-});
+test.describe('com a página ainda parada', () => {
+  // A Figtree presa segura também o load, e a guarda interage nele: o movimento chegaria junto com a
+  // fonte, e "Como funciona", fora da tela, trocaria de desenho no meio da medida. Com ela já rolando,
+  // quem mede a fonte é como-funciona.spec.ts.
+  test.use({ interage: false });
 
-test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page, browserName }) => {
-  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
-});
+  // O Chrome só conta no CLS o que anda 3 px ou mais: https://wicg.github.io/layout-instability/
+  test('R-15: a chegada da fonte não empurra a página em português', async ({
+    page,
+    browserName,
+  }) => {
+    expect(await empurraoDaFonte(page, '/', browserName)).toBeLessThan(3);
+  });
 
-// A 330 px, os links em inglês ganhavam uma linha quando a fonte chegava, e o CLS ia a 0,25.
-test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', async ({
-  page,
-  browserName,
-}) => {
-  await page.setViewportSize({ width: 330, height: 640 });
-  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
-});
+  test('R-15: a chegada da fonte não empurra a página em inglês', async ({ page, browserName }) => {
+    expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+  });
 
-// A 320 px, "AI in your operation" cabia numa linha na reserva e em duas na Figtree.
-test('R-15: a chegada da fonte não empurra a página em inglês a 320 px', async ({
-  page,
-  browserName,
-}) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+  // A 330 px, os links em inglês ganhavam uma linha quando a fonte chegava, e o CLS ia a 0,25.
+  test('R-15: a chegada da fonte não empurra a página em inglês a 330 px', async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize({ width: 330, height: 640 });
+    expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+  });
+
+  // A 320 px, "AI in your operation" cabia numa linha na reserva e em duas na Figtree.
+  test('R-15: a chegada da fonte não empurra a página em inglês a 320 px', async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await empurraoDaFonte(page, '/en/', browserName)).toBeLessThan(3);
+  });
 });
 
 test.describe('sem JavaScript', () => {
