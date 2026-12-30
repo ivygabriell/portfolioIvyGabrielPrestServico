@@ -1,0 +1,41 @@
+/* A abertura (R-19). O script põe o data-abertura antes da primeira pintura e o tira no fim: sem ele, a
+   página nunca fica coberta. A cor é a do disco do topo ao abrir a página. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-abertura] .abertura {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--cobalto);
+    color: #fff;
+    cursor: pointer;
+    /* Se o script falhar no meio, a página se descobre sozinha. */
+    animation: abertura-prazo 0s 2.5s forwards;
+  }
+}
+@keyframes abertura-prazo {
+  to {
+    visibility: hidden;
+  }
+}
+.abertura p {
+  display: flex;
+  gap: 0.2em;
+  font-weight: 900;
+  font-size: min(13.6vw, 210px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+/* A letra sobe de trás desta linha. A folga é a do contorno das letras, que passa da altura da linha. */
+.abertura span {
+  display: flex;
+  margin-right: -0.05em;
+  padding: 0.06em 0.05em 0.1em 0;
+  overflow: clip;
+}
+.abertura i {
+  font-style: normal;
+  transform: translateY(120%);
+}

@@ -3,6 +3,7 @@ import type { Textos } from '../textos/tipos';
 import { Documento } from './Documento';
 // Antes do layout e das seções: o estilo de cada parte ajusta o do botão.
 import '../componentes/botao.css';
+import { Abertura } from '../abertura/Abertura';
 import { Aviso } from '../layout/Aviso';
 import { Cabecalho } from '../layout/Cabecalho';
 import { Rodape } from '../layout/Rodape';
@@ -21,6 +22,7 @@ import { ChamadaFinal } from '../secoes/chamada-final/ChamadaFinal';
 export function Inicio({ textos }: { textos: Textos }) {
   return (
     <Documento textos={textos}>
+      <Abertura nome={textos.abertura} />
       <a className="pular" href="#conteudo">
         {textos.pular}
       </a>

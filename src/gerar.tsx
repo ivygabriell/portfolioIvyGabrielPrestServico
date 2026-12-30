@@ -18,6 +18,8 @@ interface Arquivos {
   /** O script de cada idioma. */
   pt: string;
   en: string;
+  /** O script que cobre a página inicial com o nome, antes da primeira pintura (R-19). */
+  abertura: string;
   /** O CSS do site inteiro. */
   estilo: string;
   /** O que os dois importam. O navegador só os descobriria depois de ler o script. */
@@ -88,6 +90,16 @@ async function gerarHtml(
   return html;
 }
 
+/**
+ * Põe o script da abertura no começo do <head>, onde o navegador o roda antes de pintar. Fica fora do
+ * React, que o levaria para depois da pintura (async); ao assumir a página, ele pula o que não é dele.
+ */
+function comAbertura(html: string, { abertura }: Arquivos): string {
+  const comScript = html.replace('<head>', `<head><script src="${abertura}"></script>`);
+  if (comScript === html) throw new Error('o HTML da página inicial não tem <head>.');
+  return comScript;
+}
+
 /** O HTML de cada página, pelo caminho do arquivo dentro de dist/. Sem versão, sai a de prévia. */
 export async function gerarPaginas(
   arquivos: Arquivos,
@@ -105,9 +117,11 @@ export async function gerarPaginas(
   );
   const marcas = <MarcasDaVersao {...versao} />;
   const { pt: scriptPt, en: scriptEn } = arquivos;
+  const gerarInicio = async (textos: Textos, script: string) =>
+    comAbertura(await gerarHtml(comLink(Inicio, textos), script, arquivos, marcas), arquivos);
   return new Map([
-    ['index.html', await gerarHtml(comLink(Inicio, pt), scriptPt, arquivos, marcas)],
-    ['en/index.html', await gerarHtml(comLink(Inicio, en), scriptEn, arquivos, marcas)],
+    ['index.html', await gerarInicio(pt, scriptPt)],
+    ['en/index.html', await gerarInicio(en, scriptEn)],
     ['404.html', await gerarHtml(comLink(NaoEncontrada, pt), scriptPt, arquivos, MARCAS_DA_404)],
     ['en/404.html', await gerarHtml(comLink(NaoEncontrada, en), scriptEn, arquivos, MARCAS_DA_404)],
   ]);

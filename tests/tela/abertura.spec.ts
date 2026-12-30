@@ -1,0 +1,242 @@
+// A abertura com o nome (R-19, R-14, R-15), no navegador. As regras de quando ela aparece e a ordem das
+// animações estão em src/abertura/navegador.test.ts.
+import type { Page } from '@playwright/test';
+import { esperarReact } from './apoio/react';
+import { expect, test } from './apoio/tela';
+
+// Aqui, quem interage é cada teste: a interação encerra a abertura.
+test.use({ interage: false });
+
+const abertura = (page: Page) => page.locator('.abertura');
+const SCRIPT = /\/abertura-[^/]+\.js$/;
+
+/** Para as animações da abertura, assim que são pedidas, no instante dado. */
+async function pararEm(page: Page, instante: number) {
+  await page.addInitScript((quando) => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (...pedido) {
+      const animacao = original.apply(this, pedido);
+      if (this.closest('.abertura')) {
+        animacao.pause();
+        animacao.currentTime = quando;
+        document.documentElement.dataset.parada = '';
+      }
+      return animacao;
+    };
+  }, instante);
+}
+/** Espera as animações paradas, e desliga o prazo do CSS, que descobriria a página no meio do teste. */
+async function esperarParada(page: Page) {
+  await page.waitForSelector('[data-parada]', { state: 'attached' });
+  await page.evaluate(() =>
+    document
+      .querySelector('.abertura')
+      ?.getAnimations()
+      .filter((animacao) => animacao instanceof CSSAnimation)
+      .forEach((animacao) => animacao.pause()),
+  );
+}
+
+/** Anota, a cada quadro, se a abertura cobre a página, e a hora do primeiro e do último em que cobre. */
+const anotarQuadros = (page: Page) =>
+  page.addInitScript(() => {
+    const visto = { primeiro: -1, ultimo: -1, cobertos: 0 };
+    Object.assign(window, { visto });
+    const olhar = () => {
+      if (document.querySelector('.abertura')?.checkVisibility({ visibilityProperty: true })) {
+        const agora = performance.now();
+        if (visto.primeiro < 0) visto.primeiro = agora;
+        visto.ultimo = agora;
+        visto.cobertos++;
+      }
+      requestAnimationFrame(olhar);
+    };
+    requestAnimationFrame(olhar);
+  });
+const quadros = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as { visto: { primeiro: number; ultimo: number; cobertos: number } })
+        .visto,
+  );
+
+for (const caminho of ['/', '/en/']) {
+  test(`R-19: em ${caminho}, a abertura cobre a página e sai sozinha em até 2,5 s`, async ({
+    page,
+  }) => {
+    await anotarQuadros(page);
+    await page.goto(caminho);
+    await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+    const { primeiro, ultimo } = await quadros(page);
+    expect(primeiro).toBeGreaterThanOrEqual(0);
+    expect(ultimo - primeiro).toBeLessThanOrEqual(2500);
+    // O link do topo recebe o clique: nada ficou por cima.
+    await page.locator('.topo .botao').first().click({ trial: true });
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
+  test(`R-19: em ${caminho}, o nome cabe na tela, na cor do disco`, async ({ page }) => {
+    await pararEm(page, 800);
+    await page.goto(caminho);
+    await esperarParada(page);
+    const medida = await abertura(page).evaluate((parte) => {
+      const nome = parte.querySelector('p')?.getBoundingClientRect();
+      const disco = document.querySelector('.topo-disco');
+      return {
+        cabe: !!nome && nome.left >= 0 && nome.right <= innerWidth && nome.width > innerWidth / 2,
+        cor: getComputedStyle(parte).backgroundColor,
+        doDisco: disco && getComputedStyle(disco).backgroundColor,
+        tela: [parte.clientWidth, parte.clientHeight],
+        janela: [document.documentElement.clientWidth, innerHeight],
+      };
+    });
+    expect(medida.cabe).toBe(true);
+    expect(medida.cor).toBe(medida.doDisco);
+    expect(medida.tela).toEqual(medida.janela);
+  });
+}
+
+test('R-19: a cor fecha exatamente no disco do topo', async ({ page }) => {
+  await pararEm(page, 1768);
+  await page.goto('/');
+  await esperarParada(page);
+  await esperarReact(page);
+  const [circulo, disco] = await page.evaluate(() => {
+    const parte = document.querySelector('.abertura');
+    const caixa = document.querySelector('.topo-disco')?.getBoundingClientRect();
+    if (!parte || !caixa) throw new Error('falta a abertura ou o disco');
+    const numeros = getComputedStyle(parte)
+      .clipPath.match(/[\d.]+/g)
+      ?.map(Number);
+    return [numeros, [caixa.width / 2, caixa.left + caixa.width / 2, caixa.top + caixa.height / 2]];
+  });
+  expect(circulo).toHaveLength(3);
+  circulo?.forEach((numero, i) => expect(numero).toBeCloseTo(disco?.[i] ?? NaN, 0));
+});
+
+for (const { nome, interagir } of [
+  { nome: 'o toque ou o clique', interagir: (page: Page) => page.mouse.click(100, 300) },
+  { nome: 'uma tecla', interagir: (page: Page) => page.keyboard.press('Shift') },
+  { nome: 'a rolagem', interagir: (page: Page) => page.mouse.wheel(0, 200) },
+]) {
+  test(`R-19: ${nome} encerra a abertura na hora e pede o movimento`, async ({ page }) => {
+    await pararEm(page, 800);
+    await page.goto('/');
+    await esperarParada(page);
+    await esperarReact(page);
+    await expect(abertura(page)).toBeVisible();
+    const movimento = page.waitForRequest(/\/movimentos-[^/]+\.js$/);
+    await interagir(page);
+    await expect(abertura(page)).toBeHidden({ timeout: 300 });
+    await movimento;
+    // O clique na abertura não abre nada que esteja embaixo.
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/');
+  });
+}
+
+test('R-14, R-19: o Tab encerra a abertura e leva o foco ao começo da página', async ({
+  page,
+  browserName,
+}) => {
+  await pararEm(page, 800);
+  await page.goto('/');
+  await esperarParada(page);
+  // No WebKit do Mac, o Tab só chega aos links com o Option.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(abertura(page)).toBeHidden({ timeout: 300 });
+  await expect(page.locator('.pular')).toBeFocused();
+});
+
+test('R-14, R-19: o leitor de tela lê a página, e não a abertura', async ({ page }) => {
+  await pararEm(page, 800);
+  await page.goto('/');
+  await esperarParada(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  expect(await page.locator('body').ariaSnapshot()).not.toMatch(/IVY ?GABRIEL/);
+});
+
+test('R-19: no link direto para uma seção, a abertura não aparece', async ({ page }) => {
+  await anotarQuadros(page);
+  await page.goto('/#duvidas');
+  await esperarReact(page);
+  await expect(page.locator('#duvidas')).toBeInViewport();
+  expect((await quadros(page)).cobertos).toBe(0);
+});
+
+for (const nome of ['recarrega', 'volta']) {
+  test(`R-19: quem ${nome} com a página já rolada não vê a abertura`, async ({ page }) => {
+    await anotarQuadros(page);
+    await page.goto('/');
+    await esperarReact(page);
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    if (nome === 'recarrega') await page.reload();
+    else {
+      await page.goto('/404.html');
+      await page.goBack();
+    }
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    await expect(abertura(page)).toBeHidden();
+    // Na volta, o navegador pode devolver a mesma página, com os quadros de antes.
+    const guardada = await page.evaluate(
+      () => performance.getEntriesByType('navigation')[0]?.toJSON().type === 'navigate',
+    );
+    if (!guardada) expect((await quadros(page)).cobertos).toBe(0);
+  });
+}
+
+test('R-19: se o script da abertura não chega, a página aparece sem ela', async ({
+  page,
+  guarda,
+}) => {
+  await page.route(SCRIPT, (rota) => rota.abort());
+  await page.goto('/');
+  await esperarReact(page);
+  await expect(abertura(page)).toBeHidden();
+  await page.locator('.topo .botao').first().click({ trial: true });
+  // O navegador escreve no console o arquivo que faltou, e só isso.
+  expect(
+    (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+  ).toEqual([]);
+});
+
+test('R-19: se a fonte não chega, a página aparece sem a abertura', async ({ page, guarda }) => {
+  await page.route('**/figtree.woff2', (rota) => rota.abort());
+  await page.goto('/');
+  await expect(abertura(page)).toBeHidden({ timeout: 1500 });
+  expect(
+    (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+  ).toEqual([]);
+});
+
+test('R-19: se o script para no meio, o estilo descobre a página em até 2,5 s', async ({
+  page,
+}) => {
+  await anotarQuadros(page);
+  // As animações nunca acabam: quem devia tirar a abertura não é avisado.
+  await pararEm(page, 0);
+  await page.goto('/');
+  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+  const { primeiro, ultimo } = await quadros(page);
+  expect(ultimo - primeiro).toBeLessThanOrEqual(2550);
+  await page.locator('.topo .botao').first().click({ trial: true });
+});
+
+test.describe('com movimento reduzido', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('R-14, R-19: a abertura não aparece', async ({ page }) => {
+    await anotarQuadros(page);
+    await page.goto('/');
+    await esperarReact(page);
+    expect((await quadros(page)).cobertos).toBe(0);
+  });
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('R-14, R-19: a abertura não aparece', async ({ page }) => {
+    await page.goto('/');
+    await expect(abertura(page)).toBeHidden();
+    await expect(page.locator('h1')).toBeVisible();
+  });
+});

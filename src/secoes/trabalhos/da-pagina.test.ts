@@ -8,7 +8,7 @@ import { LISTA, type Categoria } from './lista.textos';
 // No jsdom, SSR é falso, e as telas de exemplo esperariam para sempre.
 vi.stubEnv('SSR', true);
 
-const ARQUIVOS = { pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' };
+const ARQUIVOS = { pt: '/pt.js', en: '/en.js', abertura: '/abertura.js', estilo: '/estilo.css' };
 let paginas: Awaited<ReturnType<typeof gerarPaginas>>;
 beforeAll(async () => {
   paginas = await gerarPaginas(ARQUIVOS);

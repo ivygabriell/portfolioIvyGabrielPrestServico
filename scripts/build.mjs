@@ -59,7 +59,14 @@ async function gerarArquivos() {
   const css = arquivos.find(({ fileName }) => fileName.endsWith('.css'));
   if (!css) throw new Error('o Vite não gerou o estilo.');
   const estilo = `/${css.fileName}`;
-  return { arquivos, comuns, estilo, pt: endereco('navegador.pt'), en: endereco('navegador.en') };
+  return {
+    arquivos,
+    comuns,
+    estilo,
+    pt: endereco('navegador.pt'),
+    en: endereco('navegador.en'),
+    abertura: endereco('abertura'),
+  };
 }
 
 /**

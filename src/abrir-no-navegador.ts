@@ -14,7 +14,7 @@ export async function abrirNoNavegador(
   versao?: Versao,
 ) {
   if (typeof window !== 'undefined') throw new Error('gere o HTML no ambiente Node, sem window');
-  const arquivos = { pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' };
+  const arquivos = { pt: '/pt.js', en: '/en.js', abertura: '/abertura.js', estilo: '/estilo.css' };
   const html = (await gerarPaginas(arquivos, versao)).get(arquivo);
   if (html === undefined) throw new Error(`o gerador não devolveu ${arquivo}`);
 
