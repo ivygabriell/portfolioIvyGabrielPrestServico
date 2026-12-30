@@ -1,0 +1,44 @@
+{
+  "name": "Site de serviços de Ivy Gabriel",
+  "tagline": "A tecnologia certa para a sua empresa começa aqui.",
+  "lang": "pt-BR",
+  "tone": "direto, em frases curtas, para quem não é da área",
+  "motif": "os bots redondos, de olhos em pé, que acompanham a página",
+  "logo": "../../../public/icone.svg",
+  "colors": {
+    "bg": "#fbf7f0",
+    "surface": "#efe6da",
+    "ink": "#1b1613",
+    "muted": "#655a51",
+    "line": "#dccfbf",
+    "accent": "#f24a1d",
+    "onAccent": "#1b1613",
+    "mostarda": "#f0b323",
+    "cobalto": "#2d4fd1",
+    "verde": "#1e7a57",
+    "tintaFixa": "#1b1613"
+  },
+  "dark": {
+    "bg": "#1b1613",
+    "surface": "#2e2621",
+    "ink": "#fbf7f0",
+    "muted": "#bdb0a4",
+    "line": "#453b34",
+    "accent": "#f24a1d",
+    "onAccent": "#1b1613"
+  },
+  "fonts": {
+    "heading": "Figtree, Arial, sans-serif",
+    "body": "Figtree, Arial, sans-serif",
+    "mono": "Menlo, 'Liberation Mono', monospace",
+    "files": [{ "family": "Figtree", "weight": "300 900", "path": "../../../public/figtree.woff2" }]
+  },
+  "radius": "18px",
+  "sources": {
+    "colors": "src/estilos/tokens.css",
+    "fonts": "src/estilos/fonte.css",
+    "motif": "src/componentes/Bot.tsx",
+    "logo": "public/icone.svg",
+    "tagline": "src/secoes/topo/pt.ts"
+  }
+}

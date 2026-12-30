@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capa</title>
+    <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="desenho.css" />
+    <style>
+      body {
+        position: relative;
+        height: 640px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .disco {
+        position: absolute;
+        top: 40px;
+        left: 640px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: var(--surface);
+      }
+      .bot {
+        position: absolute;
+        bottom: 40px;
+        left: var(--x);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="disco"></div>
+    <svg
+      class="bot mostarda"
+      data-giro="0.4"
+      data-inclina="0.15"
+      style="--tamanho: 130px; --x: 0px"
+    ></svg>
+    <svg
+      class="bot verde"
+      data-giro="0.45"
+      data-inclina="0.2"
+      style="--tamanho: 190px; --x: 160px"
+    ></svg>
+    <svg
+      class="bot tinta"
+      data-giro="0.45"
+      data-inclina="0.25"
+      style="--tamanho: 110px; --x: 380px"
+    ></svg>
+    <svg
+      class="bot laranja"
+      data-giro="0.1"
+      data-inclina="0"
+      style="--tamanho: 420px; --x: 600px"
+    ></svg>
+    <svg
+      class="bot cobalto"
+      data-giro="-0.5"
+      data-inclina="0.2"
+      style="--tamanho: 160px; --x: 1050px"
+    ></svg>
+  </body>
+</html>
