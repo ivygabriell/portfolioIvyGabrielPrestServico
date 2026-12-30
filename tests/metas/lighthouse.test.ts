@@ -65,8 +65,8 @@ it('mede as quatro páginas, cinco vezes cada, no perfil de celular, sem enviar 
   expect(collect.url.map((url) => new URL(url).pathname)).toEqual([
     '/',
     '/en/',
-    '/404.html',
-    '/en/404.html',
+    '/404/',
+    '/en/404/',
   ]);
   expect(collect.numberOfRuns).toBe(5);
   // Igual, e não só parecido: um throttling mais leve aqui afrouxaria as metas. As duas últimas

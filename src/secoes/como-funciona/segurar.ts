@@ -1,23 +1,29 @@
-// O que segura a página em "Como funciona" antes de o movimento ligar (R-15). Fica na abertura: o
+// O que segura a página em "Como funciona" antes de o movimento ligar (R-14, R-15). Fica na abertura: o
 // arquivo do movimento pode não chegar.
-import { estaDentro, voltarAoComeco } from './pagina';
+import { PERMITIDO, estaDentro, voltarAoComeco } from './pagina';
+
+/** Se o CSS está guardando a altura de quando ela rola: só nesse caso a seção é uma grade. */
+const temReserva = (secao: Element) => getComputedStyle(secao).display === 'grid';
 
 /**
- * Leva ao começo da seção quem estava dentro dela e a perdeu ao girar o celular: deitado, a altura que
- * o CSS reserva some. Depois que o movimento decide, quem cuida disso é o rolar.ts. A volta desliga.
+ * Leva ao começo da seção quem estava dentro dela e a perdeu porque a altura reservada sumiu: o celular
+ * girou, ou a pessoa reduziu o movimento. A ordem dos avisos muda com o navegador; por isso todos fazem
+ * a mesma conta. A volta desliga.
  */
-export function segurarAoGirar(secao: Element) {
+export function segurarAntesDeLigar(secao: Element) {
   const fim = new AbortController();
   const { signal } = fim;
-  let dentro = estaDentro(secao);
-  addEventListener('scroll', () => (dentro = estaDentro(secao)), { signal, passive: true });
-  addEventListener(
-    'resize',
-    () => {
-      if (secao.hasAttribute('data-decidida')) return;
-      if (dentro && !estaDentro(secao)) voltarAoComeco(secao);
-    },
-    { signal },
-  );
+  let reservada = false;
+  let dentro = false;
+  function conferir() {
+    const agora = temReserva(secao);
+    if (reservada && !agora && dentro && !estaDentro(secao)) voltarAoComeco(secao);
+    reservada = agora;
+    dentro = estaDentro(secao);
+  }
+  conferir();
+  addEventListener('scroll', conferir, { signal, passive: true });
+  addEventListener('resize', conferir, { signal });
+  matchMedia(PERMITIDO).addEventListener('change', conferir, { signal });
   return () => fim.abort();
 }
