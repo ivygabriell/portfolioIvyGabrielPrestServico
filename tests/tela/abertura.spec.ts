@@ -227,7 +227,8 @@ for (const nome of ['recarrega', 'volta']) {
     await esperarReact(page);
     await page.mouse.wheel(0, 1500);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
-    // O WebKit nem sempre guarda o lugar ao recarregar: aqui, o teste rola no lugar dele.
+    // O WebKit nem sempre guarda o lugar ao recarregar: nele, este teste rola por conta própria. Que a
+    // cor espera a página voltar ao lugar depois do load quem prova é o src/abertura/navegador.test.ts.
     if (browserName === 'webkit')
       await page.addInitScript(() => {
         history.scrollRestoration = 'manual';

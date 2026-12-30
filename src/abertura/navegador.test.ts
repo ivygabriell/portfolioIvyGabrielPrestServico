@@ -2,6 +2,7 @@
 // Quando a abertura aparece, quando sai e onde a cor fecha (R-19), com o relógio simulado. O desenho e
 // os três navegadores estão em tests/tela/abertura.spec.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PRAZO_DA_FONTE } from './prazo';
 
 interface Pedida {
   alvo: Element;
@@ -145,6 +146,16 @@ describe.each(['reload', 'back_forward'])('R-19: em %s', (type) => {
     expect(pedidas).toEqual([]);
   });
 
+  it('se a página nunca acaba de carregar, ela aparece sem a abertura em meio segundo', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrir();
+    await passar(400);
+    expect(cor()).toBe('espera');
+    await passar(200);
+    expect(cor()).toBeUndefined();
+    expect(pedidas).toEqual([]);
+  });
+
   it('no meio da página, a cor não aparece, mesmo antes do aviso da rolagem', async () => {
     vi.stubGlobal('scrollY', 1500);
     await abrir();
@@ -184,7 +195,7 @@ it('R-19: se a fonte passa de meio segundo, a página aparece sem a abertura', a
 it('R-19: com a espera da fonte, tudo acaba em até 2,5 segundos', async () => {
   await abrirPronta();
   const fins = pedidas.map(({ opcoes }) => Number(opcoes.delay ?? 0) + Number(opcoes.duration));
-  expect(Math.max(...fins)).toBeLessThanOrEqual(2000);
+  expect(Math.max(...fins) + PRAZO_DA_FONTE).toBeLessThanOrEqual(2500);
 });
 
 it('R-19: cada letra sobe na sua vez', async () => {
