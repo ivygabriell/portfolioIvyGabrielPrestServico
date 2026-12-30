@@ -151,7 +151,7 @@
 .topo-tela {
   /* A tela é pequena em qualquer largura. */
   --largura-da-tela: 620;
-  --largura: 55%;
+  --largura: 52.5%;
   --esquerda: 3%;
   --alto: 88%;
 
@@ -426,6 +426,7 @@
     font-size: 15px;
   }
   .topo-tela {
+    --largura: 55%;
     --esquerda: 4%;
     --alto: 89%;
   }

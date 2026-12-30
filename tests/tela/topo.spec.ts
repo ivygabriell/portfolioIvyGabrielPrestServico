@@ -805,6 +805,23 @@ test('recarregar no meio da página não a leva de volta ao topo', async ({ page
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
 });
 
+for (const { width, parte } of [
+  { width: 360, parte: 0.45 },
+  { width: 768, parte: 0.45 },
+  { width: 900, parte: 0.471 },
+])
+  test(`R-07: a ${width} px, a tela do notebook ocupa do disco a parte do desenho aprovado`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1024 });
+    await page.goto('/');
+    const medida = await page.locator('.topo-disco').evaluate((disco) => {
+      const tela = document.querySelector('.topo-tela[data-escolhida="true"] .tela-de-notebook');
+      return (tela?.getBoundingClientRect().width ?? NaN) / disco.getBoundingClientRect().width;
+    });
+    expect(Math.abs(medida - parte)).toBeLessThanOrEqual(0.002);
+  });
+
 for (const caminho of ['/', '/en/']) {
   for (const width of [560, 768, 899])
     test(`R-07: em ${caminho}, a ${width} px, os botões ficam numa fila, à direita, embaixo do disco`, async ({
