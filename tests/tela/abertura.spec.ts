@@ -74,6 +74,18 @@ const anotarAbertura = (page: Page) =>
 const anotado = (page: Page) =>
   page.evaluate(() => (window as unknown as { visto: { entradas: number; tempo: number } }).visto);
 
+/** Faz a pessoa interagir e diz se a abertura saiu na hora: lê logo depois do site, na mesma tarefa. */
+async function saiNaHora(page: Page, evento: string, interagir: () => Promise<void>) {
+  await page.evaluate((nome) => {
+    const olhar = () =>
+      Object.assign(window, { saiu: !('abertura' in document.documentElement.dataset) });
+    addEventListener(nome, olhar, { capture: true, once: true });
+  }, evento);
+  await interagir();
+  await page.waitForFunction(() => 'saiu' in window);
+  return page.evaluate(() => (window as unknown as { saiu: boolean }).saiu);
+}
+
 for (const caminho of ['/', '/en/']) {
   test(`R-19: em ${caminho}, a abertura cobre a página e sai sozinha em até 2,5 s`, async ({
     page,
@@ -128,10 +140,18 @@ test('R-19: a cor fecha exatamente no disco do topo', async ({ page }) => {
   circulo?.forEach((numero, i) => expect(numero).toBeCloseTo(disco?.[i] ?? NaN, 0));
 });
 
-for (const { nome, interagir } of [
-  { nome: 'o toque ou o clique', interagir: (page: Page) => page.mouse.click(100, 300) },
-  { nome: 'uma tecla', interagir: (page: Page) => page.keyboard.press('Shift') },
-  { nome: 'a rolagem', interagir: (page: Page) => page.mouse.wheel(0, 200) },
+for (const { nome, evento, interagir } of [
+  {
+    nome: 'o toque ou o clique',
+    evento: 'click',
+    interagir: (page: Page) => page.mouse.click(100, 300),
+  },
+  {
+    nome: 'uma tecla',
+    evento: 'keydown',
+    interagir: (page: Page) => page.keyboard.press('Shift'),
+  },
+  { nome: 'a rolagem', evento: 'wheel', interagir: (page: Page) => page.mouse.wheel(0, 200) },
 ]) {
   test(`R-19: ${nome} encerra a abertura na hora e pede o movimento`, async ({ page }) => {
     await pararEm(page, 800);
@@ -140,8 +160,8 @@ for (const { nome, interagir } of [
     await esperarReact(page);
     await expect(abertura(page)).toBeVisible();
     const movimento = page.waitForRequest(/\/movimentos-[^/]+\.js$/);
-    await interagir(page);
-    await expect(abertura(page)).toBeHidden({ timeout: 300 });
+    expect(await saiNaHora(page, evento, () => interagir(page))).toBe(true);
+    await expect(abertura(page)).toBeHidden();
     await movimento;
     // O clique na abertura não abre nada que esteja embaixo.
     expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/');
@@ -175,8 +195,9 @@ test('R-14, R-19: o Tab encerra a abertura e leva o foco ao começo da página',
   await pararEm(page, 800);
   await page.goto('/');
   await esperarParada(page);
-  await page.keyboard.press(tab(browserName));
-  await expect(abertura(page)).toBeHidden({ timeout: 300 });
+  const apertar = () => page.keyboard.press(tab(browserName));
+  expect(await saiNaHora(page, 'keydown', apertar)).toBe(true);
+  await expect(abertura(page)).toBeHidden();
   await expect(page.locator('.pular')).toBeFocused();
 });
 
@@ -279,7 +300,8 @@ test('R-19: se o script da abertura não chega, a página aparece sem ela', asyn
 test('R-19: se a fonte não chega, a página aparece sem a abertura', async ({ page, guarda }) => {
   await page.route('**/figtree.woff2', (rota) => rota.abort());
   await page.goto('/');
-  await expect(abertura(page)).toBeHidden({ timeout: 1500 });
+  // Quem a tira é o script: o prazo do estilo só a esconde, e deixa a marca.
+  await expect(page.locator('html')).not.toHaveAttribute('data-abertura');
   expect(
     (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
   ).toEqual([]);
