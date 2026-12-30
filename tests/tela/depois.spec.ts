@@ -57,8 +57,18 @@ test('R-14: se o arquivo não chega, tudo aparece inteiro e parado', async ({ pa
   await falhou;
   await irParaIa(page);
   await expect(page.locator('#ia .bot')).toBeInViewport();
+  // O que é do React continua respondendo.
+  const aba = page.locator('.trabalhos-abas button').nth(1);
+  await aba.click();
+  await expect(aba).toHaveAttribute('aria-pressed', 'true');
+  const etapa = page.locator('.sobre-etapas button').nth(2);
+  await etapa.click();
+  await expect(etapa).toHaveAttribute('aria-pressed', 'true');
+  // O que só serve com a cena não aparece.
+  await expect(page.locator('.medida-repetir')).toBeHidden();
+  await page.locator('footer').scrollIntoViewIfNeeded();
   await expect(page.locator(ESCONDIDOS)).toHaveCount(0);
-  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  await expect(page.locator('[data-cena]')).toHaveCount(0);
   // O navegador escreve no console o arquivo que faltou, e só isso.
   expect(
     (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
@@ -93,6 +103,27 @@ test('R-15: o arquivo que chega tarde não esconde nem move o que já está à v
   await page.waitForTimeout(300);
   await expect(page.locator('#ia')).not.toHaveAttribute('data-marcas');
   expect([await rolagem(page), await lugar()]).toEqual(antes);
+});
+
+test('R-10: "Ver de novo" aparece com a cena, sem mudar nada de lugar', async ({ page }) => {
+  const soltar = await segurarArquivo(page);
+  await page.goto('/');
+  await esperarReact(page);
+  await page.evaluate(() => document.fonts.ready);
+  const base = page.locator('.medida-base');
+  await base.evaluate((parte) => parte.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const lugares = () =>
+    base.evaluate((parte) =>
+      [parte, ...parte.children].map((filho) => {
+        const { left, top, width, height } = filho.getBoundingClientRect();
+        return [left, top, width, height];
+      }),
+    );
+  const antes = await lugares();
+  await expect(page.locator('.medida-repetir')).toBeHidden();
+  soltar();
+  await expect(page.locator('.medida-repetir')).toBeVisible();
+  expect(await lugares()).toEqual(antes);
 });
 
 test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }) => {

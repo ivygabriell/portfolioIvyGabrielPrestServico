@@ -3,4 +3,9 @@
 export { quandoCalma } from '../movimento/calma';
 export { blocosEmSequencia } from '../movimento/entrada';
 export { letrasQueGiram, logoQueSobe, tituloQueSobe } from '../movimento/letras';
+export { trazerPlaca } from './chamada-final/placa';
 export { ligarCena as ligarIa } from './ia/cena';
+export { ligarCena as ligarMedida } from './sob-medida/cena';
+export { fotoQueSobe } from './sobre-mim/foto-que-sobe';
+export { animarEtapas } from './sobre-mim/passagem';
+export { ligarBot as ligarTrabalhos } from './trabalhos/movimento';

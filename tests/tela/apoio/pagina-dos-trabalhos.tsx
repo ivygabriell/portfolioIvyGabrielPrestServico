@@ -7,6 +7,7 @@ import { Documento } from '../../../src/paginas/Documento';
 import '../../../src/componentes/botao.css';
 import '../../../src/layout/aviso.css';
 import type { Categoria } from '../../../src/secoes/trabalhos/lista.textos';
+import { ListaDaPagina, montarLista } from '../../../src/secoes/trabalhos/da-pagina';
 import { Trabalhos } from '../../../src/secoes/trabalhos/Trabalhos';
 import { en } from '../../../src/textos/en';
 import { pt } from '../../../src/textos/pt';
@@ -72,7 +73,9 @@ export function Pagina() {
         {CASOS.map(({ caso, textos, lista, previa }) => (
           <div key={caso} data-caso={caso} lang={textos.lang}>
             <Previa value={previa}>
-              <Trabalhos textos={textos} lista={lista} />
+              <ListaDaPagina value={montarLista(lista, textos.lang, previa)}>
+                <Trabalhos textos={textos} />
+              </ListaDaPagina>
             </Previa>
           </div>
         ))}

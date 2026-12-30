@@ -1,5 +1,5 @@
 // O movimento que não é da primeira tela (R-21) vem num arquivo só, fora do JavaScript da abertura. O
-// contrato está no LEIA.md, e o porquê, em processo/decisoes/003-movimento-depois-da-abertura.md.
+// contrato está no LEIA.md, e o porquê, em processo/decisoes/004-movimento-depois-da-abertura.md.
 type Movimentos = typeof import('../secoes/movimentos');
 
 const INTERACOES = ['scroll', 'pointermove', 'pointerdown', 'keydown'];

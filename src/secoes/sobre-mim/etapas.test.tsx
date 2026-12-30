@@ -5,6 +5,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { interagir } from '../../movimento/interagir';
 import { ouvirPagina } from '../../som/ouvinte';
 import { pt } from '../../textos/pt';
 import { SobreMim } from './SobreMim';
@@ -88,6 +89,7 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<SobreMim textos={pt} />));
+  await act(interagir);
 });
 
 afterEach(async () => {
