@@ -75,10 +75,13 @@ async function pararNaProcura(page: Page) {
   await page.clock.pauseAt(Date.now() + 60_000);
   await rolar(page, '.ia-cena', 0.5, 0.5);
   await expect
-    .poll(async () => {
-      await page.clock.runFor(50);
-      return cena(page).getAttribute('data-cena');
-    })
+    .poll(
+      async () => {
+        await page.clock.runFor(50);
+        return cena(page).getAttribute('data-cena');
+      },
+      { intervals: [50] },
+    )
     .toBe('procura');
 }
 

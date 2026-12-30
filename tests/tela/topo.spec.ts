@@ -41,6 +41,22 @@ async function pararORelogio(page: Page) {
 }
 const animacoes = (page: Page) => page.evaluate(() => document.getAnimations().length);
 
+/** Quantas filas os botões ocupam, onde elas começam e acabam, e as bordas do disco e do texto. */
+const filaDeBotoes = (page: Page) =>
+  page.locator('.topo').evaluate((topo) => {
+    const caixa = (seletor: string) => topo.querySelector(seletor)?.getBoundingClientRect();
+    const botoes = [...topo.querySelectorAll('.topo-escolha button')].map((parte) =>
+      parte.getBoundingClientRect(),
+    );
+    return {
+      filas: new Set(botoes.map(({ top }) => Math.round(top))).size,
+      esquerda: Math.min(...botoes.map(({ left }) => left)),
+      direita: Math.max(...botoes.map(({ right }) => right)),
+      disco: caixa('.topo-disco')?.right ?? NaN,
+      texto: caixa('.topo-apoio')?.left ?? NaN,
+    };
+  });
+
 /** Onde está cada parte que não pode andar, e a altura da página. */
 const lugares = (page: Page) =>
   page.evaluate(() => {
@@ -453,18 +469,26 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         expect(achados).toEqual([]);
       });
 
-    for (const colorScheme of ['light', 'dark'] as const)
-      test(`R-14, R-18: o axe não acusa nada em nenhuma escolha, no tema ${colorScheme}`, async ({
+    // Uma medida da página inteira por teste: as seis juntas chegavam perto do limite de tempo.
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${colorScheme}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
         await page.goto(caminho);
         expect(await violacoesDoAxe(page)).toEqual([]);
-        for (const nome of nomes) {
-          await botao(page, nome).click();
-          expect(await violacoesDoAxe(page), nome).toEqual([]);
-        }
       });
+
+      for (const nome of nomes)
+        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${colorScheme}`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+          await page.goto(caminho);
+          await escolher(page, nome);
+          expect(await violacoesDoAxe(page)).toEqual([]);
+        });
+    }
 
     test('R-07: as letras entram e saem, a pílula muda de largura e tudo para', async ({
       page,
@@ -570,6 +594,20 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       await expect(frase).toHaveText(topo.frase[0]);
       // O que a passagem inteira pediu também passa pela guarda.
       expect(await guarda.recolher()).toEqual([]);
+    });
+
+    test('R-07: um clique na foto para a passagem na frase que está na tela', async ({ page }) => {
+      await page.clock.install();
+      await page.goto(caminho);
+      await pararORelogio(page);
+      const frase = page.locator('.topo-entra');
+      await expect(async () => {
+        await page.clock.runFor(1700);
+        expect(await frase.textContent()).toBe(ia.palavra);
+      }).toPass({ intervals: [50], timeout: 15_000 });
+      await page.locator('.topo-disco').click();
+      await page.clock.runFor(30_000);
+      await expect(frase).toHaveText(ia.palavra);
     });
 
     test('R-07, R-14: chegar aos botões pelo teclado para a passagem', async ({
@@ -787,6 +825,71 @@ test('recarregar no meio da página não a leva de volta ao topo', async ({ page
   await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
   await page.reload();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+});
+
+for (const { width, parte } of [
+  { width: 360, parte: 0.45 },
+  { width: 768, parte: 0.45 },
+  { width: 900, parte: 0.471 },
+])
+  test(`R-07: a ${width} px, a tela do notebook ocupa do disco a parte do desenho aprovado`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1024 });
+    await page.goto('/');
+    const medida = await page.locator('.topo-disco').evaluate((disco) => {
+      const tela = document.querySelector('.topo-tela[data-escolhida="true"] .tela-de-notebook');
+      return (tela?.getBoundingClientRect().width ?? NaN) / disco.getBoundingClientRect().width;
+    });
+    expect(Math.abs(medida - parte)).toBeLessThanOrEqual(0.002);
+  });
+
+for (const { caminho, umaFila } of [
+  { caminho: '/', umaFila: [500, 560, 768, 899] },
+  { caminho: '/en/', umaFila: [560, 768, 899] },
+]) {
+  for (const width of umaFila)
+    test(`R-07: em ${caminho}, a ${width} px, os botões ficam numa fila, à direita, embaixo do disco`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto(caminho);
+      const { filas, direita, disco } = await filaDeBotoes(page);
+      expect(filas).toBe(1);
+      expect(Math.abs(direita - disco)).toBeLessThanOrEqual(1);
+    });
+
+  for (const width of [360, 480])
+    test(`R-07: em ${caminho}, a ${width} px, as duas filas de botões começam embaixo do texto`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(caminho);
+      const { filas, esquerda, texto } = await filaDeBotoes(page);
+      expect(filas).toBe(2);
+      expect(Math.abs(esquerda - texto)).toBeLessThanOrEqual(1);
+    });
+}
+
+test('R-07: o toque no topo não pisca a seção, e os botões dela ainda piscam', async ({ page }) => {
+  await page.goto('/');
+  // Num motor sem esse destaque, as quatro cores saem vazias.
+  const { secao, nenhuma, acao, servico, doMenu } = await page.evaluate(() => {
+    const destaque = (parte: Element | null) =>
+      parte && getComputedStyle(parte).getPropertyValue('-webkit-tap-highlight-color');
+    const semDestaque = document.createElement('p');
+    semDestaque.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+    document.body.append(semDestaque);
+    return {
+      secao: destaque(document.querySelector('.topo')),
+      nenhuma: destaque(semDestaque),
+      acao: destaque(document.querySelector('.topo .botao')),
+      servico: destaque(document.querySelector('.topo-escolha button')),
+      doMenu: destaque(document.querySelector('.cabecalho-menu > button')),
+    };
+  });
+  expect(secao).toBe(nenhuma);
+  expect([acao, servico]).toEqual([doMenu, doMenu]);
 });
 
 test('no papel, a palavra sai na cor do texto, e os botões não saem', async ({ page }) => {

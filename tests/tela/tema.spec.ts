@@ -4,6 +4,7 @@ import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { semAbertura } from './apoio/abertura';
+import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
@@ -223,6 +224,21 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(comMouse.fundo).not.toBe(parado.fundo);
       expect(contraste(comMouse.texto, comMouse.fundo)).toBeGreaterThanOrEqual(4.5);
     });
+
+    for (const colorScheme of ['light', 'dark'] as const)
+      test(`R-14, R-16, R-18: na 404, no tema ${colorScheme}, o axe não acusa nada com o aviso à vista`, async ({
+        page,
+        guarda,
+      }) => {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await guarda.abrir404(page, `${caminho}nao-existe/`);
+        await segurarAviso(page);
+        await page.getByRole('banner').getByRole('button', { name: textos.comecar }).click();
+        await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+        expect(await violacoesDoAxe(page)).toEqual([]);
+        await expect(page.getByText(textos.aviso)).toBeVisible();
+      });
 
     for (const width of [320, 360, 900, 1280]) {
       test(`R-14, R-18: a ${width} px, com o botão do som antes do do tema, o Tab segue a ordem da tela`, async ({

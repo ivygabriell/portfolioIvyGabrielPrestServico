@@ -8,7 +8,8 @@ const FIM_DA_ABERTURA = 'fim-da-abertura';
  * final, e não recomeça. O relógio começa ao ligar ou, com a abertura na tela, quando ela sai
  * (R-19). A passagem espera enquanto a pessoa está em outra parte da página ou em outra aba. Com
  * movimento reduzido ela não anda; se a pessoa o desliga depois, começa. Ligado no meio, ele leva
- * direto ao final. Devolve o que a para onde está.
+ * direto ao final. Um toque em qualquer ponto da seção a para onde está, e rolar não conta: o
+ * navegador só manda o clique de quem não rolou. Devolve o que a para do mesmo jeito.
  */
 export function passarUmaVez(secao: Element, voltas: number, mostrar: (volta: number) => void) {
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,6 +29,7 @@ export function passarUmaVez(secao: Element, voltas: number, mostrar: (volta: nu
     clearInterval(relogio);
     reduzido.removeEventListener('change', conferir);
     removeEventListener(FIM_DA_ABERTURA, conferir);
+    secao.removeEventListener('click', parar);
   }
 
   function avancar() {
@@ -39,6 +41,7 @@ export function passarUmaVez(secao: Element, voltas: number, mostrar: (volta: nu
 
   reduzido.addEventListener('change', conferir);
   addEventListener(FIM_DA_ABERTURA, conferir);
+  secao.addEventListener('click', parar);
   conferir();
   return parar;
 }

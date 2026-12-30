@@ -201,7 +201,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero saber logo o que é feito aqui, para decidir se continuo.
 - **Regras de negócio:**
   - Começa em "A tecnologia certa para a sua empresa começa aqui.". O começo da frase troca entre IA, automação, sistema, atendimento e site, junto com a cor, a tela de exemplo e o bot. O texto de apoio não muda.
-  - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e é essa a forma de parar.
+  - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e um toque em qualquer ponto do topo também, na frase que está na tela. Rolar com o dedo não conta. Escolha da pessoa em 2026-12-30.
   - As telas são marcadas como exemplo.
   - A foto da pessoa, de perfil e colorida, fica no círculo e olha para a frase. A cor do círculo troca com o serviço; a foto não troca. Escolha dela em 2026-12-28.
   - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz o nome e a profissão, como em Sobre mim.

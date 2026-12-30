@@ -587,6 +587,31 @@ async function abrirExemplo(page: Page) {
   return cena;
 }
 
+// Um bloco que sobe não pode puxar a rolagem. O Firefox ancora a página de outro jeito, e ele só roda no
+// CI: por isso as duas larguras valem em todo projeto.
+for (const width of [360, 768])
+  for (const grupo of ['.sobre-promessas', '.rodape ul'])
+    test(`R-21: a ${width} px, a página não rola sozinha enquanto ${grupo} entra`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto('/');
+      const blocos = page.locator(`${grupo} > li`);
+      await expect(blocos.first()).toHaveAttribute('data-espera');
+      const antes = await page.locator(grupo).evaluate((lista) => {
+        const { top, height } = lista.getBoundingClientRect();
+        scrollBy({ top: top + height / 2 - innerHeight, behavior: 'instant' });
+        return scrollY;
+      });
+      await expect(page.locator(`${grupo} > li[data-espera]`)).toHaveCount(0);
+      await expect
+        .poll(() =>
+          blocos.evaluateAll((itens) => itens.flatMap((item) => item.getAnimations()).length),
+        )
+        .toBe(0);
+      expect(await page.evaluate(() => scrollY)).toBe(antes);
+    });
+
 test('R-14: com movimento reduzido, a cena calma à vista não começa', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const cena = await abrirExemplo(page);

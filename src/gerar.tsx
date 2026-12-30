@@ -71,8 +71,10 @@ async function gerarHtml(
       {/* Com precedence, o React o leva ao <head> e o mantém se refizer o documento.
           https://react.dev/reference/react-dom/components/link#special-rendering-behavior */}
       <link rel="stylesheet" href={estilo} precedence="default" />
+      {/* Com a prioridade padrão, que é alta, ele chega antes da foto do topo. Baixa, em 4G lenta a
+          foto chega até 0,4 s antes, e o React liga na mesma hora. */}
       {comuns.map((href) => (
-        <link key={href} rel="modulepreload" href={href} />
+        <link key={href} fetchPriority="low" rel="modulepreload" href={href} />
       ))}
     </>,
     {

@@ -180,8 +180,19 @@ it('R-03: com o endereço do site, a página em inglês aponta para as versões 
 
 it('R-15: cada página já pede o que os dois scripts importam', async () => {
   const paginas = await gerarPaginas({ ...ARQUIVOS, comuns: ['/assets/comum.js'] });
-  const link = '<link rel="modulepreload" href="/assets/comum.js"/>';
+  const link = 'rel="modulepreload" href="/assets/comum.js"/>';
   expect([...paginas.values()].filter((html) => html.includes(link))).toHaveLength(4);
+});
+
+it('o que os dois scripts importam não disputa a rede com a foto do topo', async () => {
+  const html = (await gerarPaginas({ ...ARQUIVOS, comuns: ['/assets/comum.js'] })).get(
+    'index.html',
+  );
+  const pagina = new DOMParser().parseFromString(html ?? '', 'text/html');
+  const prioridade = (seletor: string) =>
+    pagina.querySelector(seletor)?.getAttribute('fetchpriority');
+  expect(prioridade('link[rel="preload"][as="image"]')).toBe('high');
+  expect(prioridade('link[rel="modulepreload"][href="/assets/comum.js"]')).toBe('low');
 });
 
 // No <head>, antes do conteúdo: a página não pisca sem estilo nem espera o CSS para pedir a fonte.

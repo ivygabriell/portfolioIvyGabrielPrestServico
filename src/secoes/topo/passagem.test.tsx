@@ -175,6 +175,31 @@ it('R-07: escolher um serviço para a passagem nele', () => {
   expect(palavra()).toBe('O site certo');
 });
 
+it.each(['h1', '.topo-disco', '.topo-apoio'])(
+  'R-07: um toque em %s para a passagem na frase que está na tela',
+  (parte) => {
+    passar(6800);
+    act(() => document.querySelector<HTMLElement>(parte)?.click());
+    passar(20_000);
+    expect(palavra()).toBe('A automação certa');
+  },
+);
+
+it('R-07: um toque antes da primeira troca deixa a frase do começo', () => {
+  act(() => document.querySelector<HTMLElement>('h1')?.click());
+  passar(20_000);
+  expect(palavra()).toBe(COMECO);
+});
+
+it('R-07: rolar a página com o dedo no topo não para a passagem', () => {
+  const titulo = document.querySelector('h1');
+  // O navegador não manda o clique de um dedo que rolou.
+  for (const nome of ['pointerdown', 'touchstart', 'touchmove', 'pointercancel', 'touchend'])
+    act(() => titulo?.dispatchEvent(new Event(nome, { bubbles: true })));
+  passar(3400);
+  expect(palavra()).toBe('A IA certa');
+});
+
 it('R-07: tocar no serviço que está passando também para', () => {
   passar(6800);
   act(() => botao('Automação')?.click());
