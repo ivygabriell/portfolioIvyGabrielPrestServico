@@ -54,6 +54,7 @@ A documentação não diz se o `_headers` vale nas 404 e nos redirecionamentos. 
 
 - O `_headers` vale só para arquivos. Se um dia houver código no servidor, ele precisa pôr os cabeçalhos.
 - A Cloudflare não tem uma chave no repositório que desligue o envio automático, como a da Vercel. A trava é não haver endereço: quem ligar um domínio ou o `workers_dev` põe o site no ar.
+- A Vercel leva o `http://` ao `https://` [sozinha](https://vercel.com/docs/encryption). Na Cloudflare, é uma opção da zona, a [Always Use HTTPS](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/), a ligar na publicação (issue #23).
 - Os arquivos saem com `Cache-Control: public, max-age=0, must-revalidate`: o navegador pergunta se mudou antes de usar a cópia. A troca de uma foto aparece na visita seguinte.
 - O Lighthouse mede as 404 em `/404/` e `/en/404/`. As páginas e os limites são os mesmos.
 - A conta da Cloudflare pode mudar o HTML no caminho: a [análise de visitas](https://developers.cloudflare.com/web-analytics/get-started/) e a [troca de e-mails](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) põem um script na página. A CSP barra o primeiro, que vem de outro domínio, mas não o segundo. As duas opções se conferem na publicação.
