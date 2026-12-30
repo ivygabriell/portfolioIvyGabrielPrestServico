@@ -37,13 +37,15 @@ async function esperarParada(page: Page) {
   );
 }
 
-/** Anota, a cada quadro, se a abertura cobre a página, e a hora do primeiro e do último em que cobre. */
+/** Anota, a cada quadro, se a abertura cobre a página com a cor dela, e a hora do primeiro e do último em que cobre. */
 const anotarQuadros = (page: Page) =>
   page.addInitScript(() => {
     const visto = { primeiro: -1, ultimo: -1, cobertos: 0 };
     Object.assign(window, { visto });
     const olhar = () => {
-      if (document.querySelector('.abertura')?.checkVisibility({ visibilityProperty: true })) {
+      const parte = document.querySelector('.abertura');
+      const espera = document.documentElement.dataset.abertura === 'espera';
+      if (!espera && parte?.checkVisibility({ visibilityProperty: true })) {
         const agora = performance.now();
         if (visto.primeiro < 0) visto.primeiro = agora;
         visto.ultimo = agora;
@@ -164,12 +166,20 @@ test('R-19: no link direto para uma seção, a abertura não aparece', async ({ 
 });
 
 for (const nome of ['recarrega', 'volta']) {
-  test(`R-19: quem ${nome} com a página já rolada não vê a abertura`, async ({ page }) => {
+  test(`R-19: quem ${nome} com a página já rolada não vê a abertura`, async ({
+    page,
+    browserName,
+  }) => {
     await anotarQuadros(page);
     await page.goto('/');
     await esperarReact(page);
     await page.mouse.wheel(0, 1500);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    // O WebKit nem sempre guarda o lugar ao recarregar: aqui, o teste rola no lugar dele.
+    if (browserName === 'webkit')
+      await page.addInitScript(() =>
+        document.addEventListener('DOMContentLoaded', () => scrollTo(0, 1500)),
+      );
     if (nome === 'recarrega') await page.reload();
     else {
       await page.goto('/404.html');
@@ -184,6 +194,15 @@ for (const nome of ['recarrega', 'volta']) {
     if (!guardada) expect((await quadros(page)).cobertos).toBe(0);
   });
 }
+
+test('R-19: quem recarrega no começo da página vê a abertura de novo', async ({ page }) => {
+  await anotarQuadros(page);
+  await page.goto('/');
+  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+  await page.reload();
+  await expect.poll(async () => (await quadros(page)).cobertos).toBeGreaterThan(0);
+  await expect(abertura(page)).toBeHidden({ timeout: 4000 });
+});
 
 test('R-19: se o script da abertura não chega, a página aparece sem ela', async ({
   page,

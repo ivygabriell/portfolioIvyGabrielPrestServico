@@ -67,11 +67,15 @@ function abrir() {
     await Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
     clearTimeout(prazo);
     if (signal.aborted) return;
+    raiz.dataset.abertura = '';
     animacoes = mover();
     await Promise.all(animacoes.map(({ finished }) => finished));
   }
 
-  raiz.dataset.abertura = '';
+  // Quem recarrega ou volta pode estar no meio da página, e o navegador só devolve o lugar depois do
+  // primeiro quadro: até lá, a cor é a da página. Se ele devolve, a rolagem encerra a abertura.
+  const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  raiz.dataset.abertura = /^[rb]/.test(navegacao?.type ?? '') ? 'espera' : '';
   for (const nome of ENCERRAM)
     addEventListener(nome, terminar, { signal, capture: true, passive: true });
   // O primeiro quadro só vem com o estilo pronto e a aba à vista: é aí que a pessoa começa a ver.

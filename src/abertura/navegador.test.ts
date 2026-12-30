@@ -43,6 +43,7 @@ afterEach(() => {
   dispatchEvent(new Event('scroll'));
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const abrir = () => import('./navegador');
@@ -95,6 +96,19 @@ it.each(['click', 'keydown', 'wheel', 'touchmove', 'scroll'])(
     expect(aberta()).toBe(true);
     dispatchEvent(new Event(nome));
     expect(aberta()).toBe(false);
+  },
+);
+
+it.each(['reload', 'back_forward'])(
+  'R-19: em %s, a cor só aparece depois de o navegador poder devolver a página ao lugar',
+  async (type) => {
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
+    await abrir();
+    expect(document.documentElement.dataset.abertura).toBe('espera');
+    fonte.resolve([]);
+    await passar(20);
+    expect(document.documentElement.dataset.abertura).toBe('');
+    expect(pedidas.length).toBeGreaterThan(0);
   },
 );
 

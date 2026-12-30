@@ -13,6 +13,9 @@
     /* Se o script falhar no meio, a página se descobre sozinha. */
     animation: abertura-prazo 0s 2.5s forwards;
   }
+  [data-abertura='espera'] .abertura {
+    background: var(--papel);
+  }
 }
 @keyframes abertura-prazo {
   to {
