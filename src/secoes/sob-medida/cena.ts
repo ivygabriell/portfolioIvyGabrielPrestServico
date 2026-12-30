@@ -31,6 +31,8 @@ function quandoParar(desenho: HTMLElement, comecar: () => void): () => void {
   let espera: ReturnType<typeof setTimeout> | undefined;
   const contar = () => {
     clearTimeout(espera);
+    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+    if (signal.aborted) return;
     if (naTela && !document.hidden) espera = setTimeout(comecar, PARADA);
   };
   const observador = new IntersectionObserver((entradas) => {
