@@ -24,3 +24,5 @@ blob-report/
 privado
 # O gitleaks baixado por scripts/gitleaks.mjs
 .ferramentas/
+# O que a ferramenta de envio da Cloudflare guarda, com o cache da conta
+.wrangler/
