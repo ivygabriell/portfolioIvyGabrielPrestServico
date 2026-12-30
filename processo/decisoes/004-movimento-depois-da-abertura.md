@@ -1,4 +1,4 @@
-# 003: o movimento das seções chega num arquivo só, na primeira interação da pessoa
+# 004: o movimento das seções chega num arquivo só, na primeira interação da pessoa
 
 ## Status
 
@@ -20,6 +20,7 @@ Com Dúvidas, a abertura estava em 86.743 bytes no build e 89.332 na rede. Topo,
 - **Pedido na primeira interação:** rolar, mover o ponteiro, tocar ou usar uma tecla. Todo caminho até uma seção de baixo passa por uma delas. A página que já abre rolada, por um link direto, ao recarregar ou ao voltar, o pede na hora.
 - **Nada é escondido antes de ele chegar.** Com o arquivo atrasado, o que já está à vista aparece pronto, em vez de tocar: é a mesma regra que valia para o que estava à vista quando o script chegava. Sem o arquivo, a página fica inteira e parada, e tudo o que responde ao toque continua respondendo.
 - **O que segura a página fica na abertura:** o que evita que ela ande num toque ou que muda a altura de uma seção.
+- **A lista de trabalhos sai do JavaScript.** O build põe os trabalhos no HTML, na língua da página, e o navegador os lê de lá (`src/secoes/trabalhos/da-pagina.ts`). Acrescentar um trabalho continua sendo mexer só na `LISTA`, e ele não pesa mais na abertura.
 - **O bot e o laço de quadros ficam na abertura**, porque o topo e a página não encontrada os usam na primeira tela.
 
 Como uma seção segue isso está em `src/movimento/LEIA.md`, e só lá.
@@ -39,6 +40,7 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 
 - **As seções de baixo inteiras fora da abertura** (`lazy` e `Suspense`). Tira mais, 8.240 bytes. No ensaio, com o arquivo falhando, a seção Dúvidas sumiu da página. Dá para contornar, mas as perguntas e as abas não responderiam ao toque até o arquivo chegar.
 - **Um arquivo por seção.** Os pedaços comprimem pior separados, e seriam sete pedidos no lugar de um.
+- **A lista de trabalhos só na língua da página**, em dois arquivos ou separada pelo build. Tira menos da metade, e cada trabalho novo continuaria pesando.
 - **Pedir quando a seção se aproxima da tela.** Numa tela alta, a primeira seção de baixo já está perto ao abrir, e o arquivo voltaria para a abertura. Quem pula pelo menu chegaria antes dele.
 - **Pedir com a página ociosa**, como a fita do som. O arquivo contaria na abertura, e o limite é da rede.
 
@@ -46,5 +48,6 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 
 - Num pulo que seja a primeira interação de todas, ou numa rede lenta, a cena da seção de chegada aparece pronta.
 - O bot de Dúvidas, que não aparece sem script, só aparece quando o arquivo chega.
+- O HTML de Trabalhos leva três marcas (`data-id`, `data-cor` e `data-tela`) que o navegador lê. O `da-pagina.test.ts` falha se o HTML e a lista deixarem de bater.
 - Uma seção nova acrescenta uma linha em `movimentos.ts`. O `src/movimento/abertura.test.ts` acusa, pelo nome, o arquivo que voltar para a abertura.
 - O limite que aperta é o da rede: o número do build precisa ficar cerca de 2.600 bytes abaixo dele.

@@ -1,5 +1,5 @@
 // O movimento que não é da primeira tela (R-21) vem num arquivo só, fora do JavaScript da abertura. O
-// contrato está no LEIA.md, e o porquê, em processo/decisoes/003-movimento-depois-da-abertura.md.
+// contrato está no LEIA.md, e o porquê, em processo/decisoes/004-movimento-depois-da-abertura.md.
 type Movimentos = typeof import('../secoes/movimentos');
 
 const INTERACOES = ['scroll', 'pointermove', 'pointerdown', 'keydown'];
@@ -18,6 +18,9 @@ function primeiraInteracao(): Promise<void> {
   });
 }
 
+/** Quando o arquivo chegou, no relógio da página: a pessoa podia estar no meio de uma rolagem. */
+export let chegouEm = -Infinity;
+
 let chegada: Promise<Movimentos | undefined> | undefined;
 
 /**
@@ -27,6 +30,10 @@ let chegada: Promise<Movimentos | undefined> | undefined;
 export const pedirMovimento = () =>
   (chegada ??= primeiraInteracao()
     .then(() => import('../secoes/movimentos'))
+    .then((movimentos) => {
+      chegouEm = performance.now();
+      return movimentos;
+    })
     .catch(() => undefined));
 
 /**

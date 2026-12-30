@@ -36,7 +36,8 @@ for (const { caminho, outro, lang, textos } of [
       await abrirMenu(page);
       await linkDeIdioma(page).focus();
       // O WebKit só rola até o link um instante depois do foco, e desfaria a rolagem até Dúvidas.
-      await expect(linkDeIdioma(page)).toBeInViewport({ ratio: 1 });
+      // A rolagem para numa fração de pixel: por isso 0.99, e não 1.
+      await expect(linkDeIdioma(page)).toBeInViewport({ ratio: 0.99 });
       await page.locator('#duvidas').evaluate((secao) => secao.scrollIntoView());
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(`${outro}#duvidas`);
