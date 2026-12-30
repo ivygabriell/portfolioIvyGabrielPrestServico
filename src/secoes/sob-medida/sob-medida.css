@@ -75,6 +75,7 @@
   max-width: 560px;
   margin: 0 auto;
   aspect-ratio: 846 / 484;
+  container: medida / inline-size;
 }
 .medida-pronto .medida-desenho {
   width: 74%;
@@ -83,10 +84,24 @@
 .medida-celular {
   position: absolute;
 }
+/* Quanto detalhe o notebook mostra depende do desenho inteiro, e não só do quadro dele, que é menor. As
+   larguras são as de src/aparelhos/aparelho.css. */
 .medida-notebook {
+  --largura-da-tela: 900;
+
   top: calc(56 / 484 * 100%);
   left: 0;
   width: calc(640 / 846 * 100%);
+}
+@container medida (max-width: 470px) {
+  .medida-notebook {
+    --largura-da-tela: 560;
+  }
+}
+@container medida (min-width: 820px) {
+  .medida-notebook {
+    --largura-da-tela: 1091;
+  }
 }
 .medida-celular {
   top: calc(54 / 484 * 100%);

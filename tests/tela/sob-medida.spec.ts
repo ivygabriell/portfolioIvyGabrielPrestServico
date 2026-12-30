@@ -253,7 +253,26 @@ test('R-10: "Ver de novo" no meio da cena recomeça do início', async ({ page }
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
 });
 
-test('R-10: no papel, mesmo na espera, os motivos têm cor, e a marca some com os aparelhos', async ({
+// O notebook escolhe quanto detalhe mostra pela largura do desenho inteiro, com o celular e a planta: só
+// pela dele, a cafeteria perdia o menu e um dos produtos.
+for (const { width, height, pronto, construido } of [
+  { width: 360, height: 740, pronto: 560, construido: 560 },
+  { width: 768, height: 1024, pronto: 900, construido: 900 },
+  { width: 1280, height: 720, pronto: 560, construido: 900 },
+  { width: 1920, height: 1080, pronto: 900, construido: 1091 },
+])
+  test(`R-10: a ${width} px, cada notebook mostra o detalhe do desenho aprovado`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const larguras = page
+      .locator('.medida .tela-de-notebook')
+      .evaluateAll((telas) => telas.map(({ clientWidth }) => clientWidth));
+    expect(await larguras).toEqual([pronto, construido]);
+  });
+
+test('R-10: no papel, mesmo na espera, os motivos se leem, e a marca some com os aparelhos', async ({
   page,
 }) => {
   await abrirNaEspera(page);
