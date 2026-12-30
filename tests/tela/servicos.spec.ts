@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
 import { expect, test } from './apoio/tela';
 
 const frases = (page: Page) => page.locator('#servicos h3 button');
@@ -149,8 +150,8 @@ async function empurroes(page: Page) {
   return achados;
 }
 /**
- * Os textos que mudam de número de linhas entre a Figtree, a reserva e a Arial, ou com a letra 2,5%
- * maior ou menor. No Linux do CI, ela é um pouco mais larga que no Mac.
+ * Os textos que mudam de número de linhas entre a Figtree, a reserva e a Arial, com a letra no tamanho
+ * certo ou maior e menor na medida da FOLGA.
  */
 async function semFolga(page: Page) {
   await page.evaluate(() => document.fonts.load('800 40px Figtree'));
@@ -158,7 +159,7 @@ async function semFolga(page: Page) {
   for (const width of [320, 330, 345, 360, 375, 390, 414, 600, 768, 820, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     achados.push(
-      ...(await page.locator('#servicos').evaluate((secao) => {
+      ...(await page.locator('#servicos').evaluate((secao, folga) => {
         const seletor = '.servicos-item h3 button, .servicos-nome, .servicos-resumo';
         const textos = [...secao.querySelectorAll<HTMLElement>(seletor)];
         // O nome só tem a largura das letras: esticado, ele mostra o lugar que tem.
@@ -175,7 +176,7 @@ async function semFolga(page: Page) {
         for (const { texto, lugar } of medidas)
           texto.style.cssText = `box-sizing: content-box; width: ${lugar}px; max-width: none; padding: 0; transition: none; line-height: 1`;
         for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial'])
-          for (const vezes of [1 / 1.025, 1, 1.025]) {
+          for (const vezes of [1 / (1 + folga), 1, 1 + folga]) {
             for (const { texto, letra } of medidas) {
               texto.style.fontFamily = fonte;
               texto.style.fontSize = `${letra * vezes}px`;
@@ -187,7 +188,7 @@ async function semFolga(page: Page) {
         return medidas
           .filter(({ linhas }) => linhas.size > 1)
           .map(({ texto, linhas }) => `${innerWidth} px, ${[...linhas]}: ${texto.textContent}`);
-      })),
+      }, FOLGA)),
     );
   }
   return achados;
@@ -263,7 +264,9 @@ for (const { caminho, textos } of [
       expect(await empurroes(page)).toEqual([]);
     });
 
-    test('R-15: cada texto de Serviços fica a 2,5% ou mais de mudar de linha', async ({ page }) => {
+    test('R-15: cada texto de Serviços tem as mesmas linhas nas três fontes, com folga', async ({
+      page,
+    }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
       await esperarReact(page);
