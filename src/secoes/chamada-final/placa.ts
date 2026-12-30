@@ -76,7 +76,9 @@ export const trazerPlaca = comoRef((cena) => {
     largarEspera();
     delete cena.dataset.placa;
     // A rolagem pode já ter passado do título. Ele não espera a volta: a placa ficaria com um vazio.
-    if (titulo?.dataset.espera !== undefined) desligarTitulo();
+    // O que ainda está abaixo da tela espera, para subir quando a pessoa chegar, e o que já sobe segue.
+    const subindo = titulo?.dataset.separado !== undefined;
+    if (titulo && !subindo && titulo.getBoundingClientRect().top < innerHeight) desligarTitulo();
     pulo = { altura: 0, subida: 0 };
     ['--vinda', '--impulso', '--balanco'].forEach((nome) => cena.style.removeProperty(nome));
   }

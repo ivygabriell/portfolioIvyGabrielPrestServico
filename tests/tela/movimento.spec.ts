@@ -82,16 +82,19 @@ const segurarEntrada = (page: Page) =>
       animacao.playbackRate = 0;
       return animacao;
     };
+    // Leva ao fim o que está andando na lista do rodapé. O que o site pausou continua parado.
+    const adiantar = () => {
+      const lista = document.querySelector('.rodape ul');
+      for (const animacao of lista?.getAnimations({ subtree: true }) ?? []) {
+        if (animacao.playState !== 'running') continue;
+        animacao.playbackRate = 1;
+        animacao.finish();
+      }
+    };
+    Object.assign(window, { adiantar });
   });
-/** Leva ao fim o que está andando na lista do rodapé. O que o site pausou continua parado. */
-const adiantar = (page: Page) =>
-  page.locator('.rodape ul').evaluate((lista) => {
-    for (const animacao of lista.getAnimations({ subtree: true })) {
-      if (animacao.playState !== 'running') continue;
-      animacao.playbackRate = 1;
-      animacao.finish();
-    }
-  });
+type ComAdiantar = { adiantar: () => void };
+const adiantar = (page: Page) => page.evaluate(() => (window as unknown as ComAdiantar).adiantar());
 
 /**
  * Quantas animações ainda vão acabar. Os fluxos de Serviços se repetem sem fim, e a transição de uma
@@ -367,6 +370,12 @@ test.describe('com toque', () => {
   test.use({ hasTouch: true });
   test('R-14: o toque num link que ainda entra vale', async ({ page }) => {
     const { x, y } = await linkEntrando(page);
+    // O toque inteiro sai de uma vez: quem adianta a entrada no meio dele é a própria página. Se o
+    // site não a segurasse, ou a soltasse antes do clique, o link sairia de baixo do dedo.
+    await page.evaluate(() => {
+      const { adiantar } = window as unknown as ComAdiantar;
+      for (const nome of ['pointerdown', 'pointerup']) addEventListener(nome, adiantar);
+    });
     await page.touchscreen.tap(x, y);
     await expect(page.locator('#servicos:target')).toHaveCount(1);
   });
@@ -402,6 +411,8 @@ test('R-21: rolando aos poucos, nada fica para trás escondido', async ({ page }
       await new Promise((pronto) => requestAnimationFrame(pronto));
     }
   });
+  // O título da placa só aparece, ou deixa de esperar, quando ela chega.
+  await expect(page.locator('[data-placa]')).toHaveCount(0);
   await expect(page.locator('[data-espera]')).toHaveCount(0);
 });
 
@@ -410,34 +421,75 @@ test.describe('num celular, com a rolagem já depois do título da placa', () =>
   const cena = (page: Page) => page.locator('.chamada-cena');
   const titulo = (page: Page) => page.locator('.placa h2');
 
-  /** No fim da página, o título já saiu por cima quando a placa parte. */
-  async function irAoFim(page: Page) {
+  /** Passa o tempo da página até a placa partir ou, com null, até ela chegar. */
+  const passarAte = (page: Page, fase: 'vindo' | null) =>
+    expect
+      .poll(
+        async () => {
+          await page.clock.runFor(100);
+          return cena(page).getAttribute('data-placa');
+        },
+        { intervals: [10] },
+      )
+      .toBe(fase);
+
+  /** Abre com a placa à espera e para o relógio da página, que é o da viagem dela. */
+  async function abrirParada(page: Page) {
+    await page.clock.install();
     await page.goto('/');
     await esperarEspera(page);
     await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
+    await page.clock.pauseAt(Date.now() + 60_000);
+  }
+
+  /** No fim da página, o título já saiu por cima quando a placa parte. */
+  async function irAoFim(page: Page) {
+    await abrirParada(page);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await expect(cena(page)).toHaveAttribute('data-placa', 'vindo');
+    await passarAte(page, 'vindo');
     await expect(titulo(page)).toHaveAttribute('data-espera');
   }
 
   test('R-14: a placa chega com o título', async ({ page }) => {
     await irAoFim(page);
-    await expect(cena(page)).not.toHaveAttribute('data-placa');
+    await passarAte(page, null);
     await expect(titulo(page)).not.toBeInViewport();
     await expect(titulo(page)).toHaveCSS('opacity', '1');
+  });
+
+  test('R-21: quem para com só a beirada da cena à vista ainda vê o título subir', async ({
+    page,
+  }) => {
+    await abrirParada(page);
+    await cena(page).evaluate((parte) =>
+      scrollBy(0, parte.getBoundingClientRect().top - innerHeight + 20),
+    );
+    await passarAte(page, 'vindo');
+    await passarAte(page, null);
+    await expect(titulo(page)).not.toBeInViewport();
+    // As letras sobem no relógio do navegador: paradas, o teste as vê mesmo numa máquina lenta.
+    await page.evaluate(() => {
+      const original = Element.prototype.animate;
+      Element.prototype.animate = function (...argumentos) {
+        const animacao = original.apply(this, argumentos);
+        animacao.pause();
+        return animacao;
+      };
+    });
+    await titulo(page).scrollIntoViewIfNeeded();
+    await expect(titulo(page).locator('.letras')).toHaveCount(1);
   });
 
   test('R-14: quem volta rolando rápido no meio do caminho não perde o título', async ({
     page,
   }) => {
     await irAoFim(page);
-    await page.evaluate(async () => {
-      while (scrollY > 0) {
-        scrollBy(0, -400);
-        await new Promise((pronto) => requestAnimationFrame(pronto));
-      }
-    });
+    while (await page.evaluate(() => scrollY > 0)) {
+      await page.evaluate(() => scrollBy(0, -400));
+      await page.clock.runFor(16);
+    }
     await expect(cena(page)).not.toHaveAttribute('data-placa');
+    await titulo(page).scrollIntoViewIfNeeded();
     await expect(titulo(page)).toHaveCSS('opacity', '1');
   });
 
