@@ -3,6 +3,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { en } from '../../../src/textos/en';
+import { TEXTOS as dosTrabalhos } from '../../../src/secoes/trabalhos/lista.textos';
 import { pt } from '../../../src/textos/pt';
 import { folhas } from '../../textos/folhas';
 
@@ -120,7 +121,8 @@ export const caixasDasFotos = (page: Page) =>
 
 /** O que um arquivo de JavaScript traz das telas: um texto delas ou as classes de um aparelho. */
 export async function acharTelas(codigo: string): Promise<string[]> {
-  const doSite = folhas([pt, en]);
+  // A lista de Trabalhos também é um .textos.ts, mas os nomes e as frases dela são da seção.
+  const doSite = folhas([pt, en, dosTrabalhos]);
   const dasTelas: string[] = [];
   for (const arquivo of globSync('src/**/*.textos.ts'))
     dasTelas.push(...folhas((await import(resolve(arquivo))).TEXTOS));
