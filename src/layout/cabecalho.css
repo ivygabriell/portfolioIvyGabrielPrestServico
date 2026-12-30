@@ -306,3 +306,11 @@
     font-size: 14.5px;
   }
 }
+
+/* No papel, não há o que ajustar nem menu para abrir. */
+@media print {
+  .cabecalho-ajustes,
+  .cabecalho-menu > button {
+    display: none;
+  }
+}

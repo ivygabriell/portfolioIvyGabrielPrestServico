@@ -51,3 +51,17 @@ for (const caminho of ['/', '/en/']) {
     expect(await ilegiveis(page)).toEqual([]);
   });
 }
+
+// Uma folha A4 em pé, em que o cabeçalho é o do celular, e deitada, em que é o do computador.
+for (const width of [794, 1123])
+  test(`R-14: numa folha de ${width} px, o cabeçalho sai sem os botões que só servem na tela`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const daTela = page.locator('.botao-de-ajuste, .cabecalho-menu > button');
+    await expect(daTela.filter({ visible: true }).first()).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await expect(daTela.filter({ visible: true })).toHaveCount(0);
+    await expect(page.locator('header .logo')).toBeVisible();
+  });
