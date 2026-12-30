@@ -4,6 +4,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { interagir } from '../../movimento/interagir';
 import { pt } from '../../textos/pt';
 import { ComoFunciona } from './ComoFunciona';
 
@@ -14,6 +15,8 @@ let topo: number;
 let quadros: FrameRequestCallback[];
 let avisarTela: ((entradas: object[]) => void)[];
 let avisarMedida: () => void;
+/** A tela diz se a seção está à vista. */
+let avisarVista: (isIntersecting: boolean) => void;
 /** Se o CSS já dá à seção a altura de quando rola, até o script decidir. */
 let reservada: boolean;
 const rolarPor = vi.fn<(para: { top: number }) => void>();
@@ -41,10 +44,12 @@ beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(avisar: (entradas: object[]) => void) {
+      constructor(private avisar: (entradas: object[]) => void) {
         avisarTela.push(avisar);
       }
-      observe() {}
+      observe(parte: Element) {
+        if (parte === secao()) avisarVista = (isIntersecting) => this.avisar([{ isIntersecting }]);
+      }
       disconnect() {}
     },
   );
@@ -75,7 +80,16 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const montar = () => act(async () => raiz.render(<ComoFunciona textos={pt} />));
+/** A página abre, a pessoa interage, e o arquivo do movimento chega. */
+async function abrir() {
+  await act(async () => raiz.render(<ComoFunciona textos={pt} />));
+  await act(interagir);
+}
+/** O mesmo, com a seção fora da tela, como em quase toda visita. */
+async function montar() {
+  await abrir();
+  await act(async () => avisarVista(false));
+}
 const mudarPermissao = (matches: boolean) =>
   act(async () => {
     permitido.matches = matches;
@@ -196,15 +210,6 @@ it('R-15: se o desenho não cabe, a altura reservada sai, e quem estava abaixo f
   expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -2700 });
 });
 
-it('R-15: se o desenho não cabe, quem estava dentro da altura reservada vai ao começo', async () => {
-  reservada = true;
-  alturaDaTela = 400;
-  topo = -1500;
-  await montar();
-  expect(rolando()).toBe(false);
-  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -1500 });
-});
-
 it('R-15: quem libera o movimento depois não é tirado do lugar pela altura reservada', async () => {
   permitido.matches = false;
   topo = -700;
@@ -214,6 +219,15 @@ it('R-15: quem libera o movimento depois não é tirado do lugar pela altura res
   await liberar();
   expect(rolando()).toBe(true);
   expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
+});
+
+it('R-15: com a seção à vista, as etapas prontas ficam até ela sair da tela', async () => {
+  await abrir();
+  await act(async () => avisarVista(true));
+  expect(rolando()).toBe(false);
+  expect(secao().hasAttribute('data-decidida')).toBe(false);
+  await act(async () => avisarVista(false));
+  expect(rolando()).toBe(true);
 });
 
 it('R-14: a barra do navegador que some não faz a seção sem espaço tentar de novo', async () => {

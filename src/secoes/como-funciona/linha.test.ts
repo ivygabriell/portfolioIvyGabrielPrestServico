@@ -1,7 +1,8 @@
 // A conta da linha (R-09), só com números. Cada passagem de etapa ocupa 1000 px de rolagem, numa
 // tela de 1000 px. Os pontos são os do protótipo aprovado: o chão fica em y = 600.
 import { expect, it } from 'vitest';
-import { DESENHOS, cameraEm, enquadrar, linhaNaRolagem } from './linha';
+import { DESENHOS } from './desenhos';
+import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
 
 const em = (rolado: number) => linhaNaRolagem({ topo: -rolado, altura: 1000, percurso: 3000 });
 

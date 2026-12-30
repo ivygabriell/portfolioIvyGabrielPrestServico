@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ilha } from '../../aparelhos/Ilha';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
+import { quandoChegar } from '../../movimento/depois';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
 import { Figura } from './figuras';
-import { DESENHOS } from './linha';
-import { acompanharPermissao, prenderNaRolagem } from './rolar';
+import { DESENHOS } from './desenhos';
+import type { prenderNaRolagem } from './rolar';
 import './como-funciona.css';
 
 /**
@@ -16,38 +17,31 @@ import './como-funciona.css';
 export function ComoFunciona({ textos }: { textos: Textos }) {
   const { etapas, pronto } = textos.como;
   const palco = useRef<HTMLDivElement>(null);
-  const [rolando, setRolando] = useState(false);
-
-  const janela = useRef<HTMLSpanElement>(null);
+  // O que liga a linha à rolagem. Só está aqui enquanto a seção pode rolar.
+  const [prender, setPrender] = useState<typeof prenderNaRolagem>();
+  const rolando = prender !== undefined;
 
   useEffect(() => {
     const secao = palco.current?.closest('section');
-    if (!janela.current || !secao) return;
-    const fim = new AbortController();
-    const mudar = (pode: boolean) => {
-      // Parada, ela não guarda a altura de quando rola, nem se o movimento for liberado depois.
-      if (!pode) secao.toggleAttribute('data-decidida', true);
-      // Rolando, quem mede é o prenderNaRolagem: este aviso anularia o dele, de que não cabe mais.
-      if (pode && secao.hasAttribute('data-rolando')) return;
-      setRolando(pode);
-    };
-    acompanharPermissao(janela.current, mudar, fim.signal);
-    return () => fim.abort();
+    if (!secao) return;
+    return quandoChegar(({ acompanharComo, prenderComo }) =>
+      acompanharComo(secao, (pode) => setPrender(() => (pode ? prenderComo : undefined))),
+    );
   }, []);
   // Antes de a página ser pintada: a troca não pisca.
   useLayoutEffect(() => {
     const secao = palco.current?.closest('section');
-    if (!rolando || !secao) return;
-    const ficarParada = () => setRolando(false);
-    const soltar = prenderNaRolagem(secao, ficarParada);
+    if (!prender || !secao) return;
+    const ficarParada = () => setPrender(undefined);
+    const soltar = prender(secao, ficarParada);
     if (!soltar) ficarParada();
     return soltar;
-  }, [rolando]);
+  }, [prender]);
 
   return (
     <Secao id="como" titulo={textos.secoes.como}>
       <div className="como-palco" ref={palco}>
-        <span className="como-janela" ref={janela} aria-hidden="true" />
+        <span className="como-janela" aria-hidden="true" />
         <div className="como-camera">
           <ol className="como-etapas">
             {DESENHOS.map(({ janela, traco, inteiro }, i) => (

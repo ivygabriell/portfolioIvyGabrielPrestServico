@@ -3,4 +3,8 @@
 export { quandoCalma } from '../movimento/calma';
 export { blocosEmSequencia } from '../movimento/entrada';
 export { letrasQueGiram, logoQueSobe, tituloQueSobe } from '../movimento/letras';
+export {
+  acompanharPermissao as acompanharComo,
+  prenderNaRolagem as prenderComo,
+} from './como-funciona/rolar';
 export { ligarCena as ligarIa } from './ia/cena';

@@ -6,40 +6,68 @@ import { estaDentro, segurarPagina, voltarAoComeco } from './pagina';
 
 const PERMITIDO = '(prefers-reduced-motion: no-preference)';
 
-/**
- * Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. A janela é um elemento
- * da altura da tela com a barra do navegador à vista: a barra que some no meio da rolagem não conta.
- */
-export function acompanharPermissao(
-  janela: Element,
-  avisar: (pode: boolean) => void,
-  signal: AbortSignal,
-) {
-  const permitido = matchMedia(PERMITIDO);
-  // O WebKit às vezes roda o script antes de o CSS chegar, e a janela ainda não tem altura. Decidir aí
-  // tiraria a altura reservada, e a pessoa perderia o lugar: espera a página carregar.
-  const conferir = () => {
-    if (janela.clientHeight > 0) avisar(permitido.matches);
-  };
-  const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
-  let ultimo = tamanho();
-  conferir();
-  permitido.addEventListener('change', conferir, { signal });
-  // A janela que cresceu pode voltar a ter espaço.
-  const mudou = () => {
-    if (tamanho() === ultimo) return;
-    ultimo = tamanho();
-    conferir();
-  };
-  addEventListener('resize', mudou, { signal });
-  addEventListener('load', mudou, { signal });
-}
-
 const achar = (dentro: Element, seletor: string) => {
   const parte = dentro.querySelector<HTMLElement>(seletor);
   if (!parte) throw new Error(`a seção não tem ${seletor}`);
   return parte;
 };
+
+/**
+ * Chama quando a seção está fora da tela. Ligada à vista, ela trocaria as etapas prontas pelo desenho
+ * na frente da pessoa. Os 2 px deixam de fora quem parou na seção de baixo, encostada nesta.
+ */
+function quandoSair(secao: Element, sair: () => void) {
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      if (entradas.at(-1)?.isIntersecting !== false) return;
+      observador.disconnect();
+      sair();
+    },
+    { rootMargin: '-2px 0px' },
+  );
+  observador.observe(secao);
+  return () => observador.disconnect();
+}
+
+/**
+ * Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. A janela é um elemento
+ * da altura da tela com a barra do navegador à vista: a barra que some no meio da rolagem não conta.
+ * A volta desliga.
+ */
+export function acompanharPermissao(secao: HTMLElement, avisar: (pode: boolean) => void) {
+  const janela = achar(secao, '.como-janela');
+  const fim = new AbortController();
+  const { signal } = fim;
+  const permitido = matchMedia(PERMITIDO);
+  const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
+  let ultimo: string;
+  function conferir() {
+    ultimo = tamanho();
+    // O WebKit às vezes roda o script antes de o CSS chegar, e a janela ainda não tem altura. Decidir
+    // aí tiraria a altura reservada, e a pessoa perderia o lugar: espera a página carregar.
+    if (janela.clientHeight === 0) return;
+    const pode = permitido.matches;
+    // Rolando, quem mede é o prenderNaRolagem: este aviso anularia o dele, de que não cabe mais.
+    if (pode && secao.hasAttribute('data-rolando')) return;
+    // Parada, ela não guarda a altura de quando rola, nem se o movimento for liberado depois.
+    if (!pode) secao.toggleAttribute('data-decidida', true);
+    avisar(pode);
+  }
+  // A janela que cresceu pode voltar a ter espaço.
+  const mudou = () => {
+    if (tamanho() !== ultimo) conferir();
+  };
+  const desistir = quandoSair(secao, () => {
+    conferir();
+    permitido.addEventListener('change', conferir, { signal });
+    addEventListener('resize', mudou, { signal });
+    addEventListener('load', mudou, { signal });
+  });
+  return () => {
+    desistir();
+    fim.abort();
+  };
+}
 
 /**
  * Liga a linha à rolagem. Chame com o bot e a linha inteira já na página, antes de ela ser pintada.
@@ -79,18 +107,14 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
     return { ...novo, largura: medidas.largura, altura: medidas.altura };
   }
 
-  const estavaDentro = estaDentro(secao);
-  const { height: alturaAntes } = secao.getBoundingClientRect();
   const repor = segurarPagina(secao);
   secao.toggleAttribute('data-decidida', true);
   secao.toggleAttribute('data-rolando', true);
   let quadro = posicionar();
   if (!quadro.cabe) {
     secao.toggleAttribute('data-rolando', false);
-    // A altura que o CSS tinha reservado sobrou.
-    const encolheu = secao.getBoundingClientRect().height < alturaAntes;
-    if (encolheu && estavaDentro) voltarAoComeco(secao);
-    else repor();
+    // Sai também a altura que o CSS tinha reservado.
+    repor();
     return undefined;
   }
   repor();
