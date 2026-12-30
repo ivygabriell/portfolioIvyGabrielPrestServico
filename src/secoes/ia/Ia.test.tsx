@@ -7,6 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { interagir } from '../../movimento/interagir';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Ia } from './Ia';
@@ -70,6 +71,7 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Ia textos={pt} />));
+  await act(interagir);
 });
 afterEach(() => {
   vi.useRealTimers();
