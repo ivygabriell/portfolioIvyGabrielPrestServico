@@ -3,6 +3,14 @@
   color: #fff;
   text-shadow: 0 2px 22px #0006;
 }
+/* Uma sombra só atrás da frase, onde a foto é clara. Vem depois da foto, no mesmo nível dela. */
+.tela-pousada .tela-pagina-destaque::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0f1a2499, #0f1a2480 42%, #0f1a2400 72%);
+}
 .tela-pousada .tela-pagina-destaque .tela-botao {
   background: var(--tela-mostarda);
   text-shadow: none;
