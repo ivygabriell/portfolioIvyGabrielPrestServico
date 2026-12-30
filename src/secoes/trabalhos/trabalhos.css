@@ -434,18 +434,19 @@
 }
 
 /* A largura máxima de cada texto fica longe das larguras em que ele, ou outro do mesmo lugar, muda de
-   linha: 2,5% ou mais, no Chrome e no Safari, com a Figtree, a reserva e a Arial, que o Firefox mostra
-   enquanto espera a fonte. Sem isso, a página anda quando ela chega. Onde nenhuma largura serve, a
-   frase guarda o lugar das linhas que pode ter. Um teste mede; meça de novo ao trocar um trabalho. */
+   linha: 5% de ganhar espaço para uma linha a menos e 2,5% de precisar de uma a mais, no Chrome e no
+   Safari do Mac, com a Figtree, a reserva e a Arial, que o Firefox mostra enquanto espera a fonte. No
+   Linux as letras têm outra largura. Sem isso, a página anda quando a fonte chega. Onde nenhuma largura
+   serve, a frase guarda o lugar das linhas que pode ter. Meça de novo ao trocar um trabalho. */
 @media screen and (max-width: 689px) {
   .trabalho + .trabalho h4 {
-    max-width: 10.2em;
+    max-width: 9.4em;
   }
   .trabalho p {
-    max-width: 16.9em;
+    max-width: 16.2em;
   }
   .trabalho + .trabalho p {
-    max-width: 14em;
+    max-width: 13.2em;
   }
 }
 @media screen and (max-width: 404px) {
@@ -455,7 +456,7 @@
 }
 @media screen and (max-width: 389px) {
   .trabalho p {
-    max-width: 11.6em;
+    max-width: 11.5em;
   }
 }
 @media screen and (max-width: 349px) {
@@ -463,13 +464,19 @@
     min-height: calc(4 * 1.32em);
   }
 }
+@media screen and (max-width: 339px) {
+  .trabalho:first-child p:lang(en) {
+    max-width: 11.6em;
+    min-height: calc(3 * 1.32em);
+  }
+}
 @media screen and (min-width: 900px) and (max-width: 1529px) {
   :is([data-quantos='4'] > .trabalho, [data-quantos='3'] > .trabalho + .trabalho) {
     h4 {
-      max-width: 10.2em;
+      max-width: 9.4em;
     }
     p {
-      max-width: 14em;
+      max-width: 13.2em;
     }
   }
 }
@@ -480,12 +487,12 @@
 }
 @media screen and (min-width: 900px) and (max-width: 1279px) {
   .trabalho p {
-    max-width: 23.1em;
+    max-width: 22.8em;
   }
 }
 @media screen and (min-width: 900px) and (max-width: 1059px) {
   .trabalho p {
-    max-width: 16.1em;
+    max-width: 16em;
   }
   :is([data-quantos='4'] > .trabalho, [data-quantos='3'] > .trabalho + .trabalho) p {
     min-height: calc(3 * 1.32em);
