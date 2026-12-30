@@ -110,7 +110,30 @@ interface Apoio {
   htmlPronto: string | undefined;
 }
 
-export const test = base.extend<Apoio>({
+interface ApoioDoProcesso {
+  /** O WebKit já desenhou uma vez neste processo. */
+  webkitAquecido: void;
+}
+
+export const test = base.extend<Apoio, ApoioDoProcesso>({
+  // O primeiro WebKit que abre numa máquina pode passar segundos sem desenhar. Sem um quadro, nem o
+  // requestAnimationFrame nem os observadores do site andam, e o primeiro teste de cada parte do CI
+  // falhava (#135). O waitForFunction pede quadros de verdade até o observador avisar.
+  webkitAquecido: [
+    async ({ browser, browserName }, usar) => {
+      if (browserName === 'webkit') {
+        const page = await browser.newPage();
+        await page.evaluate(() => {
+          new IntersectionObserver(() => (document.title = 'desenhou')).observe(document.body);
+        });
+        await page.waitForFunction(() => document.title === 'desenhou');
+        await page.close();
+      }
+      await usar();
+    },
+    // O tempo dele não sai do limite do primeiro teste.
+    { scope: 'worker', auto: true, timeout: 30_000 },
+  ],
   pastaDoSite: ['dist', { option: true }],
   htmlPronto: [undefined, { option: true }],
   interage: [true, { option: true }],
