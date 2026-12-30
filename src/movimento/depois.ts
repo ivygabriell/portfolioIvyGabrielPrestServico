@@ -18,6 +18,9 @@ function primeiraInteracao(): Promise<void> {
   });
 }
 
+/** Quando o arquivo chegou, no relógio da página: a pessoa podia estar no meio de uma rolagem. */
+export let chegouEm = -Infinity;
+
 let chegada: Promise<Movimentos | undefined> | undefined;
 
 /**
@@ -27,6 +30,10 @@ let chegada: Promise<Movimentos | undefined> | undefined;
 export const pedirMovimento = () =>
   (chegada ??= primeiraInteracao()
     .then(() => import('../secoes/movimentos'))
+    .then((movimentos) => {
+      chegouEm = performance.now();
+      return movimentos;
+    })
     .catch(() => undefined));
 
 /**

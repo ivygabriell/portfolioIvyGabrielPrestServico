@@ -131,7 +131,11 @@ test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }
   await esperarReact(page);
   const menu = page.getByRole('button', { name: 'Menu' });
   if (await menu.isVisible()) await menu.click();
-  await page.locator('#cabecalho-lista a[href="#ia"]').click();
+  const link = page.locator('#cabecalho-lista a[href="#ia"]');
+  // O arquivo é pedido quando o mouse se move e chega antes do clique. Se atrasa, a cena fica pronta.
+  await link.hover();
+  await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
+  await link.click();
   await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
 });
 

@@ -52,7 +52,8 @@ it('R-21: a cena parada é a final, até começar', async () => {
   expect(cena?.dataset.comecou).toBeUndefined();
   if (cena) cena.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
   await act(async () => observadores.find(({ alvo }) => alvo === cena)?.avisar(true));
-  expect(cena?.dataset.comecou).toBe('true');
+  // Ela espera a página acalmar depois que o arquivo chega.
+  await vi.waitFor(() => expect(cena?.dataset.comecou).toBe('true'));
 });
 
 it('R-21: desmontar solta os observadores', async () => {
