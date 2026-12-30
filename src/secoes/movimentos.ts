@@ -4,3 +4,5 @@ export { quandoCalma } from '../movimento/calma';
 export { blocosEmSequencia } from '../movimento/entrada';
 export { letrasQueGiram, logoQueSobe, tituloQueSobe } from '../movimento/letras';
 export { ligarCena as ligarIa } from './ia/cena';
+export { ligarFluxos } from './servicos/fluxos';
+export { ligarServicos } from './servicos/movimento';

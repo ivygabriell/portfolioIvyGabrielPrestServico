@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-// As onze frases e os fluxos (R-08). O desenho, a rolagem e o movimento de verdade estão em
-// tests/tela/servicos.spec.ts.
+// As onze frases e os fluxos (R-08), com o arquivo do movimento já na página. Sem ele, em
+// sem-movimento.test.tsx. O desenho, a rolagem e o movimento de verdade: tests/tela/servicos.spec.ts.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { interagir } from '../../movimento/interagir';
 import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
@@ -53,6 +54,7 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Servicos textos={pt} />));
+  await act(interagir);
 });
 afterEach(async () => {
   await act(async () => raiz.unmount());
@@ -69,6 +71,7 @@ const abertas = () =>
     .filter((botao) => botao.getAttribute('aria-expanded') === 'true')
     .map((botao) => botao.textContent);
 const abrir = (i: number) => act(async () => frases()[i]?.click());
+const andar = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 const pausa = () => document.querySelector<HTMLButtonElement>('[aria-label="Pausar os fluxos"]');
 const fluxos = () =>
   [...(document.querySelector('.servicos-cena')?.classList ?? [])].filter((classe) =>
@@ -208,39 +211,52 @@ it('R-08: sem movimento, a frase que sairia por cima volta para a tela na hora',
   expect(rolagens).toEqual([-370]);
 });
 
-it('R-08: se o movimento é interrompido, a frase volta para a tela quando a lista para', async () => {
+/** A frase fica acima da tela. */
+const levarParaCima = () =>
+  vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, -300, 100, 40));
+/** Abre a última com a lista ainda se movendo. A volta faz a lista parar. */
+async function comecarTroca() {
+  vi.useFakeTimers();
   await mostrarFluxos();
+  let andando = true;
+  Element.prototype.getAnimations = () => (andando ? [{} as Animation] : []);
   await abrir(10);
+  expect(rolagens).toEqual([]);
+  return () => (andando = false);
+}
+
+it('R-08: a frase volta para a tela enquanto a lista se move, mesmo com o bot parado, e só até aí', async () => {
+  const parar = await comecarTroca();
+  // Fora da tela, o laço do bot para.
   await act(async () => Observador.mostrar(false));
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, -300, 100, 40),
-  );
-  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+  levarParaCima();
+  await andar(17);
   expect(rolagens).toEqual([-370]);
+  parar();
+  await andar(17);
+  rolagens = [];
+  await andar(500);
+  expect(rolagens).toEqual([]);
 });
 
 it.each(['wheel', 'touchmove', 'keydown', 'pointerdown'])(
   'R-08: quem rola ou age no meio da troca, com %s, não é puxado de volta',
   async (gesto) => {
-    await mostrarFluxos();
-    await abrir(10);
+    await comecarTroca();
     dispatchEvent(new Event(gesto));
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(0, -300, 100, 40),
-    );
-    document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+    levarParaCima();
+    await andar(500);
     expect(rolagens).toEqual([]);
   },
 );
 
 it('R-08: segurar o Enter que abriu a frase não solta o acompanhamento', async () => {
-  await mostrarFluxos();
-  await abrir(10);
+  await comecarTroca();
   dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true }));
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, -300, 100, 40),
-  );
-  document.querySelector('.servicos-lista')?.dispatchEvent(new Event('transitionend'));
+  levarParaCima();
+  await andar(17);
   expect(rolagens).toEqual([-370]);
 });
 
@@ -278,7 +294,6 @@ const simularLugares = () => {
     return 100 * frases().findIndex((botao) => this.contains(botao));
   });
 };
-const andar = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 /** A distância que falta para o bot chegar à frase aberta. */
 const falta = () =>
   parseFloat(
@@ -348,6 +363,8 @@ it('R-21: trocar de frase não acumula ouvintes, e desmontar no meio não deixa 
     ({ finished: new Promise(() => {}), cancel() {} }) as unknown as Animation;
   const ouvintes = contarOuvintes();
   await act(async () => raiz.render(<Servicos textos={pt} />));
+  // A lista também não para de se mover.
+  Element.prototype.getAnimations = () => [{} as Animation];
   // Só um pedaço da cena à vista: a espera de um segundo começa.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, innerHeight - 20, 100, 100),

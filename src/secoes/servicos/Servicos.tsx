@@ -3,11 +3,12 @@ import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
-import { blocosEmSequencia } from '../../movimento/entrada';
+import { quandoChegar } from '../../movimento/depois';
+import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
-import { useFluxos } from './fluxos';
-import { ligarServicos, subirPartes } from './movimento';
+import type { ligarServicos } from './movimento';
+import { segurarFrase } from './segurar';
 import './servicos.css';
 
 type Cor = 'laranja' | 'verde' | 'mostarda' | 'lilas' | 'cobalto';
@@ -29,34 +30,73 @@ const ASPECTOS: { cor: Cor; tela: NomeDaTela }[] = [
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;
 
-/** Leva o bot, a rolagem e o texto à frase que acabou de abrir. */
+/** Leva a página, o bot e o texto à frase que acabou de abrir. */
 function useMovimento(aberta: number) {
   const lista = useRef<HTMLDivElement>(null);
+  const pagina = useRef<ReturnType<typeof segurarFrase>>(undefined);
   const movimento = useRef<ReturnType<typeof ligarServicos>>(undefined);
   const anterior = useRef(aberta);
 
   useEffect(() => {
-    if (!lista.current) return;
-    movimento.current = ligarServicos(lista.current);
-    return movimento.current.desligar;
+    const { current } = lista;
+    if (!current) return;
+    pagina.current = segurarFrase(current);
+    const desligar = quandoChegar(({ ligarServicos }) => {
+      movimento.current = ligarServicos(current);
+      return movimento.current.desligar;
+    });
+    return () => {
+      desligar();
+      pagina.current?.desligar();
+    };
   }, []);
 
   useEffect(() => {
     if (anterior.current === aberta) return;
     anterior.current = aberta;
-    movimento.current?.chegar();
-    const painel = document.getElementById(idDoPainel(aberta));
-    if (painel) return subirPartes(painel);
+    pagina.current?.segurar();
+    return movimento.current?.chegar();
   }, [aberta]);
 
   return { lista, sair: () => movimento.current?.sair() };
 }
 
-function BotaoDePausa({ texto, pausado, aoTocar }: BotaoDePausaProps) {
+/** Os fluxos só andam depois de começarem, com a cena à vista e a frase deles aberta. */
+function useFluxos(aberta: boolean) {
+  const cena = useRef<HTMLDivElement>(null);
+  const [chegou, setChegou] = useState(false);
+  const [comecou, setComecou] = useState(false);
+  const [aVista, setAVista] = useState(false);
+  const [pausado, setPausado] = useState(false);
+
+  useEffect(() => {
+    const { current } = cena;
+    if (!current) return;
+    return quandoChegar(({ ligarFluxos }) => {
+      setChegou(true);
+      return ligarFluxos(current, { comecar: () => setComecou(true), mudarVista: setAVista });
+    });
+  }, []);
+
+  function alternar() {
+    // Numa tela baixa, a cena que volta a andar pode estar toda acima do botão. Com um pedaço dela à
+    // vista, rolar poderia tirar da tela o botão, que está com o foco.
+    const { top = 0, bottom = 0 } = cena.current?.getBoundingClientRect() ?? {};
+    if (pausado && (bottom <= 0 || top >= innerHeight))
+      cena.current?.scrollIntoView({ block: 'nearest' });
+    setPausado(!pausado);
+  }
+
+  const andando = aberta && aVista && !pausado;
+  const classe = comecou ? ` fluxos-andando${andando ? '' : ' fluxos-pausados'}` : '';
+  return { cena, classe, chegou, pausado, alternar };
+}
+
+function BotaoDePausa({ texto, chegou, pausado, aoTocar }: BotaoDePausaProps) {
   return (
     <button
       type="button"
-      className="servicos-pausa"
+      className={`servicos-pausa${chegou ? '' : ' servicos-pausa-espera'}`}
       aria-pressed={pausado}
       aria-label={texto}
       onClick={aoTocar}
@@ -69,6 +109,8 @@ function BotaoDePausa({ texto, pausado, aoTocar }: BotaoDePausaProps) {
 }
 interface BotaoDePausaProps {
   texto: string;
+  /** Antes de o movimento chegar, não há o que pausar: o botão só guarda o lugar. */
+  chegou: boolean;
   pausado: boolean;
   aoTocar: () => void;
 }
@@ -126,6 +168,7 @@ export function Servicos({ textos }: { textos: Textos }) {
                       {comFluxos && (
                         <BotaoDePausa
                           texto={pausar}
+                          chegou={fluxos.chegou}
                           pausado={fluxos.pausado}
                           aoTocar={fluxos.alternar}
                         />

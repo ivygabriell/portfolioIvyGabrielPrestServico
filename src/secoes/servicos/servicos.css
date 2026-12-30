@@ -31,7 +31,7 @@
     auto minmax(0, var(--l11, var(--fechada)));
   transition: grid-template-rows var(--troca) var(--saida);
   /* O navegador segura a rolagem por uma parte que esteja à vista. O serviço e o bot descem com a
-     frase aberta, e a página desceria com eles. Aqui, quem segura a frase é o movimento.ts. */
+     frase aberta, e a página desceria com eles. Aqui, quem segura a frase é o segurar.ts. */
   overflow-anchor: none;
 }
 .servicos-lista[data-em-uso] {
@@ -333,6 +333,10 @@
   border-radius: 50%;
   background: var(--tinta-fixa);
   color: #fbf7f0;
+}
+/* Fora do Tab e do leitor de tela, com o lugar guardado. */
+.servicos-pausa-espera {
+  visibility: hidden;
 }
 .servicos-pausa:focus-visible {
   border-radius: 50%;

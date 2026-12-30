@@ -4,15 +4,16 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { FOLGA } from './apoio/folga';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const frases = (page: Page) => page.locator('#servicos h3 button');
 
-/** Espera o React ligar a página: antes disso, o clique não abre nada. */
-const esperarReact = (page: Page) =>
-  page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
+/** Espera o React e o arquivo do movimento, que traz o botão de pausa. */
+async function esperarMovimento(page: Page) {
+  await esperarReact(page);
+  await expect(page.locator('.servicos-pausa-espera')).toHaveCount(0);
+}
 
 /**
  * Abre a frase e guarda, a cada quadro até a troca acabar, a distância dela ao alto da tela e a
@@ -219,7 +220,7 @@ for (const { caminho, textos } of [
       const aberta = page.locator('#servicos [aria-expanded="true"]');
       const resumo = page.locator('.servicos-resumo').filter({ visible: true });
       await page.goto(caminho);
-      await esperarReact(page);
+      await esperarMovimento(page);
       await frases(page).nth(1).press('Enter');
       await expect(aberta).toHaveText([itens[1].frase]);
       await expect(resumo).toHaveText([itens[1].resumo]);
@@ -234,7 +235,7 @@ for (const { caminho, textos } of [
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
-      await esperarReact(page);
+      await esperarMovimento(page);
       const achados: string[] = [];
       for (const width of LARGURAS) {
         await page.setViewportSize({ width, height: 800 });
@@ -247,7 +248,7 @@ for (const { caminho, textos } of [
     test('R-14: com o texto mais espaçado, nada é cortado nem coberto', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
-      await esperarReact(page);
+      await esperarMovimento(page);
       await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
       const achados: string[] = [];
       for (const width of [320, 360, 900, 1280]) {
@@ -260,7 +261,7 @@ for (const { caminho, textos } of [
     test('R-15: a chegada da fonte não empurra os textos de Serviços', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
-      await esperarReact(page);
+      await esperarMovimento(page);
       expect(await empurroes(page)).toEqual([]);
     });
 
@@ -269,7 +270,7 @@ for (const { caminho, textos } of [
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
-      await esperarReact(page);
+      await esperarMovimento(page);
       expect(await semFolga(page)).toEqual([]);
     });
 
@@ -307,7 +308,7 @@ for (const { caminho, textos } of [
       test(`R-14: o axe não acusa nada com a frase ${cor} aberta`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await page.goto(caminho);
-        await esperarReact(page);
+        await esperarMovimento(page);
         await frases(page).nth(i).click();
         await expect(frases(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
         expect(await violacoesDoAxe(page)).toEqual([]);
@@ -322,7 +323,7 @@ for (const { onde, demora } of [
 ]) {
   test(`R-08: ${onde}, a frase escolhida fica na tela quando a de cima fecha`, async ({ page }) => {
     await page.goto('/');
-    await esperarReact(page);
+    await esperarMovimento(page);
     await semAncora(page);
     await levar(page, 10, 90);
     const { alturas, daSecao } = await alturasNaTroca(page, 10, demora);
@@ -339,7 +340,7 @@ test('R-08: abrir uma frase que continua à vista não rola a página', async ({
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await page.evaluate(() => document.fonts.ready);
   const { antes, depois, alto } = await frases(page).evaluateAll(async (botoes) => {
     // O WebKit só move a página alguns quadros depois.
@@ -362,7 +363,7 @@ test('R-08: os quatro fluxos andam à vista, e o botão os para onde estão e os
   page,
 }) => {
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await fluxos(page).scrollIntoViewIfNeeded();
   await expect
     .poll(async () => (await tempos(page)).map(({ playState }) => playState))
@@ -415,7 +416,7 @@ for (const width of [320, 899, 900])
 
 test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({ page }) => {
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await fluxos(page).scrollIntoViewIfNeeded();
   // Um passo a caminho do seguinte: a tela dele é pulada no meio da transição.
   await page.waitForFunction(() =>
@@ -435,7 +436,7 @@ test('R-08: com movimento reduzido, os fluxos aparecem completos, sem o botão',
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await fluxos(page).scrollIntoViewIfNeeded();
   // Com a rolagem parada, a classe chega também aqui, e é o estilo que não anima.
   await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
@@ -450,7 +451,7 @@ for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await esperarReact(page);
+    await esperarMovimento(page);
     // O teclado, e não o mouse, mostra o contorno.
     await frases(page).nth(1).press('Enter');
     await expect(frases(page).nth(1)).toHaveAttribute('aria-expanded', 'true');
@@ -479,7 +480,7 @@ for (const width of [360, 1280]) {
 
 test('R-14: reduzir o movimento com os fluxos andando os deixa completos', async ({ page }) => {
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await fluxos(page).scrollIntoViewIfNeeded();
   await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -523,7 +524,7 @@ test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos
   soltar();
   await expect(page.locator('.servicos-lista')).toHaveCSS('display', 'grid');
   await page.waitForLoadState();
-  await esperarReact(page);
+  await esperarMovimento(page);
   expect(await medidas()).toEqual([]);
   // E a escolha, sim, abre aos poucos.
   await frases(page).nth(1).click();
@@ -532,7 +533,7 @@ test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos
 
 test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ page }) => {
   await page.goto('/');
-  await esperarReact(page);
+  await esperarMovimento(page);
   await page.evaluate(() => document.fonts.ready);
   await levar(page, 8, 300);
   const altura = () =>
@@ -542,8 +543,50 @@ test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ 
   // O navegador só guarda o lugar um pouco depois de a rolagem parar.
   await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
   await page.reload();
-  await esperarReact(page);
+  await esperarMovimento(page);
   await expect.poll(async () => Math.abs((await altura()) - 300)).toBeLessThanOrEqual(30);
+});
+
+test.describe('se o arquivo do movimento não chega', () => {
+  test.use({ interage: false });
+
+  test('R-08, R-14: a seção fica inteira, a frase abre e continua na tela, e a pausa não aparece', async ({
+    page,
+    guarda,
+  }) => {
+    await page.route(/\/movimentos-[^/]+\.js$/, (rota) => rota.abort());
+    await page.goto('/');
+    await esperarReact(page);
+    await semAncora(page);
+    const falhou = page.waitForEvent('requestfailed');
+    await levar(page, 10, 90);
+    await falhou;
+    await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+
+    const { alturas, daSecao } = await alturasNaTroca(page, 10, 0);
+    await expect(frases(page).nth(10)).toHaveAttribute('aria-expanded', 'true');
+    await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.servicos-aberto .servicos-resumo')).toBeVisible();
+    expect(Math.max(...daSecao) - Math.min(...daSecao), `${daSecao}`).toBeLessThanOrEqual(1);
+    expect(Math.min(...alturas), `${alturas}`).toBeGreaterThanOrEqual(0);
+    expect(Math.abs((alturas.at(-1) ?? 0) - 70), `${alturas}`).toBeLessThanOrEqual(5);
+
+    // De volta à automação: os fluxos completos, e nada no lugar da pausa.
+    await frases(page).nth(0).click();
+    await fluxos(page).scrollIntoViewIfNeeded();
+    await expect(fluxos(page)).not.toHaveClass(/fluxos-/);
+    await expect(page.locator('.servicos-pausa')).toBeHidden();
+    expect(
+      await page.locator('.servicos-pausa').evaluate((botao: HTMLElement) => {
+        botao.focus();
+        return [document.activeElement === botao, botao.offsetWidth];
+      }),
+    ).toEqual([false, 44]);
+    // O navegador escreve no console o arquivo que faltou, e só isso.
+    expect(
+      (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+    ).toEqual([]);
+  });
 });
 
 test.describe('sem JavaScript', () => {
