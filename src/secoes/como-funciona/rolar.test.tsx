@@ -166,6 +166,18 @@ it('R-14: a medida que avisa antes da janela, ao girar o celular, também deixa 
   expect(rolando()).toBe(false);
 });
 
+it('R-09: se o script roda antes de o CSS chegar, a seção liga quando ele chega', async () => {
+  // Sem o CSS, a janela não tem altura. No WebKit acontece, uma vez ou outra.
+  alturaDaTela = 0;
+  await montar();
+  expect(rolando()).toBe(false);
+  // Sem decidir nada: a altura reservada tem de estar lá quando o CSS chegar.
+  expect(secao().hasAttribute('data-decidida')).toBe(false);
+  alturaDaTela = 800;
+  await act(async () => dispatchEvent(new Event('load')));
+  expect(rolando()).toBe(true);
+});
+
 it('R-15: com a altura já reservada no CSS, ligar a seção não mexe na página', async () => {
   reservada = true;
   topo = -3500;

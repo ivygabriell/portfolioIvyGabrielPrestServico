@@ -16,21 +16,23 @@ export function acompanharPermissao(
   signal: AbortSignal,
 ) {
   const permitido = matchMedia(PERMITIDO);
-  const conferir = () => avisar(permitido.matches);
+  // O WebKit às vezes roda o script antes de o CSS chegar, e a janela ainda não tem altura. Decidir aí
+  // tiraria a altura reservada, e a pessoa perderia o lugar: espera a página carregar.
+  const conferir = () => {
+    if (janela.clientHeight > 0) avisar(permitido.matches);
+  };
   const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
   let ultimo = tamanho();
   conferir();
   permitido.addEventListener('change', conferir, { signal });
   // A janela que cresceu pode voltar a ter espaço.
-  addEventListener(
-    'resize',
-    () => {
-      if (tamanho() === ultimo) return;
-      ultimo = tamanho();
-      conferir();
-    },
-    { signal },
-  );
+  const mudou = () => {
+    if (tamanho() === ultimo) return;
+    ultimo = tamanho();
+    conferir();
+  };
+  addEventListener('resize', mudou, { signal });
+  addEventListener('load', mudou, { signal });
 }
 
 const achar = (dentro: Element, seletor: string) => {
