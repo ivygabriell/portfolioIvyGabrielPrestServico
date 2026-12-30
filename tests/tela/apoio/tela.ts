@@ -116,13 +116,15 @@ interface ApoioDoProcesso {
 }
 
 export const test = base.extend<Apoio, ApoioDoProcesso>({
-  // O primeiro WebKit que abre numa máquina pode passar segundos sem desenhar. Sem um quadro, nem o
-  // requestAnimationFrame nem os observadores do site andam, e o primeiro teste de cada parte do CI
-  // falhava (#135). O waitForFunction pede quadros de verdade até o observador avisar.
+  // O primeiro WebKit que abre numa máquina pode passar segundos sem desenhar o site. Sem um quadro, nem
+  // o requestAnimationFrame nem os observadores dele andam, e o primeiro teste de cada parte do CI
+  // falhava (#135). O waitForFunction pede quadros de verdade até o observador avisar. Uma página em
+  // branco não serve: o que demora é desenhar o site.
   webkitAquecido: [
-    async ({ browser, browserName }, usar) => {
+    async ({ browser, browserName }, usar, { project }) => {
       if (browserName === 'webkit') {
         const page = await browser.newPage();
+        await page.goto(project.use.baseURL ?? '');
         await page.evaluate(() => {
           new IntersectionObserver(() => (document.title = 'desenhou')).observe(document.body);
         });
