@@ -90,6 +90,31 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Botão que repete a cena | Ver de novo | Play again |
 | Marca | Telas de exemplo | Sample screens |
 
+## Trabalhos
+
+Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade, e o {nome}, o do trabalho.
+
+| Onde | Português | Inglês |
+|---|---|---|
+| Apoio | Escolha o tipo e abra o site de cada trabalho. | Pick a type and open each project's site. |
+| Categorias | Sistemas · Aplicativos · Sites · Painéis · Atendimento | Systems · Apps · Websites · Dashboards · Customer service |
+| Contagem, depois do endereço "Trabalhos / Sistemas" | 1 trabalho · {n} trabalhos | 1 project · {n} projects |
+| Selo | Projeto demonstrativo | Demo project |
+| Grupo de abas (leitor de tela) | Escolher o tipo de trabalho | Choose the type of work |
+| Aviso, só na prévia, do trabalho sem endereço | Aqui abre o site deste trabalho: {nome}. Ele ainda vai ser criado. | This project's site opens here: {nome}. It hasn't been built yet. |
+| Sistemas | **Sistema da oficina** · Os carros no pátio, as entregas do dia e as peças em falta. | **Auto shop system** · The cars in the lot, the day's deliveries and the missing parts. |
+| Sistemas | **Pedidos da loja** · Cada pedido, do orçado ao entregue. | **Store orders** · Every order, from quote to delivery. |
+| Sistemas | **Venda e financeiro juntos** · A venda no celular já aparece no financeiro. | **Sales and finance together** · A sale on the phone shows up in finance right away. |
+| Aplicativos | **Visitas da equipe** · O registro com foto e assinatura, na hora. | **Team visits** · Records with photo and signature, on the spot. |
+| Aplicativos | **Abertura da loja** · A lista do dia, conferida no celular. | **Store opening** · The day's checklist, done on the phone. |
+| Sites | **Loja de móveis** · O catálogo com preços e um botão para falar com a loja. | **Furniture store** · The catalog with prices and a button to talk to the store. |
+| Sites | **Pousada na serra** · As datas, os quartos e o contato. | **Mountain inn** · Dates, rooms and contact. |
+| Sites | **Cafeteria** · O cardápio e o pedido em uma página. | **Coffee shop** · The menu and the order on one page. |
+| Painéis | **Vendas da semana** · Quanto vendeu, em que dia e por onde. | **This week's sales** · How much was sold, on which day and through which channel. |
+| Painéis | **Produção do dia** · O que saiu e quanto falta para a meta. | **Today's production** · What came out and how far it is from the target. |
+| Atendimento | **Horário marcado** · O cliente pergunta, escolhe a hora e pronto. | **Booked appointment** · Customers ask, pick a time and that's it. |
+| Atendimento | **Pedido da pizzaria** · O pedido anotado e confirmado na conversa. | **Pizza order** · The order taken and confirmed in the chat. |
+
 ## Sobre mim
 
 | Onde | Português | Inglês |
@@ -101,7 +126,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | 3 | **Construo** · Sigo padrões de qualidade, do jeito que a sua empresa precisa. | **I build** · I follow quality standards, the way your company needs. |
 | 4 | **Entrego** · Quem começou o projeto é quem entrega na sua mão. | **I deliver** · The person who started the project is the one who hands it to you. |
 | Faixa | O que você pode esperar de mim | What you can expect from me |
-| Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · I agree everything before we start · I send updates every week |
+| Promessas | Sua voz é a que manda · Sou transparente em cada etapa · Combino tudo antes de começar · Mando atualizações toda semana | Your voice is the one that counts · I'm transparent at every step · We agree on everything before we start · I send updates every week |
 | Descrição da foto | Foto de Ivy Gabriel | Photo of Ivy Gabriel |
 | Nos objetos das etapas | Me conta · como é hoje? · agora · Pedidos · Agendar · pedidos · Testes passando · Entregue · No ar · Equipe treinada · Código seu | How does it · work today? · now · Orders · Book · orders · Tests passing · Delivered · Live · Team trained · You own the code |
 

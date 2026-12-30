@@ -87,12 +87,15 @@ jobs:
       - run: npm run build
       - run: npm run lhci
 
-  # Os testes de tela de cada motor, em três partes ao mesmo tempo. Para mudar o número, mude a lista
-  # de partes, o --shard e os nomes. https://playwright.dev/docs/test-sharding
+  # Os testes de tela de cada motor, em partes ao mesmo tempo. Para mudar o número, mude só a lista de
+  # partes: o --shard e o nome usam o tamanho dela, o strategy.job-total. Os motores mais lentos têm
+  # mais partes. A conta roda até 20 jobs ao mesmo tempo, e o CI já usa os 20: 16 partes e 4 jobs.
+  # https://playwright.dev/docs/test-sharding
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#strategy-context
   # Um job por motor, e não um motor na matriz: o needs junta a matriz inteira num resultado só, e a
   # falha de um motor reprovaria os três.
   partes-chromium:
-    name: Parte ${{ matrix.parte }} de 3 (chromium)
+    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 30 # os 12 dos testes e a folga para baixar a imagem e montar o site
     # Já traz os navegadores e o que eles pedem do sistema: nada vem do apt. A versão é a do
@@ -104,7 +107,7 @@ jobs:
       # O usuário do executor, dono do HOME: o Firefox não abre como root no HOME de outro usuário.
       # O ipc é para o Chromium: https://playwright.dev/docs/docker#recommended-docker-configuration
       options: --user 1001 --ipc=host
-    strategy: &tres-partes
+    strategy:
       fail-fast: false # a falha numa parte não esconde o resultado das outras
       matrix:
         parte: [1, 2, 3]
@@ -134,7 +137,7 @@ jobs:
           test -z "$falhou"
       # Sem o relator do playwright.config.ts: uma parte pode não ter teste de um tamanho. Quem conta
       # os testes de cada tamanho é o job tela, com as partes somadas.
-      - run: npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob
+      - run: npm run test:tela -- --shard=${{ matrix.parte }}/${{ strategy.job-total }} --reporter=list,blob
         timeout-minutes: 12
       # Os dois artefatos são públicos, e o primeiro sai também na execução verde: sem dado privado.
       # O que rodou nesta parte, para o job tela somar. Rodar de novo troca o da tentativa anterior.
@@ -155,27 +158,33 @@ jobs:
           retention-days: 3
 
   partes-firefox:
-    name: Parte ${{ matrix.parte }} de 3 (firefox)
+    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (firefox)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: *navegadores
-    strategy: *tres-partes
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
     env:
       TELA_MOTOR: firefox
     steps: *passos-da-parte
 
   partes-webkit:
-    name: Parte ${{ matrix.parte }} de 3 (webkit)
+    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (webkit)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: *navegadores
-    strategy: *tres-partes
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7]
     env:
       TELA_MOTOR: webkit
     steps: *passos-da-parte
 
   # O check que a proteção da main exige. Roda sempre, até com a execução cancelada: um job pulado
-  # contaria como verde. Passa só se as três partes do motor passaram e nenhum teste se perdeu.
+  # contaria como verde. Passa só se todas as partes do motor passaram e nenhum teste se perdeu.
   # Depois de 3 dias, os artefatos das partes somem: para rodar de novo, só "Re-run all jobs".
   tela:
     name: Testes de tela (${{ matrix.motor }})

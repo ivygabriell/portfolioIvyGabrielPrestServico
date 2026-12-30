@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { esperarReact } from './react';
 
 /**
  * Espera cada animação e transição em curso acabar. A que se repete sem fim não conta, nem a de uma
@@ -109,9 +110,7 @@ const presos = (page: Page) =>
  */
 export async function violacoesDoAxe(page: Page): Promise<string[]> {
   // Antes de o React ligar a página, nada espera: a passagem não acharia o que mostrar.
-  await page.waitForFunction(() =>
-    Object.keys(document.body).some((chave) => chave.startsWith('__react')),
-  );
+  await esperarReact(page);
   // O ponteiro parado num botão o faria girar de novo quando a página rola por baixo dele, às vezes
   // só depois da espera. No canto não há nada que se mova.
   await page.mouse.move(0, 0);

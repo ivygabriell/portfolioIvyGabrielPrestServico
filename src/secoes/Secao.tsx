@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { tituloQueSobe } from '../movimento/letras';
+import { tituloQueSobe } from '../movimento/refs';
 import './secao.css';
 
 interface Props {

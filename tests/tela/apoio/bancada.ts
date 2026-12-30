@@ -1,6 +1,6 @@
-// As páginas de teste, em /bancada/: a do bot e as dos aparelhos. Elas não existem no dist/ nem no
-// servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código passa pelo
-// mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
+// As páginas de teste, em /bancada/: a do bot, as dos aparelhos e a dos trabalhos. Elas não existem no
+// dist/ nem no servidor: o Playwright responde no lugar dele, com os mesmos cabeçalhos, e o código
+// passa pelo mesmo Vite do site. Cada teste escolhe a sua com test.use({ nomeDaBancada }).
 // https://playwright.dev/docs/api/class-route#route-fulfill e https://vite.dev/guide/api-javascript
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,7 @@ process.once('exit', () => rmSync(cacheDir, { recursive: true, force: true }));
 
 export { expect } from './tela';
 
-type Nome = 'do-bot' | 'dos-aparelhos' | 'dos-exemplos';
+type Nome = 'do-bot' | 'dos-aparelhos' | 'dos-exemplos' | 'dos-trabalhos';
 
 async function gerarBancada(nome: Nome, telas: NomeDaTela[] | undefined) {
   const pagina = `./tests/tela/apoio/pagina-${nome}`;
@@ -39,7 +39,11 @@ async function gerarBancada(nome: Nome, telas: NomeDaTela[] | undefined) {
     build: {
       write: false,
       copyPublicDir: false,
-      rolldownOptions: { input: `${pagina}.navegador.tsx` },
+      // Num script só: o Playwright não serve o que viria por import().
+      rolldownOptions: {
+        input: `${pagina}.navegador.tsx`,
+        output: { codeSplitting: false },
+      },
     },
   });
   const arquivos = 'output' in resultado ? resultado.output : [];

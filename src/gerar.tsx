@@ -6,6 +6,7 @@ import { prerenderToNodeStream } from 'react-dom/static';
 import { LinkDaConversa, montarLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
+import { Previa } from './previa';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
@@ -90,10 +91,12 @@ export async function gerarPaginas(
   arquivos: Arquivos,
   versao: Versao = { producao: false },
 ): Promise<Map<string, string>> {
-  const { whatsapp } = versao;
+  const { whatsapp, producao } = versao;
   const comLink = (Pagina: typeof Inicio, textos: Textos) => (
     <LinkDaConversa value={whatsapp ? montarLink(whatsapp, textos.mensagem) : undefined}>
-      <Pagina textos={textos} />
+      <Previa value={!producao}>
+        <Pagina textos={textos} />
+      </Previa>
     </LinkDaConversa>
   );
   const marcas = <MarcasDaVersao {...versao} />;

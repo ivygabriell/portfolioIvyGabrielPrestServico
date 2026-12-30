@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Exemplo } from './exemplo';
+import { interagir } from './interagir';
 
 let observadores: { alvo: Element; avisar: (isIntersecting: boolean) => void }[];
 let raiz: Root;
@@ -32,6 +33,7 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Exemplo />));
+  await act(interagir);
 });
 afterEach(() => vi.unstubAllGlobals());
 

@@ -63,7 +63,7 @@ it('R-03, R-11: em inglês, a seção diz os textos aprovados', () => {
     'What you can expect from me',
     'Your voice is the one that counts',
     "I'm transparent at every step",
-    'I agree everything before we start',
+    'We agree on everything before we start',
     'I send updates every week',
   ]);
 });

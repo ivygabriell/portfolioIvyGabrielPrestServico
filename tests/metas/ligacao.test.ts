@@ -15,6 +15,9 @@ const jobDe = (nome: string) =>
 /** Os comandos do job, na ordem, sem o comentário do fim da linha. */
 const comandosDe = (nome: string) =>
   [...jobDe(nome).matchAll(/^ {6}- run: (.*?)(?: #.*)?$/gm)].map(([, comando]) => comando);
+/** O bloco inteiro da matriz do job, sem os comentários do fim das linhas. */
+const matrizDe = (nome: string) =>
+  /^ {4}strategy:.*\n(?: {6}.*\n)+/m.exec(jobDe(nome))?.[0].replace(/ #.*$/gm, '');
 
 it.each([
   [
@@ -36,7 +39,7 @@ it.each([
       'npm run build',
       'echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"',
       '|', // confere as fontes: o teste dele está abaixo
-      'npm run test:tela -- --shard=${{ matrix.parte }}/3 --reporter=list,blob',
+      'npm run test:tela -- --shard=${{ matrix.parte }}/${{ strategy.job-total }} --reporter=list,blob',
     ],
   ],
   [
@@ -61,25 +64,37 @@ it('a cobertura tem todo o histórico e a base de cada envio', () => {
   expect(jobDe('verify')).toContain('fetch-depth: 0');
 });
 
-it('os três motores rodam as mesmas três partes, e a falha de uma não cancela as outras', () => {
-  const chromium = jobDe('partes-chromium');
-  expect(chromium).toContain('    strategy: &tres-partes\n      fail-fast: false');
-  expect(chromium).toContain('\n        parte: [1, 2, 3]\n');
-  expect(chromium).toContain('\n    steps: &passos-da-parte\n');
-  const copiaDe = (motor: string) =>
+// O total no nome vem da lista: escrito à mão, ficaria para trás quando ela mudasse.
+it('o Chromium roda em três partes, e a falha de uma não cancela as outras', () => {
+  expect(matrizDe('partes-chromium')).toBe(
+    '    strategy:\n      fail-fast: false\n      matrix:\n        parte: [1, 2, 3]\n',
+  );
+  expect(jobDe('partes-chromium')).toContain(
+    '\n    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (chromium)\n',
+  );
+  expect(jobDe('partes-chromium')).toContain('\n    steps: &passos-da-parte\n');
+});
+
+it.each([
+  ['firefox', '[1, 2, 3, 4, 5, 6]'],
+  ['webkit', '[1, 2, 3, 4, 5, 6, 7]'],
+])('o %s roda os mesmos passos do Chromium, nas partes %s', (motor, partes) => {
+  expect(jobDe(`partes-${motor}`).trimEnd()).toBe(
     [
       `  partes-${motor}:`,
-      `    name: Parte \${{ matrix.parte }} de 3 (${motor})`,
+      `    name: Parte \${{ matrix.parte }} de \${{ strategy.job-total }} (${motor})`,
       '    runs-on: ubuntu-latest',
       '    timeout-minutes: 30',
       '    container: *navegadores',
-      '    strategy: *tres-partes',
+      '    strategy:',
+      '      fail-fast: false',
+      '      matrix:',
+      `        parte: ${partes}`,
       '    env:',
       `      TELA_MOTOR: ${motor}`,
       '    steps: *passos-da-parte',
-    ].join('\n');
-  expect(jobDe('partes-firefox').trimEnd()).toBe(copiaDe('firefox'));
-  expect(jobDe('partes-webkit').trimEnd()).toBe(copiaDe('webkit'));
+    ].join('\n'),
+  );
 });
 
 // Com outra versão, o Playwright não acha os navegadores da imagem.
@@ -146,7 +161,9 @@ it('o check de cada navegador roda sempre e exige as partes dele', () => {
   expect(resumo).toContain('\n    name: Testes de tela (${{ matrix.motor }})\n');
   expect(resumo).toContain('\n    needs: [partes-chromium, partes-firefox, partes-webkit]\n');
   expect(resumo).toContain('\n    if: always()\n');
-  expect(resumo).toContain('\n        motor: [chromium, firefox, webkit]\n');
+  expect(matrizDe('tela')).toBe(
+    '    strategy:\n      fail-fast: false\n      matrix:\n        motor: [chromium, firefox, webkit]\n',
+  );
   expect(resumo).toContain(
     "RESULTADO_DAS_PARTES: ${{ needs[format('partes-{0}', matrix.motor)].result }}\n",
   );

@@ -411,7 +411,10 @@ async function gerarExemplo() {
     build: {
       write: false,
       copyPublicDir: false,
-      rolldownOptions: { input: './tests/tela/apoio/exemplo-do-movimento.navegador.tsx' },
+      rolldownOptions: {
+        input: './tests/tela/apoio/exemplo-do-movimento.navegador.tsx',
+        output: { codeSplitting: false },
+      },
     },
   });
   const arquivos = 'output' in resultado ? resultado.output : [];
