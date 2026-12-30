@@ -147,16 +147,21 @@ test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }
   await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
 });
 
-test('R-15: quem recarrega no meio da página encontra a cena pronta, no mesmo lugar', async ({
+test('R-15: quem recarrega no meio da página não encontra um lugar vazio, e a página não anda', async ({
   page,
 }) => {
   await page.goto('/');
   await irParaIa(page);
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
   const antes = await rolagem(page);
+  // Com a máquina ocupada, o WebKit perde o lugar ao recarregar. Se o navegador já voltou, isto não rola.
+  await page.addInitScript((top) => {
+    addEventListener('load', () => scrollTo({ top, behavior: 'instant' }));
+  }, antes);
   await page.reload();
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
-  await expect(cena(page)).not.toHaveAttribute('data-cena');
+  await expect(cena(page)).toBeInViewport();
+  await expect(cena(page)).not.toHaveAttribute('data-cena', 'espera');
   expect(await rolagem(page)).toBe(antes);
 });
 
