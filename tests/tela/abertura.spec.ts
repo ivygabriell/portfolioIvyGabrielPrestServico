@@ -1,6 +1,7 @@
 // A abertura com o nome (R-19, R-14, R-15), no navegador. As regras de quando ela aparece e a ordem das
 // animações estão em src/abertura/navegador.test.ts.
 import type { Page } from '@playwright/test';
+import { PRAZO_DA_FONTE } from '../../src/abertura/prazo';
 import { abrirMenu, tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
@@ -11,8 +12,17 @@ test.use({ interage: false });
 const abertura = (page: Page) => page.locator('.abertura');
 const SCRIPT = /\/abertura-[^/]+\.js$/;
 
+/** Segura o prazo da fonte: numa máquina lenta ele vence, e a página aparece sem a abertura. */
+const segurarPrazo = (page: Page) =>
+  page.addInitScript((prazo) => {
+    const original = window.setTimeout.bind(window);
+    const semOPrazo = (acao: () => void, ms?: number) => (ms === prazo ? 0 : original(acao, ms));
+    Object.assign(window, { setTimeout: semOPrazo });
+  }, PRAZO_DA_FONTE);
+
 /** Para as animações da abertura, assim que são pedidas, no instante dado. */
 async function pararEm(page: Page, instante: number) {
+  await segurarPrazo(page);
   await page.addInitScript((quando) => {
     const original = Element.prototype.animate;
     Element.prototype.animate = function (...pedido) {

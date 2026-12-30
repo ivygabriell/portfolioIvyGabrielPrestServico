@@ -1,9 +1,10 @@
 // A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo. Este script
 // é só dela e roda no <head>, antes da primeira pintura: por isso não é um módulo nem espera o React, e
-// não pode importar nada. O nome já está no HTML, escondido até este script pôr o data-abertura.
+// só pode importar o que mais nenhum script do site importa, que o build põe dentro dele. O nome já está
+// no HTML, escondido até este script pôr o data-abertura.
 
-/** Quanto a página espera a fonte, em milissegundos. Com o movimento, a abertura fica em até 2,5 s. */
-const PRAZO_DA_FONTE = 500;
+import { PRAZO_DA_FONTE } from './prazo';
+
 /** O toque é o click, e não o apertar: se a abertura saísse antes, o clique cairia no que está embaixo. */
 const ENCERRAM = ['click', 'keydown', 'wheel', 'touchmove', 'scroll'];
 
@@ -85,6 +86,3 @@ function abrir() {
 // Quem vem de outra página do site, como na troca de idioma, já viu a abertura.
 const jaViu = document.referrer.startsWith(`${location.origin}/`);
 if (!location.hash && !jaViu && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
-
-// Só para o TypeScript: o build o tira, e o script sai sem import nem export.
-export {};
