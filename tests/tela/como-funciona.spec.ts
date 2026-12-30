@@ -5,6 +5,7 @@ import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { semAbertura } from './apoio/abertura';
+import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { FOLGA } from './apoio/folga';
 import { sobras } from './apoio/sobras';
@@ -550,6 +551,7 @@ test.describe('o movimento que chega depois da abertura', () => {
     await falhou;
     await expect(secao(page)).not.toHaveAttribute('data-rolando');
     expect(await paradas(page)).toEqual(PRONTAS);
+    await segurarAviso(page);
     await secao(page).getByRole('button', { name: pt.comecar }).click();
     await expect(page.getByRole('status').getByText(pt.aviso, { exact: true })).toBeVisible();
     // O navegador escreve no console o arquivo que faltou, e só isso.

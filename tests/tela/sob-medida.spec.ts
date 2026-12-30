@@ -14,10 +14,19 @@ const PAGINAS = [
 const cena = (page: Page) => page.locator('.medida');
 const desenho = (page: Page) => page.locator('.medida-construido .medida-desenho');
 
-/** Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. */
+/**
+ * Abre a página e espera o script esvaziar a planta, que ainda está fora da tela. A cena que começa
+ * fica parada no primeiro instante: ela dura 4,7 s, e acabaria antes de uma máquina lenta olhar.
+ */
 async function abrirNaEspera(page: Page, caminho = '/') {
   await page.goto(caminho);
   await expect(cena(page)).toHaveAttribute('data-cena', 'espera');
+  await cena(page).evaluate((elemento) => {
+    new MutationObserver(() => {
+      if (elemento.getAttribute('data-cena') === 'constroi')
+        elemento.getAnimations({ subtree: true }).forEach((animacao) => animacao.pause());
+    }).observe(elemento, { attributeFilter: ['data-cena'] });
+  });
 }
 
 /** Para a rolagem com esta parte do desenho à vista, de 0 a 1, na borda de baixo da tela. */
@@ -266,15 +275,21 @@ test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinh
   await abrirNaEspera(page);
   await mostrarParte(page, 1);
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
-  const pulou = page.waitForFunction(() => {
-    const bot = document.querySelector<HTMLElement>('.medida .bot');
-    return Number(bot?.style.getPropertyValue('--altura')) > 0;
+  // Quase no fim: o que falta corre no tempo de verdade. Cada altura do bot fica anotada: o pulo é
+  // curto, e quem só olha de vez em quando pode não o ver.
+  await cena(page).evaluate((elemento) => {
+    const bot = elemento.querySelector<HTMLElement>('.bot');
+    if (!bot) throw new Error('não há bot em Sob medida');
+    const anotar = new MutationObserver(() => {
+      if (Number(bot.style.getPropertyValue('--altura')) > 0) elemento.dataset.pulou = 'sim';
+    });
+    anotar.observe(bot, { attributeFilter: ['style'] });
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => {
+      animacao.currentTime = 3800;
+      animacao.play();
+    });
   });
-  // Quase no fim: o que falta corre no tempo de verdade.
-  await cena(page).evaluate((elemento) =>
-    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800)),
-  );
-  await pulou;
+  await expect(cena(page)).toHaveAttribute('data-pulou');
   await expect(cena(page)).not.toHaveAttribute('data-cena');
 });
 
