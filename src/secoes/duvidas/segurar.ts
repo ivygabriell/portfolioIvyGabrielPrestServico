@@ -1,9 +1,6 @@
 // O que segura a página quando uma pergunta abre (R-12). Fica na abertura, e não com o movimento: serve
 // a quem toca antes de ele chegar.
 
-/** Um pouco mais que a transição da altura, que está em duvidas.css. */
-const DURACAO_DA_ABERTURA = 700;
-
 /** Abaixo desta largura, as perguntas ficam em lista, como em duvidas.css. */
 export const emLista = () => innerWidth < 900;
 
@@ -17,9 +14,9 @@ export function segurarNaTela(quadro: HTMLElement) {
   const { signal } = fim;
   const raiz = document.documentElement;
   let presa: { bloco: HTMLElement; lugar: number } | undefined;
-  let prazo: ReturnType<typeof setTimeout> | undefined;
+  let pedido = 0;
   const soltar = () => {
-    clearTimeout(prazo);
+    cancelAnimationFrame(pedido);
     presa = undefined;
     raiz.style.removeProperty('overflow-anchor');
   };
@@ -27,13 +24,26 @@ export function segurarNaTela(quadro: HTMLElement) {
     addEventListener(nome, soltar, { signal, passive: true });
   signal.addEventListener('abort', soltar);
 
-  const tamanhos = new ResizeObserver(() => {
+  function acompanhar() {
     if (!presa) return;
     const top = presa.bloco.offsetTop - presa.lugar;
     presa.lugar += top;
     if (top !== 0) scrollBy({ top, behavior: 'instant' });
-  });
+  }
+  const tamanhos = new ResizeObserver(acompanhar);
   quadro.querySelectorAll('.duvida').forEach((bloco) => tamanhos.observe(bloco));
+
+  const respostas = [...quadro.querySelectorAll('.duvida-resposta')];
+  // Vai até as respostas pararem, e não por um tempo fixo: num aparelho lento, a abertura começa tarde.
+  function esperarAbertura() {
+    if (respostas.some((resposta) => resposta.getAnimations().length > 0)) {
+      pedido = requestAnimationFrame(esperarAbertura);
+      return;
+    }
+    // O último passo ainda não foi desenhado, e o observador só avisaria depois.
+    acompanhar();
+    soltar();
+  }
 
   return {
     /** Chame no toque, antes de a tela mudar, com o bloco tocado. */
@@ -43,7 +53,8 @@ export function segurarNaTela(quadro: HTMLElement) {
       presa = { bloco, lugar: bloco.offsetTop };
       // Alguns navegadores já compensam sozinhos, às vezes por outro bloco: os dois somariam.
       raiz.style.setProperty('overflow-anchor', 'none');
-      prazo = setTimeout(soltar, DURACAO_DA_ABERTURA);
+      // No primeiro quadro, a tela já mudou, e a abertura começa.
+      pedido = requestAnimationFrame(esperarAbertura);
     },
     desligar() {
       fim.abort();
