@@ -26,6 +26,18 @@
 .nao-encontrada-numero > .bot + span:not(.bot) {
   color: var(--verde);
 }
+/* No papel escuro, o cobalto do primeiro 4 fica em 2,69:1. Duas vezes, como em tokens.css: o escuro
+   do aparelho e o do botão. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema]) .nao-encontrada-numero > :first-child {
+    color: #8fa5ee;
+  }
+}
+@media screen {
+  :root[data-tema='escuro'] .nao-encontrada-numero > :first-child {
+    color: #8fa5ee;
+  }
+}
 /* O zero. Aqui o bot ocupa um lugar na linha, em vez de pisar num ponto da cena. */
 .nao-encontrada .bot {
   --bd: 0.74em;
