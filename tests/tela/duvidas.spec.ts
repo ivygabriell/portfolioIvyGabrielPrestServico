@@ -3,8 +3,10 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
+import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
@@ -220,37 +222,35 @@ for (const javaScriptEnabled of [true, false]) {
 test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser um texto só', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto('/');
   await esperarReact(page);
+  // O logo do rodapé só espera depois que o arquivo do movimento chega.
+  await esperarMarca(page, '.rodape .logo', 'data-espera', '');
+  await pararRelogio(page);
   const ultima = page.locator('.duvida').last();
-  await ultima.scrollIntoViewIfNeeded();
-  // Tudo num evaluate só: o pulo e as palavras duram menos que uma ida e volta num computador lento.
-  const visto = await page.locator('#duvidas').evaluate(async (secao) => {
-    const blocos = [...secao.querySelectorAll('.duvida')];
-    const bot = secao.querySelector('.bot');
-    const [de, ate] = [blocos.at(0), blocos.at(-1)];
-    if (!bot || !de || !ate) throw new Error('falta o bot ou um bloco');
-    const pisaEm = (bloco: Element) => {
-      const [chao, { left, right, bottom }] = [
-        bloco.getBoundingClientRect(),
-        bot.getBoundingClientRect(),
-      ];
-      const x = (left + right) / 2;
-      return x > chao.left && x < chao.right && bottom > chao.top && bottom < chao.bottom;
-    };
-    // Dois quadros: antes disso, o navegador ainda não avisou que a seção está na tela.
-    for (let quadro = 0; quadro < 2; quadro += 1) await new Promise(requestAnimationFrame);
-    ate.querySelector('button')?.click();
-    let [palavras, noCaminho] = [0, 0];
-    const comeco = performance.now();
-    while (performance.now() - comeco < 560) {
-      await new Promise(requestAnimationFrame);
-      palavras = Math.max(palavras, secao.querySelectorAll('.duvida-palavra').length);
-      if (!pisaEm(de) && !pisaEm(ate)) noCaminho += 1;
-    }
-    return { palavras: palavras > 0, noCaminho: noCaminho > 0 };
+  await rolarAte(ultima);
+  // As palavras são lidas na mesma tarefa do clique: elas duram menos que uma ida e volta.
+  const palavras = await ultima.locator('h3 button').evaluate(async (botao: HTMLElement) => {
+    botao.click();
+    await Promise.resolve();
+    return document.querySelectorAll('.duvida-palavra').length;
   });
-  expect(visto).toEqual({ palavras: true, noCaminho: true });
+  expect(palavras).toBeGreaterThan(0);
+  // No meio do pulo, de 560 ms, o bot não pisa em nenhum dos dois blocos.
+  await page.clock.runFor(280);
+  const pisados = await page.locator('#duvidas').evaluate((secao) => {
+    const blocos = [...secao.querySelectorAll('.duvida')];
+    const bot = secao.querySelector('.bot')?.getBoundingClientRect();
+    if (!bot) throw new Error('não há bot em Dúvidas');
+    const x = (bot.left + bot.right) / 2;
+    return [blocos.at(0), blocos.at(-1)].filter((bloco) => {
+      const chao = bloco?.getBoundingClientRect() ?? new DOMRect();
+      return x > chao.left && x < chao.right && bot.bottom > chao.top && bot.bottom < chao.bottom;
+    }).length;
+  });
+  expect(pisados).toBe(0);
+  await page.clock.runFor(1000);
   await expect(page.locator('.duvida-palavra')).toHaveCount(0);
   await expect
     .poll(async () => {
@@ -372,13 +372,16 @@ test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
   expect(foraDoLugar).toBe(0);
 });
 
-test('R-14: o axe não acusa nada com outra resposta aberta, nos dois temas', async ({ page }) => {
-  await page.goto('/');
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    for (const i of [5, 6]) {
+// Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
+for (const colorScheme of ['light', 'dark'] as const)
+  for (const i of [5, 6])
+    test(`R-14: no tema ${colorScheme}, o axe não acusa nada com a resposta ${i + 1} aberta`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/');
+      await esperarReact(page);
       await perguntas(page).nth(i).click();
+      await expect(perguntas(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
       expect(await violacoesDoAxe(page)).toEqual([]);
-    }
-  }
-});
+    });

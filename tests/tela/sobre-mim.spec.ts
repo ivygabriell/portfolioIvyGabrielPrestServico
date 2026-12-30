@@ -19,14 +19,15 @@ const frases = (page: Page) => page.locator('.sobre-etapas p:visible');
 const escolhida = (page: Page) => page.locator('.sobre-etapas [aria-pressed="true"]');
 
 /**
- * Adianta o relógio parado, aos poucos, até a passagem chegar à etapa. O aviso de que o painel está
+ * Adianta o relógio parado, em passos, até a passagem chegar à etapa. O aviso de que o painel está
  * na tela vem do navegador, no tempo de verdade.
  */
 const passarAte = (page: Page, nome: string) =>
   expect
     .poll(
       async () => {
-        await page.clock.runFor(100);
+        // Menos que a pausa em cada etapa, de 1,9 s: nenhuma passa sem ser vista.
+        await page.clock.runFor(500);
         return escolhida(page).textContent();
       },
       { intervals: [50], timeout: 15_000 },

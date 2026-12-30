@@ -582,7 +582,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       const frase = page.locator('.topo-entra');
       await expect(async () => {
         await page.clock.runFor(1700);
-        await expect(frase).toHaveText(ia.palavra, { timeout: 100 });
+        expect(await frase.textContent()).toBe(ia.palavra);
       }).toPass({ intervals: [50], timeout: 15_000 });
       await page.locator('.topo .botao').focus();
       await page.keyboard.press(tab(browserName));

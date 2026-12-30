@@ -1,10 +1,11 @@
 // As onze frases de Serviços no navegador, nas duas línguas (R-08, com R-05, R-06, R-14 e R-21).
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { FOLGA } from './apoio/folga';
 import { esperarReact } from './apoio/react';
+import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 
 const frases = (page: Page) => page.locator('#servicos h3 button');
@@ -213,18 +214,22 @@ async function semFolga(page: Page) {
   return achados;
 }
 const fluxos = (page: Page) => page.locator('.servicos-cena-auto');
-/** Quanto cada fluxo já andou, em milissegundos. */
+/**
+ * Quanto cada fluxo já andou, em milissegundos, depois que a pausa ou a retomada se firma. Antes disso
+ * o estado já diz "paused", e o tempo ainda muda um pouco.
+ */
 const tempos = (page: Page) =>
-  fluxos(page).evaluate((cena) =>
-    cena
+  fluxos(page).evaluate(async (cena) => {
+    const andam = cena
       .getAnimations({ subtree: true })
-      .filter((animacao) => (animacao as CSSAnimation).animationName === 'tela-auto-anda')
-      .map(({ currentTime, playState, effect }) => ({
-        playState,
-        tempo: Number(currentTime),
-        voltas: effect?.getTiming().iterations,
-      })),
-  );
+      .filter((animacao) => (animacao as CSSAnimation).animationName === 'tela-auto-anda');
+    await Promise.all(andam.map(({ ready }) => ready));
+    return andam.map(({ currentTime, playState, effect }) => ({
+      playState,
+      tempo: Number(currentTime),
+      voltas: effect?.getTiming().iterations,
+    }));
+  });
 
 for (const { caminho, textos } of [
   { caminho: '/', textos: pt },
@@ -360,19 +365,20 @@ test('R-08: abrir uma frase que continua à vista não rola a página', async ({
   await page.goto('/');
   await esperarMovimento(page);
   await page.evaluate(() => document.fonts.ready);
-  const { antes, depois, alto } = await frases(page).evaluateAll(async (botoes) => {
-    // O WebKit só move a página alguns quadros depois.
-    const esperar = () => new Promise((pronto) => setTimeout(pronto, 200));
-    const [decima, ultima] = botoes.slice(-2) as HTMLButtonElement[];
-    decima?.click();
-    await esperar();
-    ultima?.scrollIntoView({ block: 'nearest' });
-    await esperar();
-    const antes = scrollY;
-    ultima?.click();
-    await esperar();
-    return { antes, depois: scrollY, alto: ultima?.getBoundingClientRect().top };
-  });
+  const ultima = frases(page).last();
+  const rolagem = () => page.evaluate(() => scrollY);
+  // O clique na página, e não o do Playwright, que rolaria até o botão.
+  const abrir = async (frase: Locator) => {
+    await frase.evaluate((botao: HTMLButtonElement) => botao.click());
+    await esperarRolagem(page);
+  };
+  await abrir(frases(page).nth(-2));
+  await ultima.evaluate((botao) => botao.scrollIntoView({ block: 'nearest' }));
+  await esperarRolagem(page);
+  const antes = await rolagem();
+  await abrir(ultima);
+  const depois = await rolagem();
+  const alto = await ultima.evaluate((botao) => botao.getBoundingClientRect().top);
   expect(alto).toBeGreaterThan(70);
   expect(Math.abs(depois - antes), `de ${antes} a ${depois}`).toBeLessThanOrEqual(1);
 });

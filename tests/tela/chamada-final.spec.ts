@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { esperarMarca } from './apoio/marca';
 import { expect, test } from './apoio/tela';
@@ -172,6 +173,7 @@ test('R-05: a placa e os bots não cobrem o aviso', async ({ page }) => {
   await abrir(page);
   await verChegar(page);
   await cena(page).evaluate((parte) => parte.scrollIntoView({ block: 'end' }));
+  await segurarAviso(page);
   await botao(page).click();
   const aviso = page.getByRole('status');
   await expect(aviso).toHaveCSS('opacity', '1');
