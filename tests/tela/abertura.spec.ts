@@ -185,6 +185,19 @@ test('R-19: no link direto para uma seção, a abertura não aparece', async ({ 
   expect((await quadros(page)).cobertos).toBe(0);
 });
 
+// O Firefox rolava até a seção com a página ainda sem estilo, muito mais alta, e parava no fim dela.
+test('R-19: com o estilo atrasado, quem vem de outra página chega à seção', async ({ page }) => {
+  await page.goto('/en/');
+  await page.route('**/*.css', async (rota) => {
+    await new Promise((pronto) => setTimeout(pronto, 500));
+    await rota.continue();
+  });
+  await page.evaluate(() => location.assign('/#duvidas'));
+  await page.waitForURL('**/#duvidas');
+  await esperarReact(page);
+  await expect(page.locator('#duvidas')).toBeInViewport();
+});
+
 for (const nome of ['recarrega', 'volta']) {
   test(`R-19: quem ${nome} com a página já rolada não vê a abertura`, async ({
     page,
