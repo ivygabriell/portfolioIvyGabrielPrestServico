@@ -73,6 +73,37 @@ function segurarNaTela(signal: AbortSignal) {
   };
 }
 
+/**
+ * O WebKit segura a rolagem por um bloco à vista. A entrada desloca os blocos, e a página ia junto, até
+ * 26 px. Só enquanto eles entram, nenhum serve de âncora: depois, ela protege quem está lendo. O sinal
+ * do começo é o data-espera, que sai dos blocos quando a animação deles começa. Quem confere no
+ * navegador é "sem mexer na rolagem", em conversa.spec.ts (#116).
+ */
+function soltarNaEntrada(quadro: HTMLElement, signal: AbortSignal) {
+  let entrando = 0;
+  const devolver = () => quadro.style.removeProperty('overflow-anchor');
+  const esperas = new MutationObserver((mudancas) => {
+    const animacoes = mudancas.flatMap(({ target }) =>
+      target instanceof HTMLElement && target.dataset.espera === undefined
+        ? target.getAnimations()
+        : [],
+    );
+    if (animacoes.length === 0) return;
+    entrando += 1;
+    quadro.style.setProperty('overflow-anchor', 'none');
+    // Também acaba quando a entrada é cancelada.
+    void Promise.allSettled(animacoes.map(({ finished }) => finished)).then(() => {
+      entrando -= 1;
+      if (entrando === 0) devolver();
+    });
+  });
+  esperas.observe(quadro, { subtree: true, attributeFilter: ['data-espera'] });
+  signal.addEventListener('abort', () => {
+    esperas.disconnect();
+    devolver();
+  });
+}
+
 /** Põe o bot na pergunta aberta e o mantém lá. Chame num efeito, e desligue ao desmontar. */
 export function ligarBot(quadro: HTMLElement) {
   const elemento = quadro.querySelector<HTMLElement>('.bot');
@@ -116,6 +147,7 @@ export function ligarBot(quadro: HTMLElement) {
   // No pulo, o próprio passo já mede o canto.
   const fim = new AbortController();
   const { segurar, acompanhar } = segurarNaTela(fim.signal);
+  soltarNaEntrada(quadro, fim.signal);
   const tamanhos = new ResizeObserver(() => {
     acompanhar();
     if (!pulo) pisarNaAberta();

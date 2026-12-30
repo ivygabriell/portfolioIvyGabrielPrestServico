@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // O bot que vai para a pergunta aberta e a resposta que sobe (R-21), com o relógio simulado.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { blocosEmSequencia } from '../../movimento/entrada';
 import { ligarBot, noArco, subirPalavras } from './movimento';
 
 let naTela: (visivel: boolean) => void;
@@ -17,8 +18,10 @@ beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(aoMudar: (entradas: { isIntersecting: boolean }[]) => void) {
-        naTela = (isIntersecting) => aoMudar([{ isIntersecting }]);
+      constructor(aoMudar: (entradas: object[]) => void) {
+        const caixa = { height: 1 };
+        naTela = (isIntersecting) =>
+          aoMudar([{ isIntersecting, intersectionRect: caixa, boundingClientRect: caixa }]);
       }
       observe() {}
       disconnect() {}
@@ -171,6 +174,96 @@ it('R-12: no computador, a página não rola', () => {
   const { rolar, subir } = tocarNaQueSobe();
   subir();
   expect(rolar).not.toHaveBeenCalled();
+});
+
+/** Uma fileira dentro do quadro, com a entrada de verdade e animações que acabam quando o teste manda. */
+function porFileira() {
+  const fileira = document.createElement('ul');
+  fileira.innerHTML = '<li></li><li></li>';
+  document.querySelector('div')?.append(fileira);
+  const acabar: (() => void)[] = [];
+  for (const bloco of fileira.children) {
+    const animacoes: object[] = [];
+    Object.assign(bloco, {
+      getAnimations: () => animacoes,
+      animate() {
+        const { promise, resolve, reject } = Promise.withResolvers<void>();
+        const animacao = { finished: promise, cancel: () => reject(new Error('cancelada')) };
+        animacoes.push(animacao);
+        acabar.push(resolve);
+        return animacao;
+      },
+    });
+  }
+  const desligar = blocosEmSequencia(fileira);
+  const chegar = naTela;
+  return {
+    async entrar() {
+      chegar(false);
+      chegar(true);
+      await vi.advanceTimersByTimeAsync(0);
+    },
+    async acabar() {
+      acabar.forEach((acaba) => acaba());
+      await vi.advanceTimersByTimeAsync(0);
+    },
+    async interromper() {
+      desligar();
+      await vi.advanceTimersByTimeAsync(0);
+    },
+  };
+}
+const ancora = () =>
+  document.querySelector<HTMLElement>('div')?.style.getPropertyValue('overflow-anchor');
+
+it('R-14: o navegador só deixa de segurar a rolagem pelos blocos enquanto eles entram', async () => {
+  ligar();
+  const fileira = porFileira();
+  expect(ancora()).toBe('');
+  await fileira.entrar();
+  expect(ancora()).toBe('none');
+  await fileira.acabar();
+  expect(ancora()).toBe('');
+});
+
+it('R-14: com duas fileiras entrando, a âncora só volta quando a última acaba', async () => {
+  ligar();
+  const [uma, outra] = [porFileira(), porFileira()];
+  await uma.entrar();
+  await outra.entrar();
+  await uma.acabar();
+  expect(ancora()).toBe('none');
+  await outra.acabar();
+  expect(ancora()).toBe('');
+});
+
+it('R-14: se a entrada é interrompida, a âncora volta', async () => {
+  ligar();
+  const fileira = porFileira();
+  await fileira.entrar();
+  expect(ancora()).toBe('none');
+  await fileira.interromper();
+  expect(ancora()).toBe('');
+});
+
+it('R-14: se a pessoa reduz o movimento no meio da entrada, a âncora volta', async () => {
+  ligar();
+  const fileira = porFileira();
+  await fileira.entrar();
+  expect(ancora()).toBe('none');
+  preferencia.matches = true;
+  preferencia.dispatchEvent(new Event('change'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ancora()).toBe('');
+});
+
+it('R-14: desligado no meio da entrada, a âncora volta', async () => {
+  const bot = ligar();
+  const fileira = porFileira();
+  await fileira.entrar();
+  expect(ancora()).toBe('none');
+  bot.desligar();
+  expect(ancora()).toBe('');
 });
 
 it('desligado, o bot não acompanha mais nada', () => {
