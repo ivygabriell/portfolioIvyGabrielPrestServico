@@ -16,11 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        versao: [com, sem]
-        teste: [abertura, duvidas-antigo, pessoa]
+        versao: [site, foto]
+        teste: [abertura, duvidas-antigo]
         vez: [1, 2, 3, 4]
-        exclude:
-          - { versao: com, teste: pessoa }
     env:
       TELA_MOTOR: webkit
       TITULO: ${{ matrix.teste == 'abertura' && 'em /en/, a abertura cobre' || matrix.teste == 'pessoa' && 'sonda' || 'com o texto mais espaçado' }}
@@ -33,7 +31,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - if: matrix.versao == 'sem'
-        run: sed -i "s/if (browserName === 'webkit')/if (browserName === 'nenhum')/" tests/tela/apoio/tela.ts && grep -c nenhum tests/tela/apoio/tela.ts
+      - if: matrix.versao == 'foto'
+        run: sed -i "s/^        await page.close();/        await page.screenshot({ fullPage: true });\\n        await page.close();/" tests/tela/apoio/tela.ts && grep -n -A1 'screenshot({' tests/tela/apoio/tela.ts
       - run: node -e "fs.rmSync('dist',{recursive:true,force:true})" && node scripts/build.mjs
       - run: npx playwright test --project=webkit-desktop --workers=2 --reporter=list -g "$TITULO" tests/tela/${{ matrix.teste }}.spec.ts
