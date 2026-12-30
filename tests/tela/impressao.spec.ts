@@ -6,7 +6,7 @@ import { expect, test } from './apoio/tela';
 /** O contraste mínimo de um texto comum com o papel branco. */
 const MINIMO = 4.5;
 
-/** O que sai no papel com a cor clara demais, ou por cima de um fundo. Os bots e as fotos são desenho. */
+/** O que sai no papel com a cor clara demais, ou por cima de um fundo de cor. Os bots e as fotos são desenho. */
 const ilegiveis = (page: Page) =>
   page.evaluate((minimo) => {
     const luz = (cor: string) => {
@@ -22,7 +22,8 @@ const ilegiveis = (page: Page) =>
     const temFundo = (elemento: Element, parte?: string) => {
       const { backgroundColor, backgroundImage, content } = getComputedStyle(elemento, parte);
       if (parte !== undefined && content === 'none') return false;
-      return backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none';
+      const semCor = ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(backgroundColor);
+      return !semCor || backgroundImage !== 'none';
     };
     return [...document.querySelectorAll('header, header *, main, main *, footer, footer *')]
       .filter((elemento) => !elemento.closest('.bot, .foto'))
@@ -51,6 +52,16 @@ for (const caminho of ['/', '/en/']) {
     expect(await ilegiveis(page)).toEqual([]);
   });
 }
+
+test('R-11, R-14: no papel, a legenda em cima da foto tem fundo branco, mesmo sem os outros fundos', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.emulateMedia({ media: 'print' });
+  const legenda = page.locator('.sobre-legenda');
+  await expect(legenda).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(legenda).toHaveCSS('print-color-adjust', 'exact');
+});
 
 // Uma folha A4 em pé, em que o cabeçalho é o do celular, e deitada, em que é o do computador.
 for (const width of [794, 1123])
