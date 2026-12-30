@@ -2,6 +2,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { LinkDaConversa, lerLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
+import { Previa, lerPrevia } from './previa';
 import { ligarSom } from './som';
 import type { Textos } from './textos/tipos';
 
@@ -11,7 +12,9 @@ export function ligar(textos: Textos) {
   hydrateRoot(
     document,
     <LinkDaConversa value={lerLink(document)}>
-      <Pagina textos={textos} />
+      <Previa value={lerPrevia(document)}>
+        <Pagina textos={textos} />
+      </Previa>
     </LinkDaConversa>,
   );
   ligarSom();
