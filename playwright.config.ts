@@ -1,5 +1,5 @@
 // Testes de tela: três motores em três tamanhos, sobre o dist/ servido com os cabeçalhos do
-// vercel.json. Rode npm run build antes.
+// public/_headers. Rode npm run build antes.
 // https://playwright.dev/docs/test-configuration e https://playwright.dev/docs/test-webserver
 import { defineConfig } from '@playwright/test';
 import { escolherMotores, foraDoMotor } from './tests/tela/apoio/motores';
