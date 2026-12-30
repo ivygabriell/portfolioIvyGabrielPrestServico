@@ -5,6 +5,7 @@ import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
 import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
 
@@ -190,34 +191,40 @@ for (const { caminho, textos } of PAGINAS) {
 
 /**
  * Quantas linhas tem cada texto da seção com uma fonte só, já carregada em todos os pesos. Cada
- * parágrafo é medido também 2,5% mais estreito e mais largo: as letras do Linux não têm a largura das
- * do Mac, e o que está perto da quebra muda de linhas de um para o outro.
+ * parágrafo é medido também mais estreito e mais largo, na medida da FOLGA: o que está perto da quebra
+ * muda de linhas de um sistema para outro.
  */
 const linhasCom = (page: Page, fonte: string) =>
-  secao(page).evaluate(async (parte, fonte) => {
-    await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
-    document.body.style.fontFamily = `"${fonte}"`;
-    // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
-    for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
-    const linhas = (texto: Element) =>
-      Math.round(
-        texto.getBoundingClientRect().height / parseFloat(getComputedStyle(texto).lineHeight),
-      );
-    const naLargura = (texto: HTMLElement, largura: number) => {
-      texto.style.cssText = `max-width: none; width: ${largura}px`;
-      const quantas = linhas(texto);
-      texto.style.cssText = '';
-      return quantas;
-    };
-    return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
-      const { width } = texto.getBoundingClientRect();
-      // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
-      const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
-      const folga = texto.matches('p') && !solto ? [0.975, 1.025] : [];
-      const contas = new Set([linhas(texto), ...folga.map((f) => naLargura(texto, width * f))]);
-      return `${texto.textContent}: ${[...contas].join(' ou ')}`;
-    });
-  }, fonte);
+  secao(page).evaluate(
+    async (parte, { fonte, folga }) => {
+      await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
+      document.body.style.fontFamily = `"${fonte}"`;
+      // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
+      for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+      const linhas = (texto: Element) =>
+        Math.round(
+          texto.getBoundingClientRect().height / parseFloat(getComputedStyle(texto).lineHeight),
+        );
+      const naLargura = (texto: HTMLElement, largura: number) => {
+        texto.style.cssText = `max-width: none; width: ${largura}px`;
+        const quantas = linhas(texto);
+        texto.style.cssText = '';
+        return quantas;
+      };
+      return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
+        const { width } = texto.getBoundingClientRect();
+        // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
+        const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
+        const larguras = texto.matches('p') && !solto ? [1 - folga, 1 + folga] : [];
+        const contas = new Set([
+          linhas(texto),
+          ...larguras.map((f) => naLargura(texto, width * f)),
+        ]);
+        return `${texto.textContent}: ${[...contas].join(' ou ')}`;
+      });
+    },
+    { fonte, folga: FOLGA },
+  );
 
 // Enquanto a Figtree não chega, o Chromium e o WebKit usam a reserva; o Firefox, a Arial.
 for (const caminho of ['/', '/en/'])
