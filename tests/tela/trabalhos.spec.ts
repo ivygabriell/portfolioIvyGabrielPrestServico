@@ -6,6 +6,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect as naBancada, test as bancada } from './apoio/bancada';
+import { FOLGA } from './apoio/folga';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
@@ -167,9 +168,9 @@ const DEGRAUS = [
   1060, 1150, 1279, 1280, 1366, 1440, 1529, 1530, 1920,
 ];
 
-/** Os textos dos cartões que mudam de linha com 2,5% a menos ou a mais de largura, em cada fonte. */
+/** Os textos dos cartões que mudam de linha com a FOLGA a menos ou a mais, ou de uma fonte para outra. */
 const semFolga = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((folga) => {
     const folha = document.styleSheets[0];
     if (!folha) throw new Error('falta o estilo');
     const textos = [...document.querySelectorAll<HTMLElement>('.trabalho :is(h4, p)')];
@@ -191,26 +192,34 @@ const semFolga = (page: Page) =>
       );
     };
     const achados: string[] = [];
+    const emCadaFonte: number[][] = [];
     for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial']) {
       const regra = folha.insertRule(
         `.trabalho * { font-family: ${fonte} !important; }`,
         folha.cssRules.length,
       );
-      const [menos, certo, mais] = [0.975, 1, 1.025].map(linhasCom);
+      const [menos, certo = [], mais] = [1 - folga, 1, 1 + folga].map(linhasCom);
+      emCadaFonte.push(certo);
       textos.forEach(({ textContent }, i) => {
-        const linhas = [menos?.[i], certo?.[i], mais?.[i]];
+        const linhas = [menos?.[i], certo[i], mais?.[i]];
         if (new Set(linhas).size > 1)
           achados.push(`${innerWidth} px, ${fonte}, "${textContent}": ${linhas.join(', ')} linhas`);
       });
       folha.deleteRule(regra);
     }
-    textos.forEach((texto) => texto.removeAttribute('style'));
+    textos.forEach((texto, i) => {
+      const linhas = emCadaFonte.map((certo) => certo[i]);
+      if (new Set(linhas).size > 1)
+        achados.push(
+          `${innerWidth} px, "${texto.textContent}": ${linhas.join(', ')} linhas nas fontes`,
+        );
+      texto.removeAttribute('style');
+    });
     return achados;
-  });
+  }, FOLGA);
 
-// No Linux do CI, as letras são um pouco mais largas que no Mac, e o texto no limite muda de linha.
 for (const caminho of ['/', '/en/'])
-  test(`R-15: em ${caminho}, cada texto dos cartões fica a 2,5% ou mais de mudar de linha`, async ({
+  test(`R-15: em ${caminho}, cada texto dos cartões tem as mesmas linhas nas três fontes, com folga`, async ({
     page,
   }) => {
     await page.goto(caminho);
