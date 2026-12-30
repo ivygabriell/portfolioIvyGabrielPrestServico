@@ -27,6 +27,7 @@ O site é comercial, tem só arquivos prontos e é montado no computador da pess
 - **404:** `not_found_handling: 404-page`, que serve o [`404.html` mais próximo](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages). O `en/404.html` atende tudo dentro de `/en/`, sem regra escrita.
 - **Nenhum endereço público por padrão (R-02):** `workers_dev` e `preview_urls` são `false`, e não há rota. Se alguém enviar o site ou ligar o repositório por engano, ele não ganha endereço. O endereço entra na publicação, com o ok da pessoa.
 - **O Wrangler não é dependência.** Nenhum comando de envio existe no npm, no CI ou nos ganchos, e um teste cobra isso.
+- **`npm run check:envio` confere o `dist/` logo antes do envio** (issue #131). A trava da produção age no build, e `npm run dev` grava a prévia no mesmo `dist/`. O comando recusa a prévia, a página sem o endereço do site ou sem o link do WhatsApp, a silhueta no lugar da foto, o arquivo oculto e o link simbólico. Ele só lê, e a saída não mostra o número.
 - **`scripts/servir.mjs` imita a Cloudflare** e recusa o que não imita. A Cloudflare ignora em silêncio uma linha errada do `_headers`; aqui ela é erro.
 
 ## O que muda para quem visita
@@ -53,7 +54,7 @@ A documentação não diz se o `_headers` vale nas 404 e nos redirecionamentos. 
 ## Consequências
 
 - O `_headers` vale só para arquivos. Se um dia houver código no servidor, ele precisa pôr os cabeçalhos.
-- A Cloudflare não tem uma chave no repositório que desligue o envio automático, como a da Vercel. A trava é não haver endereço: quem ligar um domínio ou o `workers_dev` põe o site no ar.
+- A Cloudflare não tem uma chave no repositório que desligue o envio automático, como a da Vercel. A trava é não haver endereço: quem ligar um domínio ou o `workers_dev` põe o site no ar. Com o endereço ligado, resta o `check:envio`. Ele não roda sozinho: quem envia o site o roda logo antes, sem outro build no meio.
 - A Vercel leva o `http://` ao `https://` [sozinha](https://vercel.com/docs/encryption). Na Cloudflare, é uma opção da zona, a [Always Use HTTPS](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/), a ligar na publicação (issue #23).
 - Os arquivos saem com `Cache-Control: public, max-age=0, must-revalidate`: o navegador pergunta se mudou antes de usar a cópia. A troca de uma foto aparece na visita seguinte.
 - O Lighthouse mede as 404 em `/404/` e `/en/404/`. As páginas e os limites são os mesmos.
