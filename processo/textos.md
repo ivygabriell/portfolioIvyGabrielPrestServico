@@ -41,27 +41,19 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Onde | Português | Inglês |
 |---|---|---|
 | Apoio | Qual destas frases se ouve na sua empresa? | Which of these do you hear at your company? |
-| Aplicativo | “A equipe anota no papel.” | “The team writes it down on paper.” |
-| | Um aplicativo para registrar na hora, pelo celular. | An app to record things on the spot, by phone. |
-| | Agenda · Visitas · Pedidos | Schedule · Visits · Orders |
-| Sistema | “Cada um tem uma planilha.” | “Everyone has their own spreadsheet.” |
-| | Um sistema com as informações da empresa em um lugar só. | A system with your company's information in one place. |
-| | Pedidos · Clientes · Estoque | Orders · Customers · Stock |
-| Site | “O cliente não acha a gente.” | “Customers can't find us.” |
-| | Um site que mostra o que a empresa vende e recebe contatos. | A website that shows what you sell and receives inquiries. |
-| | Página da empresa · Catálogo · Contato | Company page · Catalog · Contact |
-| Automação | “Todo dia o mesmo copia e cola.” | “The same copy and paste every day.” |
-| | Uma automação que passa a informação adiante, sem digitar de novo. | Automation that passes information along, with no retyping. |
-| | Avisos · Cadastros · Relatórios | Notices · Records · Reports |
-| IA | “Ninguém acha o documento.” | “No one can find the document.” |
-| | Uma IA que responde com base nos documentos da empresa. | An AI that answers from your company's documents. |
-| | Contratos · Manuais · Propostas | Contracts · Manuals · Proposals |
+| Automação | “Todo dia o mesmo copia e cola.” **Automação de processos** · Um passo puxa o outro, sem ninguém repetir a tarefa. | “The same copy and paste every day.” **Process automation** · One step triggers the next, and nobody repeats the task. |
+| Atendimento | “O cliente espera horas por uma resposta.” **Atendimento automático no WhatsApp** · Responde as perguntas de sempre e chama a equipe quando precisa. | “Customers wait hours for an answer.” **Automated service on WhatsApp** · Answers the usual questions and calls your team when needed. |
+| Sistema | “Cada um tem uma planilha.” **Sistema web sob medida** · As informações da empresa em um lugar só. | “Everyone has their own spreadsheet.” **Custom web system** · Your company's information in one place. |
+| Painel | “Ninguém sabe quanto a gente vendeu hoje.” **Painel de indicadores** · Os números da empresa em uma tela. | “No one knows how much we sold today.” **Dashboard** · Your company's numbers on one screen. |
+| Integração | “Digitamos a mesma coisa em dois lugares.” **Integração entre sistemas** · O que entra em um sistema aparece no outro. | “We type the same thing in two places.” **System integration** · What goes into one system shows up in the other. |
+| Site | “O cliente não acha a gente.” **Landing page ou site institucional** · Mostra o que a empresa vende e recebe contatos. | “Customers can't find us.” **Landing page or company website** · Shows what you sell and receives inquiries. |
+| App mobile | “Meu cliente vive no celular.” **App mobile** · Coloco a sua empresa lá, com um aplicativo só seu. | “My customers live on their phones.” **Mobile app** · I put your company there, with an app of your own. |
+| Primeira versão | “Tenho uma ideia de produto.” **Primeira versão do seu produto (SaaS)** · A sua ideia no ar, com o essencial para os primeiros clientes usarem. | “I have a product idea.” **First version of your product (SaaS)** · Your idea live, with the essentials for your first customers to use. |
+| Suporte | “Quando dá problema, ninguém atende.” **Manutenção e suporte mensal** · Cuido do sistema todo mês, e você sabe quem chamar. | “When something breaks, no one answers.” **Monthly maintenance and support** · I look after the system every month, and you know who to call. |
+| Continuação | “Comecei um sistema e ele parou no meio.” **Continuação de projeto** · Entendo o que já existe, ajudo a definir o que falta e levo até a entrega. | “I started a system and it stopped halfway.” **Project continuation** · I understand what exists, help define what's missing and take it to delivery. |
+| Melhoria | “O sistema funciona, mas podia ser bem melhor.” **Melhoria do sistema atual** · Organizo o código e melhoro telas, velocidade e funções do que você já usa, sem começar do zero. | “The system works, but it could be much better.” **Improving your current system** · I organize the code and improve the screens, speed and features of what you already use, without starting over. |
+| Botão da cena da automação (leitor de tela) | Pausar os fluxos | Pause the flows |
 | Marca | Cenas de exemplo | Sample scenes |
-| Cenas | Visita · Entrega · Retirada | Visit · Delivery · Pickup |
-| | vendas-2 · vendas-final · vendas | sales-2 · sales-final · sales |
-| | sua empresa · Produtos, endereço e contato | your company · Products, address and contact |
-| | Venda · Estoque · Aviso ao cliente · Pedido 101 | Sale · Stock · Customer notice · Order 101 |
-| | Vence no dia 12. | Expires on the 12th. |
 
 ## IA na sua operação
 
