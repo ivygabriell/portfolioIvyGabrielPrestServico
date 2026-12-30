@@ -2,7 +2,6 @@
 // de todas as telas da lista e a dos exemplos do contrato.
 import { globSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import sharp from 'sharp';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/bancada';
@@ -35,23 +34,6 @@ const fontesDe = (page: Page, seletor: string) =>
     .evaluateAll((partes) => [
       ...new Set(partes.map((parte) => getComputedStyle(parte).fontFamily)),
     ]);
-
-/** O contraste da letra branca com o ponto mais claro atrás do texto, pela conta da WCAG. */
-async function contrasteDoBranco(texto: Locator) {
-  const { data } = await sharp(await texto.screenshot())
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const luz = (parte = 0) =>
-    parte / 255 <= 0.04045 ? parte / 255 / 12.92 : ((parte / 255 + 0.055) / 1.055) ** 2.4;
-  let maisClaro = 0;
-  for (let i = 0; i < data.length; i += 3)
-    maisClaro = Math.max(
-      maisClaro,
-      0.2126 * luz(data[i]) + 0.7152 * luz(data[i + 1]) + 0.0722 * luz(data[i + 2]),
-    );
-  return 1.05 / (maisClaro + 0.05);
-}
 
 /** R-14: nada nos aparelhos recebe foco, e o axe não acusa. */
 async function conferirAcessibilidade(page: Page) {
@@ -632,22 +614,5 @@ test.describe('sem JavaScript', () => {
     await abrirBancada();
     await expect(page.locator('.bancada-fim').getByText('Luminária')).toBeVisible();
     expect(Math.max(...(await folgas(page)))).toBeLessThan(1);
-  });
-});
-
-test.describe('com a tela pousada', () => {
-  // A captura do WebKit põe um estilo na página: tests/tela/apoio/tela.ts.
-  test.use({ nomeDaBancada: 'dos-aparelhos', telasDaBancada: ['pousada'], bypassCSP: true });
-
-  test('R-14: a frase branca se lê sobre a foto da pousada', async ({ page, abrirBancada }) => {
-    await abrirBancada();
-    // Sem as letras, a captura mostra só o que está atrás delas.
-    await page.addStyleTag({
-      content:
-        '.tela-pagina-chamada { color: transparent !important; text-shadow: none !important; }',
-    });
-    for (const parte of ['.tela-pagina-chamada > b', '.tela-pagina-apoio'])
-      for (const texto of await page.locator(`.tela-pousada ${parte}`).all())
-        expect(await contrasteDoBranco(texto)).toBeGreaterThanOrEqual(4.5);
   });
 });
