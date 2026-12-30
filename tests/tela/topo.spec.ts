@@ -588,6 +588,20 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(await guarda.recolher()).toEqual([]);
     });
 
+    test('R-07: um clique na foto para a passagem na frase que está na tela', async ({ page }) => {
+      await page.clock.install();
+      await page.goto(caminho);
+      await pararORelogio(page);
+      const frase = page.locator('.topo-entra');
+      await expect(async () => {
+        await page.clock.runFor(1700);
+        expect(await frase.textContent()).toBe(ia.palavra);
+      }).toPass({ intervals: [50], timeout: 15_000 });
+      await page.locator('.topo-disco').click();
+      await page.clock.runFor(30_000);
+      await expect(frase).toHaveText(ia.palavra);
+    });
+
     test('R-07, R-14: chegar aos botões pelo teclado para a passagem', async ({
       page,
       browserName,
