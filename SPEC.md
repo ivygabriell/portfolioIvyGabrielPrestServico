@@ -17,7 +17,7 @@ Uma landing page em português e inglês, em nome de Ivy Gabriel, que leva donos
 | # | Decisão | Escolha |
 |---|---|---|
 | 1 | Stack | **React com TypeScript** |
-| 2 | Foto | pasta `privado/`, que o Git ignora; na produção, baixada de um armazenamento fechado, definido na publicação |
+| 2 | Foto | pasta `privado/`, que o Git ignora; o site de produção é montado no computador da pessoa, com as fotos e o número de lá, e enviado pronto (2026-12-29; decisão 002) |
 | 3 | Hospedagem | Cloudflare, só com arquivos (2026-12-29; decisão 003), **sem endereço público** no `wrangler.json`, para uma conta ligada por engano não pôr o site no ar |
 
 **O que a escolha do React muda:** o limite de JavaScript na abertura proposto antes, 30 KB, não cabe. Só o React com o código das ilhas do portfólio dá 69 KB comprimidos (medido em 2026-12-24). O limite passa a **90 KB**: o React, os 7 KB do movimento do protótipo e uma folga que ainda acusa uma biblioteca pesada. As metas de carregamento, deslocamento e bloqueio não mudam.
@@ -133,7 +133,7 @@ O site não tem login, banco, formulário nem envio de dados. O que há para pro
 | Página dentro de outra, para enganar quem visita | `frame-ancestors 'none'` |
 | Arquivo lido como outro tipo; caminho da página revelado a outro site | `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`, nas páginas, nos arquivos e na 404 |
 | Dependência com falha conhecida | osv-scanner no CI; nota 7 ou mais bloqueia |
-| Publicação sem querer | publicação automática desligada e trava da produção |
+| Publicação sem querer | nenhum comando de envio, nenhum endereço público no `wrangler.json` e trava da produção |
 
 ## Testing Strategy
 
@@ -167,7 +167,7 @@ Depois da aprovação, viram o `CONSTRAINTS.md`. Todas bloqueiam o PR.
 
 ## O que vem do portfólio
 
-Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gerar.tsx` e `build.mjs`), as verificações de segredos, dados pessoais, dependências, testes pulados e cobertura, e a ordem dos jobs do CI. Ficam de lá: Zod, currículo, conteúdo por arquivo, medição, redirecionamentos e tudo da Cloudflare.
+Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gerar.tsx` e `build.mjs`), as verificações de segredos, dados pessoais, dependências, testes pulados e cobertura, e a ordem dos jobs do CI. Ficam de lá: Zod, currículo, conteúdo por arquivo, medição, redirecionamentos e o código que roda na Cloudflare.
 
 ## Boundaries
 
@@ -184,13 +184,13 @@ Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gera
 
 ## Out of Scope (Deferred)
 
-- Publicação, domínio, plano da Vercel e onde guardar a foto para a produção.
+- Publicação, compra do domínio, conta na Cloudflare e como enviar o site pronto.
 - Imagem de prévia para redes sociais: pede desenho.
 - Medição de visitas e aviso de privacidade.
 
 ## Open Questions
 
-Nenhuma trava a construção. Para antes de publicar: domínio, plano da hospedagem e armazenamento da foto.
+Nenhuma trava a construção. Para antes de publicar: a compra do domínio e a conta na Cloudflare.
 
 ## Fontes
 
@@ -201,5 +201,4 @@ Consultadas em 2026-12-24:
 - Vite, geração no build: https://vite.dev/guide/ssr#pre-rendering-ssg
 - Cloudflare, arquivos estáticos (2026-12-29): https://developers.cloudflare.com/workers/static-assets/
 - Cloudflare, `_headers` (2026-12-29): https://developers.cloudflare.com/workers/static-assets/headers/
-- Vercel, armazenamento fechado: https://vercel.com/docs/vercel-blob/private-storage
 - `scripting` em `@media`: https://developer.mozilla.org/docs/Web/CSS/@media/scripting

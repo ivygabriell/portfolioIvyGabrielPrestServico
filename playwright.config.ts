@@ -32,7 +32,7 @@ export default defineConfig({
     // Um servidor esquecido aberto responderia com o build ou os cabeçalhos antigos.
     reuseExistingServer: false,
   },
-  // Sem TELA_MOTOR, os nove projetos. O CI roda três jobs por motor, um para cada parte.
+  // Sem TELA_MOTOR, os nove projetos. O CI roda um job para cada parte de cada motor.
   projects: escolherMotores(process.env.TELA_MOTOR).flatMap((motor) =>
     Object.entries(TAMANHOS).map(([tamanho, viewport]) => ({
       name: `${motor}-${tamanho}`,

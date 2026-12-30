@@ -246,13 +246,19 @@
   stroke-linejoin: round;
 }
 
-/* No celular, cada promessa quebraria ou não conforme a fonte, e a página andaria quando a Figtree
-   chega. A medida fica no meio de "Sua voz é a que manda", que cabe numa linha, e da promessa
-   seguinte em largura, que ocupa duas: sobram 4% para cada lado, na Arial, na reserva e na Figtree.
-   De 420 px em diante, todas cabem numa linha. */
+/* Cada promessa quebraria ou não conforme a fonte, e a página andaria quando a Figtree chega. Cada
+   medida fica entre a frase mais larga que cabe e a primeira que ganha uma linha, com 2,5% de folga
+   ou mais para cada lado, na Arial, na reserva e na Figtree. No celular, só "Sua voz é a que manda"
+   ocupa uma linha. */
 @media (max-width: 419px) {
   .sobre-promessas span {
-    max-width: 10.8em;
+    max-width: 11em;
+  }
+}
+/* Aqui, só "We agree on everything before we start" ocupa duas. De 460 a 899 px, nenhuma. */
+@media (min-width: 420px) and (max-width: 459px) {
+  .sobre-promessas span {
+    max-width: 16em;
   }
 }
 
@@ -337,8 +343,14 @@
   }
   .sobre-promessas span {
     display: block;
-    max-width: 10.5em;
+    max-width: 11em;
     margin-top: 16px;
+  }
+}
+/* Nestas colunas estreitas, a mesma frase ocupa três linhas em qualquer fonte. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .sobre-promessas span {
+    max-width: 9.5em;
   }
 }
 
