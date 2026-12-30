@@ -42,8 +42,17 @@ const alturasNaTroca = (page: Page, qual: number, demora: number) =>
       return { alturas, daSecao: [...daSecao] };
     }, demora);
 
-/** Leva a frase a essa distância do alto da tela e espera os blocos entrarem. */
+/** Passa pelo título, como quem chega rolando, e espera ele e os blocos entrarem. */
+const chegarNaSecao = async (page: Page) => {
+  await page
+    .locator('#servicos h2')
+    .evaluate((titulo) => titulo.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+};
+
+/** Leva a frase a essa distância do alto da tela, com a seção já inteira. */
 const levar = async (page: Page, qual: number, distancia: number) => {
+  await chegarNaSecao(page);
   await frases(page)
     .nth(qual)
     .evaluate(
@@ -51,7 +60,6 @@ const levar = async (page: Page, qual: number, distancia: number) => {
         scrollBy({ top: botao.getBoundingClientRect().top - ate, behavior: 'instant' }),
       distancia,
     );
-  await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
   // Enquanto entra, o bloco ainda está abaixo do lugar dele.
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.servicos-item')].every(
@@ -394,7 +402,8 @@ for (const width of [320, 899, 900])
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    await expect(page.locator('#servicos [data-espera]')).toHaveCount(0);
+    await esperarMovimento(page);
+    await chegarNaSecao(page);
     const passa = await page.locator('.servicos-aberto').evaluate((item) => {
       const botao = item.querySelector('h3 button');
       const cartao = item.querySelector('h3');
