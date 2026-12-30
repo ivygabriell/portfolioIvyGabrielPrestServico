@@ -29,6 +29,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Abertura:** as capturas são de antes da copy nova. O movimento é o mesmo; o texto do topo que aparece no último momento é o antigo.
 - **Seletor de idioma:** as capturas da página não o mostram. O lugar aprovado está no cabeçalho da página não encontrada.
 - **Logo do rodapé:** no site, a cor é `#EF471B`, e não `#F24A1D` como na captura. No fundo areia, o contraste passa de 2,94:1 para 3,04:1; o mínimo é 3:1. Ajuste aprovado pela Lead em 2026-12-25.
+- **Página não encontrada, no tema escuro:** o primeiro "4" usa o azul claro `#8fa5ee`, o mesmo de IA, e não o cobalto. No papel escuro, o contraste passa de 2,69:1 para 7,50:1; o mínimo é 3:1. O tema claro não muda. Ajuste aprovado pela pessoa em 2026-12-29.
 - **Topo em inglês:** a letra do título pode ser menor que na captura, só nessa língua, se a frase não couber. A construção mede e registra aqui.
 - **Título das seções em telas de até 340 px:** a letra desce de 34 px para até 32 px, a 320 px, para "AI in your operation" caber numa linha com a fonte do site. Ajuste aprovado pela Lead em 2026-12-29.
 - **Botão Menu em telas de menos de 360 px:** a margem interna, dos lados, é de 12 px, e não de 20 px, para o cabeçalho caber com o botão do som, inclusive com o espaçamento de texto da WCAG. Ajuste aprovado pela Lead em 2026-12-29.

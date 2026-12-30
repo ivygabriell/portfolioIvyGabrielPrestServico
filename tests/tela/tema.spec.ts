@@ -108,6 +108,23 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
       expect(tinta?.corpo).toBe(PAPEL[tema === 'claro' ? 'escuro' : 'claro']);
     });
 
+    test('R-16, R-18: o primeiro 4 da página não encontrada tem contraste, também depois da troca', async ({
+      page,
+      guarda,
+    }) => {
+      const COR = { claro: 'rgb(45, 79, 209)', escuro: 'rgb(143, 165, 238)' };
+      const outro = tema === 'claro' ? 'escuro' : 'claro';
+      const quatro = page.locator('.nao-encontrada-numero > span').first();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await guarda.abrir404(page, '/nao-existe/');
+      await expect(quatro).toHaveCSS('color', COR[tema]);
+      expect(contraste(COR[tema], PAPEL[tema])).toBeGreaterThanOrEqual(3);
+      await botaoDeTema(page).click();
+      await expect(fundo(page)).toHaveCSS('background-color', PAPEL[outro]);
+      await expect(quatro).toHaveCSS('color', COR[outro]);
+      expect(contraste(COR[outro], PAPEL[outro])).toBeGreaterThanOrEqual(3);
+    });
+
     test('R-18: o que fica sempre claro não muda com o tema', async ({ page }) => {
       await page.goto('/');
       const cores = await page.evaluate(() => {
