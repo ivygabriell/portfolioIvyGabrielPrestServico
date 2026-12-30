@@ -27,7 +27,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 | Público | Qualquer empresa, sem setor nem serviço principal. A oficina fica como exemplo. |
 | Contato | Nenhum no rodapé. O site só vai ao ar com o chat pronto. |
 | Trabalhos de cliente | Nenhum por enquanto, e sem essa seção |
-| Hospedagem | Vercel. O domínio fica para a publicação. |
+| Hospedagem | Cloudflare, com o domínio `.com` também lá (2026-12-29; decisão 003). A compra e a conta ficam para a publicação. |
 | Repositório | Público |
 
 ## Decisões da pessoa (2026-12-28)
@@ -119,7 +119,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[manual]` Nenhuma conta, domínio ou publicação é criada sem a aprovação escrita da pessoa.
 - **Dependências:** nenhuma. **Telas:** sem interface.
 - **Peso:** valor alto; esforço P; risco médio, porque a hospedagem publica sozinha se for ligada sem cuidado.
-- **Fora do escopo:** configurar a Vercel.
+- **Fora do escopo:** criar a conta e configurar a hospedagem.
 
 ## R-03 · Ler o site em português ou em inglês
 

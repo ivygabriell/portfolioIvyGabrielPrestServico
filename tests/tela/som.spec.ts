@@ -9,6 +9,7 @@ import {
   escutar,
   esperarFita,
   lerFita,
+  ouvirPrimeiroSom,
   silencioAgora,
   sobras,
   sonsOuvidos,
@@ -27,16 +28,6 @@ const logo = (page: Page) => page.getByRole('banner').locator('.logo');
 /** Espera o som acabar: os cliques seguidos se apagariam, e a contagem seria outra. */
 const esperarSilencio = (page: Page) =>
   expect.poll(() => silencioAgora(page), { intervals: [100] }).toBeGreaterThan(0.15);
-
-/**
- * Espera a fita e abre o áudio com um toque mudo. A frio, o primeiro som ainda esperaria o áudio abrir,
- * e o site não toca o que demora mais de 0,3 s: numa máquina lenta, ele sumiria.
- */
-async function aquecer(page: Page) {
-  await esperarFita(page);
-  await page.mouse.click(5, 600);
-  await expect.poll(async () => (await audio(page)).estado).toBe('running');
-}
 
 /** Rola a página inteira, em passos do tamanho dado, e volta ao começo. */
 const rolarTudo = (page: Page, passo: number) =>
@@ -80,16 +71,9 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
 }
 
 test('R-22: o primeiro toque da visita já é ouvido', { tag: SAIDA_DE_AUDIO }, async ({ page }) => {
-  // O site não toca o que demorar mais de 0,3 s, e a máquina do CI às vezes demora: com o relógio
-  // desse prazo parado, o som sai quando ficar pronto. O prazo está em src/som/tocador.test.ts.
-  await page.addInitScript(() => {
-    const agora = performance.now();
-    performance.now = () => agora;
-  });
   await page.goto('/');
   // Sem esperar a fita: o primeiro toque grava só o som dele.
-  await logo(page).click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
+  await ouvirPrimeiroSom(page, () => logo(page).click());
 });
 
 test(
@@ -97,9 +81,8 @@ test(
   { tag: SAIDA_DE_AUDIO },
   async ({ page }) => {
     await page.goto('/');
-    await aquecer(page);
-    await logo(page).click();
-    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarFita(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
     await esperarSilencio(page);
     await page.locator('.topo .botao').click();
     await expect.poll(() => sonsOuvidos(page)).toBe(2);
@@ -118,9 +101,8 @@ test(
 test('R-22: o bot tocado faz o som dele', { tag: SAIDA_DE_AUDIO }, async ({ page, guarda }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await guarda.abrir404(page, '/nao-existe/');
-  await aquecer(page);
-  await page.locator('.bot').click();
-  await expect.poll(() => sonsOuvidos(page)).toBe(1);
+  await esperarFita(page);
+  await ouvirPrimeiroSom(page, () => page.locator('.bot').click());
   expect(await sonsPedidos(page)).toEqual(['bot']);
 });
 
@@ -129,9 +111,8 @@ test(
   { tag: SAIDA_DE_AUDIO },
   async ({ page }) => {
     await page.goto('/');
-    await aquecer(page);
-    await logo(page).click();
-    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarFita(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
     await rolarTudo(page, 100);
     await rolarTudo(page, 2000);
     await esperarSilencio(page);
@@ -145,9 +126,8 @@ test(
   { tag: SAIDA_DE_AUDIO },
   async ({ page }) => {
     await page.goto('/');
-    await aquecer(page);
-    await logo(page).click();
-    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarFita(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
     await page.locator('.topo .botao').evaluate(async (botao: HTMLElement) => {
       for (let vez = 0; vez < 6; vez += 1) {
         botao.click();
@@ -164,9 +144,8 @@ test(
   { tag: SAIDA_DE_AUDIO },
   async ({ page }) => {
     await page.goto('/');
-    await aquecer(page);
-    await botaoDeSom(page).click();
-    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarFita(page);
+    await ouvirPrimeiroSom(page, () => botaoDeSom(page).click());
     await esperarSilencio(page);
     await logo(page).click();
     await page.locator('.topo .botao').click();
@@ -193,9 +172,8 @@ test(
   { tag: SAIDA_DE_AUDIO },
   async ({ page }) => {
     await page.goto('/');
-    await aquecer(page);
-    await logo(page).click();
-    await expect.poll(() => sonsOuvidos(page)).toBe(1);
+    await esperarFita(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
     // O Playwright não esconde a aba de verdade.
     const esconder = (hidden: boolean) =>
       page.evaluate((hidden) => {
@@ -243,7 +221,11 @@ test.describe('no menu do celular', { tag: SAIDA_DE_AUDIO }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/');
-    await aquecer(page);
+    await esperarFita(page);
+    // Um toque mudo abre o áudio. A frio, o som de abrir ainda esperaria por ele, e o de fechar, que
+    // vem logo, tomaria o lugar dele, como manda o R-22.
+    await page.mouse.click(5, 600);
+    await expect.poll(async () => (await audio(page)).estado).toBe('running');
   });
 
   test('R-22: abrir e fechar pelo botão fazem um som cada', async ({ page }) => {

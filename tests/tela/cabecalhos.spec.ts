@@ -1,10 +1,12 @@
-// R-15: os cabeçalhos que chegam ao navegador. A CSP é cobrada em guarda.spec.ts, que prova que ela
-// está ligada, e em servir.test.ts, que prende o texto.
+// R-15: os cabeçalhos que chegam ao navegador, em toda resposta. Que a CSP está ligada, quem prova é
+// o guarda.spec.ts.
 import type { Page } from '@playwright/test';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const ESPERADOS = {
+  'content-security-policy':
+    "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
 };
@@ -31,8 +33,26 @@ test('R-15: em inglês, a página e o script têm os cabeçalhos, e o script rod
   await conferir(page, '/en/');
 });
 
-test('R-15: a 404 tem os cabeçalhos', async ({ request }) => {
-  const resposta = await request.get('/nao-existe/');
-  expect(resposta.status()).toBe(404);
+// Sem a barra e com ela: na Cloudflare, o endereço que não existe responde 404 sem redirecionar.
+for (const caminho of ['/nao-existe', '/nao-existe/', '/en/nao-existe', '/en/nao-existe/'])
+  test(`R-15: a 404 de ${caminho} tem os cabeçalhos`, async ({ request }) => {
+    const resposta = await request.get(caminho, { maxRedirects: 0 });
+    expect(resposta.status()).toBe(404);
+    expect(resposta.headers()).toMatchObject(ESPERADOS);
+  });
+
+test('R-15: o redirecionamento para a barra final tem os cabeçalhos', async ({ request }) => {
+  const resposta = await request.get('/en', { maxRedirects: 0 });
+  expect([resposta.status(), resposta.headers().location]).toEqual([307, '/en/']);
   expect(resposta.headers()).toMatchObject(ESPERADOS);
 });
+
+// O endereço do arquivo da 404 responde 200, e um buscador poderia guardá-lo.
+for (const caminho of ['/404/', '/en/404/'])
+  test(`R-16: ${caminho} responde sem outro salto e pede para não aparecer`, async ({
+    request,
+  }) => {
+    const resposta = await request.get(caminho, { maxRedirects: 0 });
+    expect(resposta.status()).toBe(200);
+    expect(await resposta.text()).toContain('<meta name="robots" content="noindex"');
+  });

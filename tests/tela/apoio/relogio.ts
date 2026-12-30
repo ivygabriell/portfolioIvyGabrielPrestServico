@@ -11,7 +11,7 @@ export const pararRelogio = (page: Page) => page.clock.pauseAt(Date.now() + 60_0
  * Espera o navegador avisar que a parte está à vista. O aviso não segue o relógio parado, e o
  * observador daqui, por ser o mais novo, é avisado depois dos do site: na volta, a seção já sabe.
  */
-export const avistar = (parte: Locator) =>
+const avistar = (parte: Locator) =>
   parte.evaluate(
     (elemento) =>
       new Promise<void>((pronto) => {
