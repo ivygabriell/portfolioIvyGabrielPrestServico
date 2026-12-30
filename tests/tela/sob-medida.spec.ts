@@ -266,15 +266,18 @@ test('R-10: quando o último motivo ganha cor, o bot pula, e a cena acaba sozinh
   await abrirNaEspera(page);
   await mostrarParte(page, 1);
   await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
-  const pulou = page.waitForFunction(() => {
-    const bot = document.querySelector<HTMLElement>('.medida .bot');
-    return Number(bot?.style.getPropertyValue('--altura')) > 0;
+  // Quase no fim: o que falta corre no tempo de verdade. Cada altura do bot fica anotada: o pulo é
+  // curto, e quem só olha de vez em quando pode não o ver.
+  await cena(page).evaluate((elemento) => {
+    const bot = elemento.querySelector<HTMLElement>('.bot');
+    if (!bot) throw new Error('não há bot em Sob medida');
+    const anotar = new MutationObserver(() => {
+      if (Number(bot.style.getPropertyValue('--altura')) > 0) elemento.dataset.pulou = 'sim';
+    });
+    anotar.observe(bot, { attributeFilter: ['style'] });
+    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800));
   });
-  // Quase no fim: o que falta corre no tempo de verdade.
-  await cena(page).evaluate((elemento) =>
-    elemento.getAnimations({ subtree: true }).forEach((animacao) => (animacao.currentTime = 3800)),
-  );
-  await pulou;
+  await expect(cena(page)).toHaveAttribute('data-pulou');
   await expect(cena(page)).not.toHaveAttribute('data-cena');
 });
 

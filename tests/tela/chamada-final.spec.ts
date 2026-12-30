@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { avistar, pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 
 const PAGINAS = [
@@ -21,33 +22,35 @@ async function abrir(page: Page, caminho = '/') {
   await expect(cena(page)).toHaveAttribute('data-placa', 'fora');
 }
 
-/** Rola até o fim e anota, a cada quadro até a placa chegar, o tempo, a posição e a rolagem lateral. */
-const verChegar = (page: Page) =>
-  page.evaluate(async () => {
-    const parte = document.querySelector<HTMLElement>('.chamada-cena');
-    const placa = document.querySelector('.placa');
-    if (!parte || !placa) throw new Error('sem a placa');
-    scrollTo(0, document.documentElement.scrollHeight);
-    const inicio = performance.now();
-    const quadros: { x: number; lateral: number }[] = [];
-    while (parte.dataset.placa && performance.now() - inicio < 6000) {
-      await new Promise((pronto) => requestAnimationFrame(pronto));
-      scrollBy(50, 0);
-      if (parte.dataset.placa === 'vindo')
-        quadros.push({ x: placa.getBoundingClientRect().right, lateral: scrollX });
-    }
-    return { ms: performance.now() - inicio, quadros };
-  });
+/** Rola até o fim e espera a placa chegar. */
+async function verChegar(page: Page) {
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(cena(page)).not.toHaveAttribute('data-placa', { timeout: 10_000 });
+}
 
 for (const { caminho, textos } of PAGINAS) {
   test(`R-13: em ${caminho}, a placa chega de fora em até 3 s, sem rolagem lateral, e o botão funciona`, async ({
     page,
   }) => {
+    await page.clock.install();
     await abrir(page, caminho);
-    const { ms, quadros } = await verChegar(page);
-    expect(quadros[0]?.x).toBeLessThan(0);
-    expect(ms).toBeLessThan(3000);
-    expect(Math.max(...quadros.map(({ lateral }) => lateral))).toBe(0);
+    await pararRelogio(page);
+    await rolarAte(cena(page), 'end');
+    // Os 3 s são os do relógio da página: o do computador contaria também a demora dele.
+    const passos: { marca?: string; x: number; lateral: number }[] = [];
+    do {
+      await page.clock.runFor(50);
+      passos.push(
+        await cena(page).evaluate((parte: HTMLElement) => {
+          scrollBy(50, 0);
+          const x = parte.querySelector('.placa')?.getBoundingClientRect().right ?? NaN;
+          return { marca: parte.dataset.placa, x, lateral: scrollX };
+        }),
+      );
+    } while (passos.at(-1)?.marca && passos.length * 50 < 3000);
+    expect(passos.at(-1)?.marca).toBeUndefined();
+    expect(passos.find(({ marca }) => marca === 'vindo')?.x).toBeLessThan(0);
+    expect(Math.max(...passos.map(({ lateral }) => lateral))).toBe(0);
     await botao(page).click();
     await expect(page.getByRole('status')).toHaveText(textos.aviso);
   });
@@ -116,11 +119,17 @@ for (const beirada of [12, 90, 160])
   test(`R-13: com a rolagem parada e ${beirada} px à vista, a placa não fica escondida`, async ({
     page,
   }) => {
+    await page.clock.install();
     await abrir(page);
+    await pararRelogio(page);
     await cena(page).evaluate((parte, visivel) => {
-      scrollBy(0, parte.getBoundingClientRect().top - innerHeight + visivel);
+      const top = parte.getBoundingClientRect().top - innerHeight + visivel;
+      scrollBy({ top, behavior: 'instant' });
     }, beirada);
-    await expect(cena(page)).not.toHaveAttribute('data-placa', 'fora', { timeout: 2000 });
+    await avistar(cena(page));
+    // A placa parte depois de 1 s de página parada.
+    await page.clock.runFor(1100);
+    await expect(cena(page)).not.toHaveAttribute('data-placa', 'fora');
   });
 
 test('R-13: no papel e com movimento reduzido, a placa está no lugar', async ({ page }) => {

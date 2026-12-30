@@ -6,6 +6,9 @@
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
 // guarda acusa style-src-elem. Não ignore style-src aqui. Deixe as capturas num describe só delas,
 // com test.use({ bypassCSP: true }): os outros testes continuam com a CSP ligada.
+//
+// Tempo: a máquina do CI é lenta, e o teste não pode depender dela. Meça com o relógio da página
+// parado (apoio/relogio.ts), leia na mesma tarefa do clique ou espere o estado, nunca uma espera fixa.
 import { readFileSync } from 'node:fs';
 import {
   test as base,

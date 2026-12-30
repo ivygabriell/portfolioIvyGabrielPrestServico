@@ -28,12 +28,13 @@ test('R-14: o axe não acusa nada em inglês', async ({ page }) => {
 });
 
 test('R-14: o axe mede com a passagem do topo parada', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/');
   await violacoesDoAxe(page);
   const frase = page.locator('.topo-entra');
   const medida = await frase.textContent();
   // Mais que um passo dela, que é de 3,4 s.
-  await page.waitForTimeout(4000);
+  await page.clock.runFor(4000);
   await expect(frase).toHaveText(medida ?? '');
 });
 

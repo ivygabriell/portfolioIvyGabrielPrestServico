@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 import { pararOTopo } from './apoio/topo';
 
@@ -429,27 +430,29 @@ async function gerarExemplo() {
 }
 
 /**
- * Põe o exemplo do contrato no fim da página, com o movimento já ligado e a página calma, e devolve a
- * cena dele. Sem isto, a espera de quando o arquivo chega seguraria a cena sozinha.
+ * Põe o exemplo do contrato no fim da página, com o movimento já ligado, a página calma e o relógio
+ * parado, e devolve a cena dele. Sem a calma, a espera de quando o arquivo chega seguraria a cena.
  */
 async function abrirExemplo(page: Page) {
   const body = await gerarExemplo();
   await page.route('/exemplo.js', (rota) => rota.fulfill({ contentType: 'text/javascript', body }));
+  await page.clock.install();
   await page.goto('/');
   await page.addScriptTag({ url: '/exemplo.js', type: 'module' });
   const cena = page.locator('#exemplo section > div');
   await expect(cena).toBeAttached();
+  await pararRelogio(page);
   await page.evaluate(() => dispatchEvent(new Event('scroll')));
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   return cena;
 }
 
 test('R-14: com movimento reduzido, a cena calma à vista não começa', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const cena = await abrirExemplo(page);
-  await cena.scrollIntoViewIfNeeded();
+  await rolarAte(cena);
   await expect(cena).toBeInViewport({ ratio: 1 });
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(cena).not.toHaveAttribute('data-comecou');
   // Ela estava ligada, e era só a preferência que a segurava.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -461,18 +464,14 @@ test('R-21: passar direto não gasta a cena calma, e ela começa quando a pessoa
 }) => {
   const cena = await abrirExemplo(page);
   await expect(page.locator('#exemplo h2')).toHaveAttribute('data-espera');
-  // Na mesma tarefa, sem um instante de calma no meio: a página para na cena e segue.
-  await page.evaluate(async () => {
-    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
-    for (const lugar of ['#exemplo section > div', 'header']) {
-      document.querySelector(lugar)?.scrollIntoView({ block: 'center' });
-      await quadro();
-      await quadro();
-    }
-  });
+  // A página para na cena por menos que os 170 ms da calma e segue.
+  await rolarAte(cena);
+  await page.clock.runFor(100);
+  await rolarAte(page.locator('header'));
   await expect(cena).not.toBeInViewport();
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(cena).not.toHaveAttribute('data-comecou');
-  await cena.scrollIntoViewIfNeeded();
+  await rolarAte(cena);
+  await page.clock.runFor(200);
   await expect(cena).toHaveAttribute('data-comecou');
 });
