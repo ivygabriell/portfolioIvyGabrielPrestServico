@@ -188,6 +188,12 @@ it('R-10: sair e voltar não toca a cena de novo', async () => {
   expect(estado()).toBeUndefined();
 });
 
+it('R-10: "Ver de novo" só aparece enquanto a cena está ligada', () => {
+  expect(repetir.dataset.liga).toBe('');
+  desligar();
+  expect(repetir.dataset.liga).toBeUndefined();
+});
+
 it('R-10: "Ver de novo" toca a cena que já acabou', () => {
   avisar(medida, true);
   repetir.click();

@@ -1,15 +1,16 @@
 // O exemplo do LEIA.md. Ele compila com o site, mas nenhuma página o usa: só os testes.
 import { useEffect, useRef, useState } from 'react';
 import { BotaoConversa } from '../componentes/BotaoConversa';
-import { quandoCalma } from './calma';
-import { blocosEmSequencia } from './entrada';
-import { tituloQueSobe } from './letras';
+import { quandoChegar } from './depois';
+import { blocosEmSequencia, tituloQueSobe } from './refs';
 
 export function Exemplo() {
   const cena = useRef<HTMLDivElement>(null);
   const [comecou, setComecou] = useState(false);
   useEffect(() => {
-    if (cena.current) return quandoCalma(cena.current, () => setComecou(true));
+    const { current } = cena;
+    if (current)
+      return quandoChegar(({ quandoCalma }) => quandoCalma(current, () => setComecou(true)));
   }, []);
   return (
     <section>

@@ -1,10 +1,12 @@
 import { Bot, type CorDoBot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
+import { refQueChega } from '../../movimento/depois';
 import type { Textos } from '../../textos/tipos';
-import { trazerPlaca } from './placa';
 import './chamada-final.css';
 
 const CORES: CorDoBot[] = ['cobalto', 'mostarda', 'laranja', 'verde', 'tinta'];
+
+const trazerPlaca = refQueChega('trazerPlaca');
 
 /** Os cinco bots carregam a placa, com o convite dentro dela. */
 export function ChamadaFinal({ textos }: { textos: Textos }) {

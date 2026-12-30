@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
-import { tituloQueSobe } from '../../movimento/letras';
+import { quandoChegar } from '../../movimento/depois';
+import { tituloQueSobe } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
-import { ligarCena } from './cena';
 import './ia.css';
 
 /** A cor e o desenho de cada bloco, na ordem dos nomes. O lugar vago fica no meio deles. */
@@ -27,13 +27,14 @@ export function Ia({ textos }: { textos: Textos }) {
   const cena = useRef<HTMLDivElement>(null);
   const vago = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!cena.current || !vago.current) return;
-    const [primeiro, segundo, terceiro] = cena.current.querySelectorAll<HTMLElement>('.ia-bloco');
+    const { current } = cena;
+    const lugar = vago.current;
+    if (!current || !lugar) return;
+    const [primeiro, segundo, terceiro] = current.querySelectorAll<HTMLElement>('.ia-bloco');
     if (primeiro && segundo && terceiro)
-      return ligarCena(cena.current, {
-        blocos: [primeiro, segundo, terceiro],
-        vago: vago.current,
-      });
+      return quandoChegar(({ ligarIa }) =>
+        ligarIa(current, { blocos: [primeiro, segundo, terceiro], vago: lugar }),
+      );
   }, []);
   return (
     <section id="ia" className="ia">

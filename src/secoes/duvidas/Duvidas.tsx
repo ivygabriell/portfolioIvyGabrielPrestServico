@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
-import { blocosEmSequencia } from '../../movimento/entrada';
+import { quandoChegar } from '../../movimento/depois';
+import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
-import { ligarBot, subirPalavras } from './movimento';
+import type { ligarBot, subirPalavras } from './movimento';
+import { segurarNaTela } from './segurar';
 import './duvidas.css';
 
 type Cor = 'cobalto' | 'verde' | 'mostarda' | 'laranja' | 'lilas' | 'tinta';
@@ -41,24 +43,39 @@ const idDaResposta = (i: number) => `duvida-${i + 1}`;
 /** Leva o bot e a resposta à pergunta que acabou de abrir. */
 function useMovimento(aberta: number) {
   const quadro = useRef<HTMLDivElement>(null);
-  const bot = useRef<ReturnType<typeof ligarBot>>(undefined);
+  const pagina = useRef<ReturnType<typeof segurarNaTela>>(undefined);
+  /** Só existe depois que o arquivo do movimento chega. */
+  const movimento = useRef<{
+    bot: ReturnType<typeof ligarBot>;
+    subirPalavras: typeof subirPalavras;
+  }>(undefined);
   const anterior = useRef(aberta);
 
   useEffect(() => {
-    if (!quadro.current) return;
-    bot.current = ligarBot(quadro.current);
-    return bot.current.desligar;
+    const { current } = quadro;
+    if (!current) return;
+    pagina.current = segurarNaTela(current);
+    const { desligar } = pagina.current;
+    const desligarMovimento = quandoChegar(({ ligarDuvidas, subirPalavras }) => {
+      const bot = ligarDuvidas(current);
+      movimento.current = { bot, subirPalavras };
+      return bot.desligar;
+    });
+    return () => {
+      desligar();
+      desligarMovimento();
+    };
   }, []);
 
   useEffect(() => {
     if (anterior.current === aberta) return;
     anterior.current = aberta;
-    bot.current?.irParaAberta();
+    movimento.current?.bot.irParaAberta();
     const resposta = document.getElementById(idDaResposta(aberta));
-    if (resposta) return subirPalavras(resposta);
+    if (resposta) return movimento.current?.subirPalavras(resposta);
   }, [aberta]);
 
-  return { quadro, segurar: (bloco: HTMLElement) => bot.current?.segurar(bloco) };
+  return { quadro, segurar: (bloco: HTMLElement) => pagina.current?.segurar(bloco) };
 }
 
 export function Duvidas({ textos }: { textos: Textos }) {

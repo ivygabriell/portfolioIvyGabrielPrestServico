@@ -94,6 +94,8 @@ export function recusarFotoReal(pastaDoSite: string) {
 
 interface Apoio {
   guarda: Guarda;
+  /** A pessoa interage assim que a página carrega, e o movimento chega. Sem isso, a abertura parada. */
+  interage: boolean;
   /** De onde a guarda lê o site gerado. Outra pasta, só para um teste provar que ela bloqueia. */
   pastaDoSite: string;
   /** Idem, a página que ela confere no lugar da que está na pasta. */
@@ -103,8 +105,9 @@ interface Apoio {
 export const test = base.extend<Apoio>({
   pastaDoSite: ['dist', { option: true }],
   htmlPronto: [undefined, { option: true }],
+  interage: [true, { option: true }],
   guarda: [
-    async ({ context, baseURL, javaScriptEnabled, pastaDoSite, htmlPronto }, usar) => {
+    async ({ context, interage, baseURL, javaScriptEnabled, pastaDoSite, htmlPronto }, usar) => {
       recusarNumeroReal(htmlPronto ?? readFileSync(`${pastaDoSite}/index.html`, 'utf8'));
       recusarFotoReal(pastaDoSite);
       const site = new URL(baseURL ?? '').origin;
@@ -133,6 +136,11 @@ export const test = base.extend<Apoio>({
       await context.exposeFunction('avisarViolacao', (texto: string) => {
         avisos.push(`CSP: ${texto}`);
       });
+      if (interage)
+        await context.addInitScript(() => {
+          // O menor sinal que o src/movimento/depois.ts aceita: não rola nem aperta nada.
+          addEventListener('load', () => dispatchEvent(new Event('scroll')));
+        });
       await context.addInitScript(() => {
         addEventListener('securitypolicyviolation', (evento) => {
           const { avisarViolacao } = window as unknown as {
