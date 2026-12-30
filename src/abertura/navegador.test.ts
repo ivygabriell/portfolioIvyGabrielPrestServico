@@ -63,16 +63,19 @@ it('R-19: a abertura cobre a página já ao rodar, antes do primeiro quadro', as
 });
 
 it('R-19: quando a última animação acaba, a página fica livre, e quem espera é avisado', async () => {
-  const avisar = vi.fn();
-  addEventListener('fim-da-abertura', avisar, { once: true });
+  // Quem ouve o aviso olha para a página na hora: ela já precisa estar livre.
+  const abertaNoAviso: boolean[] = [];
+  addEventListener('fim-da-abertura', () => abertaNoAviso.push(aberta()), { once: true });
   await abrirPronta();
   expect(pedidas.length).toBeGreaterThan(0);
+  // Passa do prazo da fonte, que só vale enquanto ela não chega.
+  await passar(600);
   expect(aberta()).toBe(true);
-  expect(avisar).not.toHaveBeenCalled();
+  expect(abertaNoAviso).toEqual([]);
   pedidas.forEach(({ acabar }) => acabar());
   await passar(0);
   expect(aberta()).toBe(false);
-  expect(avisar).toHaveBeenCalledOnce();
+  expect(abertaNoAviso).toEqual([false]);
 });
 
 it('R-19: a abertura não aparece no link direto para uma seção', async () => {
