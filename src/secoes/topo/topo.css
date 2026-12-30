@@ -6,8 +6,6 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 18px var(--lado) 84px;
-  /* A foto passa da direita do disco, e é cortada nele. */
-  overflow-x: clip;
 }
 /* A cor do serviço escolhido e a da letra em cima dela. */
 .topo[data-servico='ia'] {
@@ -130,7 +128,8 @@
   background: var(--fundo);
   transition: background 0.35s;
 }
-/* A foto encosta embaixo, segue a curva do disco e só passa dele no alto. */
+/* A foto encosta embaixo, segue a curva do disco e só passa dele no alto. O que sobra à direita é
+   cortado aqui. */
 .topo-foto {
   position: absolute;
   inset: auto 0 0;
@@ -178,7 +177,8 @@
     opacity 0.2s,
     visibility 0s 0.25s;
 }
-.topo-tela[data-escolhida='false'] .tela {
+/* A que acabou de sair continua montada: sem isso, ela esmaeceria vazia. */
+.topo-tela[data-escolhida='false']:not([data-sai]) .tela {
   content-visibility: hidden;
 }
 /* Só na troca: na abertura, a tela já está inteira. */
@@ -197,22 +197,22 @@
     animation-delay: 0.32s;
   }
   /* A conversa anda uma fala por vez. A primeira parte é o dia. */
-  .tela-conversa-falas > * {
+  .topo-tela .tela-conversa-falas > * {
     --fala: 0;
   }
-  .tela-conversa-falas > :nth-child(3) {
+  .topo-tela .tela-conversa-falas > :nth-child(3) {
     --fala: 1;
   }
-  .tela-conversa-falas > :nth-child(4) {
+  .topo-tela .tela-conversa-falas > :nth-child(4) {
     --fala: 2;
   }
-  .tela-conversa-falas > :nth-child(5) {
+  .topo-tela .tela-conversa-falas > :nth-child(5) {
     --fala: 3;
   }
-  .tela-conversa-falas > :nth-child(6) {
+  .topo-tela .tela-conversa-falas > :nth-child(6) {
     --fala: 4;
   }
-  .tela-conversa-falas > :nth-child(n + 7) {
+  .topo-tela .tela-conversa-falas > :nth-child(n + 7) {
     --fala: 5;
   }
   .topo-tela[data-entra] .tela-conversa-falas > * {
@@ -416,6 +416,12 @@
     --largura: 18%;
     --esquerda: 10%;
     --alto: 84%;
+  }
+}
+/* Com o texto espaçado por quem lê, o apoio cresce para baixo e passaria por trás do notebook. */
+@media (min-width: 900px) and (max-width: 1019px) {
+  .topo-apoio {
+    max-width: 22em;
   }
 }
 @media (min-width: 1061px) {

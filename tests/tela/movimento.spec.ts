@@ -5,6 +5,7 @@ import { build } from 'vite';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { expect, test } from './apoio/tela';
+import { pararOTopo } from './apoio/topo';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -67,13 +68,6 @@ function compararLinhas(
 /** Espera o script esconder o que está fora da tela. O rodapé está sempre fora ao abrir. */
 const esperarEspera = (page: Page) =>
   expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
-
-/** O topo passa sozinho pelos serviços, e isso não é uma entrada. Escolher um o para. */
-async function pararOTopo(page: Page) {
-  // Sem rolar até o botão: a rolagem começaria as entradas.
-  await page.locator('.topo-escolha button').first().dispatchEvent('click');
-  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-}
 
 async function rolarAteOFim(page: Page) {
   for (const parte of await page
@@ -138,7 +132,10 @@ for (const { caminho, textos } of PAGINAS) {
     await page.goto(caminho);
     await page.evaluate(() => document.fonts.ready);
     await esperarEspera(page);
+    // A passagem do topo não é uma entrada, e a troca que a para também não.
     await pararOTopo(page);
+    await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
     const lugares = (seletor: string) =>
       page
         .locator(seletor)

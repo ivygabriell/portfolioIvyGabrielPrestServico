@@ -125,13 +125,18 @@ it.each([pt, en])(
   },
 );
 
-it('R-07: a foto tem a descrição aprovada, e a etiqueta diz o nome e a profissão', () => {
-  montar(pt);
-  expect(document.querySelector('.foto')?.getAttribute('alt')).toBe(
-    'Foto de Ivy Gabriel de perfil',
-  );
-  expect(texto('.topo-etiqueta')).toBe('Ivy Gabriel · Engenheiro de Software');
-});
+it.each([
+  { textos: pt, lang: pt.lang, etiqueta: 'Ivy Gabriel · Engenheiro de Software' },
+  { textos: en, lang: en.lang, etiqueta: 'Ivy Gabriel · Software Engineer' },
+])(
+  'R-07: em $lang, a foto tem a descrição aprovada, em português, e a etiqueta diz o nome e a profissão',
+  ({ textos, etiqueta }) => {
+    montar(textos);
+    const foto = document.querySelector<HTMLImageElement>('.foto');
+    expect([foto?.alt, foto?.lang]).toEqual(['Foto de Ivy Gabriel de perfil', 'pt-BR']);
+    expect(texto('.topo-etiqueta')).toBe(etiqueta);
+  },
+);
 
 it('R-22: cada serviço clicado faz a nota dele, e o que já está escolhido, o toque curto', () => {
   const tocar = vi.fn();

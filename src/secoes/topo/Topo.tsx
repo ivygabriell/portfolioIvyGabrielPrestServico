@@ -67,10 +67,11 @@ export function Topo({ textos }: { textos: Textos }) {
   const palavraDe = (qual: Servico | undefined) => (qual ? topo.servicos[qual].palavra : comeco);
 
   useEffect(() => {
-    if (!palco.current) return;
+    const rosto = disco.current;
+    if (!palco.current || !rosto) return;
     // Sem o ponteiro por perto, o bot olha para o rosto.
     const olha = () => {
-      const { left = 0, top = 0, width = 0 } = disco.current?.getBoundingClientRect() ?? {};
+      const { left, top, width } = rosto.getBoundingClientRect();
       return { x: left + width * 0.6, y: top + width * 0.4 };
     };
     const animados = animarBots(palco.current, { olha, salto });
@@ -115,7 +116,8 @@ export function Topo({ textos }: { textos: Textos }) {
   }
 
   const naTela = doDesenho(servico);
-  const trocouDeTela = anterior !== undefined && doDesenho(anterior.servico) !== naTela;
+  const antesNaTela = anterior && doDesenho(anterior.servico);
+  const trocouDeTela = anterior !== undefined && antesNaTela !== naTela;
 
   return (
     <section className="topo" data-servico={naTela} ref={secao}>
@@ -153,6 +155,7 @@ export function Topo({ textos }: { textos: Textos }) {
               className={`topo-tela topo-tela-${TELA[qual]}`}
               data-escolhida={qual === naTela}
               data-entra={(qual === naTela && trocouDeTela) || undefined}
+              data-sai={(qual === antesNaTela && trocouDeTela) || undefined}
             >
               <Aparelho tela={TELA[qual]} idioma={textos.lang} />
             </div>

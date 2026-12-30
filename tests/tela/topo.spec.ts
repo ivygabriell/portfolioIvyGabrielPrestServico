@@ -4,7 +4,9 @@ import { mirar, olho } from '../../src/movimento/contas';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
 import { tab } from './apoio/menu';
+import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
@@ -25,6 +27,14 @@ async function escolher(page: Page, nome: string) {
   await expect(botao(page, nome)).toHaveAttribute('aria-pressed', 'true');
 }
 const semMovimento = (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' });
+/**
+ * Para o relógio antes do primeiro passo da passagem, que é de 3,4 s: num computador lento, ela
+ * trocaria a frase no meio do teste. Pede o clock.install antes de abrir a página.
+ */
+async function pararORelogio(page: Page) {
+  await esperarReact(page);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+}
 const animacoes = (page: Page) => page.evaluate(() => document.getAnimations().length);
 
 /** Onde está cada parte que não pode andar, e a altura da página. */
@@ -117,13 +127,13 @@ const foraDaTela = (page: Page) =>
   );
 
 /**
- * As linhas de cada texto do topo e as filas de botões, com cada fonte e com as letras 2,5% mais
- * estreitas e mais largas: no Linux elas são um pouco mais largas que no Mac. Devolve o que muda.
+ * As linhas de cada texto do topo e as filas de botões, com cada fonte: com a letra no tamanho certo,
+ * e com ela mais estreita e mais larga, na folga combinada. Devolve o que muda.
  */
 const mudamDeLinha = (page: Page) =>
-  page.evaluate(async () => {
+  page.evaluate(async (folga) => {
     // A letra média tem 0,45 da altura.
-    const FOLGA = 0.45 * 0.025;
+    const porLetra = 0.45 * folga;
     const TEXTOS =
       '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo-marca, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
@@ -152,25 +162,26 @@ const mudamDeLinha = (page: Page) =>
       await Promise.all(
         [400, 600, 700, 800].map((peso) => document.fonts.load(`${peso} 16px ${fonte}`)),
       );
-      for (const folga of [-FOLGA, FOLGA]) {
+      for (const [nome, ajuste] of [
+        ['mais estreita', -porLetra],
+        ['no tamanho certo', 0],
+        ['mais larga', porLetra],
+      ] as const) {
         for (const parte of partes) {
           parte.style.letterSpacing = '';
           const { letterSpacing, fontSize } = getComputedStyle(parte);
           const daParte = parseFloat(letterSpacing) || 0;
-          parte.style.letterSpacing = `${daParte + folga * parseFloat(fontSize)}px`;
+          parte.style.letterSpacing = `${daParte + ajuste * parseFloat(fontSize)}px`;
         }
         medir().forEach((linha, i) => {
-          if (linha !== certas[i])
-            mudadas.add(
-              `${innerWidth} px, ${fonte}, ${folga > 0 ? 'mais larga' : 'mais estreita'}: ${linha}`,
-            );
+          if (linha !== certas[i]) mudadas.add(`${innerWidth} px, ${fonte}, ${nome}: ${linha}`);
         });
       }
     }
     document.body.style.fontFamily = '';
     for (const parte of partes) parte.style.letterSpacing = '';
     return [...mudadas];
-  });
+  }, FOLGA);
 
 /** O espaçamento que a WCAG 1.4.12 manda aguentar. A CSP não deixa pôr um <style>. */
 const espacar = (page: Page) =>
@@ -180,28 +191,34 @@ const espacar = (page: Page) =>
     document.styleSheets[0]?.insertRule(`:not(.aparelho *) { ${regra} }`);
   });
 
-/** Os textos à vista do topo que passam da tela, cruzam o disco ou são cortados pela pílula. */
+/** Os textos à vista do topo que passam da tela, cruzam o desenho ou são cortados pela pílula. */
 const cortados = (page: Page) =>
   page.evaluate(() => {
     const caixaDe = (seletor: string) =>
       (document.querySelector(seletor) ?? document.body).getBoundingClientRect();
     const pilula = caixaDe('.topo-palavra');
     const entra = caixaDe('.topo-entra');
-    const disco = caixaDe('.topo-disco');
+    const desenho = {
+      disco: caixaDe('.topo-disco'),
+      aparelho: caixaDe('.topo-tela[data-escolhida="true"] :is(.notebook, .celular)'),
+    };
     const textos =
       '.topo-linha, .topo-entra, .topo-apoio, .topo button, .topo .botao-linha, .topo-etiqueta';
     const achados = [...document.querySelectorAll(textos)].flatMap((parte) => {
       const texto = document.createRange();
       texto.selectNodeContents(parte);
       const { left, right, top, bottom } = texto.getBoundingClientRect();
+      // A etiqueta fica em cima do desenho de propósito.
+      const cruza = (parteDele: DOMRect) =>
+        !parte.matches('.topo-etiqueta') &&
+        left < parteDele.right &&
+        right > parteDele.left &&
+        top < parteDele.bottom &&
+        bottom > parteDele.top;
       const problemas = {
         'passa da tela': left < 0 || right > document.documentElement.clientWidth,
-        'cruza o disco':
-          !parte.matches('.topo-etiqueta') &&
-          left < disco.right &&
-          right > disco.left &&
-          top < disco.bottom &&
-          bottom > disco.top,
+        'cruza o disco': cruza(desenho.disco),
+        'cruza o aparelho': cruza(desenho.aparelho),
         'passa da pílula':
           parte.matches('.topo-entra') && (left < pilula.left || right > pilula.right),
       };
@@ -238,21 +255,22 @@ for (const { caminho, textos } of [
       await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(0);
     });
 
-    test('R-07: cada escolha troca a cor da palavra, do disco, do botão e do bot', async ({
-      page,
-    }) => {
-      await semMovimento(page);
-      await page.goto(caminho);
-      for (const [i, { nome, palavra }] of servicos.entries()) {
-        const cor = CORES[i] ?? '';
-        await botao(page, nome).click();
-        await expect(page.locator('.topo-entra')).toHaveText(palavra);
-        await expect(page.locator('.topo-palavra')).toHaveCSS('background-color', cor);
-        await expect(page.locator('.topo-disco')).toHaveCSS('background-color', cor);
-        await expect(botao(page, nome)).toHaveCSS('background-color', cor);
-        await expect(page.locator('.topo .bot circle')).toHaveCSS('fill', cor);
-      }
-    });
+    for (const colorScheme of ['light', 'dark'] as const)
+      test(`R-07, R-18: no tema ${colorScheme}, cada escolha troca a cor da palavra, do disco, do botão e do bot`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        await page.goto(caminho);
+        for (const [i, { nome, palavra }] of servicos.entries()) {
+          const cor = CORES[i] ?? '';
+          await botao(page, nome).click();
+          await expect(page.locator('.topo-entra')).toHaveText(palavra);
+          await expect(page.locator('.topo-palavra')).toHaveCSS('background-color', cor);
+          await expect(page.locator('.topo-disco')).toHaveCSS('background-color', cor);
+          await expect(botao(page, nome)).toHaveCSS('background-color', cor);
+          await expect(page.locator('.topo .bot circle')).toHaveCSS('fill', cor);
+        }
+      });
 
     test('R-07, R-14: o leitor de tela lê a frase do começo uma vez só, em toda escolha', async ({
       page,
@@ -306,16 +324,20 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       }
     });
 
-    test('R-07: a frase, o apoio, a ação e os botões descem nessa ordem', async ({ page }) => {
+    test('R-07: a frase, o apoio, a ação e os botões descem nessa ordem, e no celular a foto vem antes dos botões', async ({
+      page,
+    }) => {
       await page.goto(caminho);
-      const partes = page.locator('.topo h1, .topo-apoio, .topo-acao, .topo-escolha');
+      // De 900 px em diante, a foto fica ao lado.
+      const foto = (page.viewportSize()?.width ?? 0) < 900 ? ', .topo-palco' : '';
+      const partes = page.locator(`.topo h1, .topo-apoio, .topo-acao, .topo-escolha${foto}`);
       const saltos = await partes.evaluateAll((lista) =>
         lista.slice(1).map((parte, i) => {
           const deCima = lista[i]?.getBoundingClientRect().bottom ?? Infinity;
           return parte.getBoundingClientRect().top - deCima;
         }),
       );
-      expect(saltos).toHaveLength(3);
+      expect(saltos).toHaveLength(foto ? 4 : 3);
       expect(Math.min(...saltos)).toBeGreaterThan(10);
     });
 
@@ -342,23 +364,46 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         expect(achados).toEqual([]);
       });
 
-    test('R-15: nenhum texto fica a menos de 2,5% de mudar de linha, em nenhuma das fontes', async ({
-      page,
-    }) => {
-      await semMovimento(page);
-      await page.goto(caminho);
-      await page.evaluate(() => document.fonts.ready);
-      const mudadas: string[] = [];
-      // Primeiro a frase do começo, e depois cada serviço.
-      for (const nome of [undefined, ...nomes]) {
+    for (const nome of [undefined, ...nomes])
+      test(`R-15: cada texto tem as mesmas linhas nas três fontes, com folga para as letras variarem, ${nome ? `em ${nome}` : 'na frase do começo'}`, async ({
+        page,
+      }) => {
+        await semMovimento(page);
+        await page.goto(caminho);
+        await page.evaluate(() => document.fonts.ready);
         if (nome) await escolher(page, nome);
+        const mudadas: string[] = [];
         for (const width of [320, 330, 345, 360, 375, 390, 393, 412, 430, 768, 900, 1024, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           mudadas.push(...(await mudamDeLinha(page)));
         }
-      }
-      expect(mudadas).toEqual([]);
-    });
+        expect(mudadas).toEqual([]);
+      });
+
+    for (const width of [360, 1280])
+      test(`R-07: a ${width} px, a foto não desloca o resto ao carregar`, async ({ page }) => {
+        let soltar = () => {};
+        const presa = new Promise<void>((pronto) => {
+          soltar = pronto;
+        });
+        await page.route('**/foto-topo-*.webp', async (rota) => {
+          await presa;
+          await rota.continue();
+        });
+        await semMovimento(page);
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho, { waitUntil: 'domcontentloaded' });
+        await page.evaluate(() => document.fonts.ready);
+        const carregada = () =>
+          page
+            .locator('.topo .foto')
+            .evaluate((foto: HTMLImageElement) => foto.complete && foto.naturalWidth > 0);
+        expect(await carregada()).toBe(false);
+        const antes = await lugares(page);
+        soltar();
+        await expect.poll(carregada).toBe(true);
+        expect(await lugares(page)).toEqual(antes);
+      });
 
     test('R-07: a frase tem três linhas em toda largura e em toda escolha', async ({ page }) => {
       await semMovimento(page);
@@ -384,8 +429,8 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(quebradas).toEqual([]);
     });
 
-    for (const width of [320, 1280, 1920])
-      test(`R-14: a ${width} px, com o texto espaçado, nada é cortado nem cruza o disco`, async ({
+    for (const width of [320, 900, 1100, 1280, 1920])
+      test(`R-14: a ${width} px, com o texto espaçado, nada é cortado nem cruza o desenho`, async ({
         page,
       }) => {
         await semMovimento(page);
@@ -417,7 +462,9 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
     test('R-07: as letras entram e saem, a pílula muda de largura e tudo para', async ({
       page,
     }) => {
+      await page.clock.install();
       await page.goto(caminho);
+      await pararORelogio(page);
       await page.evaluate(() => document.fonts.ready);
       const pilula = page.locator('.topo-palavra');
       const largura = () => pilula.evaluate((parte) => parte.getBoundingClientRect().width);
@@ -456,6 +503,12 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       // No começo, a que sai está no lugar, e a que entra, embaixo.
       expect(Math.abs((await altura('.topo-sai i:first-child')) - meio)).toBeLessThan(10);
       expect(await altura('.topo-entra i:first-child')).toBeGreaterThan(meio + 20);
+      // Quase no fim, a pílula já tem a largura da palavra nova: não dá um salto quando para.
+      await page.evaluate(() => {
+        for (const animacao of document.querySelector('.topo-palavra')?.getAnimations() ?? [])
+          if (!(animacao instanceof CSSTransition)) animacao.currentTime = 499;
+      });
+      const quaseNoFim = await largura();
       await page.evaluate(() =>
         document
           .getAnimations()
@@ -463,6 +516,8 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
           .forEach((parte) => parte.finish()),
       );
       await expect(page.locator('.topo-sai')).toBeHidden();
+      expect(Math.abs((await largura()) - quaseNoFim)).toBeLessThan(1);
+      expect(Math.abs((await largura()) - antes)).toBeGreaterThan(5);
       expect(Math.abs((await altura('.topo-entra i:first-child')) - meio)).toBeLessThan(10);
     });
 
@@ -490,6 +545,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
     }) => {
       await page.clock.install();
       await page.goto(caminho);
+      await pararORelogio(page);
       await page.evaluate(() => document.fonts.ready);
       const frase = page.locator('.topo-entra');
       const vistas: (string | null)[] = [];
@@ -514,6 +570,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
     }) => {
       await page.clock.install();
       await page.goto(caminho);
+      await pararORelogio(page);
       const frase = page.locator('.topo-entra');
       await expect(async () => {
         await page.clock.runFor(1700);
@@ -546,6 +603,34 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
   });
 }
 
+// As duas medidas que os testes de cima usam acusam o defeito, posto aqui de propósito.
+test('R-07: a etiqueta em cima do rosto é acusada', async ({ page }) => {
+  await semMovimento(page);
+  await page.goto('/');
+  expect(await sobreORosto(page)).toEqual([]);
+  await page.locator('.topo-etiqueta').evaluate((etiqueta) => {
+    const disco = document.querySelector('.topo-disco')?.getBoundingClientRect();
+    const { x, y, width } = etiqueta.getBoundingClientRect();
+    if (!disco) throw new Error('falta o disco');
+    const ate = { x: disco.x + disco.width * 0.6 - width / 2, y: disco.y + disco.height * 0.4 };
+    etiqueta.style.translate = `${ate.x - x}px ${ate.y - y}px`;
+  });
+  expect(await sobreORosto(page)).toEqual([expect.stringContaining('topo-etiqueta')]);
+});
+
+test('R-07: o notebook em cima de um botão é acusado', async ({ page }) => {
+  await semMovimento(page);
+  await page.goto('/');
+  expect(await cobertos(page)).toEqual([]);
+  await page.locator('.topo-tela-ia').evaluate((tela) => {
+    const alvo = document.querySelector('.topo-escolha button')?.getBoundingClientRect();
+    const notebook = tela.querySelector('.notebook')?.getBoundingClientRect();
+    if (!alvo || !notebook) throw new Error('falta o botão ou o notebook');
+    tela.style.translate = `${alvo.x - notebook.x}px ${alvo.y - notebook.y}px`;
+  });
+  expect(await cobertos(page)).toContainEqual(expect.stringMatching(/: IA$/));
+});
+
 // O alto contraste tira o fundo e a sombra.
 test('R-14: no alto contraste, o escolhido tem borda, também com o foco', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
@@ -560,15 +645,30 @@ test('R-14: no alto contraste, o escolhido tem borda, também com o foco', async
   await expect(botao(page, 'Sistema')).toHaveCSS('outline', /1px/);
 });
 
-for (const { colorScheme, comContorno } of [
-  { colorScheme: 'light', comContorno: ['Sistema', 'Site'] },
-  { colorScheme: 'dark', comContorno: ['IA'] },
+const CLARO = { comContorno: ['Sistema', 'Site'], borda: 'rgb(163, 150, 138)' };
+const ESCURO = { comContorno: ['IA'], borda: 'rgb(125, 113, 104)' };
+// O escuro do aparelho e o do botão são dois blocos no CSS: um não pode mudar sem o outro.
+for (const { tema, colorScheme, peloBotao, comContorno, borda } of [
+  { tema: 'claro do aparelho', colorScheme: 'light', peloBotao: false, ...CLARO },
+  { tema: 'escuro do aparelho', colorScheme: 'dark', peloBotao: false, ...ESCURO },
+  { tema: 'claro do botão', colorScheme: 'dark', peloBotao: true, ...CLARO },
+  { tema: 'escuro do botão', colorScheme: 'light', peloBotao: true, ...ESCURO },
 ] as const)
-  test(`R-14: no tema ${colorScheme}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
+  test(`R-14, R-18: no ${tema}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/');
+    if (peloBotao) {
+      await page.getByRole('button', { name: pt.temaEscuro }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-tema', tema.split(' ')[0] ?? '');
+    }
+    // A borda dos que não estão escolhidos, no começo todos eles.
+    for (const nome of ['IA', 'Site'])
+      await expect(botao(page, nome)).toHaveCSS(
+        'box-shadow',
+        new RegExp(borda.replace(/[()]/g, '\\$&')),
+      );
     const achados: { nome: string; contraste: number; contornado: boolean }[] = [];
     for (const nome of ['IA', 'Automação', 'Sistema', 'Atendimento', 'Site']) {
       await botao(page, nome).click();
@@ -627,6 +727,46 @@ test('R-07: só a foto da tela escolhida é pedida', async ({ page }) => {
   expect(doTopoPedidas()).toEqual([]);
   await botao(page, 'Site').click();
   await expect.poll(() => doTopoPedidas().length).toBeGreaterThan(0);
+});
+
+for (const { width, height, arquivo } of [
+  // Em janela baixa, quem limita o disco é a altura: a foto tem 355 px de largura.
+  { width: 1920, height: 600, arquivo: '/foto-topo-480.webp' },
+  { width: 1920, height: 1080, arquivo: '/foto-topo-640.webp' },
+])
+  test(`R-07: a ${width} × ${height}, a foto pedida é a do tamanho do disco`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const pedida = page.locator('.topo .foto');
+    await expect
+      .poll(() => pedida.evaluate((foto: HTMLImageElement) => new URL(foto.currentSrc).pathname))
+      .toBe(arquivo);
+  });
+
+test('R-07: a tela que sai esmaece com o conteúdo dela', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await pararORelogio(page);
+  await page.evaluate(() => document.fonts.ready);
+  // No meio da saída, na mesma tarefa da escolha: nenhum tempo passa.
+  const saida = await page.evaluate(async () => {
+    document.querySelectorAll<HTMLElement>('.topo-escolha button')[1]?.click();
+    await Promise.resolve();
+    const antiga = document.querySelector('.topo-tela-ia');
+    if (!antiga) throw new Error('falta a tela da IA');
+    for (const animacao of antiga.getAnimations()) {
+      animacao.pause();
+      animacao.currentTime = 100;
+    }
+    const conteudo = [...antiga.querySelectorAll('.tela *')];
+    return {
+      opacidade: Number(getComputedStyle(antiga).opacity),
+      aVista: conteudo.some((parte) => parte.checkVisibility({ visibilityProperty: true })),
+    };
+  });
+  expect(saida.opacidade).toBeGreaterThan(0);
+  expect(saida.opacidade).toBeLessThan(1);
+  expect(saida.aVista).toBe(true);
 });
 
 // Quem recarrega ou volta de outra página continua onde estava.
