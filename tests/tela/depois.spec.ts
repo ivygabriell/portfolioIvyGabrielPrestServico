@@ -61,6 +61,7 @@ test('R-14: se o arquivo não chega, tudo aparece inteiro e parado', async ({ pa
   const aba = page.locator('.trabalhos-abas button').nth(1);
   await aba.click();
   await expect(aba).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.trabalhos .bot')).toBeHidden();
   const etapa = page.locator('.sobre-etapas button').nth(2);
   await etapa.click();
   await expect(etapa).toHaveAttribute('aria-pressed', 'true');
@@ -132,6 +133,25 @@ test('R-10: "Ver de novo" aparece com a cena, sem mudar nada de lugar', async ({
   soltar();
   await expect(page.locator('.medida-repetir')).toBeVisible();
   expect(await lugares()).toEqual(antes);
+});
+
+test('R-21: o bot de Trabalhos só aparece quando o movimento chega, já em cima da aba escolhida', async ({
+  page,
+}) => {
+  const soltar = await segurarArquivo(page);
+  await page.goto('/');
+  await esperarReact(page);
+  const aba = page.locator('.trabalhos-abas button').nth(1);
+  const bot = page.locator('.trabalhos .bot');
+  await aba.click();
+  await expect(bot).toBeHidden();
+  soltar();
+  await expect(bot).toBeVisible();
+  const meio = (parte: Element) => {
+    const { left, width } = parte.getBoundingClientRect();
+    return left + width / 2;
+  };
+  expect(Math.abs((await bot.evaluate(meio)) - (await aba.evaluate(meio)))).toBeLessThan(2);
 });
 
 test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }) => {
