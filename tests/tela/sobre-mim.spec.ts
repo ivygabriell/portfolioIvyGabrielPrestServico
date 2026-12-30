@@ -273,7 +273,13 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           await etapa(page, etapas[0].nome).press('Enter');
           const antes = await lugares(page, fixas);
           await etapa(page, etapas[3].nome).press('Enter');
-          expect(await lugares(page, fixas)).toEqual(antes);
+          // Em décimos de pixel. No Firefox a rolagem para em fração de pixel, e a soma com ela pode
+          // arredondar um décimo para o outro lado.
+          const desvios = (await lugares(page, fixas)).flatMap((medidas, i) =>
+            medidas.map((medida, j) => Math.abs(medida - (antes[i]?.[j] ?? Infinity))),
+          );
+          expect(desvios).toHaveLength(4 * 4);
+          expect(Math.max(...desvios)).toBeLessThanOrEqual(1);
           const [daFrase, doBotao, daEtapa] = await Promise.all([
             frases(page).boundingBox(),
             page.locator('.sobre-quadro > .botao').boundingBox(),
