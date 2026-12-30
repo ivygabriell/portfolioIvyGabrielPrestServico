@@ -4,8 +4,9 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { pedirMovimento } from '../../movimento/depois';
 import { interagir } from '../../movimento/interagir';
 import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
@@ -34,6 +35,13 @@ class Observador {
   }
 }
 
+// O arquivo chega uma vez só, e a cena espera a página acalmar depois disso.
+beforeAll(async () => {
+  void pedirMovimento();
+  await interagir();
+  await new Promise((pronto) => setTimeout(pronto, 200));
+});
+
 let raiz: Root;
 let reduzido: boolean;
 let rolagens: number[];
@@ -54,7 +62,6 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Servicos textos={pt} />));
-  await act(interagir);
 });
 afterEach(async () => {
   await act(async () => raiz.unmount());
