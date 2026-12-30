@@ -379,7 +379,14 @@ const ondeEsta = async (page: Page, id: string) => {
   await expect(secao(page)).toHaveAttribute('data-rolando');
   return page.locator(id).evaluate((parte) => parte.getBoundingClientRect().top);
 };
-const recarregar = (page: Page) => page.reload();
+/**
+ * O WebKit guarda a posição um instante depois de a rolagem parar. Recarregada antes disso, a página
+ * volta à posição anterior, em qualquer site: aqui quem espera é o teste.
+ */
+const recarregar = async (page: Page) => {
+  await page.waitForTimeout(600);
+  await page.reload();
+};
 const irEVoltar = async (page: Page) => {
   await page.goto('/en/');
   await page.goBack();
@@ -411,6 +418,66 @@ for (const { volta, voltar } of [
   });
 }
 
+/** Abre a página com os scripts presos no servidor, como numa rede ruim. Devolve quem os solta. */
+async function abrirSemOScript(page: Page, caminho = '/') {
+  let soltar = () => {};
+  const presos = new Promise<void>((pronto) => (soltar = pronto));
+  await page.route('**/*.js', async (rota) => {
+    await presos;
+    await rota.continue();
+  });
+  await page.goto(caminho, { waitUntil: 'commit' });
+  // Sem esperar as fontes: no WebKit, o document.fonts.ready só vem depois de a página carregar.
+  await page.getByRole('contentinfo').waitFor();
+  return soltar;
+}
+const alturaDaSecao = (page: Page) =>
+  secao(page).evaluate((parte) => parte.getBoundingClientRect().height);
+
+for (const [width, height] of [
+  [360, 640],
+  [360, 780],
+  [768, 1024],
+  [1000, 540],
+  [1280, 780],
+  [1920, 1080],
+] as const) {
+  test(`R-15: a ${width}x${height}, ligar a seção não muda a altura dela`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const soltar = await abrirSemOScript(page);
+    const antes = await alturaDaSecao(page);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    soltar();
+    await expect(secao(page)).toHaveAttribute('data-rolando');
+    expect(Math.abs((await alturaDaSecao(page)) - antes)).toBeLessThan(1);
+  });
+
+  test(`R-09: a ${width}x${height}, sem o script, há etapa à vista em cada ponto da seção`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const soltar = await abrirSemOScript(page);
+    expect(await paradas(page)).toEqual(PRONTAS);
+    const semEtapa = await secao(page).evaluate(async (parte) => {
+      const { top, height } = parte.getBoundingClientRect();
+      const comeco = top + scrollY;
+      const vazios: number[] = [];
+      for (let andado = 0; andado <= height - innerHeight; andado += 60) {
+        scrollTo({ top: comeco + andado, behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        const aVista = [...parte.querySelectorAll('li')].map((etapa) => {
+          const caixa = etapa.getBoundingClientRect();
+          return Math.min(caixa.bottom, innerHeight) - Math.max(caixa.top, 0);
+        });
+        if (Math.max(...aVista) < 150) vazios.push(andado);
+      }
+      return vazios;
+    });
+    expect(semEtapa).toEqual([]);
+    soltar();
+  });
+}
+
 test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo antes', async ({
   page,
 }) => {
@@ -432,5 +499,11 @@ test.describe('sem JavaScript', () => {
       pt.como.etapas.map(({ nome }) => nome),
     );
     expect(await paradas(page)).toEqual(PRONTAS);
+    // Nada vai ligar a seção: ela tem a altura do que mostra.
+    const sobra = await secao(page).evaluate((parte) => {
+      const pe = parte.querySelector('.como-palco')?.getBoundingClientRect().bottom ?? 0;
+      return parte.getBoundingClientRect().bottom - pe;
+    });
+    expect(sobra).toBeLessThan(110);
   });
 });

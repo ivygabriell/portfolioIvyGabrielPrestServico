@@ -6,7 +6,6 @@ import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
 import { Figura } from './figuras';
 import { DESENHOS } from './linha';
-import { anotarRolagemAoSair, rolagemAnotada } from './pagina';
 import { acompanharPermissao, prenderNaRolagem } from './rolar';
 import './como-funciona.css';
 
@@ -20,18 +19,16 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   const [rolando, setRolando] = useState(false);
 
   const janela = useRef<HTMLSpanElement>(null);
-  // Só a primeira vez que a seção cresce vem da página que acabou de abrir.
-  const anotada = useRef<number>(undefined);
 
   useEffect(() => {
     const secao = palco.current?.closest('section');
     if (!janela.current || !secao) return;
     const fim = new AbortController();
-    anotada.current = rolagemAnotada();
-    anotarRolagemAoSair(secao, fim.signal);
     const mudar = (pode: boolean) => {
-      // Quem abriu a página com a seção parada já está no lugar certo.
-      if (!pode) anotada.current = undefined;
+      // Parada, ela não guarda a altura de quando rola, nem se o movimento for liberado depois.
+      if (!pode) secao.toggleAttribute('data-decidida', true);
+      // Rolando, quem mede é o prenderNaRolagem: este aviso anularia o dele, de que não cabe mais.
+      if (pode && secao.hasAttribute('data-rolando')) return;
       setRolando(pode);
     };
     acompanharPermissao(janela.current, mudar, fim.signal);
@@ -42,8 +39,7 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
     const secao = palco.current?.closest('section');
     if (!rolando || !secao) return;
     const ficarParada = () => setRolando(false);
-    const soltar = prenderNaRolagem(secao, ficarParada, anotada.current);
-    anotada.current = undefined;
+    const soltar = prenderNaRolagem(secao, ficarParada);
     if (!soltar) ficarParada();
     return soltar;
   }, [rolando]);

@@ -14,11 +14,13 @@ let topo: number;
 let quadros: FrameRequestCallback[];
 let avisarTela: ((entradas: object[]) => void)[];
 let avisarMedida: () => void;
-const rolarPor = vi.fn();
-const rolarPara = vi.fn();
+/** Se o CSS já dá à seção a altura de quando rola, até o script decidir. */
+let reservada: boolean;
+const rolarPor = vi.fn<(para: { top: number }) => void>();
 
 const secao = () => document.querySelector('section') ?? document.body;
 const rolando = () => secao().hasAttribute('data-rolando');
+const alta = () => rolando() || (reservada && !secao().hasAttribute('data-decidida'));
 const acesas = () => document.querySelectorAll('li[data-acesa]').length;
 
 beforeEach(() => {
@@ -27,16 +29,13 @@ beforeEach(() => {
   quadros = [];
   avisarTela = [];
   rolarPor.mockClear();
-  rolarPara.mockClear();
-  history.replaceState(null, '');
+  reservada = false;
   permitido = Object.assign(new EventTarget(), { matches: true });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('matchMedia', (consulta: string) =>
     consulta.includes('no-preference') ? permitido : new EventTarget(),
   );
   vi.stubGlobal('scrollBy', rolarPor);
-  vi.stubGlobal('scrollTo', rolarPara);
-  vi.stubGlobal('scrollY', 0);
   vi.stubGlobal('requestAnimationFrame', (quadro: FrameRequestCallback) => quadros.push(quadro));
   vi.stubGlobal('cancelAnimationFrame', () => {});
   vi.stubGlobal(
@@ -65,7 +64,7 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(56);
   // Parada, a seção tem 700 px; rolando, uma tela e mais 3.000 px.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(0, topo, 1280, rolando() ? alturaDaTela + 3000 : 700),
+    () => new DOMRect(0, topo, 1280, alta() ? alturaDaTela + 3000 : 700),
   );
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
@@ -156,79 +155,52 @@ it('R-15: a seção que cresce acima da tela não tira do lugar o que a pessoa v
   expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
 });
 
-it('R-15: a página recarregada volta para onde estava, sem somar o que a seção cresceu', async () => {
+it('R-14: a medida que avisa antes da janela, ao girar o celular, também deixa a seção parada', async () => {
   await montar();
-  vi.stubGlobal('scrollY', 4500);
-  dispatchEvent(new Event('pagehide'));
-  await act(async () => raiz.unmount());
-  raiz = createRoot(document.querySelector('div') ?? document.body);
-  // O navegador já repôs o que coube na página ainda baixa.
-  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000 + innerHeight);
-  vi.stubGlobal('scrollY', 2000);
-  topo = -1000;
-  rolarPor.mockClear();
-  await montar();
-  expect(rolarPara.mock.lastCall?.[0]).toMatchObject({ top: 4500 });
-  expect(rolarPor).not.toHaveBeenCalled();
-});
-
-it.each(['beforeunload', 'pagehide'])('R-15: no %s, a rolagem fica anotada', async (saida) => {
-  await montar();
-  vi.stubGlobal('scrollY', 4500);
-  dispatchEvent(new Event(saida));
-  expect(history.state).toEqual({ rolagem: 4500 });
-});
-
-it('R-15: a aba que se esconde anota a rolagem', async () => {
-  await montar();
-  vi.stubGlobal('scrollY', 4500);
-  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-  document.dispatchEvent(new Event('visibilitychange'));
-  expect(history.state).toEqual({ rolagem: 4500 });
-});
-
-it('R-15: a aba que volta a aparecer não anota nada', async () => {
-  await montar();
-  vi.stubGlobal('scrollY', 4500);
-  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-  document.dispatchEvent(new Event('visibilitychange'));
-  expect(history.state).toBeNull();
-});
-
-it('R-15: parada, a seção apaga a anotação, que contava com ela alta', async () => {
-  history.replaceState({ rolagem: 4500, outra: 1 }, '');
   alturaDaTela = 400;
-  await montar();
-  dispatchEvent(new Event('pagehide'));
-  expect(history.state).toEqual({ outra: 1 });
+  // Os dois avisos chegam antes de o React desenhar de novo.
+  await act(async () => {
+    avisarMedida();
+    dispatchEvent(new Event('resize'));
+  });
+  expect(rolando()).toBe(false);
 });
 
-it('R-15: quem abre com movimento reduzido e o libera depois não é levado à posição antiga', async () => {
-  history.replaceState({ rolagem: 4500 }, '');
+it('R-15: com a altura já reservada no CSS, ligar a seção não mexe na página', async () => {
+  reservada = true;
+  topo = -3500;
+  await montar();
+  expect(rolando()).toBe(true);
+  expect(rolarPor.mock.calls.filter(([{ top }]) => top !== 0)).toEqual([]);
+});
+
+it('R-15: se o desenho não cabe, a altura reservada sai, e quem estava abaixo fica onde está', async () => {
+  reservada = true;
+  alturaDaTela = 400;
+  topo = -3300;
+  await montar();
+  expect(rolando()).toBe(false);
+  // De 3.400 px para os 700 da seção parada.
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -2700 });
+});
+
+it('R-15: se o desenho não cabe, quem estava dentro da altura reservada vai ao começo', async () => {
+  reservada = true;
+  alturaDaTela = 400;
+  topo = -1500;
+  await montar();
+  expect(rolando()).toBe(false);
+  expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: -1500 });
+});
+
+it('R-15: quem libera o movimento depois não é tirado do lugar pela altura reservada', async () => {
   permitido.matches = false;
-  await montar();
-  await liberar();
-  expect(rolando()).toBe(true);
-  expect(rolarPara).not.toHaveBeenCalled();
-});
-
-it('R-15: a anotação vale uma vez só', async () => {
-  history.replaceState({ rolagem: 4500 }, '');
-  await montar();
-  expect(rolarPara).toHaveBeenCalledTimes(1);
-  await reduzir();
-  await liberar();
-  expect(rolando()).toBe(true);
-  expect(rolarPara).toHaveBeenCalledTimes(1);
-});
-
-it('R-15: quem rolou a página recarregada antes do script fica onde está', async () => {
-  history.replaceState({ rolagem: 4500 }, '');
-  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000 + innerHeight);
-  vi.stubGlobal('scrollY', 1200);
   topo = -700;
   await montar();
-  expect(rolarPara).not.toHaveBeenCalled();
+  // Liberado, o CSS reservaria a altura antes de o script segurar a página.
+  reservada = true;
+  await liberar();
+  expect(rolando()).toBe(true);
   expect(rolarPor.mock.lastCall?.[0]).toMatchObject({ top: 3100 });
 });
 

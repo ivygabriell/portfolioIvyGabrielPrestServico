@@ -42,13 +42,8 @@ const achar = (dentro: Element, seletor: string) => {
 /**
  * Liga a linha à rolagem. Chame com o bot e a linha inteira já na página, antes de ela ser pintada.
  * Devolve o desligar ou, se o desenho não cabe nesta tela, nada. Se deixar de caber depois, avisa.
- * A rolagem anotada é a de antes de a página recarregar.
  */
-export function prenderNaRolagem(
-  secao: HTMLElement,
-  naoCabeMais: () => void,
-  anotada: number | undefined,
-) {
+export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const palco = achar(secao, '.como-palco');
   const camera = achar(secao, '.como-camera');
   const cabeca = achar(secao, '.secao-cabeca');
@@ -82,11 +77,18 @@ export function prenderNaRolagem(
     return { ...novo, largura: medidas.largura, altura: medidas.altura };
   }
 
-  const repor = segurarPagina(secao, anotada);
+  const estavaDentro = estaDentro(secao);
+  const { height: alturaAntes } = secao.getBoundingClientRect();
+  const repor = segurarPagina(secao);
+  secao.toggleAttribute('data-decidida', true);
   secao.toggleAttribute('data-rolando', true);
   let quadro = posicionar();
   if (!quadro.cabe) {
     secao.toggleAttribute('data-rolando', false);
+    // A altura que o CSS tinha reservado sobrou.
+    const encolheu = secao.getBoundingClientRect().height < alturaAntes;
+    if (encolheu && estavaDentro) voltarAoComeco(secao);
+    else repor();
     return undefined;
   }
   repor();
@@ -153,10 +155,10 @@ export function prenderNaRolagem(
     observador.disconnect();
     animacao.desligar();
     // Ao girar o celular, a seção encolhe antes deste aviso: vale onde a pessoa estava até ali.
-    const estavaDentro = mudouDeTamanho() ? dentro : estaDentro(secao);
+    const aindaDentro = mudouDeTamanho() ? dentro : estaDentro(secao);
     const reporParada = segurarPagina(secao);
     secao.toggleAttribute('data-rolando', false);
-    if (estavaDentro) voltarAoComeco(secao);
+    if (aindaDentro) voltarAoComeco(secao);
     else reporParada();
   };
 }

@@ -161,12 +161,37 @@
   }
 }
 
+/* Onde o desenho cabe, a seção já sai do build com a altura de quando rola: o Safari repõe a rolagem
+   antes de o script ligar, e com a página ainda baixa a pessoa voltaria a outro lugar. Até lá, as
+   etapas prontas descem com a tela, presas pelo pé, e não sobra vazio. O script põe o data-decidida
+   quando assume. As telas são as do "cabe" de linha.ts, medidas. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @media (min-height: 620px),
+    (min-width: 356px) and (min-height: 600px),
+    (min-width: 900px) and (max-width: 1100px) and (min-height: 520px) {
+    #como:not([data-decidida]) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: var(--alto-rolando);
+    }
+    #como:not([data-decidida]) .como-palco {
+      position: sticky;
+      bottom: 24px;
+      align-self: end;
+    }
+  }
+}
+
 /* A rolagem desenha: o script põe o data-rolando, --k (a escala), --chao, --camera e --falta. O
    título e o palco ficam presos na tela, um em cima do outro. Só na tela: o papel tem a parada. */
 @media screen {
-  #como[data-rolando] {
+  #como {
     --alto-do-palco: max(100svh, 580px);
-    height: calc(var(--alto-do-palco) + 3 * 85svh);
+    --alto-rolando: calc(var(--alto-do-palco) + 3 * 85svh);
+  }
+  #como[data-rolando] {
+    height: var(--alto-rolando);
     padding: 0;
   }
   [data-rolando] > .secao-cabeca {
