@@ -1,207 +1,26 @@
-# CI do site. O NOME DO JOB vira o nome do check: não o renomeie.
-# As metas que ele cobra estão no CONSTRAINTS.md.
-name: CI
-
-# Roda em todo push de qualquer branch: a branch é checada no GitHub antes de ir para a main.
+# Sonda da #59, só nesta branch: não integra. Compara três lugares para o script da abertura no Firefox.
+name: Sonda
 on:
   push:
-    branches: ['**']
-
+    branches: ['ivygabriell/sonda-59-firefox']
 permissions:
   contents: read
-
-# Um push novo na mesma branch cancela a execução antiga.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  verify:
-    name: Testes, tipos e build
+  sonda:
+    name: ${{ matrix.versao }} (${{ matrix.tela }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # a cobertura compara com a base
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: node scripts/gitleaks.mjs # os testes de dados privados usam o de verdade
-      - run: npm run check:cobertura # todos os testes e a cobertura das linhas novas
-        env:
-          # Na main, o commit anterior a este envio; nas outras branches, a main.
-          BASE_DO_DIFF: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
-      - run: npm run check # silenciados, tipos, lint e formato
-      - run: npm run build
-
-  # R-01. Sem npm ci: a verificação só usa o Node, e nada de fora roda antes dela.
-  privado:
-    name: Dados privados
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # todos os commits da branch, inclusive o que ela apagou
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm run check:privado
-        env:
-          # Na main, os commits deste envio; nas outras branches, os que não estão na main.
-          BASE_DOS_COMMITS: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
-
-  # Também sem npm ci: o osv-scanner lê só o package-lock.json, antes de qualquer pacote rodar.
-  vulnerabilidades:
-    name: Vulnerabilidades
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm run check:vulnerabilidades
-
-  # Sozinho na máquina, para os outros testes não atrasarem a medição. Usa o Chrome do executor.
-  lighthouse:
-    name: Lighthouse
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run lhci
-
-  # Os testes de tela de cada motor, em partes ao mesmo tempo. Para mudar o número, mude só a lista de
-  # partes: o --shard e o nome usam o tamanho dela, o strategy.job-total. Os motores mais lentos têm
-  # mais partes. São 30 partes e 4 jobs, e a conta roda até 20 ao mesmo tempo: os outros esperam a vez.
-  # O que importa é nenhuma parte chegar perto dos 12 minutos: com 5, o Chromium passou deles.
-  # https://playwright.dev/docs/test-sharding
-  # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#strategy-context
-  # Um job por motor, e não um motor na matriz: o needs junta a matriz inteira num resultado só, e a
-  # falha de um motor reprovaria os três.
-  partes-chromium:
-    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (chromium)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30 # os 12 dos testes e a folga para baixar a imagem e montar o site
-    # Já traz os navegadores e o que eles pedem do sistema: nada vem do apt. A versão é a do
-    # package-lock.json, e o resolute é o Ubuntu 26.04, o mesmo do executor. Sem a DejaVu do
-    # executor, um símbolo (✓, →) e a sans-serif, que aqui é a Liberation Sans, têm outra largura.
-    # https://playwright.dev/docs/ci#via-containers
-    container: &navegadores
+    timeout-minutes: 12
+    container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      # O usuário do executor, dono do HOME: o Firefox não abre como root no HOME de outro usuário.
-      # O ipc é para o Chromium: https://playwright.dev/docs/docker#recommended-docker-configuration
       options: --user 1001 --ipc=host
     strategy:
-      fail-fast: false # a falha numa parte não esconde o resultado das outras
-      matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8]
-    env:
-      TELA_MOTOR: chromium
-    steps: &passos-da-parte
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      # As famílias genéricas usam as fontes Liberation, e o passo seguinte falha se não usarem.
-      # A barra em sans\-serif: sem ela, o fc-match lê o hífen como o começo do tamanho da letra.
-      # https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-      - run: echo "FONTCONFIG_FILE=$PWD/.github/fontes-do-ci.conf" >> "$GITHUB_ENV"
-      - run: |
-          for par in 'sans\-serif=Liberation Sans' 'serif=Liberation Serif' 'monospace=Liberation Mono'; do
-            familia=${par%%=*} esperada=${par#*=}
-            fonte=$(fc-match -f '%{family}' "$familia")
-            printf '%s: %s\n' "$familia" "$fonte"
-            test "$fonte" = "$esperada" || { printf '::error::%s caiu em "%s", e não em "%s"\n' "$familia" "$fonte" "$esperada"; falhou=1; }
-          done
-          test -z "$falhou"
-      # Sem o relator do playwright.config.ts: uma parte pode não ter teste de um tamanho. Quem conta
-      # os testes de cada tamanho é o job tela, com as partes somadas.
-      - run: npm run test:tela -- --shard=${{ matrix.parte }}/${{ strategy.job-total }} --reporter=list,blob
-        timeout-minutes: 12
-      # Os dois artefatos são públicos, e o primeiro sai também na execução verde: sem dado privado.
-      # O que rodou nesta parte, para o job tela somar. Rodar de novo troca o da tentativa anterior.
-      - uses: actions/upload-artifact@v7
-        with:
-          name: parte-${{ env.TELA_MOTOR }}-${{ matrix.parte }}
-          path: blob-report/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 3
-      # O trace de uma falha se abre com npx playwright show-trace.
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: tela-${{ env.TELA_MOTOR }}-${{ matrix.parte }}-${{ github.run_attempt }}
-          path: test-results/
-          if-no-files-found: ignore # a falha pode ter vindo antes dos testes
-          retention-days: 3
-
-  partes-firefox:
-    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (firefox)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    container: *navegadores
-    strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        versao: [antes-do-css, depois-do-css, antes-e-elemento-no-fim]
+        tela: [celular, desktop]
     env:
       TELA_MOTOR: firefox
-    steps: *passos-da-parte
-
-  partes-webkit:
-    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (webkit)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    container: *navegadores
-    strategy:
-      fail-fast: false
-      matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    env:
-      TELA_MOTOR: webkit
-    steps: *passos-da-parte
-
-  # O check que a proteção da main exige. Roda sempre, até com a execução cancelada: um job pulado
-  # contaria como verde. Passa só se todas as partes do motor passaram e nenhum teste se perdeu.
-  # Depois de 3 dias, os artefatos das partes somem: para rodar de novo, só "Re-run all jobs".
-  tela:
-    name: Testes de tela (${{ matrix.motor }})
-    needs: [partes-chromium, partes-firefox, partes-webkit]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false # a falha num motor não esconde o resultado dos outros
-      matrix:
-        motor: [chromium, firefox, webkit]
-    env:
-      TELA_MOTOR: ${{ matrix.motor }}
-      RESULTADO_DAS_PARTES: ${{ needs[format('partes-{0}', matrix.motor)].result }}
     steps:
-      - run: test "$RESULTADO_DAS_PARTES" = success # failure, cancelled e skipped reprovam
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -210,11 +29,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: parte-${{ matrix.motor }}-*
-          path: partes
-          merge-multiple: true
-      - run: npx --no-install playwright test --list --reporter=json > todos.json
-      - run: npx --no-install playwright merge-reports --reporter=json partes > rodaram.json
-      - run: node tests/metas/soma-das-partes.ts todos.json rodaram.json
+      - if: matrix.versao != 'depois-do-css'
+        run: |
+          perl -0pi -e 's/\(estilo\) => `\$\{estilo\}(<script src="\$\{abertura\}"><\/script>)`/`<head>$1`/; s/\/<link rel="stylesheet"\[\^>\]\*>\//"<head>"/' src/gerar.tsx
+          grep -A4 'html.replace' src/gerar.tsx
+      - if: matrix.versao == 'antes-e-elemento-no-fim'
+        run: |
+          perl -0pi -e 's/      <Abertura nome=\{textos.abertura\} \/>\n//; s/(      <Aviso texto=)/      <Abertura nome={textos.abertura} \/>\n$1/' src/paginas/Inicio.tsx
+          grep -n '<Abertura\|<Aviso\|<Rodape' src/paginas/Inicio.tsx
+      - run: node -e "fs.rmSync('dist',{recursive:true,force:true})" && node scripts/build.mjs
+      - run: grep -o '<head>.\{60\}\|.\{90\}<script src="/assets/abertura[^>]*>' dist/index.html
+      - run: npx playwright test --project=firefox-${{ matrix.tela }} --reporter=list --repeat-each=4 -g "quem escolheu Dúvidas e subiu|o menu leva à seção da página|com o estilo atrasado|no link direto para uma seção" tests/tela/idioma.spec.ts tests/tela/nao-encontrada.spec.ts tests/tela/abertura.spec.ts
