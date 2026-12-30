@@ -12,7 +12,7 @@ const frases = (page: Page) => page.locator('#servicos h3 button');
 /** Espera o React e o arquivo do movimento, que traz o botão de pausa. */
 async function esperarMovimento(page: Page) {
   await esperarReact(page);
-  await expect(page.locator('.servicos-pausa-espera')).toHaveCount(0);
+  await expect(page.locator('.servicos-pausa')).toHaveAttribute('data-liga');
 }
 
 /**
