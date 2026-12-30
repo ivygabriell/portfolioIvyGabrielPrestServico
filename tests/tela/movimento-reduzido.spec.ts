@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { segurarAviso } from './apoio/aviso';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
 
@@ -71,6 +72,7 @@ for (const { caminho, textos } of [
     expect(await movimentos(page)).toEqual([]);
 
     await page.keyboard.press('Escape');
+    await segurarAviso(page);
     await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await movimentos(page)).toEqual([]);

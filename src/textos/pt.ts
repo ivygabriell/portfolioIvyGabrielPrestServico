@@ -37,6 +37,7 @@ export const pt = {
   // Também só do leitor de tela, mas estão em processo/textos.md.
   som: 'Som',
   temaEscuro: 'Tema escuro',
+  abertura: 'IVY GABRIEL',
   leitor: {
     logo: 'Ivy Gabriel, início',
     menu: 'Seções',
