@@ -275,6 +275,31 @@ it('R-13: desmontar na espera devolve a placa ao lugar e solta os observadores',
   expect(observadores).toEqual([]);
 });
 
+// O Firefox e o WebKit entregam depois do disconnect o aviso que já estava a caminho.
+it.each([
+  ['desmontar', () => desligar()],
+  ['imprimir', () => window.dispatchEvent(new Event('beforeprint'))],
+])('R-13: um aviso que chega depois de %s não esconde a placa de novo', (_, devolver) => {
+  desligar = trazerPlaca(cena());
+  const daCena = observadores.filter(({ alvo }) => alvo === cena());
+  devolver();
+  daCena.forEach((atrasado) => atrasado.avisar(false));
+  expect(fase()).toBeUndefined();
+});
+
+it('R-13: um aviso atrasado no caminho não manda a placa de volta', () => {
+  desligar = trazerPlaca(cena());
+  // O último é o da placa. O laço dos bots tem o dele, e com a cena fora da tela a põe no lugar.
+  const daPlaca = observadores.at(-1);
+  avisar();
+  passar(1000);
+  rolarAte(100);
+  passar(50);
+  expect(fase()).toBe('vindo');
+  daPlaca?.avisar(false);
+  expect(fase()).toBe('vindo');
+});
+
 it('R-13: desmontar no caminho devolve a placa ao lugar e solta tudo', () => {
   partir();
   desligar();
