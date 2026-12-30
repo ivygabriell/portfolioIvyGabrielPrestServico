@@ -2,7 +2,12 @@
 // build com a altura final (como-funciona.css). Muda nos outros casos: a janela que cresceu, o celular
 // que girou, o movimento que a pessoa liberou ou o texto aumentado, que não deixa o desenho caber.
 
-const rolarPor = (top: number) => scrollBy({ top, behavior: 'instant' });
+export const PERMITIDO = '(prefers-reduced-motion: no-preference)';
+
+/** Só rola se há o que andar: no WebKit, até um scrollBy de zero corta a rolagem animada da pessoa. */
+function rolarPor(top: number) {
+  if (Math.abs(top) >= 1) scrollBy({ top, behavior: 'instant' });
+}
 
 /** Se a pessoa está dentro da seção: ela já passou do alto da tela, e ainda cobre metade dela. */
 export function estaDentro(secao: Element) {

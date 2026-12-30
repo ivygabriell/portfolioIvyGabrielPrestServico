@@ -197,7 +197,26 @@ it('R-15: com a altura já reservada no CSS, ligar a seção não mexe na págin
   topo = -3500;
   await montar();
   expect(rolando()).toBe(true);
-  expect(rolarPor.mock.calls.filter(([{ top }]) => top !== 0)).toEqual([]);
+  // Nem com zero: no WebKit, isso corta a rolagem animada da pessoa.
+  expect(rolarPor).not.toHaveBeenCalled();
+});
+
+it('R-15: mudar a janela com a seção à vista não troca as etapas prontas', async () => {
+  await abrir();
+  await act(async () => avisarVista(true));
+  alturaDaTela = 900;
+  await act(async () => dispatchEvent(new Event('resize')));
+  expect(rolando()).toBe(false);
+});
+
+it('R-14, R-15: reduzir o movimento não tira do lugar quem está abaixo da seção', async () => {
+  topo = -3500;
+  await montar();
+  rolarPor.mockClear();
+  await reduzir();
+  expect(rolando()).toBe(false);
+  // De 3.800 px para os 700 da seção parada.
+  expect(rolarPor).toHaveBeenCalledExactlyOnceWith({ top: -3100, behavior: 'instant' });
 });
 
 it('R-15: se o desenho não cabe, a altura reservada sai, e quem estava abaixo fica onde está', async () => {

@@ -2,9 +2,7 @@
 // desenho cabe; nos outros casos, a seção fica como saiu do build, com as quatro etapas prontas.
 import { animarBots } from '../../movimento/bots';
 import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
-import { estaDentro, segurarPagina, voltarAoComeco } from './pagina';
-
-const PERMITIDO = '(prefers-reduced-motion: no-preference)';
+import { PERMITIDO, estaDentro, segurarPagina, voltarAoComeco } from './pagina';
 
 const achar = (dentro: Element, seletor: string) => {
   const parte = dentro.querySelector<HTMLElement>(seletor);

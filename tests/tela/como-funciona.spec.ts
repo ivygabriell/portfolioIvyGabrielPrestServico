@@ -489,6 +489,20 @@ for (const [width, height] of [
   });
 }
 
+test('R-15: ligar a seção não corta a rolagem de quem aperta End', async ({ page }) => {
+  await abrirRolando(page);
+  await irAte(page, 1);
+  await recarregar(page);
+  await esperarMovimento(page);
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  // No caminho, a seção sai da tela e liga.
+  await page.keyboard.press('End');
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await expect
+    .poll(() => page.evaluate(() => document.body.scrollHeight - innerHeight - scrollY))
+    .toBeLessThan(2);
+});
+
 test.describe('o movimento que chega depois da abertura', () => {
   // Aqui, quem interage é cada teste.
   test.use({ interage: false });
@@ -496,6 +510,12 @@ test.describe('o movimento que chega depois da abertura', () => {
   const irParaASecao = (page: Page) =>
     secao(page).evaluate((parte) => {
       scrollTo({ top: parte.getBoundingClientRect().top + scrollY + 300, behavior: 'instant' });
+    });
+  /** Perto do fim da altura reservada: sem ela, este lugar já é de outra seção. */
+  const irAoFimDaSecao = (page: Page) =>
+    secao(page).evaluate((parte) => {
+      const { bottom } = parte.getBoundingClientRect();
+      scrollTo({ top: bottom + scrollY - innerHeight - 200, behavior: 'instant' });
     });
   const topoDaSecao = (page: Page) =>
     secao(page).evaluate((parte) => parte.getBoundingClientRect().top);
@@ -545,15 +565,24 @@ test.describe('o movimento que chega depois da abertura', () => {
     await page.route(ARQUIVO, (rota) => rota.abort());
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/');
-    // Perto do fim da altura reservada, que some quando a tela deita.
-    await secao(page).evaluate((parte) => {
-      const { bottom } = parte.getBoundingClientRect();
-      scrollTo({ top: bottom + scrollY - innerHeight - 200, behavior: 'instant' });
-    });
+    await irAoFimDaSecao(page);
     await expect(secao(page)).toBeInViewport();
     await page.setViewportSize({ width: 780, height: 360 });
     // Sem quem a segure, sobraria só uma beira da seção no alto da tela.
     await expect(secao(page).locator('h2')).toBeInViewport();
+  });
+
+  test('R-14, R-15: reduzir o movimento com as etapas ainda paradas leva ao começo da seção', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await irAoFimDaSecao(page);
+    await esperarMovimento(page);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(300);
+    await expect(secao(page).locator('h2')).toBeInViewport();
+    expect(await paradas(page)).toEqual(PRONTAS);
   });
 });
 
