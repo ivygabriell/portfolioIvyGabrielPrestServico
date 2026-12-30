@@ -32,6 +32,8 @@ jobs:
           cache: npm
       - run: npm ci
       - if: matrix.versao == 'foto'
-        run: sed -i "s/^        await page.close();/        await page.screenshot({ fullPage: true });\\n        await page.close();/" tests/tela/apoio/tela.ts && grep -n -A1 'screenshot({' tests/tela/apoio/tela.ts
+        run: |
+          perl -pi -e 's/^        await page\.close\(\);/        await page.screenshot({ fullPage: true });\n        await page.close();/' tests/tela/apoio/tela.ts
+          grep -n -A1 'screenshot({' tests/tela/apoio/tela.ts
       - run: node -e "fs.rmSync('dist',{recursive:true,force:true})" && node scripts/build.mjs
       - run: npx playwright test --project=webkit-desktop --workers=2 --reporter=list -g "$TITULO" tests/tela/${{ matrix.teste }}.spec.ts
