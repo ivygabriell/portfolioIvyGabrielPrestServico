@@ -16,6 +16,15 @@ const perguntas = (page: Page) => page.locator('#duvidas h3 button');
 const respostas = (page: Page) => page.locator('#duvidas .duvida p').filter({ visible: true });
 
 /**
+ * Espera o navegador avisar onde o bot está: só depois ele acompanha a pergunta aberta. Um WebKit que
+ * acabou de abrir demora a avisar, e o waitForFunction pede quadros de verdade (#135).
+ */
+const esperarBot = (page: Page) =>
+  page.waitForFunction(() =>
+    document.querySelector('#duvidas .bot')?.getAttribute('style')?.includes('--altura'),
+  );
+
+/**
  * Abre as dez, uma por uma, em cada largura, e diz o que ficou cortado ou coberto. Sem movimento, a
  * tela já está no fim quando o clique volta.
  */
@@ -101,6 +110,7 @@ for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
       await esperarReact(page);
+      await esperarBot(page);
       const achados: string[] = [];
       for (const width of LARGURAS) {
         await page.setViewportSize({ width, height: 720 });
@@ -113,6 +123,7 @@ for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(caminho);
       await esperarReact(page);
+      await esperarBot(page);
       await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
       const achados: string[] = [];
       for (const width of LARGURAS) {

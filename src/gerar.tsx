@@ -91,12 +91,16 @@ async function gerarHtml(
 }
 
 /**
- * Põe o script da abertura no começo do <head>, onde o navegador o roda antes de pintar. Fica fora do
- * React, que o levaria para depois da pintura (async); ao assumir a página, ele pula o que não é dele.
+ * Põe o script da abertura no <head>, onde o navegador o roda antes de pintar. Fica fora do React, que
+ * o levaria para depois da pintura (async); ao assumir a página, ele pula o que não é dele. Vem depois
+ * do estilo: antes dele, o Firefox rolava até a seção do link com a página sem estilo e parava no fim.
  */
 function comAbertura(html: string, { abertura }: Arquivos): string {
-  const comScript = html.replace('<head>', `<head><script src="${abertura}"></script>`);
-  if (comScript === html) throw new Error('o HTML da página inicial não tem <head>.');
+  const comScript = html.replace(
+    /<link rel="stylesheet"[^>]*>/,
+    (estilo) => `${estilo}<script src="${abertura}"></script>`,
+  );
+  if (comScript === html) throw new Error('o HTML da página inicial não tem o estilo.');
   return comScript;
 }
 

@@ -92,6 +92,11 @@ it('R-19: o script da abertura roda antes da primeira pintura: no <head>, sem as
   expect(script?.getAttributeNames()).toEqual(['src']);
 });
 
+it('R-19: o script da abertura vem logo depois do estilo, para a página não rolar até a seção sem ele', async () => {
+  const script = (await lerPagina('index.html')).head.querySelector('script');
+  expect(script?.previousElementSibling?.getAttribute('href')).toBe(ARQUIVOS.estilo);
+});
+
 it('R-19: o nome da abertura está no HTML, escondido e fora do leitor de tela', async () => {
   const abertura = (await lerPagina('index.html')).querySelector('.abertura');
   expect(abertura?.textContent).toBe('IVYGABRIEL');
