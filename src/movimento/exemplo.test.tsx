@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Exemplo } from './exemplo';
+import { interagir } from './interagir';
 
 let observadores: { alvo: Element; avisar: (isIntersecting: boolean) => void }[];
 let raiz: Root;
@@ -32,6 +33,7 @@ beforeEach(async () => {
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Exemplo />));
+  await act(interagir);
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -50,7 +52,8 @@ it('R-21: a cena parada é a final, até começar', async () => {
   expect(cena?.dataset.comecou).toBeUndefined();
   if (cena) cena.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
   await act(async () => observadores.find(({ alvo }) => alvo === cena)?.avisar(true));
-  expect(cena?.dataset.comecou).toBe('true');
+  // Ela espera a página acalmar depois que o arquivo chega.
+  await vi.waitFor(() => expect(cena?.dataset.comecou).toBe('true'));
 });
 
 it('R-21: desmontar solta os observadores', async () => {

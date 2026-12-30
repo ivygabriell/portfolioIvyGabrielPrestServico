@@ -96,6 +96,8 @@ export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Par
     construir();
   };
   repetir.addEventListener('click', tocarDeNovo, { signal });
+  // Antes disto, o botão não faria nada, e o CSS só guarda o lugar dele.
+  repetir.dataset.liga = '';
   // Quem chega pelo teclado vê o desenho pronto, sem esperar a cena.
   const focar = ({ target }: FocusEvent) => {
     const peloTeclado = target instanceof Element && target.matches(':focus-visible');
@@ -110,6 +112,7 @@ export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Par
 
   return () => {
     fim.abort();
+    delete repetir.dataset.liga;
     vida.desligar();
     ficarPronta();
   };

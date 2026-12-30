@@ -1,6 +1,5 @@
 import { AcaoConversa, IconeConversa } from '../componentes/BotaoConversa';
-import { blocosEmSequencia } from '../movimento/entrada';
-import { logoQueSobe } from '../movimento/letras';
+import { blocosEmSequencia, logoQueSobe } from '../movimento/refs';
 import type { Textos } from '../textos/tipos';
 import './rodape.css';
 

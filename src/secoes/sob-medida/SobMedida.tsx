@@ -4,9 +4,9 @@ import { Ilha } from '../../aparelhos/Ilha';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
+import { quandoChegar } from '../../movimento/depois';
 import type { Idioma, Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
-import { ligarCena } from './cena';
 import { Planta } from './Planta';
 import './sob-medida.css';
 
@@ -45,12 +45,14 @@ export function SobMedida({ textos }: { textos: Textos }) {
   const desenho = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (cena.current && cartao.current && desenho.current && botao.current)
-      return ligarCena(cena.current, {
-        cartao: cartao.current,
-        desenho: desenho.current,
-        repetir: botao.current,
-      });
+    const { current } = cena;
+    if (!current || !cartao.current || !desenho.current || !botao.current) return;
+    const partes = {
+      cartao: cartao.current,
+      desenho: desenho.current,
+      repetir: botao.current,
+    };
+    return quandoChegar(({ ligarMedida }) => ligarMedida(current, partes));
   }, []);
   return (
     <Secao id="medida" titulo={textos.secoes.medida} apoio={apoio}>
