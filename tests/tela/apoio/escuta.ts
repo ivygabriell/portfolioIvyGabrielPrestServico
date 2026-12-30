@@ -128,6 +128,22 @@ export const sonsOuvidos = (page: Page) =>
     return sons;
   });
 
+/**
+ * Dá o primeiro toque e espera o som dele. O site não toca o que demorar mais de 0,3 s, e abrir o
+ * áudio na máquina do CI às vezes demora mais: até o som sair, o relógio desse prazo fica parado. Os
+ * sons seguintes não esperam o áudio abrir. O prazo é cobrado em src/som/tocador.test.ts.
+ */
+export async function ouvirPrimeiroSom(page: Page, tocar: () => Promise<void>) {
+  await page.evaluate(() => {
+    const agora = performance.now();
+    performance.now = () => agora;
+  });
+  await tocar();
+  await expect.poll(() => sonsOuvidos(page)).toBe(1);
+  // O relógio do navegador, que estava por baixo.
+  await page.evaluate(() => Reflect.deleteProperty(performance, 'now'));
+}
+
 /** O silêncio desde o último som, em segundos do relógio do áudio. */
 export const silencioAgora = (page: Page) =>
   page.evaluate(() => {
