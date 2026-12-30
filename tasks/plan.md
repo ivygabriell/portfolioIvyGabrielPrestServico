@@ -8,6 +8,8 @@ Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues 
 
 **Segunda revisão de 2026-12-28, aprovada pela pessoa:** a copy completa, IA e Automação no topo, telas vivas em quatro seções e som só de clique. A ordem não muda. Ela pediu para seguir até o fim sem parar, desde que o caminho não mude.
 
+**Situação em 2026-12-30:** as nove seções e a abertura estão na `main`. Restam só os PRs do fim, da conferência (#23) e da documentação (#24), e a publicação, que espera o ok da pessoa. No caminho, a #134 mudou a ordem: o movimento das seções passou a chegar depois da abertura (decisão 004), e as últimas seções entraram empilhadas, uma sobre a outra.
+
 ## Overview
 
 Reconstruir em React a página aprovada, em português e inglês, com as proteções e os testes antes das seções. Nada é publicado neste plano.
@@ -109,8 +111,8 @@ Correm juntas todas as tarefas prontas: as dependências já estão na `main`, e
 | O Firefox não roda | Med | provado no CI já na T02 |
 | O inglês, com outro tamanho, quebra o desenho | Med | cada seção é testada nas duas línguas |
 | O React deixa pouca folga de JavaScript | Med | limite de 90 KB medido em todo PR a partir da T05 |
-| A 404 em inglês não funciona na Vercel | Low | conferida na primeira prévia hospedada, antes de publicar |
+| A 404 em inglês não funciona na Cloudflare | Low | provada no runtime dela, no computador; conferida de novo com o site no ar (#23) |
 
 ## Open Questions
 
-Só para publicar: os trabalhos que ficam e o site de cada um, domínio, plano da hospedagem, armazenamento das fotos e o número do WhatsApp.
+Só para publicar, e só da pessoa: a conta na Cloudflare, o domínio `.com`, os sons e o "Vamos começar" num celular, e o ok final. Os endereços dos trabalhos podem vir depois. As fotos e o número do WhatsApp já estão no computador dela, em `privado/`.
