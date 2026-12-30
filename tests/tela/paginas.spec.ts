@@ -37,42 +37,22 @@ test('R-14: o axe mede com a passagem do topo parada', async ({ page }) => {
   await expect(frase).toHaveText(medida ?? '');
 });
 
-test('R-14: o axe não acusa nada com o menu aberto, nas duas línguas', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  for (const caminho of ['/', '/en/']) {
+// Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
+for (const { caminho, textos } of [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+]) {
+  test(`R-14: em ${caminho}, o axe não acusa nada com o menu aberto`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(caminho);
     await botaoDoMenu(page).click();
     const idioma = page.getByRole('banner').locator('a[hreflang]:visible');
     await expect(idioma).toHaveCount(1);
     expect(await violacoesDoAxe(page)).toEqual([]);
     await expect(idioma).toHaveCount(1);
-  }
-});
-
-test('R-14: o axe só mede as cores depois que o menu para de abrir', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/');
-  // As cenas chegam ao fim agora. Depois, a espera delas gastaria o tempo da câmera lenta.
-  await violacoesDoAxe(page);
-  await botaoDoMenu(page).click();
-  // Quase no fim e em câmera lenta: sem a espera, a medida pega sempre o último item transparente.
-  const itens = await page.locator('#cabecalho-lista').evaluate((lista) => {
-    const animacoes = lista.getAnimations({ subtree: true });
-    for (const animacao of animacoes) {
-      animacao.currentTime = 380;
-      animacao.playbackRate = 0.05;
-    }
-    return animacoes.length;
   });
-  expect(itens).toBeGreaterThan(0);
-  expect(await violacoesDoAxe(page)).toEqual([]);
-});
 
-test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', async ({ page }) => {
-  for (const { caminho, textos } of [
-    { caminho: '/', textos: pt },
-    { caminho: '/en/', textos: en },
-  ]) {
+  test(`R-14: em ${caminho}, o axe não acusa nada com o aviso à vista`, async ({ page }) => {
     await page.goto(caminho);
     // O axe não anda com o relógio parado: aqui só a contagem do aviso não corre.
     await page.evaluate((duracao) => {
@@ -85,7 +65,25 @@ test('R-14: o axe não acusa nada com o aviso à vista, nas duas línguas', asyn
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await violacoesDoAxe(page)).toEqual([]);
     await expect(page.getByText(textos.aviso)).toBeVisible();
-  }
+  });
+}
+
+test('R-14: o axe só mede as cores depois que o menu para de abrir', async ({ page, guarda }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  // A 404 não tem cenas: na página principal, a espera delas gastaria o tempo da câmera lenta.
+  await guarda.abrir404(page, '/nao-existe/');
+  await botaoDoMenu(page).click();
+  // Quase no fim e em câmera lenta: sem a espera, a medida pega sempre o último item transparente.
+  const itens = await page.locator('#cabecalho-lista').evaluate((lista) => {
+    const animacoes = lista.getAnimations({ subtree: true });
+    for (const animacao of animacoes) {
+      animacao.currentTime = 380;
+      animacao.playbackRate = 0.05;
+    }
+    return animacoes.length;
+  });
+  expect(itens).toBeGreaterThan(0);
+  expect(await violacoesDoAxe(page)).toEqual([]);
 });
 
 test('R-14: o axe acusa um erro posto de propósito em português', async ({ page }) => {
@@ -148,6 +146,21 @@ test('R-14: o axe só mede depois que cada cena chega ao fim', async ({ page }) 
   await violacoesDoAxe(page);
   await expect(page.locator('.chamada-cena')).not.toHaveAttribute('data-placa');
   await expect(page.locator('.ia-cena')).not.toHaveAttribute('data-cena', /espera|procura/);
+});
+
+test('R-14: o axe leva ao fim a cena que não acaba ao sair da tela, sem a esperar inteira', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Em câmera lenta, a cena de Sob medida não acabaria sozinha no tempo do teste.
+  await page.locator('.medida').evaluate((cena) => {
+    new MutationObserver(() => {
+      for (const animacao of cena.getAnimations()) animacao.playbackRate = 0.01;
+    }).observe(cena, { attributeFilter: ['data-cena'] });
+  });
+  await expect(page.locator('.medida')).toHaveAttribute('data-cena', 'espera');
+  expect(await violacoesDoAxe(page)).toEqual([]);
+  await expect(page.locator('.medida')).not.toHaveAttribute('data-cena');
 });
 
 for (const { estado, marca } of [

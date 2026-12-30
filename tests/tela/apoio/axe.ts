@@ -50,8 +50,9 @@ const PRAZO_DE_TODAS = 10_000;
 
 /**
  * Para em cada cena que a passagem não começou, porque ela só começa com a rolagem calma, e espera a
- * marca mudar. Ao sair da tela, a cena vai direto ao fim. Uma cena pode pôr outra parte à espera,
- * como o título da placa: por isso, repete até não sobrar nada além do que está preso.
+ * marca mudar. Ao sair da tela, a cena vai direto ao fim, menos a que é uma animação do estilo, como
+ * a de Sob medida: essa é adiantada até o fim. Uma cena pode pôr outra parte à espera, como o título
+ * da placa: por isso, repete até não sobrar nada além do que está preso.
  */
 const levarCenasAoFim = (page: Page) =>
   page.evaluate(
@@ -72,6 +73,9 @@ const levarCenasAoFim = (page: Page) =>
           const antes = marcas(parte);
           const limite = Math.min(fim, performance.now() + prazo);
           parte.scrollIntoView({ block: 'center', behavior: 'instant' });
+          // Só a da própria cena, e nunca a que se repete sem fim, que não tem aonde chegar.
+          for (const animacao of parte.matches('[data-cena]') ? parte.getAnimations() : [])
+            if (animacao.effect?.getComputedTiming().endTime !== Infinity) animacao.finish();
           while (marcas(parte) === antes && performance.now() < limite) await quadro();
           if (marcas(parte) === antes) presas.add(parte);
         }
