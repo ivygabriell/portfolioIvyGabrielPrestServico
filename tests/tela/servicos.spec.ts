@@ -95,9 +95,10 @@ const defeitos = (page: Page) =>
         achados.push(`${onde}: a frase saiu da tela, de ${alto} a ${baixo} em ${innerHeight}`);
       const painel = botao.closest('li')?.querySelector('.servicos-painel');
       if (!painel) throw new Error('a frase não tem painel');
-      if (painel.scrollHeight > painel.clientHeight || painel.scrollWidth > painel.clientWidth)
+      // O cartão mais alto tem 502,45 px: o Firefox arredonda o conteúdo para 503, e a caixa, para 502.
+      if (painel.scrollHeight > painel.clientHeight + 1 || painel.scrollWidth > painel.clientWidth)
         achados.push(
-          `${onde}: o serviço não cabe, ${painel.scrollWidth} em ${painel.clientWidth}, ${painel.scrollHeight} em ${painel.clientHeight}`,
+          `${onde}: o serviço não cabe, ${painel.scrollWidth} em ${painel.clientWidth}, ${painel.scrollHeight} em ${painel.clientHeight} (${painel.getBoundingClientRect().height})`,
         );
       const doBot = bot.getBoundingClientRect();
       const pes = secao.querySelector('.servicos-aberto h3')?.getBoundingClientRect().top ?? 0;
@@ -110,11 +111,15 @@ const defeitos = (page: Page) =>
         const letras = texto.getBoundingClientRect();
         if (letras.right > caixa.right + 1 || letras.right > innerWidth || letras.left < 0)
           achados.push(`${onde}: cortado ${parte.textContent}`);
-        const cobre = (parte.matches('button') ? [caixa] : [...texto.getClientRects()]).some(
-          ({ left, right, top, bottom }) =>
-            left < doBot.right && right > doBot.left && top < doBot.bottom && bottom > doBot.top,
+        // Quantos pixels do bot caem sobre ela. Os pés encostam na borda do botão, por desenho: o
+        // décimo de pixel é o arredondamento do Firefox.
+        const coberto = Math.max(
+          ...(parte.matches('button') ? [caixa] : [...texto.getClientRects()])
+            .filter(({ left, right }) => left < doBot.right && right > doBot.left)
+            .map(({ top, bottom }) => Math.min(bottom, doBot.bottom) - Math.max(top, doBot.top)),
         );
-        if (cobre) achados.push(`${onde}: o bot cobre ${parte.textContent}`);
+        if (coberto > 0.1)
+          achados.push(`${onde}: o bot cobre ${coberto} px de ${parte.textContent}`);
       }
     }
     if (alturas.size > 1 && Math.max(...alturas) - Math.min(...alturas) > 1)
@@ -126,12 +131,17 @@ const LARGURAS = [320, 360, 414, 600, 768, 899, 900, 1024, 1280, 1920];
 /** O espaçamento que a WCAG 1.4.12 manda aceitar. */
 const ESPACADO =
   '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+/** A espera é no Node: dentro da página, ela trava no Firefox sem JavaScript. */
+async function esperarFigtree(page: Page) {
+  await page.evaluate(() => void document.fonts.load('800 40px Figtree'));
+  await expect.poll(() => page.evaluate(() => document.fonts.check('800 40px Figtree'))).toBe(true);
+}
 /**
  * Quanto anda o texto que mais anda quando a Figtree chega, em cada largura. Antes dela, o Firefox
  * usa a Arial, e os outros, a reserva do fonte.css.
  */
 async function empurroes(page: Page) {
-  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  await esperarFigtree(page);
   const achados: string[] = [];
   for (const width of [320, 330, 345, 360, 768, 900, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -163,7 +173,7 @@ async function empurroes(page: Page) {
  * certo ou maior e menor na medida da FOLGA.
  */
 async function semFolga(page: Page) {
-  await page.evaluate(() => document.fonts.load('800 40px Figtree'));
+  await esperarFigtree(page);
   const achados: string[] = [];
   for (const width of [320, 330, 345, 360, 375, 390, 414, 600, 768, 820, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
@@ -423,17 +433,23 @@ for (const width of [320, 899, 900])
     expect(passa).toBeLessThanOrEqual(0);
   });
 
-test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({ page }) => {
+test('R-14: o axe termina com os fluxos andando e outra frase aberta', async ({
+  page,
+  browserName,
+}) => {
   await page.goto('/');
   await esperarMovimento(page);
   await fluxos(page).scrollIntoViewIfNeeded();
-  // Um passo a caminho do seguinte: a tela dele é pulada no meio da transição.
-  await page.waitForFunction(() =>
-    document
-      .querySelector('.servicos-cena-auto')
-      ?.getAnimations({ subtree: true })
-      .some((animacao) => animacao instanceof CSSTransition),
-  );
+  await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
+  // Um passo a caminho do seguinte: a tela dele é pulada no meio da transição. No Firefox, o passo
+  // muda sem transição.
+  if (browserName !== 'firefox')
+    await page.waitForFunction(() =>
+      document
+        .querySelector('.servicos-cena-auto')
+        ?.getAnimations({ subtree: true })
+        .some((animacao) => animacao instanceof CSSTransition),
+    );
   await frases(page)
     .nth(1)
     .evaluate((botao: HTMLButtonElement) => botao.click());
