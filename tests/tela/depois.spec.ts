@@ -64,6 +64,9 @@ test('R-14: se o arquivo não chega, tudo aparece inteiro e parado', async ({ pa
   const etapa = page.locator('.sobre-etapas button').nth(2);
   await etapa.click();
   await expect(etapa).toHaveAttribute('aria-pressed', 'true');
+  const pergunta = page.locator('#duvidas h3 button').nth(2);
+  await pergunta.click();
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'true');
   // O que só serve com a cena não aparece.
   await expect(page.locator('.medida-repetir')).toBeHidden();
   await page.locator('footer').scrollIntoViewIfNeeded();
