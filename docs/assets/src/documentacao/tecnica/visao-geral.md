@@ -1,8 +1,6 @@
 # Visão geral
 
-O site recebe quem visita e o leva a uma conversa no WhatsApp. Ele não guarda nem envia dado nenhum: a mensagem só sai quando a pessoa toca em enviar, já dentro do WhatsApp.
-
-![Quem visita lê o site, que abre a conversa no WhatsApp; Ivy monta a produção no próprio computador e vai enviá-la à Cloudflare, que vai hospedar o site](../../../contexto-light.png)
+O site recebe quem visita e o leva a uma conversa no WhatsApp. Ele não guarda nem envia dado nenhum: a mensagem só sai quando a pessoa toca em enviar, já dentro do WhatsApp. Ivy monta a produção no próprio computador e a enviará pronta à Cloudflare, a hospedagem escolhida, que ainda não tem conta nem domínio.
 
 ## Metas de qualidade
 

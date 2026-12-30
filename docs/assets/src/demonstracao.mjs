@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gravarPng } from './imagem.mjs';
+import { gravarPng, gravarSemAlarme } from './imagem.mjs';
 
 const JANELA = { width: 1280, height: 720 };
 const GIF = { largura: 960, quadros: 12, cores: 128 };
@@ -79,9 +79,11 @@ export async function gravarDemonstracao(navegador, endereco, destino) {
     }
   };
   try {
-    await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
-    await pagina.evaluate(porPonteiro);
+    // Desde o primeiro quadro, para a abertura entrar. O ponteiro espera o React assumir a página.
+    await pagina.goto(endereco, { waitUntil: 'commit' });
     const captura = capturar();
+    await pagina.waitForLoadState();
+    await pagina.evaluate(porPonteiro);
     await encenar(pagina).finally(() => {
       gravando = false;
     });
@@ -97,12 +99,19 @@ export async function gravarDemonstracao(navegador, endereco, destino) {
     // O ffmpeg ignora a duração do último item: ele entra duas vezes.
     writeFileSync(join(pasta, 'lista.txt'), [...lista, `file '${quadros.at(-1).nome}'`].join('\n'));
     const { largura, quadros: porSegundo, cores } = GIF;
-    execFileSync('ffmpeg', [
-      ...['-v', 'error', '-y', '-f', 'concat', '-i', join(pasta, 'lista.txt'), '-filter_complex'],
-      `fps=${porSegundo},scale=${largura}:-1:flags=lanczos,split[a][b];` +
-        `[a]palettegen=max_colors=${cores}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
-      join(destino, 'demonstracao.gif'),
-    ]);
+    const tentativas = Array.from({ length: 16 }, (_, i) => cores - i);
+    await gravarSemAlarme(join(destino, 'demonstracao.gif'), tentativas, (maximo) =>
+      execFileSync(
+        'ffmpeg',
+        [
+          ...['-v', 'error', '-f', 'concat', '-i', join(pasta, 'lista.txt'), '-filter_complex'],
+          `fps=${porSegundo},scale=${largura}:-1:flags=lanczos,split[a][b];` +
+            `[a]palettegen=max_colors=${maximo}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+          ...['-f', 'gif', 'pipe:1'],
+        ],
+        { maxBuffer: Infinity },
+      ),
+    );
     await gravarPng(join(destino, 'demonstracao-poster.png'), await pagina.screenshot());
     console.log(`demonstracao.gif (${quadros.length} quadros) e demonstracao-poster.png`);
   } finally {

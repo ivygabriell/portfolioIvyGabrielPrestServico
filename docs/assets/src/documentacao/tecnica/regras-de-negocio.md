@@ -61,14 +61,16 @@ Provada em [bot.spec.ts](../../../../../tests/tela/bot.spec.ts) e [bots.test.tsx
 
 ### R-14 · Teclado, leitor de tela e movimento reduzido
 
-A página segue a WCAG 2.2, nível AA. Tudo o que se faz com o mouse se faz com o teclado, com o foco à vista. Com movimento reduzido ou sem JavaScript, todo o texto aparece.
+A página segue a WCAG 2.2, nível AA. Tudo o que se faz com o mouse se faz com o teclado, com o foco à vista. Com movimento reduzido ou sem JavaScript, todo o texto aparece. No papel também: a letra sai escura e sem fundo, porque o navegador só imprime os fundos a pedido, e os botões de menu, som e tema ficam de fora.
+
+Há uma exceção aceita. Com o zoom do navegador em 200%, o título do topo cresce até 1,75 vez, e não as 2 que o critério 1.4.4 pede. O motivo está em [processo/telas](../../../../../processo/telas/README.md).
 
 | Situação       | Serviços                 | Dúvidas                     |
 | -------------- | ------------------------ | --------------------------- |
 | Com JavaScript | Uma frase aberta por vez | Uma resposta aberta por vez |
 | Sem JavaScript | As onze abertas          | As dez abertas              |
 
-Provada em [paginas.spec.ts](../../../../../tests/tela/paginas.spec.ts), [movimento-reduzido.spec.ts](../../../../../tests/tela/movimento-reduzido.spec.ts), [sem-javascript.spec.ts](../../../../../tests/tela/sem-javascript.spec.ts) e [espacamento.spec.ts](../../../../../tests/tela/espacamento.spec.ts).
+Provada em [paginas.spec.ts](../../../../../tests/tela/paginas.spec.ts), [movimento-reduzido.spec.ts](../../../../../tests/tela/movimento-reduzido.spec.ts), [sem-javascript.spec.ts](../../../../../tests/tela/sem-javascript.spec.ts), [impressao.spec.ts](../../../../../tests/tela/impressao.spec.ts) e [espacamento.spec.ts](../../../../../tests/tela/espacamento.spec.ts).
 
 ### R-15 · Qualquer tela, sem espera
 
@@ -90,8 +92,6 @@ Provada em [nao-encontrada.spec.ts](../../../../../tests/tela/nao-encontrada.spe
 ### R-18 · Tema claro e escuro
 
 A página abre no tema do aparelho, e um botão troca. A escolha vale até a página fechar, porque nada é guardado. As telas de exemplo ficam claras nos dois temas.
-
-![Sob medida no tema escuro, com as telas de exemplo claras](../../../tela-escuro.png)
 
 Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 
@@ -130,7 +130,14 @@ Provada em [som.spec.ts](../../../../../tests/tela/som.spec.ts) e [ouvinte.test.
 
 ### R-07 · Topo
 
-A frase começa em "A tecnologia certa para a sua empresa começa aqui." O início troca entre IA, automação, sistema, atendimento e site, junto com a cor, a tela e o bot. A troca passa uma vez pelos cinco e volta ao começo; escolher um serviço a interrompe. Nada cobre o rosto da foto.
+A frase começa em "A tecnologia certa para a sua empresa começa aqui." O início troca entre IA, automação, sistema, atendimento e site, junto com a cor, a tela e o bot. A troca passa uma vez pelos cinco e volta ao começo. Nada cobre o rosto da foto.
+
+| Durante a troca                 | Resultado                      |
+| ------------------------------- | ------------------------------ |
+| Escolher "Sistema"              | Para em "O sistema certo"      |
+| Tocar em outro ponto do topo    | Para na frase que está na tela |
+| Chegar aos botões com o teclado | Para                           |
+| Rolar com o dedo                | Continua                       |
 
 Provada em [topo.spec.ts](../../../../../tests/tela/topo.spec.ts).
 

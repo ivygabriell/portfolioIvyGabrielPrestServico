@@ -2,8 +2,6 @@
 
 Uma mudança passa por cinco pontos até poder ir ao ar. Integrar na `main` não publica: nada no repositório envia o site.
 
-![Os cinco pontos: a branch sai, o CI confere, a main recebe, a produção sai, o envio se confere](../../../publicacao-light.png)
-
 1. **A branch sai.** O gancho [pre-push](../../../../../.githooks/pre-push) lê os commits que vão para o GitHub e recusa dado privado, inclusive o que um commit pôs e outro tirou.
 2. **O CI confere.** O [ci.yml](../../../../../.github/workflows/ci.yml) roda sete checks: testes, tipos e build; dados privados; vulnerabilidades; Lighthouse; e os testes de tela em cada um dos três motores.
 3. **A main recebe.** O GitHub exige um pull request com os sete checks verdes e recusa reescrever o histórico.

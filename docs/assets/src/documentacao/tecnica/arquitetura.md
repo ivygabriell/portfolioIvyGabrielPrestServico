@@ -21,10 +21,8 @@ O projeto tem três ambientes de execução. O build roda no Node, uma vez, e de
 
 ## O build
 
-![Os cinco passos do build: decide a versão, empacota, põe as imagens, desenha o HTML, pesa e grava](../../../fluxo-build-light.png)
-
 1. **Decide a versão.** Procura as fotos em `privado/` e lê as variáveis de ambiente. Qualquer valor desconhecido é erro, para um nome digitado errado não virar prévia em silêncio.
-2. **Empacota.** O Vite gera o estilo e dois scripts de entrada, um para cada idioma, com o nome terminado em um código que muda com o conteúdo. O que os dois dividem fica num arquivo comum.
+2. **Empacota.** O Vite gera o estilo e três scripts de entrada: um para cada idioma e o da abertura. O nome de cada um termina num código que muda com o conteúdo. O que os idiomas dividem fica num arquivo comum.
 3. **Põe as imagens.** Copia `public/`, com as silhuetas, e grava por cima as fotos que existirem.
 4. **Desenha o HTML.** O React gera cada página com `prerenderToNodeStream`. Um erro dentro de um componente derruba o build, em vez de deixar um vazio na página.
 5. **Pesa e grava.** Soma os scripts do HTML e tudo o que eles importam. Se passar de 90.000 bytes, falha.
@@ -33,9 +31,7 @@ O build recusa gravar numa pasta que já existe, a não ser `dist/`, e numa que 
 
 ## A chegada
 
-![Os cinco passos da chegada: o nome abre, o React assume, o som se grava, a pessoa rola, a página responde](../../../fluxo-chegada-light.png)
-
-1. **O nome abre.** Um script pequeno roda antes da primeira pintura e cobre a página. Se a letra não chega em meio segundo, ele desiste. Se ele próprio falha no meio, o estilo descobre a página em 2,5 segundos.
+1. **O nome abre.** Um script pequeno, no começo do documento e depois do estilo, roda antes da primeira pintura e cobre a página. Se a letra não chega em meio segundo, ele desiste. Se ele próprio falha no meio, o estilo descobre a página em 2,5 segundos.
 2. **O React assume.** O HTML do build e o primeiro desenho do navegador precisam ser iguais. Por isso o que muda com a versão, como o número e a lista de trabalhos, é lido do próprio HTML, e não do script.
 3. **O som se grava.** Todos os efeitos ficam numa gravação só, feita fora da linha principal da página. Sem suporte a áudio, a página segue muda e sem erro.
 4. **A pessoa rola.** A primeira interação pede o arquivo de movimento, uma vez só. Quem abre um link direto para uma seção já o recebe na chegada.

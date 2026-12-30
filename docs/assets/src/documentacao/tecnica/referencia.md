@@ -53,12 +53,3 @@ O [_headers](../../../../../public/_headers) vale para toda resposta, inclusive 
 | `Content-Security-Policy` | `default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `X-Content-Type-Options`  | `nosniff`                                                                         |
 | `Referrer-Policy`         | `strict-origin-when-cross-origin`                                                 |
-
-## Imagens deste documento
-
-| Comando                          | O que gera                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| `node docs/assets/src/gerar.mjs` | Todos os desenhos, as capturas e a demonstração; aceita nomes, como `banner topo` |
-| `node docs/assets/src/pdf.mjs`   | Este PDF                                                                          |
-
-As capturas usam um site gerado na hora, com a silhueta e sem o número. O programa confere as duas coisas e para antes da primeira imagem se achar uma foto. A demonstração precisa do `ffmpeg`.

@@ -77,17 +77,6 @@ p {
 .cheio :is(p, code) {
   color: inherit;
 }
-.numero {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--corpo);
-  color: var(--olhos);
-  font-weight: 800;
-  font-size: 26px;
-}
 
 /* A seta ocupa a coluna entre dois cartões; o texto dela diz o que passa. */
 .seta {
@@ -134,35 +123,4 @@ p {
   border: 8.5px solid transparent;
   border-bottom: 0;
   border-top: 14px solid var(--ink);
-}
-.para-cima i {
-  transform: rotate(180deg);
-}
-
-/* Um fluxo: os passos lado a lado, ligados por uma linha, como em "Como funciona". */
-.passos {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
-  list-style: none;
-}
-.passos li {
-  position: relative;
-}
-.passos li:not(:last-child)::after {
-  position: absolute;
-  top: 24px;
-  right: -24px;
-  left: 62px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-  content: '';
-}
-.passos h2 {
-  margin: 20px 0 10px;
-  font-size: 26px;
-}
-.passos code {
-  margin-bottom: 10px;
 }

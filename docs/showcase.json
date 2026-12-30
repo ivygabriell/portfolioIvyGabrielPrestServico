@@ -25,17 +25,50 @@
         "src/componentes/Bot.tsx",
         "public/icone.svg"
       ],
-      "media": ["docs/assets/src/banner.html", "docs/assets/src/capa.html"]
+      "media": ["docs/assets/src/banner.html", "docs/assets/src/capa.html"],
+      "seen": {
+        "public/icone.svg": "fbe635ee08e4",
+        "src/componentes/Bot.tsx": "84e79ed7e1d1",
+        "src/estilos/fonte.css": "6aa22cffa61c",
+        "src/estilos/tokens.css": "f6708c9a8a68"
+      },
+      "text": "b1e5be9255bc"
     },
     {
       "doc": "README.md#a-página-em-movimento",
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
-      "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"]
+      "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
+      "seen": {
+        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
+        "src/secoes/servicos/en.ts": "d8e1f352633e",
+        "src/secoes/servicos/fluxos.ts": "499404dddd07",
+        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/pt.ts": "733c3873949e",
+        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
+        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
+        "src/secoes/topo/Topo.tsx": "234f90426c94",
+        "src/secoes/topo/en.ts": "690a63924036",
+        "src/secoes/topo/passagem.ts": "b45e4d3551fe",
+        "src/secoes/topo/pt.ts": "9658194ac559",
+        "src/secoes/topo/topo.css": "76c95e2d1b3a",
+        "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
+      },
+      "text": "e5a47f61e964"
     },
     {
       "doc": "README.md#as-peças",
       "covers": ["src/paginas/**", "src/secoes/Secao.tsx", "scripts/servir.mjs", "wrangler.json"],
-      "media": ["docs/assets/src/pecas.html"]
+      "media": ["docs/assets/src/pecas.html"],
+      "seen": {
+        "scripts/servir.mjs": "91711a8a0334",
+        "src/paginas/Documento.tsx": "97cd7d5ee1fc",
+        "src/paginas/Inicio.tsx": "78134053d0ad",
+        "src/paginas/NaoEncontrada.tsx": "6a6ed5efcb1a",
+        "src/paginas/nao-encontrada.css": "0e37e3382494",
+        "src/secoes/Secao.tsx": "dee418aceced",
+        "wrangler.json": "568f77152aae"
+      },
+      "text": "8d4814bfa215"
     },
     {
       "doc": "README.md#do-código-às-quatro-páginas",
@@ -47,7 +80,15 @@
         "src/textos/tipos.ts",
         "vite.config.ts"
       ],
-      "media": ["docs/assets/src/fluxo-build.html"]
+      "seen": {
+        "scripts/ambiente.mjs": "7fb3127ad9b9",
+        "scripts/build.mjs": "3e72215d546c",
+        "scripts/fotos.mjs": "f28dcf048d9f",
+        "src/gerar.tsx": "4e0891d3edc9",
+        "src/textos/tipos.ts": "bc87bc1c1af9",
+        "vite.config.ts": "2baf3937b842"
+      },
+      "text": "75fe0db4d5ff"
     },
     {
       "doc": "README.md#da-chegada-à-primeira-interação",
@@ -58,7 +99,24 @@
         "src/movimento/depois.ts",
         "src/secoes/movimentos.ts"
       ],
-      "media": ["docs/assets/src/fluxo-chegada.html"]
+      "seen": {
+        "src/abertura/Abertura.tsx": "db04bf02440d",
+        "src/abertura/abertura.css": "b322cd468489",
+        "src/abertura/navegador.ts": "819af48dcf51",
+        "src/movimento/depois.ts": "35071ee56b74",
+        "src/navegador.en.tsx": "09276fa892f5",
+        "src/navegador.pt.tsx": "7ca0d260d8eb",
+        "src/navegador.tsx": "e26266221782",
+        "src/secoes/movimentos.ts": "a51b61929fa9",
+        "src/som/LEIA.md": "fd7cefb4274b",
+        "src/som/fita.ts": "3bc0577bd2f0",
+        "src/som/index.ts": "c181f58b73dc",
+        "src/som/instrumentos.ts": "8dde8a706e9c",
+        "src/som/ouvinte.ts": "f37e8a64496d",
+        "src/som/tocador.ts": "0413a85f9e7d",
+        "src/som/trechos.ts": "a30e346249f6"
+      },
+      "text": "1d9789ee347e"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -67,22 +125,54 @@
         "src/estilos/fonte.css",
         "src/conversa.ts",
         "src/layout/tema.ts"
-      ]
+      ],
+      "seen": {
+        "public/_headers": "71f0afd51364",
+        "src/conversa.ts": "12290821c217",
+        "src/estilos/fonte.css": "6aa22cffa61c",
+        "src/layout/tema.ts": "734e1699c148"
+      },
+      "text": "3f7b336ae281"
     },
-    { "doc": "README.md#comece-aqui", "covers": ["package.json", "scripts/ligar-ganchos.mjs"] },
+    {
+      "doc": "README.md#comece-aqui",
+      "covers": ["package.json", "scripts/ligar-ganchos.mjs"],
+      "seen": {
+        "package.json": "1c1c584735d6",
+        "scripts/ligar-ganchos.mjs": "0fd1c6ebd143"
+      },
+      "text": "6c820b912509"
+    },
     {
       "doc": "README.md#uso",
       "covers": [
         "package.json",
         "scripts/conferir-envio.mjs",
         "src/secoes/trabalhos/lista.textos.ts"
-      ]
+      ],
+      "seen": {
+        "package.json": "1c1c584735d6",
+        "scripts/conferir-envio.mjs": "e4df3fc4a8d3",
+        "src/secoes/trabalhos/lista.textos.ts": "6a857445656f"
+      },
+      "text": "13c98136d40e"
     },
-    { "doc": "README.md#testes", "covers": ["playwright.config.ts", ".github/workflows/ci.yml"] },
+    {
+      "doc": "README.md#testes",
+      "covers": ["playwright.config.ts", ".github/workflows/ci.yml"],
+      "seen": {
+        ".github/workflows/ci.yml": "cd36d6217d20",
+        "playwright.config.ts": "bbd3f37d5000"
+      },
+      "text": "ec9063450e2c"
+    },
     {
       "doc": "docs/assets/src/documentacao/tecnica/visao-geral.md",
       "covers": ["CONSTRAINTS.md"],
-      "media": ["docs/assets/src/contexto.html"]
+      "seen": {
+        "CONSTRAINTS.md": "17bec20810aa"
+      },
+      "text": "52b2ea8e527b"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/regras-de-negocio.md",
@@ -93,7 +183,99 @@
         "src/textos/**",
         "src/componentes/**"
       ],
-      "media": ["docs/assets/src/gerar.mjs"]
+      "media": ["docs/assets/src/gerar.mjs"],
+      "seen": {
+        "processo/requisitos.md": "1dfe526f7bd9",
+        "src/componentes/Bot.tsx": "84e79ed7e1d1",
+        "src/componentes/BotaoConversa.tsx": "5f526bece872",
+        "src/componentes/bot.css": "4f8611bd2a5c",
+        "src/componentes/botao.css": "3315b7021534",
+        "src/layout/Aviso.tsx": "2a18a38d897b",
+        "src/layout/BotaoDeSom.tsx": "ac6a5f0a0761",
+        "src/layout/BotaoDeTema.tsx": "eed19a1d76ce",
+        "src/layout/Cabecalho.tsx": "d639cbd18894",
+        "src/layout/Rodape.tsx": "fce43e30d041",
+        "src/layout/aviso.css": "113679e9ab7b",
+        "src/layout/botao-de-ajuste.css": "b8242b2e3982",
+        "src/layout/botao-de-som.css": "989dacc19525",
+        "src/layout/botao-de-tema.css": "5b195434d5a3",
+        "src/layout/cabecalho.css": "ea2a6b423321",
+        "src/layout/inicio-de.ts": "58be3e572968",
+        "src/layout/rodape.css": "530ca17a3bfe",
+        "src/layout/secao-atual.ts": "887754368bf7",
+        "src/layout/tema.ts": "734e1699c148",
+        "src/secoes/Secao.tsx": "dee418aceced",
+        "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
+        "src/secoes/chamada-final/chamada-final.css": "1111c0c800eb",
+        "src/secoes/chamada-final/en.ts": "1cb9dc1e1633",
+        "src/secoes/chamada-final/placa.ts": "1215857d5788",
+        "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
+        "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
+        "src/secoes/como-funciona/como-funciona.css": "e7531de62fd9",
+        "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
+        "src/secoes/como-funciona/en.ts": "d871bbe2f42b",
+        "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
+        "src/secoes/como-funciona/figuras.tsx": "93685aa6ebf7",
+        "src/secoes/como-funciona/linha.ts": "32d853714bc1",
+        "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
+        "src/secoes/como-funciona/pt.ts": "b2527cfe7b17",
+        "src/secoes/como-funciona/rolar.ts": "183c7b774253",
+        "src/secoes/como-funciona/segurar.ts": "21d700819663",
+        "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
+        "src/secoes/duvidas/duvidas.css": "32da27e47ada",
+        "src/secoes/duvidas/en.ts": "3b287b2f55c6",
+        "src/secoes/duvidas/movimento.ts": "81cbab69c658",
+        "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
+        "src/secoes/duvidas/segurar.ts": "1de445827875",
+        "src/secoes/ia/Ia.tsx": "1f2f31ac8b57",
+        "src/secoes/ia/cena.ts": "b0cca7d9e313",
+        "src/secoes/ia/en.ts": "e1d5bddea39f",
+        "src/secoes/ia/ia.css": "6f65acb79e2d",
+        "src/secoes/ia/percurso.ts": "9eecfe138983",
+        "src/secoes/ia/pt.ts": "958209a03d5e",
+        "src/secoes/movimentos.ts": "a51b61929fa9",
+        "src/secoes/secao.css": "ff806761f90b",
+        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
+        "src/secoes/servicos/en.ts": "d8e1f352633e",
+        "src/secoes/servicos/fluxos.ts": "499404dddd07",
+        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/pt.ts": "733c3873949e",
+        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
+        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
+        "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
+        "src/secoes/sob-medida/SobMedida.tsx": "2e9e4f35c01d",
+        "src/secoes/sob-medida/cena.ts": "b4a685eb0874",
+        "src/secoes/sob-medida/en.ts": "03143940acfa",
+        "src/secoes/sob-medida/pt.ts": "b8962e98953b",
+        "src/secoes/sob-medida/sob-medida.css": "d42ff8066469",
+        "src/secoes/sobre-mim/SobreMim.tsx": "b2104c279c04",
+        "src/secoes/sobre-mim/en.ts": "2817aa83fd77",
+        "src/secoes/sobre-mim/foto-que-sobe.ts": "603ffe5a423b",
+        "src/secoes/sobre-mim/objetos.textos.ts": "97831b3ce33d",
+        "src/secoes/sobre-mim/objetos.tsx": "fa7cc51c6b19",
+        "src/secoes/sobre-mim/passagem.ts": "076dbb0025bd",
+        "src/secoes/sobre-mim/pt.ts": "90242a0989a7",
+        "src/secoes/sobre-mim/sobre-mim.css": "2f97fb2cf25d",
+        "src/secoes/topo/Topo.tsx": "234f90426c94",
+        "src/secoes/topo/en.ts": "690a63924036",
+        "src/secoes/topo/passagem.ts": "b45e4d3551fe",
+        "src/secoes/topo/pt.ts": "9658194ac559",
+        "src/secoes/topo/topo.css": "76c95e2d1b3a",
+        "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb",
+        "src/secoes/trabalhos/Aviso.tsx": "a27c61af0126",
+        "src/secoes/trabalhos/Trabalhos.tsx": "9b70e70f1585",
+        "src/secoes/trabalhos/da-pagina.ts": "37a2073c556c",
+        "src/secoes/trabalhos/en.ts": "43afdb8f6c5d",
+        "src/secoes/trabalhos/lista.textos.ts": "6a857445656f",
+        "src/secoes/trabalhos/movimento.ts": "1cb78f8434b3",
+        "src/secoes/trabalhos/pt.ts": "37c4afb8644f",
+        "src/secoes/trabalhos/trabalhos.css": "3a8cc87ea560",
+        "src/secoes/trabalhos/visiveis.ts": "ce7a7877d7af",
+        "src/textos/en.ts": "04b6f37203d2",
+        "src/textos/pt.ts": "be1a7ea4c757",
+        "src/textos/tipos.ts": "bc87bc1c1af9"
+      },
+      "text": "3d85ec45026c"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -103,11 +285,112 @@
         "src/movimento/**",
         "src/previa.ts",
         "src/estilos/base.css"
-      ]
+      ],
+      "seen": {
+        "src/aparelhos/Aparelho.tsx": "5267eaa73317",
+        "src/aparelhos/Ilha.tsx": "15f48389c040",
+        "src/aparelhos/LEIA.md": "7dc632403574",
+        "src/aparelhos/aparelho.css": "11953eaaca6f",
+        "src/aparelhos/molduras.tsx": "5fbe3a96b2f3",
+        "src/aparelhos/pecas.css": "af352911afbe",
+        "src/aparelhos/pecas.tsx": "9d24593adf11",
+        "src/aparelhos/telas/App.tsx": "839ec00b20ff",
+        "src/aparelhos/telas/Atendimento.tsx": "8c0409809f98",
+        "src/aparelhos/telas/Auto.tsx": "babbad876f1b",
+        "src/aparelhos/telas/Cafe.tsx": "7fa453582768",
+        "src/aparelhos/telas/Cliente.tsx": "b90c7b481c98",
+        "src/aparelhos/telas/Entrar.tsx": "1c6fecdd827e",
+        "src/aparelhos/telas/Ia.tsx": "ae4fcb6990ec",
+        "src/aparelhos/telas/Integra.tsx": "e9e200311c1d",
+        "src/aparelhos/telas/Melhora.tsx": "7af4ab112610",
+        "src/aparelhos/telas/Oficina.tsx": "beb8bdf8e140",
+        "src/aparelhos/telas/Painel.tsx": "7d07d3e6745f",
+        "src/aparelhos/telas/Pizza.tsx": "fb0eb63026ae",
+        "src/aparelhos/telas/Pousada.tsx": "74fba58e29af",
+        "src/aparelhos/telas/Producao.tsx": "9e061771feb0",
+        "src/aparelhos/telas/Pronto.tsx": "0c4e466258ca",
+        "src/aparelhos/telas/Robo.tsx": "fe5f35393ab9",
+        "src/aparelhos/telas/Rotina.tsx": "4e0e04718735",
+        "src/aparelhos/telas/Saas.tsx": "2eff648eb719",
+        "src/aparelhos/telas/Segue.tsx": "e12e4a719b84",
+        "src/aparelhos/telas/Sistema.tsx": "7c20f12bc916",
+        "src/aparelhos/telas/Site.tsx": "4a2e802df2cd",
+        "src/aparelhos/telas/Suporte.tsx": "25cba1c161b4",
+        "src/aparelhos/telas/app.css": "b4afdd54cb25",
+        "src/aparelhos/telas/app.textos.ts": "b01f44049e98",
+        "src/aparelhos/telas/atendimento.css": "a5b6dd3ed55c",
+        "src/aparelhos/telas/atendimento.textos.ts": "fe190a31ee34",
+        "src/aparelhos/telas/auto.css": "b5d1d2a8ec4a",
+        "src/aparelhos/telas/auto.textos.ts": "df262da014ca",
+        "src/aparelhos/telas/cafe.css": "726e451bcfe6",
+        "src/aparelhos/telas/cafe.textos.ts": "01c89073652f",
+        "src/aparelhos/telas/cliente.css": "8a42b2e5d264",
+        "src/aparelhos/telas/cliente.textos.ts": "a0756a52a65f",
+        "src/aparelhos/telas/entrar.css": "59cd59ae5c35",
+        "src/aparelhos/telas/entrar.textos.ts": "8c6ed8b52ef7",
+        "src/aparelhos/telas/ia.css": "5100a3dc8801",
+        "src/aparelhos/telas/ia.textos.ts": "232d98ad8586",
+        "src/aparelhos/telas/index.ts": "3c5e6ee24a1f",
+        "src/aparelhos/telas/integra.css": "a446071734ec",
+        "src/aparelhos/telas/integra.textos.ts": "b0709d0d8562",
+        "src/aparelhos/telas/melhora.css": "95be4f7cabdb",
+        "src/aparelhos/telas/melhora.textos.ts": "f18015c22481",
+        "src/aparelhos/telas/oficina.css": "3d6acf378c17",
+        "src/aparelhos/telas/oficina.textos.ts": "81d7e028fe07",
+        "src/aparelhos/telas/painel.css": "a2d35087c365",
+        "src/aparelhos/telas/painel.textos.ts": "11332fde5cfc",
+        "src/aparelhos/telas/pizza.css": "14005eb0ca89",
+        "src/aparelhos/telas/pizza.textos.ts": "39f1d74e154a",
+        "src/aparelhos/telas/pousada.css": "5f7dfaaa2076",
+        "src/aparelhos/telas/pousada.textos.ts": "81abb5195955",
+        "src/aparelhos/telas/producao.css": "c89ed7a7f27c",
+        "src/aparelhos/telas/producao.textos.ts": "c9212503c14b",
+        "src/aparelhos/telas/pronto.css": "b71404afef0c",
+        "src/aparelhos/telas/pronto.textos.ts": "ffc3ccbe9434",
+        "src/aparelhos/telas/robo.css": "f3c61b113289",
+        "src/aparelhos/telas/robo.textos.ts": "ea4d4c0ae626",
+        "src/aparelhos/telas/rotina.css": "dbcfdd3b04b1",
+        "src/aparelhos/telas/rotina.textos.ts": "84ca0eabf20c",
+        "src/aparelhos/telas/saas.css": "5f93cbea969a",
+        "src/aparelhos/telas/saas.textos.ts": "5a7d59f32d4a",
+        "src/aparelhos/telas/segue.css": "3481735a6721",
+        "src/aparelhos/telas/segue.textos.ts": "ceb6bb55443c",
+        "src/aparelhos/telas/sistema.css": "ebd83e5f9425",
+        "src/aparelhos/telas/sistema.textos.ts": "dfe80baccaab",
+        "src/aparelhos/telas/site.css": "b67806b20227",
+        "src/aparelhos/telas/site.textos.ts": "8e5085e2983f",
+        "src/aparelhos/telas/suporte.css": "88d61b34a509",
+        "src/aparelhos/telas/suporte.textos.ts": "a9beb5b4d9e2",
+        "src/estilos/base.css": "3577b97409a3",
+        "src/fotos/LEIA.md": "c5a1dc959d29",
+        "src/fotos/fotos.css": "6e9f44705d34",
+        "src/fotos/fotos.tsx": "69d6d2415538",
+        "src/fotos/medidas.mjs": "40211d6dc24d",
+        "src/movimento/LEIA.md": "51dba6e05038",
+        "src/movimento/bots.ts": "42eb4d44f190",
+        "src/movimento/calma.ts": "34e1e430aa61",
+        "src/movimento/contas.ts": "3d88c42246f1",
+        "src/movimento/depois.ts": "35071ee56b74",
+        "src/movimento/entrada.ts": "239b9238da71",
+        "src/movimento/laco.ts": "d8d0f0a6e995",
+        "src/movimento/letras.ts": "f4337c32a63b",
+        "src/movimento/movimento.css": "dc8e225730cb",
+        "src/movimento/quando-parar.ts": "5dea428215c0",
+        "src/movimento/refs.ts": "da24cc0e45a0",
+        "src/previa.ts": "5b8c0e844cd8"
+      },
+      "text": "ca63d6454dbf"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",
-      "covers": ["processo/decisoes/**"]
+      "covers": ["processo/decisoes/**"],
+      "seen": {
+        "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
+        "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
+        "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
+        "processo/decisoes/004-movimento-depois-da-abertura.md": "e4e6df56dcfe"
+      },
+      "text": "61c3b64dd6b0"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
@@ -117,11 +400,37 @@
         "scripts/conferir-envio.mjs",
         "scripts/ambiente.mjs"
       ],
-      "media": ["docs/assets/src/publicacao.html"]
+      "seen": {
+        ".githooks/pre-push": "34f97b5d8e9a",
+        ".github/workflows/ci.yml": "cd36d6217d20",
+        "scripts/ambiente.mjs": "7fb3127ad9b9",
+        "scripts/conferir-envio.mjs": "e4df3fc4a8d3"
+      },
+      "text": "aab3a844a559"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/referencia.md",
-      "covers": ["package.json", "public/_headers", "wrangler.json", "scripts/**"]
+      "covers": ["package.json", "public/_headers", "wrangler.json", "scripts/**"],
+      "seen": {
+        "package.json": "1c1c584735d6",
+        "public/_headers": "71f0afd51364",
+        "scripts/ambiente.mjs": "7fb3127ad9b9",
+        "scripts/build.mjs": "3e72215d546c",
+        "scripts/cobertura.mjs": "14ffbcdfe124",
+        "scripts/conferir-envio.mjs": "e4df3fc4a8d3",
+        "scripts/dados-privados.mjs": "93a714291233",
+        "scripts/fotos.mjs": "f28dcf048d9f",
+        "scripts/gitleaks.mjs": "fd46f2a56685",
+        "scripts/ligar-ganchos.mjs": "0fd1c6ebd143",
+        "scripts/regras-de-dados-privados.mjs": "9c0a9e163e59",
+        "scripts/servir.mjs": "91711a8a0334",
+        "scripts/silenciados.mjs": "96999f4f92e4",
+        "scripts/silhuetas.mjs": "4a3b3c124d7d",
+        "scripts/tarefa.mjs": "8797d111e115",
+        "scripts/vulnerabilidades.mjs": "d01b4184fa1a",
+        "wrangler.json": "568f77152aae"
+      },
+      "text": "901badb680ef"
     }
   ]
 }

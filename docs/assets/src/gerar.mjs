@@ -20,23 +20,13 @@ const AQUI = import.meta.dirname;
 const DESTINO = join(AQUI, '..');
 const RAIZ = join(AQUI, '../../..');
 
-const DESENHOS = [
-  'banner',
-  'pecas',
-  'fluxo-build',
-  'fluxo-chegada',
-  'contexto',
-  'publicacao',
-  'capa',
-];
+const DESENHOS = ['banner', 'pecas', 'capa'];
 const COMPUTADOR = { width: 1280, height: 720 };
-const CELULAR = { width: 390, height: 844 };
 const CAPTURAS = {
-  topo: { tema: 'light', janela: COMPUTADOR },
-  servicos: { tema: 'light', janela: COMPUTADOR, secao: '#servicos' },
-  trabalhos: { tema: 'light', janela: COMPUTADOR, secao: '#trabalhos' },
-  escuro: { tema: 'dark', janela: COMPUTADOR, secao: '#medida' },
-  celular: { tema: 'light', janela: CELULAR },
+  topo: { tema: 'light' },
+  servicos: { tema: 'light', secao: '#servicos' },
+  trabalhos: { tema: 'light', secao: '#trabalhos' },
+  escuro: { tema: 'dark', secao: '#medida' },
 };
 const DEMONSTRACAO = 'demonstracao';
 
@@ -106,17 +96,17 @@ function conferirSite(pasta) {
 
 /** Com movimento reduzido: cada seção aparece no estado final, igual a cada vez. */
 async function capturar(navegador, endereco, nome) {
-  const { tema, janela, secao } = CAPTURAS[nome];
+  const { tema, secao } = CAPTURAS[nome];
   const pagina = await navegador.newPage({
     colorScheme: tema,
     reducedMotion: 'reduce',
     deviceScaleFactor: 2,
-    viewport: janela,
+    viewport: COMPUTADOR,
   });
   pagina.setDefaultTimeout(PRAZO);
   await pagina.goto(endereco);
   if (secao) await pagina.locator(secao).evaluate((parte) => parte.scrollIntoView());
-  await pagina.mouse.move(5, janela.height - 5);
+  await pagina.mouse.move(5, COMPUTADOR.height - 5);
   await pagina.waitForLoadState('networkidle');
   // Só as fotos à vista: a de longe e a de uma tela escondida não são pedidas.
   await pagina.waitForFunction(() =>

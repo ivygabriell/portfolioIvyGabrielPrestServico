@@ -13,16 +13,18 @@ O site ainda não está no ar. Os trabalhos que ele mostra são **projetos demon
 
 ## A página em movimento
 
-O início da frase troca junto com a cor e com a tela de exemplo. Em Serviços, quem visita procura a frase que ouve na própria empresa, e o cartão abre com o serviço que a resolve.
+O início da frase passa uma vez pelos cinco serviços, junto com a cor e com a tela de exemplo. Escolher um serviço, ou tocar em qualquer ponto do topo, para a troca. Em Serviços, quem visita procura a frase que ouve na própria empresa, e o cartão abre com o serviço que a resolve.
 
-![A frase do topo passa de tecnologia para automação e depois para site; em Serviços, a frase "O cliente espera horas por uma resposta" abre o atendimento automático no WhatsApp](docs/assets/demonstracao.gif)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/demonstracao-poster.png">
+  <img src="docs/assets/demonstracao.gif" alt="O nome IVY GABRIEL abre a página; a frase do topo passa de tecnologia para automação e depois para site; em Serviços, a frase &quot;O cliente espera horas por uma resposta&quot; abre o atendimento automático no WhatsApp">
+</picture>
 
 O perfil claro no círculo é uma silhueta. Ela ocupa o lugar da foto de Ivy em tudo o que é público.
 
-<p>
-  <img src="docs/assets/tela-escuro.png" width="69%" alt="Sob medida no tema escuro: à esquerda, um site de modelo em cinza; à direita, o site e o atendimento de uma cafeteria, feitos para ela">
-  <img src="docs/assets/tela-celular.png" width="18%" alt="O topo no celular: a frase, o botão Vamos começar, a silhueta e um notebook com a tela de exemplo">
-</p>
+No tema escuro, a página muda de cor e as telas de exemplo continuam claras. Esta é a seção Sob medida, que põe um modelo pronto ao lado de um projeto feito para uma cafeteria:
+
+<img src="docs/assets/tela-escuro.png" alt="Sob medida no tema escuro: à esquerda, um site de modelo em cinza; à direita, o site e o atendimento de uma cafeteria, feitos para ela">
 
 ## As peças
 
@@ -45,13 +47,8 @@ O servidor do diagrama é o [`scripts/servir.mjs`](scripts/servir.mjs), que resp
 
 `npm run build` transforma o código em quatro arquivos HTML. Num clone novo, sai a prévia, com a silhueta e sem número.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fluxo-build-dark.png">
-  <img src="docs/assets/fluxo-build-light.png" alt="Os cinco passos do build: decide a versão, empacota, põe as imagens, desenha o HTML, pesa e grava">
-</picture>
-
 1. **Decide a versão.** O [`ambiente.mjs`](scripts/ambiente.mjs) escolhe entre prévia e produção. A produção exige as duas fotos, um número de WhatsApp válido e o endereço do site. Essa é a **trava da produção**: sem um deles, o build termina com a lista do que falta. A prévia sai com `noindex`, a marca que pede aos buscadores para não a mostrar.
-2. **Empacota.** O [Vite](vite.config.ts), que junta e reduz os arquivos do código, gera um estilo só e um script para cada idioma. Quem lê em português não baixa os textos em inglês.
+2. **Empacota.** O [Vite](vite.config.ts), que junta e reduz os arquivos do código, gera um estilo só, um script para cada idioma e o da abertura. Quem lê em português não baixa os textos em inglês.
 3. **Põe as imagens.** O [`fotos.mjs`](scripts/fotos.mjs) troca a **silhueta** pela foto de mesmo nome, se ela existir. O HTML e o JavaScript são iguais nos dois casos, e por isso os testes valem para os dois. A imagem gravada sai sem os metadados da câmera, que podem trazer lugar e data.
 4. **Desenha o HTML.** O [`gerar.tsx`](src/gerar.tsx) roda os componentes de React uma vez e guarda o resultado. O texto chega antes de qualquer script, e a página se lê sem JavaScript.
 5. **Pesa e grava.** O build soma os scripts que cada página carrega ao abrir, comprimidos. Acima de **90.000 bytes**, ele falha e apaga o que gravou. Só o React ocupa cerca de 68.000, e o limite acusa logo uma biblioteca pesada.
@@ -61,11 +58,6 @@ Se um texto existe numa língua e falta na outra, nada disso começa: o tipo de 
 ## Da chegada à primeira interação
 
 Alguém abre o site no celular. O conteúdo já está no HTML, e cada passo acrescenta alguma coisa a ele.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fluxo-chegada-dark.png">
-  <img src="docs/assets/fluxo-chegada-light.png" alt="Os cinco passos da chegada: o nome abre, o React assume, o som se grava, a pessoa rola, a página responde">
-</picture>
 
 1. **O nome abre.** "IVY GABRIEL" sobe em tela cheia, e a cor se fecha até virar o círculo do topo. Dura cerca de 2 segundos; um toque, uma tecla ou a rolagem encerra antes. O script de [`src/abertura/`](src/abertura/) é separado e não espera o React.
 2. **O React assume.** O [`navegador.tsx`](src/navegador.tsx) faz a **hidratação**: o React percorre o HTML que já está na tela e liga nele os botões, as abas e as perguntas, sem desenhar tudo de novo. As telas dentro dos notebooks e celulares ficam de fora, porque não respondem a clique; elas continuam como HTML e não pesam no script.
@@ -152,7 +144,7 @@ processo/         requisitos, textos, telas aprovadas e decisões
 docs/             esta documentação e a origem das imagens
 ```
 
-As imagens daqui saem de [`docs/assets/src/gerar.mjs`](docs/assets/src/gerar.mjs), que gera o site com a silhueta e o fotografa.
+As imagens daqui saem de `node docs/assets/src/gerar.mjs`, que gera o site com a silhueta, confere que não há foto nem número e o fotografa; o GIF precisa do `ffmpeg`. O PDF sai de `node docs/assets/src/pdf.mjs`.
 
 ## Testes
 
@@ -170,6 +162,7 @@ O primeiro comando baixa os três navegadores. A suíte inteira é longa; `npm r
 
 - O site não está publicado. Faltam a conta de hospedagem, o domínio e os endereços dos trabalhos.
 - O CI mede o carregamento com a silhueta. Com as fotos, a medição é feita no computador de Ivy.
+- Com o zoom do navegador em 200%, o título do topo cresce até 1,75 vez, e não 2. É a exceção aceita ao critério 1.4.4 da WCAG.
 - As telas de exemplo encolhem com regras de CSS que pedem Chrome 111, Firefox 110 ou Safari 16, ou mais novos.
 
 ## Ajuda
