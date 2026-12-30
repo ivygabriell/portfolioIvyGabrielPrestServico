@@ -414,7 +414,10 @@ async function gerarExemplo() {
   return script.code;
 }
 
-/** Põe o exemplo do contrato no fim da página e devolve a cena dele. */
+/**
+ * Põe o exemplo do contrato no fim da página, com o movimento já ligado e a página calma, e devolve a
+ * cena dele. Sem isto, a espera de quando o arquivo chega seguraria a cena sozinha.
+ */
 async function abrirExemplo(page: Page) {
   const body = await gerarExemplo();
   await page.route('/exemplo.js', (rota) => rota.fulfill({ contentType: 'text/javascript', body }));
@@ -422,6 +425,8 @@ async function abrirExemplo(page: Page) {
   await page.addScriptTag({ url: '/exemplo.js', type: 'module' });
   const cena = page.locator('#exemplo section > div');
   await expect(cena).toBeAttached();
+  await page.evaluate(() => dispatchEvent(new Event('scroll')));
+  await page.waitForTimeout(400);
   return cena;
 }
 
@@ -432,12 +437,16 @@ test('R-14: com movimento reduzido, a cena calma à vista não começa', async (
   await expect(cena).toBeInViewport({ ratio: 1 });
   await page.waitForTimeout(400);
   await expect(cena).not.toHaveAttribute('data-comecou');
+  // Ela estava ligada, e era só a preferência que a segurava.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(cena).toHaveAttribute('data-comecou');
 });
 
 test('R-21: passar direto não gasta a cena calma, e ela começa quando a pessoa volta', async ({
   page,
 }) => {
   const cena = await abrirExemplo(page);
+  await expect(page.locator('#exemplo h2')).toHaveAttribute('data-espera');
   // Na mesma tarefa, sem um instante de calma no meio: a página para na cena e segue.
   await page.evaluate(async () => {
     const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));

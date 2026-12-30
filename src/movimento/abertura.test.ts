@@ -6,6 +6,14 @@ import { join, relative } from 'node:path';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
+/** Das seções, o que fica na abertura além dos componentes e dos textos, e por quê. */
+const FICAM = [
+  // Segura a página no toque.
+  'src/secoes/duvidas/segurar.ts',
+  // Lê os trabalhos do HTML.
+  'src/secoes/trabalhos/da-pagina.ts',
+];
+
 /** Os módulos do projeto que cada script do navegador leva. */
 async function gerarScripts() {
   const resultado = await build({ logLevel: 'error', build: { write: false } });
@@ -36,4 +44,8 @@ it('R-21: a abertura não leva o movimento que chega depois', async () => {
   const depois = scripts.find(({ modulos }) => modulos.includes('src/secoes/movimentos.ts'));
   expect(modulos.filter((nome) => entregues.includes(nome))).toEqual([]);
   expect(depois?.modulos).toEqual(expect.arrayContaining(entregues));
+
+  // Uma cena importada direto, que ninguém pôs no movimentos.ts. O topo é a primeira tela.
+  const codigo = /^src\/secoes\/(?!topo\/).+(?<!\/(pt|en)|\.textos)\.ts$/;
+  expect(modulos.filter((nome) => codigo.test(nome)).sort()).toEqual(FICAM);
 });
