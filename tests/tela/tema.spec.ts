@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { semAbertura } from './apoio/abertura';
 import { violacoesDoAxe } from './apoio/axe';
 import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
@@ -39,6 +40,7 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
     }) => {
       // O script nunca chega: o que está na tela é a primeira pintura.
       await page.route('**/*.js', () => {});
+      await semAbertura(page);
       await page.goto('/', { waitUntil: 'commit' });
       await expect(page.getByRole('contentinfo')).toBeVisible();
       await expect(fundo(page)).toHaveCSS('background-color', PAPEL[tema]);
@@ -379,8 +381,10 @@ test('R-21, R-18: a cor nova se espalha a partir do meio do botão', async ({ pa
   await page.goto('/');
   const caixa = await botaoDeTema(page).boundingBox();
   await botaoDeTema(page).click();
-  await expect.poll(async () => (await animacoes(page)).length).toBe(1);
-  const [{ alvo, recorte } = { alvo: '', recorte: '' }] = await animacoes(page);
+  // A abertura também anima, nas letras dela, que não são um pseudoelemento.
+  const daTroca = async () => (await animacoes(page)).filter(({ alvo }) => alvo !== '');
+  await expect.poll(async () => (await daTroca()).length).toBe(1);
+  const [{ alvo, recorte } = { alvo: '', recorte: '' }] = await daTroca();
   expect(alvo).toBe('::view-transition-new(root)');
   const [x, y] =
     recorte

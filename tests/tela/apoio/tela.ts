@@ -6,6 +6,14 @@
 // Captura de tela: no WebKit, o page.screenshot() do Playwright põe um <style> na página, e a
 // guarda acusa style-src-elem. Não ignore style-src aqui. Deixe as capturas num describe só delas,
 // com test.use({ bypassCSP: true }): os outros testes continuam com a CSP ligada.
+//
+// Tempo: a máquina do CI é lenta, e o teste não pode depender dela. Meça com o relógio da página
+// parado (apoio/relogio.ts), leia na mesma tarefa do clique ou espere o estado, nunca uma espera fixa.
+// Antes de parar o relógio, espere o arquivo do movimento chegar, se o teste depende dele.
+// O estado que some sozinho também tem prazo: pare o que o tira, seja a animação, como em
+// sob-medida.spec.ts, ou o temporizador, como em apoio/aviso.ts. Se não der para parar, anote na página
+// que ele passou, como em depois.spec.ts.
+// A exceção é provar que nada acontece: aí a espera é fixa, porque não há estado a esperar.
 import { readFileSync } from 'node:fs';
 import {
   test as base,

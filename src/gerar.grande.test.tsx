@@ -31,7 +31,7 @@ vi.mock('./paginas/Inicio', () => ({
 }));
 
 async function lerPagina(arquivo: string): Promise<Document> {
-  const arquivos = { pt: '/pt.js', en: '/en.js', estilo: '/estilo.css' };
+  const arquivos = { pt: '/pt.js', en: '/en.js', abertura: '/abertura.js', estilo: '/estilo.css' };
   const html = (await gerarPaginas(arquivos)).get(arquivo) ?? '';
   return new DOMParser().parseFromString(html, 'text/html');
 }
