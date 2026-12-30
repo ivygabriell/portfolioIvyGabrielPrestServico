@@ -30,7 +30,7 @@ A pasta `privado/` pode ter `foto-topo.webp` (839 × 964 px), `foto.webp` (756 �
 | Comando                          | O que faz                                                         |
 | -------------------------------- | ----------------------------------------------------------------- |
 | `npm ci`                         | Instala as dependências e liga o gancho do Git                    |
-| `npm run dev`                    | Gera o site e o abre em `http://localhost:4173/`                  |
+| `npm run dev`                    | Gera o site e o serve em `http://localhost:4173/`                 |
 | `npm run build`                  | Gera o site em `dist/`                                            |
 | `npm run servir`                 | Serve o `dist/` em `http://127.0.0.1:4321`; `PORTA` muda a porta  |
 | `npm test`                       | Testes rápidos                                                    |

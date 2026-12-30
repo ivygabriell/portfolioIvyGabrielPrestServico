@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gravarPng } from './imagem.mjs';
 
 const JANELA = { width: 1280, height: 720 };
 const GIF = { largura: 960, quadros: 12, cores: 128 };
@@ -102,7 +103,7 @@ export async function gravarDemonstracao(navegador, endereco, destino) {
         `[a]palettegen=max_colors=${cores}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
       join(destino, 'demonstracao.gif'),
     ]);
-    await pagina.screenshot({ path: join(destino, 'demonstracao-poster.png') });
+    await gravarPng(join(destino, 'demonstracao-poster.png'), await pagina.screenshot());
     console.log(`demonstracao.gif (${quadros.length} quadros) e demonstracao-poster.png`);
   } finally {
     await pagina.close();

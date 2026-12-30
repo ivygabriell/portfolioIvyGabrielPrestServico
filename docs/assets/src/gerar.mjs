@@ -14,6 +14,7 @@ import { chromium } from '@playwright/test';
 import { criarServidor } from '../../../scripts/servir.mjs';
 import { olho } from '../../../src/movimento/contas.ts';
 import { gravarDemonstracao } from './demonstracao.mjs';
+import { gravarPng } from './imagem.mjs';
 
 const AQUI = import.meta.dirname;
 const DESTINO = join(AQUI, '..');
@@ -71,7 +72,7 @@ async function desenhar(navegador, nome) {
     );
     if (sobra.length > 0) console.warn(`${nome}: texto que passa da caixa: ${sobra.join(' | ')}`);
     const arquivo = nome === 'capa' ? 'capa.png' : `${nome}-${tema}.png`;
-    await pagina.locator('body').screenshot({ path: join(DESTINO, arquivo) });
+    await gravarPng(join(DESTINO, arquivo), await pagina.locator('body').screenshot());
     await pagina.close();
     console.log(arquivo);
   }
@@ -127,7 +128,7 @@ async function capturar(navegador, endereco, nome) {
     }),
   );
   await pagina.evaluate(() => document.fonts.ready);
-  await pagina.screenshot({ path: join(DESTINO, `tela-${nome}.png`) });
+  await gravarPng(join(DESTINO, `tela-${nome}.png`), await pagina.screenshot());
   await pagina.close();
   console.log(`tela-${nome}.png`);
 }

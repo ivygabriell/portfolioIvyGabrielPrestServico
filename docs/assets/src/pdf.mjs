@@ -50,6 +50,21 @@ function religar(caminho) {
   return capitulo ? `#${capitulo}` : NO_GITHUB + relative(RAIZ, arquivo);
 }
 
+/**
+ * O lugar das ligações e a largura das letras, em números inteiros: com as casas decimais, o
+ * check:privado os confunde com um telefone. O espaço no lugar delas mantém o tamanho do arquivo, de
+ * que o índice do PDF depende.
+ */
+const semCasasDecimais = (pdf) =>
+  Buffer.from(
+    pdf
+      .toString('latin1')
+      .replace(/\/(?:Rect|Widths) \[[^\]]*\]|\/XYZ [\d. ]+/g, (lugar) =>
+        lugar.replace(/\.\d+/g, (casas) => ' '.repeat(casas.length)),
+      ),
+    'latin1',
+  );
+
 const capitulos = CAPITULOS.map((nome) => {
   const markdown = readFileSync(join(FONTE, `${nome}.md`), 'utf8');
   const titulo = /^# (.+)$/m.exec(markdown)?.[1];
@@ -90,8 +105,7 @@ try {
   await aba.evaluate(() => document.fonts.ready);
   mkdirSync(dirname(SAIDA), { recursive: true });
   const cinza = 'font: 8px Arial; color: #655a51; width: 100%; padding: 0 18mm; text-align: right';
-  await aba.pdf({
-    path: SAIDA,
+  const pdf = await aba.pdf({
     preferCSSPageSize: true,
     printBackground: true,
     outline: true,
@@ -100,7 +114,8 @@ try {
     headerTemplate: '<span></span>',
     footerTemplate: `<div style="${cinza}"><span class="pageNumber"></span></div>`,
   });
-  const paginas = readFileSync(SAIDA, 'latin1').match(/\/Type\s*\/Page\b/g)?.length;
+  writeFileSync(SAIDA, semCasasDecimais(pdf));
+  const paginas = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length;
   console.log(`${relative(RAIZ, SAIDA)}: ${paginas} páginas`);
 } finally {
   await navegador.close();

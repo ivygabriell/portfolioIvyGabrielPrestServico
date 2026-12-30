@@ -156,7 +156,7 @@ As imagens daqui saem de [`docs/assets/src/gerar.mjs`](docs/assets/src/gerar.mjs
 
 ## Testes
 
-Os testes rápidos usam o Vitest e ficam ao lado do código. Os **testes de tela** abrem o site num navegador de verdade, com o Playwright, em três larguras. Eles rodam nos motores do Chrome, do Firefox e do Safari, porque a animação presa à rolagem e a chegada da letra se comportam de um jeito em cada um. Neles também roda o axe, que procura falhas de acessibilidade.
+Os testes rápidos usam o Vitest e ficam ao lado do código ou em [`tests/`](tests/). Os **testes de tela** abrem o site num navegador de verdade, com o Playwright, em três larguras. Eles rodam nos motores do Chrome, do Firefox e do Safari, porque a animação presa à rolagem e a chegada da letra se comportam de um jeito em cada um. Neles também roda o axe, que procura falhas de acessibilidade.
 
 ```bash
 npx playwright install
