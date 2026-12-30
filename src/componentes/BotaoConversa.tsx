@@ -1,6 +1,6 @@
 import { useContext, type ReactNode, type RefCallback } from 'react';
 import { LinkDaConversa, fecharMenu, pedirAviso } from '../conversa';
-import { letrasQueGiram } from '../movimento/letras';
+import { letrasQueGiram } from '../movimento/refs';
 import './botao.css';
 
 interface Props {

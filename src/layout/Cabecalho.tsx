@@ -1,6 +1,6 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { AcaoConversa, BotaoConversa } from '../componentes/BotaoConversa';
-import { letrasQueGiram } from '../movimento/letras';
+import { letrasQueGiram } from '../movimento/refs';
 import type { Textos } from '../textos/tipos';
 import './cabecalho.css';
 import { BotaoDeSom } from './BotaoDeSom';

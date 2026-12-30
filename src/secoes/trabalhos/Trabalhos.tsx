@@ -3,7 +3,7 @@ import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
-import { blocosEmSequencia } from '../../movimento/entrada';
+import { blocosEmSequencia } from '../../movimento/refs';
 import { Previa } from '../../previa';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';

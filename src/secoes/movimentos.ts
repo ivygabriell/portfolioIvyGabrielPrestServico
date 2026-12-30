@@ -1,0 +1,6 @@
+// O que se move depois da abertura: um arquivo só, que o src/movimento/depois.ts pede. Cada seção põe
+// aqui o que o componente dela liga com o quandoChegar, e não importa esse código em outro lugar.
+export { quandoCalma } from '../movimento/calma';
+export { blocosEmSequencia } from '../movimento/entrada';
+export { letrasQueGiram, logoQueSobe, tituloQueSobe } from '../movimento/letras';
+export { ligarCena as ligarIa } from './ia/cena';
