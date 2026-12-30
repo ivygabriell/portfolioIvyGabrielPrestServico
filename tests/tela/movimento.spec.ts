@@ -5,6 +5,7 @@ import { build } from 'vite';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { expect, test } from './apoio/tela';
+import { pararOTopo } from './apoio/topo';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -131,6 +132,10 @@ for (const { caminho, textos } of PAGINAS) {
     await page.goto(caminho);
     await page.evaluate(() => document.fonts.ready);
     await esperarEspera(page);
+    // A passagem do topo não é uma entrada, e a troca que a para também não.
+    await pararOTopo(page);
+    await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
     const lugares = (seletor: string) =>
       page
         .locator(seletor)
