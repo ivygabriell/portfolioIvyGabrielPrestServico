@@ -101,22 +101,6 @@ Apoio: "Qual destas frases se ouve na sua empresa?" · "Which of these do you he
 | Atendimento | **Horário marcado** · O cliente pergunta, escolhe a hora e pronto. | **Booked appointment** · Customers ask, pick a time and that's it. |
 | Atendimento | **Pedido da pizzaria** · O pedido anotado e confirmado na conversa. | **Pizza order** · The order taken and confirmed in the chat. |
 
-## Dúvidas
-
-| Português | Inglês |
-|---|---|
-| O que se pergunta antes de contratar. | What people ask before hiring. |
-| **Quanto custa?** O valor é adaptado à sua operação. Você recebe o preço fechado antes de começar. | **How much does it cost?** The price is adapted to your operation. You get a fixed price before we start. |
-| **Vou ter algum custo por mês?** Depende do tipo de projeto, mas tudo é mapeado antes de começar. | **Will I have any monthly cost?** It depends on the type of project, but everything is mapped out before we start. |
-| **Quanto tempo leva?** Coloco o prazo na proposta. Projetos pequenos costumam levar de 1 a 3 semanas. | **How long does it take?** I put the timeline in the proposal. Small projects usually take 1 to 3 weeks. |
-| **Preciso entender de tecnologia?** Não. Você explica como trabalha e eu cuido do resto. | **Do I need to understand technology?** No. You explain how you work and I take care of the rest. |
-| **Posso pedir ajustes?** Sim. Combinamos os ajustes antes de começar. | **Can I ask for changes?** Yes. We agree on the changes before we start. |
-| **E depois da entrega?** Faço correções por 15 dias e ofereço planos de suporte. | **What happens after delivery?** I make corrections for 15 days and offer support plans. |
-| **De quem fica o código?** Seu, após o pagamento final. | **Who owns the code?** You do, after the final payment. |
-| **E se uma ferramenta pronta resolver?** Eu aviso na nossa conversa, antes de você gastar. | **What if an off-the-shelf tool solves it?** I’ll tell you in our conversation, before you spend anything. |
-| **Você continua um projeto que outra pessoa começou?** Sim. Primeiro analiso o projeto e como ele foi construído. Depois digo o que dá para aproveitar, o que precisa mudar e quanto custa. | **Do you continue a project someone else started?** Yes. First I look at the project and how it was built. Then I tell you what can be reused, what has to change and how much it costs. |
-| **Preciso refazer tudo do zero?** Nem sempre. Se der para aproveitar, eu aproveito. Se refazer sair melhor, explico o motivo antes de você decidir. | **Do I have to rebuild everything?** Not always. If it can be reused, I reuse it. If rebuilding is better, I explain why before you decide. |
-
 ## Chamada final
 
 | Português | Inglês |

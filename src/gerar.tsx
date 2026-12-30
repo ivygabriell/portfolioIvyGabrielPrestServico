@@ -7,6 +7,8 @@ import { LinkDaConversa, montarLink } from './conversa';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { Previa } from './previa';
+import { ListaDaPagina, montarLista } from './secoes/trabalhos/da-pagina';
+import { LISTA } from './secoes/trabalhos/lista.textos';
 import { en } from './textos/en';
 import { pt } from './textos/pt';
 import type { Textos } from './textos/tipos';
@@ -95,7 +97,9 @@ export async function gerarPaginas(
   const comLink = (Pagina: typeof Inicio, textos: Textos) => (
     <LinkDaConversa value={whatsapp ? montarLink(whatsapp, textos.mensagem) : undefined}>
       <Previa value={!producao}>
-        <Pagina textos={textos} />
+        <ListaDaPagina value={montarLista(LISTA, textos.lang, !producao)}>
+          <Pagina textos={textos} />
+        </ListaDaPagina>
       </Previa>
     </LinkDaConversa>
   );

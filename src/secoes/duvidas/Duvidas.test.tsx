@@ -1,9 +1,57 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
+// As dez perguntas (R-12). O desenho, o teclado e o movimento de verdade estão em
+// tests/tela/duvidas.spec.ts.
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
+import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { Duvidas } from './Duvidas';
+
+let raiz: Root;
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // O jsdom não tem os três. Com movimento reduzido, nada se move.
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    },
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  document.body.innerHTML = '<div></div>';
+  raiz = createRoot(document.querySelector('div') ?? document.body);
+  await act(async () => raiz.render(<Duvidas textos={pt} />));
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  vi.unstubAllGlobals();
+});
+
+const botoes = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
+const abertas = () =>
+  botoes()
+    .filter((botao) => botao.getAttribute('aria-expanded') === 'true')
+    .map((botao) => botao.textContent);
+const abrir = (pergunta: string) =>
+  act(async () =>
+    botoes()
+      .find((botao) => botao.textContent === pergunta)
+      ?.click(),
+  );
 
 it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(<Duvidas textos={pt} />)).toEqual([
@@ -17,4 +65,80 @@ it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
     'Questions',
     'What people ask before hiring.',
   ]);
+});
+
+it('R-12: cada pergunta aponta para a resposta dela', () => {
+  const pares = botoes().map((botao) => ({
+    pergunta: botao.textContent,
+    resposta: document.getElementById(botao.getAttribute('aria-controls') ?? '')?.textContent,
+  }));
+  expect(pares).toEqual(pt.duvidas.itens);
+});
+
+it('R-12: as fileiras têm quatro, três e três perguntas', () => {
+  const fileiras = [...document.querySelectorAll('ul')].map(({ children }) => children.length);
+  expect(fileiras).toEqual([4, 3, 3]);
+});
+
+it('R-12: começa com "Quanto custa?" aberta', () => {
+  expect(abertas()).toEqual(['Quanto custa?']);
+});
+
+it('R-12: abrir uma pergunta fecha a anterior', async () => {
+  await abrir('De quem fica o código?');
+  expect(abertas()).toEqual(['De quem fica o código?']);
+});
+
+it('R-06: o bot fica com as cores da pergunta aberta', async () => {
+  const cores = () =>
+    ['.duvidas-bot', '.duvida[data-aberta]'].map((parte) =>
+      [...(document.querySelector(parte)?.classList ?? [])].find((classe) =>
+        /^duvida-/.test(classe),
+      ),
+    );
+  expect(cores()).toEqual(['duvida-cobalto', 'duvida-cobalto']);
+  await abrir('De quem fica o código?');
+  expect(cores()).toEqual(['duvida-tinta', 'duvida-tinta']);
+});
+
+it('R-12: tocar na pergunta aberta a deixa aberta', async () => {
+  await abrir('Quanto custa?');
+  expect(abertas()).toEqual(['Quanto custa?']);
+});
+
+it('R-12: só a pergunta aberta avisa que não fecha, e continua recebendo o foco', async () => {
+  await abrir('De quem fica o código?');
+  const avisam = botoes().filter((botao) => botao.hasAttribute('aria-disabled'));
+  expect(
+    avisam.map((botao) => [botao.textContent, botao.getAttribute('aria-disabled'), botao.disabled]),
+  ).toEqual([['De quem fica o código?', 'true', false]]);
+});
+
+it('R-22: cada pergunta toca a nota dela, e a que já está aberta, o toque curto', async () => {
+  const sons: string[] = [];
+  const parar = ouvirPagina({
+    acordar: () => {},
+    conferirAba: () => {},
+    tocar: (som, posicao) => sons.push(posicao === undefined ? som : `${som} ${posicao}`),
+  });
+  for (const { pergunta } of pt.duvidas.itens) await abrir(pergunta);
+  await abrir('Quanto custa?');
+  parar();
+  expect(sons).toEqual([
+    'passo',
+    'duvida 1',
+    'duvida 2',
+    'duvida 3',
+    'duvida 4',
+    'duvida 5',
+    'duvida 6',
+    'duvida 7',
+    'duvida 8',
+    'duvida 9',
+    'duvida 0',
+  ]);
+});
+
+it('R-05: a seção termina com "Vamos começar"', () => {
+  expect(document.querySelector('.secao > .botao')?.textContent).toBe('Vamos começar');
 });

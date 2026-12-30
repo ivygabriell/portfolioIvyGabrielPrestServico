@@ -3,14 +3,14 @@ import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
-import { blocosEmSequencia } from '../../movimento/entrada';
+import { quandoChegar } from '../../movimento/depois';
+import { blocosEmSequencia } from '../../movimento/refs';
 import { Previa } from '../../previa';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
 import { useAviso } from './Aviso';
-import { LISTA, type Categoria, type Trabalho } from './lista.textos';
-import { ligarBot } from './movimento';
-import { soOsVisiveis } from './visiveis';
+import { ListaDaPagina, type CategoriaDaPagina, type TrabalhoDaPagina } from './da-pagina';
+import type { ligarBot } from './movimento';
 import './trabalhos.css';
 
 /** As telas de celular: o aparelho aparece de cima e continua para baixo do cartão. */
@@ -25,16 +25,15 @@ const DE_CELULAR = new Set<NomeDaTela>([
 ]);
 
 interface PropsDoCartao {
-  trabalho: Trabalho;
+  trabalho: TrabalhoDaPagina;
   textos: Textos;
   avisar: (texto: string) => void;
 }
 
-function Cartao({ trabalho: { tela, endereco, textos: deCada }, textos, avisar }: PropsDoCartao) {
+function Cartao({ trabalho: { tela, endereco, nome, frase }, textos, avisar }: PropsDoCartao) {
   const { selo, aviso } = textos.trabalhos;
-  const { nome, frase } = deCada[textos.lang];
   return (
-    <li className="trabalho sempre-claro">
+    <li className="trabalho sempre-claro" data-tela={tela}>
       <div className="trabalho-texto">
         <span className="trabalho-selo">{selo}</span>
         <h4>{nome}</h4>
@@ -80,9 +79,12 @@ function useMovimento(atual: number) {
   const anterior = useRef(atual);
 
   useEffect(() => {
-    if (!cena.current) return;
-    bot.current = ligarBot(cena.current);
-    return bot.current.desligar;
+    const { current } = cena;
+    if (!current) return;
+    return quandoChegar(({ ligarTrabalhos }) => {
+      bot.current = ligarTrabalhos(current);
+      return bot.current.desligar;
+    });
   }, []);
 
   useEffect(() => {
@@ -95,7 +97,7 @@ function useMovimento(atual: number) {
 }
 
 interface PropsDaJanela {
-  categorias: Categoria[];
+  categorias: CategoriaDaPagina[];
   textos: Textos;
   previa: boolean;
 }
@@ -134,6 +136,8 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
               <div
                 key={id}
                 className={`trabalhos-categoria trabalhos-${cor}`}
+                data-id={id}
+                data-cor={cor}
                 data-escolhida={i === atual}
                 data-entra={(trocou && i === atual) || undefined}
               >
@@ -153,7 +157,7 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
                 <ul data-quantos={Math.min(trabalhos.length, 4)}>
                   {trabalhos.map((trabalho) => (
                     <Cartao
-                      key={trabalho.textos.en.nome}
+                      key={trabalho.nome}
                       trabalho={trabalho}
                       textos={textos}
                       avisar={avisar}
@@ -172,15 +176,9 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
   );
 }
 
-interface Props {
-  textos: Textos;
-  /** Outra lista, só nos testes. */
-  lista?: Categoria[] | undefined;
-}
-
-export function Trabalhos({ textos, lista = LISTA }: Props) {
+export function Trabalhos({ textos }: { textos: Textos }) {
   const previa = useContext(Previa);
-  const categorias = soOsVisiveis(lista, previa);
+  const categorias = useContext(ListaDaPagina);
   const vazia = categorias.length === 0;
   return (
     <Secao

@@ -39,7 +39,11 @@ async function gerarBancada(nome: Nome, telas: NomeDaTela[] | undefined) {
     build: {
       write: false,
       copyPublicDir: false,
-      rolldownOptions: { input: `${pagina}.navegador.tsx` },
+      // Num script só: o Playwright não serve o que viria por import().
+      rolldownOptions: {
+        input: `${pagina}.navegador.tsx`,
+        output: { codeSplitting: false },
+      },
     },
   });
   const arquivos = 'output' in resultado ? resultado.output : [];
