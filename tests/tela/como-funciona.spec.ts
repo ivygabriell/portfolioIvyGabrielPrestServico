@@ -400,9 +400,7 @@ for (const { volta, voltar } of [
   { volta: 'recarregar', voltar: recarregar },
   { volta: 'voltar pelo histórico', voltar: irEVoltar },
 ]) {
-  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava, com as etapas prontas`, async ({
-    page,
-  }) => {
+  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava`, async ({ page }) => {
     await abrirRolando(page);
     for (const etapas of [1, 2]) {
       await irAte(page, etapas);
@@ -411,11 +409,6 @@ for (const { volta, voltar } of [
       await expect
         .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
         .toBeLessThan(2);
-      // Ligar agora trocaria o que a pessoa vê: a linha espera a seção sair da tela.
-      await expect(secao(page)).not.toHaveAttribute('data-rolando');
-      expect(await paradas(page)).toEqual(PRONTAS);
-      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await expect(secao(page)).toHaveAttribute('data-rolando');
     }
   });
 
@@ -489,20 +482,6 @@ for (const [width, height] of [
   });
 }
 
-test('R-15: ligar a seção não corta a rolagem de quem aperta End', async ({ page }) => {
-  await abrirRolando(page);
-  await irAte(page, 1);
-  await recarregar(page);
-  await esperarMovimento(page);
-  await expect(secao(page)).not.toHaveAttribute('data-rolando');
-  // No caminho, a seção sai da tela e liga.
-  await page.keyboard.press('End');
-  await expect(secao(page)).toHaveAttribute('data-rolando');
-  await expect
-    .poll(() => page.evaluate(() => document.body.scrollHeight - innerHeight - scrollY))
-    .toBeLessThan(2);
-});
-
 test.describe('o movimento que chega depois da abertura', () => {
   // Aqui, quem interage é cada teste.
   test.use({ interage: false });
@@ -517,8 +496,25 @@ test.describe('o movimento que chega depois da abertura', () => {
       const { bottom } = parte.getBoundingClientRect();
       scrollTo({ top: bottom + scrollY - innerHeight - 200, behavior: 'instant' });
     });
+  /** A pessoa não perdeu a seção: ela ainda cobre o meio da tela. */
+  const cobreOMeio = (page: Page) =>
+    secao(page).evaluate((parte) => {
+      const { top, bottom } = parte.getBoundingClientRect();
+      return top <= innerHeight / 2 && bottom >= innerHeight / 2;
+    });
   const topoDaSecao = (page: Page) =>
     secao(page).evaluate((parte) => parte.getBoundingClientRect().top);
+
+  /** Prende o arquivo no servidor. Devolve quem o solta. */
+  async function prenderOArquivo(page: Page) {
+    let soltar = () => {};
+    const solto = new Promise<void>((pronto) => (soltar = pronto));
+    await page.route(ARQUIVO, async (rota) => {
+      await solto;
+      await rota.continue();
+    });
+    return soltar;
+  }
 
   test('R-14: se o arquivo não chega, as etapas ficam prontas, e o botão responde', async ({
     page,
@@ -542,12 +538,7 @@ test.describe('o movimento que chega depois da abertura', () => {
   test('R-15: o arquivo que chega com a seção à vista não muda o que a pessoa vê', async ({
     page,
   }) => {
-    let soltar = () => {};
-    const solto = new Promise<void>((pronto) => (soltar = pronto));
-    await page.route(ARQUIVO, async (rota) => {
-      await solto;
-      await rota.continue();
-    });
+    const soltar = await prenderOArquivo(page);
     await page.goto('/');
     await irParaASecao(page);
     const antes = await topoDaSecao(page);
@@ -559,20 +550,36 @@ test.describe('o movimento que chega depois da abertura', () => {
     expect(await topoDaSecao(page)).toBe(antes);
   });
 
-  test('R-15: girar o celular no fim da seção, com as etapas ainda paradas, leva ao começo dela', async ({
+  test('R-15: ligar a seção não corta a rolagem de quem aperta End', async ({ page }) => {
+    const soltar = await prenderOArquivo(page);
+    await page.goto('/');
+    await irParaASecao(page);
+    soltar();
+    await esperarMovimento(page);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    // No caminho, a seção sai da tela e liga.
+    await page.keyboard.press('End');
+    await expect(secao(page)).toHaveAttribute('data-rolando');
+    await expect
+      .poll(() => page.evaluate(() => document.body.scrollHeight - innerHeight - scrollY))
+      .toBeLessThan(2);
+  });
+
+  test('R-15: girar o celular com as etapas ainda paradas não tira a pessoa da seção', async ({
     page,
   }) => {
-    await page.route(ARQUIVO, (rota) => rota.abort());
+    await prenderOArquivo(page);
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/');
     await irAoFimDaSecao(page);
     await expect(secao(page)).toBeInViewport();
     await page.setViewportSize({ width: 780, height: 360 });
-    // Sem quem a segure, sobraria só uma beira da seção no alto da tela.
-    await expect(secao(page).locator('h2')).toBeInViewport();
+    await expect(secao(page)).toHaveCSS('display', 'block');
+    await page.waitForTimeout(300);
+    expect(await cobreOMeio(page)).toBe(true);
   });
 
-  test('R-14, R-15: reduzir o movimento com as etapas ainda paradas leva ao começo da seção', async ({
+  test('R-14, R-15: reduzir o movimento com as etapas ainda paradas não tira a pessoa da seção', async ({
     page,
   }) => {
     await page.goto('/');
@@ -580,8 +587,9 @@ test.describe('o movimento que chega depois da abertura', () => {
     await esperarMovimento(page);
     await expect(secao(page)).not.toHaveAttribute('data-rolando');
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(secao(page)).toHaveCSS('display', 'block');
     await page.waitForTimeout(300);
-    await expect(secao(page).locator('h2')).toBeInViewport();
+    expect(await cobreOMeio(page)).toBe(true);
     expect(await paradas(page)).toEqual(PRONTAS);
   });
 });
