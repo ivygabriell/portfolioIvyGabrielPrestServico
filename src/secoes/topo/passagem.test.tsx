@@ -43,6 +43,12 @@ beforeEach(() => {
   );
   Element.prototype.animate = () => ({ cancel() {} }) as unknown as Animation;
   alto = 0;
+  desmontar = () => {};
+  montar({ reduzido: false });
+});
+function montar({ reduzido }: { reduzido: boolean }) {
+  desmontar();
+  preferencia.matches = reduzido;
   document.body.innerHTML = '<div></div>';
   const raiz = createRoot(document.querySelector('div') ?? document.body);
   act(() => raiz.render(<Topo textos={pt} />));
@@ -52,7 +58,7 @@ beforeEach(() => {
   };
   const secao = document.querySelector('.topo') ?? document.body;
   secao.getBoundingClientRect = () => new DOMRect(0, alto, 1000, 700);
-});
+}
 afterEach(() => {
   desmontar();
   esconderAba(false);
@@ -62,11 +68,12 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** O topo aparece na tela, com a rolagem parada. */
-const aparecer = () =>
-  act(() =>
-    observadores.filter(({ alvo }) => alvo.matches('.topo')).forEach(({ avisar }) => avisar(true)),
-  );
+/** A pessoa liga ou desliga o movimento reduzido no aparelho. */
+const reduzir = (matches: boolean) =>
+  act(() => {
+    preferencia.matches = matches;
+    preferencia.dispatchEvent(new Event('change'));
+  });
 const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const palavra = () => document.querySelector('.topo-entra')?.textContent;
 const botao = (nome: string) =>
@@ -78,7 +85,6 @@ function esconderAba(hidden: boolean) {
 }
 
 it('R-07: passa uma vez pelos cinco, um a cada 3,4 s, e volta à frase do começo', () => {
-  aparecer();
   expect(palavra()).toBe(COMECO);
   passar(3399);
   expect(palavra()).toBe(COMECO);
@@ -97,11 +103,10 @@ it('R-07: passa uma vez pelos cinco, um a cada 3,4 s, e volta à frase do começ
 });
 
 it('R-07: depois de voltar ao começo, não recomeça', () => {
-  aparecer();
   // Um passo de cada vez, para o React mostrar cada um.
   for (let passo = 0; passo < 6; passo++) passar(3400);
   expect(palavra()).toBe(COMECO);
-  aparecer();
+  reduzir(false);
   for (let passo = 0; passo < 6; passo++) {
     passar(3400);
     expect(palavra()).toBe(COMECO);
@@ -109,18 +114,30 @@ it('R-07: depois de voltar ao começo, não recomeça', () => {
 });
 
 it('R-15: depois de voltar ao começo, nenhum relógio continua', () => {
-  aparecer();
   passar(3400 * 6);
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it('R-07: não começa antes de o topo aparecer', () => {
+it('R-14: com movimento reduzido ela não anda, e começa quando a pessoa o desliga', () => {
+  montar({ reduzido: true });
   passar(20_000);
   expect(palavra()).toBe(COMECO);
+  reduzir(false);
+  passar(3399);
+  expect(palavra()).toBe(COMECO);
+  passar(1);
+  expect(palavra()).toBe('A IA certa');
+});
+
+it('R-07: com movimento reduzido, escolher um serviço não deixa a passagem começar depois', () => {
+  montar({ reduzido: true });
+  act(() => botao('Sistema')?.click());
+  reduzir(false);
+  passar(20_000);
+  expect(palavra()).toBe('O sistema certo');
 });
 
 it('R-07: escolher um serviço para a passagem nele', () => {
-  aparecer();
   passar(3400);
   act(() => botao('Site')?.click());
   passar(20_000);
@@ -128,22 +145,19 @@ it('R-07: escolher um serviço para a passagem nele', () => {
 });
 
 it('R-07: tocar no serviço que está passando também para', () => {
-  aparecer();
   passar(6800);
   act(() => botao('Automação')?.click());
   passar(20_000);
   expect(palavra()).toBe('A automação certa');
 });
 
-it('R-07: escolher antes de o topo contar como visto não deixa a passagem começar', () => {
+it('R-07: escolher antes da primeira troca não deixa a passagem começar', () => {
   act(() => botao('Sistema')?.click());
-  aparecer();
   passar(20_000);
   expect(palavra()).toBe('O sistema certo');
 });
 
 it('R-07: com a aba escondida, a passagem espera a pessoa voltar', () => {
-  aparecer();
   esconderAba(true);
   passar(10_200);
   expect(palavra()).toBe(COMECO);
@@ -153,7 +167,6 @@ it('R-07: com a aba escondida, a passagem espera a pessoa voltar', () => {
 });
 
 it('R-07: com o topo fora da tela, a passagem espera a pessoa voltar', () => {
-  aparecer();
   alto = -2000;
   passar(10_200);
   expect(palavra()).toBe(COMECO);
@@ -163,37 +176,30 @@ it('R-07: com o topo fora da tela, a passagem espera a pessoa voltar', () => {
 });
 
 it('R-14: o movimento reduzido ligado no meio da passagem volta à frase do começo e para', () => {
-  aparecer();
   passar(6800);
-  preferencia.matches = true;
-  act(() => void preferencia.dispatchEvent(new Event('change')));
+  reduzir(true);
   expect(palavra()).toBe(COMECO);
-  preferencia.matches = false;
-  act(() => void preferencia.dispatchEvent(new Event('change')));
+  reduzir(false);
   passar(3400);
   expect(palavra()).toBe(COMECO);
 });
 
 it('R-14: desligar o movimento reduzido no meio da passagem não a encerra', () => {
-  aparecer();
   passar(6800);
-  act(() => void preferencia.dispatchEvent(new Event('change')));
+  reduzir(false);
   expect(palavra()).toBe('A automação certa');
   passar(3400);
   expect(palavra()).toBe('O sistema certo');
 });
 
 it('R-14: o movimento reduzido ligado depois de uma escolha não a desfaz', () => {
-  aparecer();
   passar(3400);
   act(() => botao('Site')?.click());
-  preferencia.matches = true;
-  act(() => void preferencia.dispatchEvent(new Event('change')));
+  reduzir(true);
   expect(palavra()).toBe('O site certo');
 });
 
 it('desmontar para a passagem e o bot', () => {
-  aparecer();
   passar(3400);
   expect(observadores).not.toEqual([]);
   desmontar();
