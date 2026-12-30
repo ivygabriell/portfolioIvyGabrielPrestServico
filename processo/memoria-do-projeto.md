@@ -1,44 +1,46 @@
 # Memória do site de serviços
 
-Desenho que vale (2026-12-28): o protótipo `site-servicos/viva/`, no computador da pessoa, fora do Git. Ela aprovou a copy completa, IA e Automação no topo, o item "IA" no menu, telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e o som só de clique. Está em `SPEC-desenho-novo.md`, nos requisitos, em `processo/textos-desenho-novo.md` e nas telas; o `textos.md` só muda junto com o código, porque um teste compara os dois. Os PRs #46 a #49 são do desenho antigo: não integre como estão, reaproveite nas mesmas branches. Os worktrees deles foram fechados em 2026-12-28; o do topo tinha ajustes sem commit, guardados como `wip` na branch. O #47 e o #48 não compilam juntos (`topo.nomes`), e o #48 tem um defeito de rolagem no R-08.
+Desenho que vale (2026-12-28): o protótipo `site-servicos/viva/`, no computador da pessoa, fora do Git, e o registro em `processo/telas/`, com as escolhas dela de 2026-12-30. A conferência da #23 comparou os dois em quatro larguras e nos dois temas.
 
-Estado (2026-12-29): T01 a T10 (#3 a #12), T23 a T26 (#53 a #56) e T32 (#64) integradas, com os cabeçalhos de segurança (#33), o movimento dos bots por seção (#42) e o servidor de testes (#43). Prontos: identidade, menu e rodapé com sete seções, idioma, "Vamos começar" com o WhatsApp e a trava do número, bots, página não encontrada, tema claro e escuro, fotos pelo build e a base das telas vivas. Em construção: movimento (#57) e a divisão dos testes de tela no CI (#76). Faltam o som e as seções. Nada publicado.
+Estado (2026-12-30): o site inteiro está na `main`: nove seções, abertura com o nome, duas línguas, dois temas e som de clique. Restam os PRs do fim, da conferência (#23) e da documentação (#24). A busca do navegador nas respostas fechadas (#101) ficou para depois da publicação. Nada publicado.
 
 Decisões da pessoa:
 - As decisões de produto estão em `processo/requisitos.md`.
-- Todas as sessões usam `claude-opus-5-6`. Em 2026-12-29 ela confirmou: o máximo de tarefas ao mesmo tempo, desde que não deem conflito. O "até quatro" que estava aqui foi escrito pela Lead, e não por ela.
-- Proteção simples da `main` desde 2026-12-29, a pedido dela: PR e os sete checks do CI verdes, sem aprovação no GitHub. Sem política automática de integração. Um "ok" na conversa vale como aprovação, sem frase exata. Os testes do CI continuam obrigatórios em todo PR.
-- React, por escolha da pessoa, no lugar do Astro que a Lead propôs.
-- Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`, que o Git ignora. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
+- Hospedagem e domínio `.com` na Cloudflare, plano gratuito (decisão 003). O site se monta no computador dela e vai pronto: as fotos e o número nunca saem de `privado/`.
+- As duas fotos do protótipo são as de verdade. Os 23 valores fictícios das telas e o e-mail de exemplo estão aprovados.
+- Os endereços dos trabalhos podem vir depois da publicação. Os doze são demonstrativos.
+- Todas as sessões usam `claude-opus-5-6`, com o máximo de tarefas ao mesmo tempo, desde que não deem conflito (2026-12-29).
+- Proteção simples da `main` desde 2026-12-29: PR e os sete checks do CI verdes, sem aprovação no GitHub. Um "ok" na conversa vale como aprovação, sem frase exata.
+- React, por escolha dela, no lugar do Astro que a Lead propôs.
+- Repositório público: foto, preços, contatos, chaves e as anotações de decisão do protótipo ficam fora. A lista do que não se cita fica só no computador dela, em `privado/nao-citar.txt`. Sem o arquivo, o `check:privado` avisa: peça a lista a ela.
 - Respostas curtas, em português. Escolha de desenho: mostrar variações funcionando no navegador; ela escolhe e corrige com mensagens curtas.
-- Sem paradas até o fim do plano (2026-12-27). Só a publicação, o desvio do plano e o que a seção Este projeto lista esperam o ok dela.
+- Construir até o fim sem pedir aprovação (2026-12-29). Só a publicação e o que a seção Este projeto lista esperam o ok dela.
+- O título do topo com zoom fica em 1,75 vez, como exceção à WCAG 1.4.4 (2026-12-30).
 
-Pendências:
-- Decisão da pessoa: o `CONSTRAINTS.md` diz que o Lighthouse mede `/` e `/en/`; desde a T10 ele mede também as duas páginas de 404. Falta o ok para corrigir a frase; os limites não mudam.
-- Da pessoa, antes de publicar: ouvir os sons também num celular e tocar em "Vamos começar" para conferir se abre a conversa certa. O build valida o formato do número, não um dígito trocado.
-- Da Lead: seguir o `tasks/plan.md` até o fim, sem parar, como a pessoa pediu em 2026-12-28. Só um desvio do plano ou a publicação esperam por ela. A cada merge, abra todas as tarefas prontas que não colidem, inclusive bugs. Em 2026-12-29 ela pediu para não receber mais pedidos de aprovação até o código estar todo pronto.
-- Da pessoa, antes de publicar: os trabalhos que ficam e onde o site de cada um mora. Os doze do protótipo são exemplos.
-- Antes de publicar: número do WhatsApp, as duas fotos reais, domínio e plano da hospedagem, todos da pessoa. O número e as fotos nunca entram no repositório.
-- Com as fotos reais, no computador da pessoa: conferir o enquadramento, o LCP e se sobrou fundo no recorte da foto do topo. E decidir de onde a produção tira as fotos; a Lead sugeriu montar o site no computador dela e enviar pronto.
-- Da pessoa, no fim: ver o primeiro "4" da página não encontrada no escuro, que fica apagado (2,69:1). É só desenho.
-- Na publicação: a documentação da Vercel não diz se `deploymentEnabled: false` barra o primeiro deploy ao importar o repositório. Não conecte o repositório à Vercel antes do ok dela, e defina `AMBIENTE=producao` só no ambiente Production.
-- Na primeira prévia hospedada, conferir com `curl -I`: `/en/nao-existe/` responde 404 em inglês; a CSP, o `nosniff` e o `Referrer-Policy` chegam às duas 404; `/en/nao-existe` vai para a barra final e depois 404; o que `/api/x/` e `//example.com/a` devolvem. Aceito: um endereço que começa com `/api` recebe a 404 da Vercel.
+Pendências, todas da pessoa, antes de publicar:
+- Criar a conta na Cloudflare, com verificação em duas etapas, e comprar o domínio `.com`.
+- Num celular: ouvir os sons e tocar em "Vamos começar", para ver se abre a conversa certa. O build valida o formato do número, não um dígito trocado.
+- O ok para publicar. A lista do que se confere na primeira publicação e com o site no ar está na #23.
+- Se puder: VoiceOver, e um Safari e um Firefox de verdade.
 
 Aprendizados:
-- Trocar uma captura exige manter a linha antiga em `scripts/binarios-conhecidos.txt` até o merge. O próximo PR que tocar a lista tira as linhas repetidas mais antigas.
-- O teste de som mede a saída de áudio de verdade, e não só se o som foi pedido.
-- Som de rolagem e de cena foi tentado mais de uma vez, e a pessoa o achou com defeito: o número de sons mudava com a velocidade da rolagem. Ficou só o som de clique. Não proponha som de cena de novo.
-- Em Sob medida, a pessoa recusou duas rodadas em que quem visita escolhia algo. Ela quer que a seção explique sozinha: o serviço nasce do contexto.
+- Um teste de tela mede no relógio da página, e nunca no da máquina. A regra está no começo de `tests/tela/apoio/tela.ts`. Foi a maior causa de CI vermelho sem defeito.
+- Um WebKit recém-aberto não desenha enquanto ninguém pede um quadro. O apoio dos testes o aquece com o próprio site.
+- No Firefox e no WebKit, um aviso do IntersectionObserver ainda chega depois do `disconnect`. Todo aviso confere se a peça já foi desligada.
+- O CI roda a branch como está, sem juntar a `main`. Quem precisa de um conserto que já entrou traz a `main`. Branches empilhadas podem ganhar duas bases comuns, e o `check:cobertura` para com "multiple merge bases": juntar a `main` resolve.
+- Partes que se tocam: feche o contrato antes, e empilhe as branches na ordem da fila, para os CIs correrem juntos. O contrato do movimento (`src/movimento/LEIA.md`) nasceu disso.
+- O limite de JavaScript que aperta é o da rede, cerca de 2.600 bytes acima do build. O site está perto de 88.750 de 90.000.
+- No Linux, as letras saem até 2,5% mais estreitas que no Mac. Todo texto fica a 5% de perder uma linha e a 2,5% de ganhar outra.
+- Um script no `<head>` vem depois do CSS: antes dele, o Firefox rolava até a seção com a página sem estilo.
+- A revisão independente achou defeito de verdade em quase toda parte, também em código que passava nos testes. Quebrar de propósito e ver o teste acusar vale mais que contar testes.
+- Som de rolagem e de cena foi tentado mais de uma vez, e a pessoa o recusou. Ficou só o de clique. Não proponha de novo.
+- Em Sob medida, ela recusou duas rodadas em que quem visita escolhia algo. A seção explica sozinha.
 - As instruções de cada tarefa apontam para o harness, sem copiar as regras dele (pedido da pessoa, 2026-12-29).
-- As revisões também disputam a fila dos comandos pesados: com seis ao mesmo tempo, uma Builder esperou 27 minutos. Dê prazo a quem mede desempenho.
-- Um teste com número ímpar de cliques passou com dois deles perdidos. Conte os eventos, e não só o estado final.
-- O Firefox do Playwright não abre no computador dela; a prova dele é o CI.
-- CI verde na branch não garante a `main`: lá a base da comparação é outra. Simule com um SHA real em `BASE_DO_DIFF` e confira a execução depois do merge.
-- O repouso do computador corta as respostas das Builders. Depois de cada repouso, retome as sessões e peça um commit a cada fatia verde.
-- Teste que gera o site roda numa cópia (`copiarProjeto()`). Na raiz, dois builds disputam a `dist-ssr/` e falham ao acaso.
-- Um check só está pronto quando um teste prova que ele bloqueia. Na T05, a revisão achou isso trocando o código de saída.
-- Antes de abrir seções em paralelo, feche o que elas dividem. O contrato dos bots (#42) nasceu disso, e a revisão achou nos exemplos dele erros que as seções copiariam.
-- Revisor que faz mutação trabalha numa cópia. Mesmo assim, confira a pasta principal com `git status` depois: em 2026-12-27 um script escreveu nela por engano, e foi desfeito.
+- O Firefox do Playwright não abre no computador dela; a prova dele é o CI. Com o computador cheio ou na bateria, o CI prova melhor que a fila local.
+- O repouso e o reinício do computador param as sessões, e `/private/tmp` é apagado. Peça commit a cada fatia, e guarde roteiros fora dali.
+- Teste que gera o site roda numa cópia (`copiarProjeto()`). Revisor que faz mutação também, com `node_modules` próprio.
+- Um check só está pronto quando um teste prova que ele bloqueia.
+- Trocar uma captura exige manter a linha antiga em `scripts/binarios-conhecidos.txt` até o merge.
 
 Tarefas (issue · trilha · sessão · passagens · retrabalho):
 - #5 (T03) · Profundo · Builder · sessão fechada no meio e retomada em outra, na mesma branch · ajuste depois da revisão
@@ -55,6 +57,13 @@ Tarefas (issue · trilha · sessão · passagens · retrabalho):
 - #64 (T32) · Profundo · Builder · reinício do aplicativo · ajuste depois da revisão: fundo recuperável no recorte e erro nosso que culpava a foto
 - As três correram juntas, sem colisão além do `bancada.ts`. O consumo de cada sessão não foi medido.
 - #42 (movimento dos bots) · Padrão · Builder · nenhuma · ajuste depois da revisão, no contrato escrito e em testes
+- #57, #61, #64 (movimento, som e fotos) · Padrão e Profundo · Builder · pausas e repouso do computador · ajustes depois da revisão
+- #13 a #22, #58 a #60 (seções e abertura) · Padrão, com Sobre mim no Profundo · Builder · três reinícios do computador, com sessões novas nas mesmas branches · todas com ajuste depois da revisão; a espera pelo limite de JavaScript atrasou as quatro últimas
+- #134 (movimento depois da abertura) · Padrão, com desempenho · Builder · nenhuma · dois ajustes depois da revisão; destravou as últimas seções
+- #123, #127, #128, #133, #135, #136 (testes que dependiam da máquina) · Builder · acharam junto três defeitos do site
+- #126, #131 (Cloudflare e conferência do envio) · Padrão, com segurança · Builder · um ajuste depois da revisão
+- #23, #112, #125, #141, #144 (conferência e defeitos do fim) · Padrão · Builder · bateria e repouso · a pessoa escolheu três pontos de desenho no meio
+- O consumo de cada sessão não foi medido.
 
 ---
 
