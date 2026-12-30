@@ -283,14 +283,21 @@
   gap: 6px;
   margin-top: 108px;
 }
-/* A mesma folga: duas filas até aqui, e uma depois. */
+/* A mesma folga: duas filas até aqui, e uma depois. A fila única fica embaixo do disco, à direita; as
+   duas, embaixo do texto. */
 @media (max-width: 489px) {
   .topo-escolha {
     max-width: 400px;
   }
 }
+@media (min-width: 490px) {
+  .topo-escolha {
+    align-self: flex-end;
+  }
+}
 @media (max-width: 559px) {
   .topo:lang(en) .topo-escolha {
+    align-self: auto;
     max-width: 465px;
   }
 }

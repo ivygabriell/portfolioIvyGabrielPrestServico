@@ -41,6 +41,22 @@ async function pararORelogio(page: Page) {
 }
 const animacoes = (page: Page) => page.evaluate(() => document.getAnimations().length);
 
+/** Quantas filas os botões ocupam, onde elas começam e acabam, e as bordas do disco e do texto. */
+const filaDeBotoes = (page: Page) =>
+  page.locator('.topo').evaluate((topo) => {
+    const caixa = (seletor: string) => topo.querySelector(seletor)?.getBoundingClientRect();
+    const botoes = [...topo.querySelectorAll('.topo-escolha button')].map((parte) =>
+      parte.getBoundingClientRect(),
+    );
+    return {
+      filas: new Set(botoes.map(({ top }) => Math.round(top))).size,
+      esquerda: Math.min(...botoes.map(({ left }) => left)),
+      direita: Math.max(...botoes.map(({ right }) => right)),
+      disco: caixa('.topo-disco')?.right ?? NaN,
+      texto: caixa('.topo-apoio')?.left ?? NaN,
+    };
+  });
+
 /** Onde está cada parte que não pode andar, e a altura da página. */
 const lugares = (page: Page) =>
   page.evaluate(() => {
@@ -788,6 +804,30 @@ test('recarregar no meio da página não a leva de volta ao topo', async ({ page
   await page.reload();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
 });
+
+for (const caminho of ['/', '/en/']) {
+  for (const width of [560, 768, 899])
+    test(`R-07: em ${caminho}, a ${width} px, os botões ficam numa fila, à direita, embaixo do disco`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto(caminho);
+      const { filas, direita, disco } = await filaDeBotoes(page);
+      expect(filas).toBe(1);
+      expect(Math.abs(direita - disco)).toBeLessThanOrEqual(1);
+    });
+
+  for (const width of [360, 480])
+    test(`R-07: em ${caminho}, a ${width} px, as duas filas de botões começam embaixo do texto`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(caminho);
+      const { filas, esquerda, texto } = await filaDeBotoes(page);
+      expect(filas).toBe(2);
+      expect(Math.abs(esquerda - texto)).toBeLessThanOrEqual(1);
+    });
+}
 
 test('no papel, a palavra sai na cor do texto, e os botões não saem', async ({ page }) => {
   await semMovimento(page);
