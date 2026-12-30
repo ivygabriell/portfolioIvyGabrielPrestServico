@@ -34,6 +34,10 @@
   --corpo: var(--cor);
   --olhos: var(--sobre-cor);
 }
+/* Ele só aparece já em cima da aba, quando o movimento chega. */
+.trabalhos .bot:not([style*='--x']) {
+  visibility: hidden;
+}
 
 .trabalhos-janela {
   position: relative;

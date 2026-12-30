@@ -158,7 +158,7 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
     test.describe('com movimento reduzido', () => {
       test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-      test('R-11, R-14: cada etapa, pelo teclado, mostra só a frase, a cor e o objeto dela', async ({
+      test('R-11: cada etapa, pelo teclado, mostra só a frase, a cor e o objeto dela', async ({
         page,
       }) => {
         await page.goto(caminho);
@@ -171,11 +171,21 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
             .locator('.sobre-objeto')
             .evaluateAll((objetos) => objetos.map((objeto) => getComputedStyle(objeto).opacity));
           expect(opacidades).toEqual(etapas.map((_, k) => (k === i ? '1' : '0')));
-          expect(await violacoesDoAxe(page)).toEqual([]);
         }
-        await page.emulateMedia({ colorScheme: 'dark' });
-        expect(await violacoesDoAxe(page)).toEqual([]);
       });
+
+      // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
+      for (const [{ nome, texto }, colorScheme] of [
+        ...etapas.map((dados) => [dados, 'light'] as const),
+        [etapas[3], 'dark'] as const,
+      ])
+        test(`R-14: em ${nome}, no tema ${colorScheme}, o axe não acusa nada`, async ({ page }) => {
+          await page.emulateMedia({ colorScheme });
+          await page.goto(caminho);
+          await etapa(page, nome).press('Enter');
+          await expect(frases(page)).toHaveText([texto]);
+          expect(await violacoesDoAxe(page)).toEqual([]);
+        });
 
       test('R-11: o título, a faixa e as quatro promessas ficam sempre à vista', async ({
         page,

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ligarCena } from './cena';
 
 let observadores: Map<Element, (isIntersecting: boolean) => void>;
+/** O aviso que já estava a caminho: o Firefox e o WebKit o entregam depois do disconnect. */
+let atrasados: Map<Element, () => void>;
 let relogios: { terminar: () => void }[];
 let desligar: () => void;
 let medida: HTMLElement;
@@ -35,6 +37,7 @@ function achar<T extends HTMLElement>(seletor: string) {
 
 beforeEach(() => {
   observadores = new Map();
+  atrasados = new Map();
   relogios = [];
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
   vi.stubGlobal(
@@ -47,6 +50,7 @@ beforeEach(() => {
       }
       observe(alvo: Element) {
         this.alvos.push(alvo);
+        atrasados.set(alvo, () => this.aoMudar([{ isIntersecting: true }]));
         const outro = observadores.get(alvo);
         observadores.set(alvo, (isIntersecting) => {
           outro?.(isIntersecting);
@@ -118,6 +122,16 @@ it('R-10: parar a rolagem depois do fim não traz a cena de volta', async () => 
   expect(estado()).toBeUndefined();
 });
 
+it('R-10: um aviso que chega depois de a cena começar não a recomeça 1 segundo depois', async () => {
+  vi.useFakeTimers();
+  avisar(medida, false);
+  avisar(cartao, true);
+  expect(estado()).toBe('constroi');
+  atrasados.get(desenho)?.();
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(relogios).toHaveLength(1);
+});
+
 it('R-10: com menos de 45% à vista, a cena espera enquanto a pessoa rola', () => {
   vi.useFakeTimers();
   mostrarDoCartao(0.2);
@@ -186,6 +200,12 @@ it('R-10: sair e voltar não toca a cena de novo', async () => {
   avisar(cartao, false);
   avisar(cartao, true);
   expect(estado()).toBeUndefined();
+});
+
+it('R-10: "Ver de novo" só aparece enquanto a cena está ligada', () => {
+  expect(repetir.dataset.liga).toBe('');
+  desligar();
+  expect(repetir.dataset.liga).toBeUndefined();
 });
 
 it('R-10: "Ver de novo" toca a cena que já acabou', () => {
