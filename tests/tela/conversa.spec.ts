@@ -25,28 +25,38 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await page.clock.pauseAt(Date.now() + 60_000);
     });
 
-    test('R-05: cada ação mostra o aviso, sem mexer na rolagem nem no foco', async ({ page }) => {
+    test('R-05: cada lugar tem a ação dele', async ({ page }) => {
       const noCabecalho = (await botaoDoMenu(page).isVisible()) ? [] : ['cabecalho'];
       const lugares = await botoes(page).evaluateAll(lugaresDe);
       expect(errosDosLugares(lugares, [...noCabecalho, 'topo', 'orcamento'])).toEqual([]);
-      for (const botao of [...(await botoes(page).all()), doRodape(page)]) {
-        await botao.focus();
-        // O WebKit só rola até o botão um instante depois do foco.
-        // A rolagem para numa fração de pixel: por isso 0.99, e não 1.
-        await expect(botao).toBeInViewport({ ratio: 0.99 });
-        const antes = await rolagem(page);
-        await botao.press('Enter');
-        await botao.press('Enter');
-        await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
-        await expect(aviso(page)).toBeVisible();
-        await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
-        expect(await rolagem(page)).toBe(antes);
-        await expect(botao).toBeFocused();
-        await page.clock.runFor(DURACAO_DO_AVISO);
-        await expect(aviso(page)).toBeHidden();
-        await expect(page.getByRole('status')).toHaveCSS('opacity', '0');
-      }
     });
+
+    // Em dois testes: cada seção põe mais um botão, e todos num só chegavam perto dos 30 s.
+    for (const metade of [0, 1])
+      test(`R-05: cada ação mostra o aviso, sem mexer na rolagem nem no foco (metade ${metade + 1})`, async ({
+        page,
+      }) => {
+        const acoes = [...(await botoes(page).all()), doRodape(page)];
+        const desta = acoes.filter((_, i) => i % 2 === metade);
+        expect(desta.length).toBeGreaterThan(0);
+        for (const botao of desta) {
+          await botao.focus();
+          // O WebKit só rola até o botão um instante depois do foco.
+          // A rolagem para numa fração de pixel: por isso 0.99, e não 1.
+          await expect(botao).toBeInViewport({ ratio: 0.99 });
+          const antes = await rolagem(page);
+          await botao.press('Enter');
+          await botao.press('Enter');
+          await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
+          await expect(aviso(page)).toBeVisible();
+          await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 });
+          expect(await rolagem(page)).toBe(antes);
+          await expect(botao).toBeFocused();
+          await page.clock.runFor(DURACAO_DO_AVISO);
+          await expect(aviso(page)).toBeHidden();
+          await expect(page.getByRole('status')).toHaveCSS('opacity', '0');
+        }
+      });
 
     test('R-15: a 320 px, a caixa do aviso cabe inteira na tela', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });

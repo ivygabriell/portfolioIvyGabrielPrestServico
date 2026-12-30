@@ -163,8 +163,14 @@ test('R-21: quem escolhe a seção no menu vê a cena começar', async ({ page }
   // O arquivo é pedido quando o mouse se move e chega antes do clique. Se atrasa, a cena fica pronta.
   await link.hover();
   await expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
+  // Anotado na página: a procura acaba sozinha, talvez antes de uma máquina lenta olhar.
+  await cena(page).evaluate((elemento) => {
+    new MutationObserver(() => {
+      if (elemento.dataset.cena === 'procura') elemento.dataset.procurou = 'sim';
+    }).observe(elemento, { attributeFilter: ['data-cena'] });
+  });
   await link.click();
-  await expect(cena(page)).toHaveAttribute('data-cena', 'procura');
+  await expect(cena(page)).toHaveAttribute('data-procurou');
 });
 
 test('R-15: quem recarrega no meio da página não encontra um lugar vazio, e a página não anda', async ({
