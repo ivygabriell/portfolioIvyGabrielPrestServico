@@ -4,6 +4,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * Para o relógio da página: daí em diante, os temporizadores, os quadros pedidos por script e o
  * performance.now só andam com o page.clock.runFor. As animações do estilo e os observadores seguem o
  * tempo de verdade. Pede o page.clock.install antes de abrir a página.
+ *
+ * Ele para um minuto à frente: o que já estava agendado para antes disso dispara uma vez, na hora.
  */
 export const pararRelogio = (page: Page) => page.clock.pauseAt(Date.now() + 60_000);
 
@@ -11,6 +13,8 @@ export const pararRelogio = (page: Page) => page.clock.pauseAt(Date.now() + 60_0
  * Leva a página de uma vez até a parte e espera a seção saber que ela está à vista. O aviso não segue o
  * relógio parado, e o observador do toBeInViewport, por ser o mais novo, é avisado depois dos do site.
  * Ele também pede um quadro de verdade, sem o qual um WebKit que acabou de abrir pode não avisar.
+ *
+ * Só vale com o movimento já na página: a seção que ainda não ligou não tem observador para avisar.
  */
 export async function rolarAte(parte: Locator) {
   await parte.evaluate((elemento) =>

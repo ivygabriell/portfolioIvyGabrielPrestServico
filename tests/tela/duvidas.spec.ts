@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
@@ -224,6 +225,8 @@ test('R-21: o bot pula para o canto da pergunta aberta, e a resposta volta a ser
   await page.clock.install();
   await page.goto('/');
   await esperarReact(page);
+  // O logo do rodapé só espera depois que o arquivo do movimento chega.
+  await esperarMarca(page, '.rodape .logo', 'data-espera', '');
   await pararRelogio(page);
   const ultima = page.locator('.duvida').last();
   await rolarAte(ultima);

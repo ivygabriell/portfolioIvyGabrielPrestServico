@@ -1,6 +1,6 @@
-import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { botaoDoMenu } from './apoio/menu';
 import { expect, test } from './apoio/tela';
@@ -55,13 +55,7 @@ for (const { caminho, textos } of [
 
   test(`R-14: em ${caminho}, o axe não acusa nada com o aviso à vista`, async ({ page }) => {
     await page.goto(caminho);
-    // O axe não anda com o relógio parado: aqui só a contagem do aviso não corre.
-    await page.evaluate((duracao) => {
-      const original = window.setTimeout.bind(window);
-      const semOAviso = (acao: () => void, ms?: number) =>
-        ms === duracao ? 0 : original(acao, ms);
-      Object.assign(window, { setTimeout: semOAviso });
-    }, DURACAO_DO_AVISO);
+    await segurarAviso(page);
     await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
     await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     expect(await violacoesDoAxe(page)).toEqual([]);
