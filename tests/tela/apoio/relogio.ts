@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Para o relógio da página: daí em diante, os temporizadores, os quadros pedidos por script e o
@@ -8,29 +8,15 @@ import type { Locator, Page } from '@playwright/test';
 export const pararRelogio = (page: Page) => page.clock.pauseAt(Date.now() + 60_000);
 
 /**
- * Espera o navegador avisar que a parte está à vista. O aviso não segue o relógio parado, e o
- * observador daqui, por ser o mais novo, é avisado depois dos do site: na volta, a seção já sabe.
+ * Leva a página de uma vez até a parte e espera a seção saber que ela está à vista. O aviso não segue o
+ * relógio parado, e o observador do toBeInViewport, por ser o mais novo, é avisado depois dos do site.
+ * Ele também pede um quadro de verdade, sem o qual um WebKit que acabou de abrir pode não avisar.
  */
-const avistar = (parte: Locator) =>
-  parte.evaluate(
-    (elemento) =>
-      new Promise<void>((pronto) => {
-        const observador = new IntersectionObserver((entradas) => {
-          if (!entradas.at(-1)?.isIntersecting) return;
-          observador.disconnect();
-          pronto();
-        });
-        observador.observe(elemento);
-      }),
+export async function rolarAte(parte: Locator) {
+  await parte.evaluate((elemento) =>
+    elemento.scrollIntoView({ block: 'center', behavior: 'instant' }),
   );
-
-/** Leva a página de uma vez até a parte e espera a seção saber que ela está à vista. */
-export async function rolarAte(parte: Locator, block: ScrollLogicalPosition = 'center') {
-  await parte.evaluate(
-    (elemento, block) => elemento.scrollIntoView({ block, behavior: 'instant' }),
-    block,
-  );
-  await avistar(parte);
+  await expect(parte).toBeInViewport();
 }
 
 /**
