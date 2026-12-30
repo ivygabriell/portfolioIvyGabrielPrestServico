@@ -177,9 +177,10 @@ for (const nome of ['recarrega', 'volta']) {
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
     // O WebKit nem sempre guarda o lugar ao recarregar: aqui, o teste rola no lugar dele.
     if (browserName === 'webkit')
-      await page.addInitScript(() =>
-        document.addEventListener('DOMContentLoaded', () => scrollTo(0, 1500)),
-      );
+      await page.addInitScript(() => {
+        history.scrollRestoration = 'manual';
+        document.addEventListener('DOMContentLoaded', () => scrollTo(0, 1500));
+      });
     if (nome === 'recarrega') await page.reload();
     else {
       await page.goto('/404.html');
