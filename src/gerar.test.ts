@@ -226,6 +226,9 @@ it('R-03: a página em inglês tem as mesmas seções, na mesma ordem', async ()
   expect(secoes(await lerPagina('en/index.html'))).toEqual(SECOES);
 });
 
+/** O espaço entre as partes de uma frase, e a inicial de Marina, na figura de "Como funciona". */
+const SEM_LISTA = [' ', 'M'];
+
 function semAprovacao(pagina: Document, textos: Textos): string[] {
   const { curto, nome } = textos.outroIdioma;
   const { um, varios } = textos.trabalhos.contagem;
@@ -242,7 +245,9 @@ function semAprovacao(pagina: Document, textos: Textos): string[] {
   const aprovados = new Set([...folhas([textos, textosDasTelas(textos.lang)]), ...montados]);
   // O nome da abertura sai em letras soltas: quem o confere é o teste dela.
   pagina.querySelector('.abertura')?.remove();
-  return textosEscritos(pagina.body).filter((texto) => !aprovados.has(texto));
+  return textosEscritos(pagina.body).filter(
+    (texto) => !aprovados.has(texto) && !SEM_LISTA.includes(texto),
+  );
 }
 
 it('R-03: nenhum texto fora dos aprovados sai na página em português', async () => {

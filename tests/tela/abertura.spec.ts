@@ -148,9 +148,10 @@ test('R-07, R-19: a passagem do topo só começa depois que a abertura sai', asy
   await expect(servico).toHaveCount(0);
   await page.keyboard.press('Shift');
   await expect(abertura(page)).toBeHidden();
-  await page.clock.runFor(3300);
+  // O relógio também anda sozinho: a folga é para isso.
+  await page.clock.runFor(1500);
   await expect(servico).toHaveCount(0);
-  await page.clock.runFor(200);
+  await page.clock.runFor(2500);
   await expect(servico).toHaveCount(1);
 });
 

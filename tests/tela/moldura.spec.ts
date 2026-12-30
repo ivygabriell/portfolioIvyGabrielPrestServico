@@ -391,7 +391,8 @@ test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async 
 /** Onde cada título, texto e link começa. */
 const alturas = (page: Page) =>
   page
-    .locator('h1, h2, p, a')
+    // A abertura sai no meio da medida: ela cobre a página, e não a empurra.
+    .locator(':is(h1, h2, p, a):not(.abertura *)')
     .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
 
 /**

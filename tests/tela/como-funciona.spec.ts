@@ -1,0 +1,588 @@
+// "Como funciona" (R-09), nas duas línguas: a linha presa à rolagem, em pontos fixos, e as quatro
+// etapas prontas com movimento reduzido ou sem JavaScript.
+import type { Page } from '@playwright/test';
+import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
+import { en } from '../../src/textos/en';
+import { pt } from '../../src/textos/pt';
+import { violacoesDoAxe } from './apoio/axe';
+import { sobras } from './apoio/sobras';
+import { expect, test } from './apoio/tela';
+
+const PAGINAS = [
+  { caminho: '/', textos: pt },
+  { caminho: '/en/', textos: en },
+];
+const TAMANHOS = [
+  [320, 640],
+  [360, 640],
+  [360, 780],
+  [768, 1024],
+  [899, 800],
+  [900, 700],
+  [1280, 720],
+  [1920, 1080],
+] as const;
+const secao = (page: Page) => page.locator('#como');
+
+async function abrirRolando(page: Page, caminho = '/') {
+  await page.goto(caminho);
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Rola até tantas etapas, de 0 a 3, e espera o desenho do quadro seguinte. */
+const irAte = (page: Page, etapas: number) =>
+  secao(page).evaluate(async (parte, quanto) => {
+    const palco = parte.querySelector('.como-palco')?.clientHeight ?? 0;
+    const percurso = parte.clientHeight - palco;
+    const topo = parte.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: topo + (percurso * quanto) / 3, behavior: 'instant' });
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    for (let i = 0; i < 3; i += 1) await quadro();
+    return { topo: parte.getBoundingClientRect().top, altura: palco, percurso };
+  }, etapas);
+
+/** O que está desenhado agora: a linha, o bot em relação à ponta dela, os textos e as figuras. */
+const desenho = (page: Page) =>
+  secao(page).evaluate((parte) => {
+    const linhas = [...parte.querySelectorAll<SVGPathElement>('.como-linha')];
+    const feitos = linhas.map(
+      (linha) => 1 - Math.min(1, parseFloat(getComputedStyle(linha).strokeDashoffset)),
+    );
+    const ultima = Math.max(
+      0,
+      feitos.findLastIndex((feito) => feito > 0),
+    );
+    const linha = linhas[ultima];
+    const bot = parte.querySelector('.bot')?.getBoundingClientRect();
+    const matriz = linha?.getScreenCTM();
+    if (!linha || !bot || !matriz) throw new Error('a seção não está rolando');
+    const ponta = linha
+      .getPointAtLength((feitos[ultima] ?? 0) * linha.getTotalLength())
+      .matrixTransform(matriz);
+    return {
+      feitos,
+      botForaDaPonta: Math.hypot(bot.left + bot.width / 2 - ponta.x, bot.bottom - ponta.y),
+      camera: new DOMMatrix(getComputedStyle(parte.querySelector('.como-camera')!).transform).e,
+      acesos: parte.querySelectorAll('li[data-acesa]').length,
+      cheias: parte.querySelectorAll('li[data-cheia]').length,
+    };
+  });
+
+/** Os textos, o botão e o bot que se cobrem, só entre o que aparece na tela. */
+const cobertos = (page: Page) =>
+  secao(page).evaluate((parte) => {
+    const caixas = [...parte.querySelectorAll('h2, h3, p, .botao, .bot')]
+      .map((elemento) => {
+        const alvo = document.createRange();
+        alvo.selectNodeContents(elemento);
+        const medido = elemento.matches('.botao, .bot') ? elemento : alvo;
+        const { left, right, top, bottom } = medido.getBoundingClientRect();
+        const nome = elemento.matches('.bot') ? 'bot' : elemento.textContent;
+        return { nome, left, right, top, bottom };
+      })
+      .filter(({ left, right }) => right > 0 && left < innerWidth);
+    return caixas.flatMap((a, i) =>
+      caixas
+        .slice(i + 1)
+        .filter(
+          (b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5,
+        )
+        .map((b) => `${a.nome} e ${b.nome}`),
+    );
+  });
+
+test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  for (const etapas of [0, 0.4, 0.5, 1, 1.5, 2, 2.6, 3]) {
+    const conta = linhaNaRolagem(await irAte(page, etapas));
+    const agora = await desenho(page);
+    expect(agora, `em ${etapas}`).toMatchObject({
+      feitos: conta.desenhado.map((parte) => expect.closeTo(parte, 2)),
+      acesos: conta.textos,
+      cheias: conta.figuras,
+    });
+    expect(agora.botForaDaPonta, `bot em ${etapas}`).toBeLessThan(2.5);
+  }
+});
+
+test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page }) => {
+  await abrirRolando(page);
+  const ida = [];
+  for (const etapas of [0, 0.5, 1.4, 2.5]) {
+    await irAte(page, etapas);
+    ida.push(await desenho(page));
+  }
+  await irAte(page, 3);
+  const volta = [];
+  for (const etapas of [2.5, 1.4, 0.5, 0]) {
+    await irAte(page, etapas);
+    volta.unshift(await desenho(page));
+  }
+  expect(volta).toEqual(ida);
+});
+
+for (const { caminho, textos } of PAGINAS) {
+  const { etapas, pronto } = textos.como;
+
+  for (const [width, height] of TAMANHOS)
+    test(`R-09, R-06: em ${caminho}, a ${width}x${height}, nada se cobre em nenhuma etapa`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await abrirRolando(page, caminho);
+      for (const etapa of [0, 1, 2, 3]) {
+        await irAte(page, etapa);
+        expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
+        await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
+        await expect(secao(page).locator('.botao')).toBeInViewport({ ratio: 0.99 });
+      }
+      for (const passagem of [0.5, 1.5, 2.5]) {
+        await irAte(page, passagem);
+        expect(await cobertos(page), `passagem ${passagem}`).toEqual([]);
+      }
+    });
+
+  test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    const itens = etapas.map(
+      ({ nome, texto }) => `
+        - listitem:
+          - heading "${nome}" [level=3]
+          - paragraph: ${texto}`,
+    );
+    for (const etapa of [0, 1.5, 3]) {
+      await irAte(page, etapa);
+      await expect(secao(page)).toMatchAriaSnapshot(`
+      - heading "${textos.secoes.como}" [level=2]
+      - list:${itens.join('')}
+      - paragraph: ${pronto.pergunta} ${pronto.resposta}
+      - button "${textos.comecar}"
+      `);
+    }
+  });
+
+  test(`R-14: em ${caminho}, o axe não acha nada com o desenho no meio`, async ({ page }) => {
+    await abrirRolando(page, caminho);
+    await irAte(page, 1);
+    expect(await violacoesDoAxe(page)).toEqual([]);
+  });
+
+  test(`R-09, R-14: em ${caminho}, com movimento reduzido, as quatro aparecem prontas`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(caminho);
+    await secao(page).scrollIntoViewIfNeeded();
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    expect(await violacoesDoAxe(page)).toEqual([]);
+  });
+}
+
+/**
+ * Quantas linhas tem cada texto da seção com uma fonte só, já carregada em todos os pesos. Cada
+ * parágrafo é medido também 2,5% mais estreito e mais largo: as letras do Linux não têm a largura das
+ * do Mac, e o que está perto da quebra muda de linhas de um para o outro.
+ */
+const linhasCom = (page: Page, fonte: string) =>
+  secao(page).evaluate(async (parte, fonte) => {
+    await Promise.all([400, 800].map((peso) => document.fonts.load(`${peso} 17px "${fonte}"`)));
+    document.body.style.fontFamily = `"${fonte}"`;
+    // Rolando, a largura dos textos segue a escala, que o script refaz no quadro seguinte.
+    for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+    const linhas = (texto: Element) =>
+      Math.round(
+        texto.getBoundingClientRect().height / parseFloat(getComputedStyle(texto).lineHeight),
+      );
+    const naLargura = (texto: HTMLElement, largura: number) => {
+      texto.style.cssText = `max-width: none; width: ${largura}px`;
+      const quantas = linhas(texto);
+      texto.style.cssText = '';
+      return quantas;
+    };
+    return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
+      const { width } = texto.getBoundingClientRect();
+      // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
+      const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
+      const folga = texto.matches('p') && !solto ? [0.975, 1.025] : [];
+      const contas = new Set([linhas(texto), ...folga.map((f) => naLargura(texto, width * f))]);
+      return `${texto.textContent}: ${[...contas].join(' ou ')}`;
+    });
+  }, fonte);
+
+// Enquanto a Figtree não chega, o Chromium e o WebKit usam a reserva; o Firefox, a Arial.
+for (const caminho of ['/', '/en/'])
+  for (const { como, reducedMotion, tamanhos } of [
+    {
+      como: 'parada',
+      reducedMotion: 'reduce',
+      tamanhos: [
+        320, 328, 330, 340, 341, 345, 351, 355, 356, 360, 370, 379, 380, 383, 384, 390, 412, 768,
+        900, 1024, 1085, 1086, 1280,
+      ].map((largura) => [largura, 720] as const),
+    },
+    {
+      como: 'rolando',
+      reducedMotion: 'no-preference',
+      tamanhos: [
+        ...[320, 330, 340, 345, 351, 355, 356, 360, 375].map((largura) => [largura, 640] as const),
+        ...[320, 330, 345, 360, 370, 375, 390, 412, 768, 900, 1024, 1280].map(
+          (largura) => [largura, 780] as const,
+        ),
+      ],
+    },
+  ] as const)
+    test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto(caminho);
+      await expect(secao(page).locator('.bot')).toHaveCount(como === 'rolando' ? 1 : 0);
+      for (const [width, height] of tamanhos) {
+        await page.setViewportSize({ width, height });
+        const final = await linhasCom(page, 'Figtree');
+        const naQuebra = final.filter((texto) => / ou \d+$/.test(texto));
+        expect.soft(naQuebra, `perto da quebra, ${width}x${height}`).toEqual([]);
+        for (const antes of ['Figtree reserva', 'Arial'])
+          expect.soft(await linhasCom(page, antes), `${antes}, ${width}x${height}`).toEqual(final);
+      }
+    });
+
+/** O que a seção parada mostra: sem bot, com a linha inteira e nada escondido nem fora do lugar. */
+const paradas = (page: Page) =>
+  secao(page).evaluate((parte) => ({
+    bots: parte.querySelectorAll('.bot').length,
+    linhas: [...parte.querySelectorAll('.como-linha')].map(
+      (linha) => getComputedStyle(linha).strokeDasharray,
+    ),
+    escondidas: [
+      // A dobra da folha é transparente de propósito.
+      ...parte.querySelectorAll('li, li :not([opacity])'),
+    ].filter((peca) => {
+      const { opacity, visibility, display, scale } = getComputedStyle(peca);
+      return opacity !== '1' || visibility !== 'visible' || display === 'none' || scale !== 'none';
+    }).length,
+    cabeNaLargura: document.documentElement.scrollWidth <= innerWidth,
+  }));
+const PRONTAS = {
+  bots: 0,
+  linhas: ['none', 'none', 'none', 'none'],
+  escondidas: 0,
+  cabeNaLargura: true,
+};
+
+test('R-14: reduzir o movimento no meio da rolagem mostra as quatro prontas, e desfazer volta', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  await irAte(page, 2);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+});
+
+test('R-14: no papel, os quatro textos saem inteiros, sem figura nem bot', async ({ page }) => {
+  await abrirRolando(page);
+  await irAte(page, 1);
+  await page.emulateMedia({ media: 'print' });
+  const textos = secao(page).locator('li h3, li p');
+  await expect(textos.filter({ visible: true })).toHaveCount(8);
+  // O texto que acabou de acender ainda termina a transição.
+  await expect
+    .poll(() =>
+      textos.evaluateAll((partes) => partes.map((parte) => getComputedStyle(parte).opacity)),
+    )
+    .toEqual(Array(8).fill('1'));
+  await expect(secao(page).locator('.como-desenho:visible, .bot:visible')).toHaveCount(0);
+  expect(await cobertos(page)).toEqual([]);
+  // De volta à tela, a linha continua de onde estava.
+  await page.emulateMedia({ media: 'screen' });
+  await irAte(page, 1);
+  expect((await desenho(page)).acesos).toBe(2);
+});
+
+for (const { defeito, regra, acusado } of [
+  {
+    defeito: 'o palco mais largo que a tela',
+    regra: '.como-palco { min-width: 2000px !important; }',
+    acusado: 'class="como-palco"',
+  },
+  {
+    defeito: 'a etapa que o palco deixa de cortar',
+    regra: '.como-palco { overflow: visible !important; }',
+    acusado: '<li',
+  },
+])
+  test(`R-15: ${defeito} é acusado em cada largura`, async ({ page }) => {
+    await abrirRolando(page);
+    await page.evaluate((css) => document.styleSheets[0]?.insertRule(css) ?? 0, regra);
+    const larguras = (await sobras(page))
+      .filter((sobra) => sobra.includes(acusado))
+      .map((sobra) => parseInt(sobra));
+    expect([...new Set(larguras)]).toEqual([320, 360, 768, 900, 1024, 1280, 1920]);
+  });
+
+test('R-14: numa janela baixa demais, as quatro aparecem prontas', async ({ page }) => {
+  await abrirRolando(page);
+  await page.setViewportSize({ width: 640, height: 320 });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+});
+
+test('R-14: girar o celular no meio da rolagem mostra as quatro prontas, e pô-lo em pé volta a desenhar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await abrirRolando(page);
+  await irAte(page, 2);
+  await page.setViewportSize({ width: 780, height: 360 });
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  // As figuras que acabaram de encher ainda terminam a transição.
+  await expect.poll(() => paradas(page)).toEqual(PRONTAS);
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await expect(secao(page).locator('h2')).toBeInViewport();
+  await irAte(page, 2);
+  expect(await desenho(page)).toMatchObject({ acesos: 3, cheias: 3 });
+  expect(await cobertos(page)).toEqual([]);
+});
+
+test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ page }) => {
+  await abrirRolando(page);
+  await page.evaluate(() =>
+    document.styleSheets[0]?.insertRule(
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+    ),
+  );
+  await expect(secao(page).locator('h3').first()).toHaveCSS('word-spacing', /^[1-9]/);
+  for (const etapa of [0, 1, 2, 3]) {
+    await irAte(page, etapa);
+    expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
+  }
+});
+
+/** O rodapé, fora da tela, diz que o arquivo do movimento chegou. */
+const esperarMovimento = (page: Page) =>
+  expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
+
+/** O alto de uma seção em relação ao da tela, depois de o movimento chegar. */
+const ondeEsta = async (page: Page, id: string) => {
+  await esperarMovimento(page);
+  return page.locator(id).evaluate((parte) => parte.getBoundingClientRect().top);
+};
+/**
+ * O WebKit guarda a posição um instante depois de a rolagem parar. Recarregada antes disso, a página
+ * volta à posição anterior, em qualquer site: aqui quem espera é o teste.
+ */
+const recarregar = async (page: Page) => {
+  await page.waitForTimeout(600);
+  await page.reload();
+};
+const irEVoltar = async (page: Page) => {
+  await page.goto('/en/');
+  await page.goBack();
+};
+
+for (const { volta, voltar } of [
+  { volta: 'recarregar', voltar: recarregar },
+  { volta: 'voltar pelo histórico', voltar: irEVoltar },
+]) {
+  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava, com as etapas prontas`, async ({
+    page,
+  }) => {
+    await abrirRolando(page);
+    for (const etapas of [1, 2]) {
+      await irAte(page, etapas);
+      const antes = await ondeEsta(page, '#como');
+      await voltar(page);
+      await expect
+        .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
+        .toBeLessThan(2);
+      // Ligar agora trocaria o que a pessoa vê: a linha espera a seção sair da tela.
+      await expect(secao(page)).not.toHaveAttribute('data-rolando');
+      expect(await paradas(page)).toEqual(PRONTAS);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(secao(page)).toHaveAttribute('data-rolando');
+    }
+  });
+
+  test(`R-15: ${volta} na seção de baixo deixa a pessoa onde estava`, async ({ page }) => {
+    await abrirRolando(page);
+    await page.locator('#medida').evaluate((parte) => {
+      scrollTo({ top: parte.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+    });
+    await voltar(page);
+    await expect.poll(async () => Math.abs(await ondeEsta(page, '#medida'))).toBeLessThan(2);
+  });
+}
+
+/** Abre a página com os scripts presos no servidor, como numa rede ruim. Devolve quem os solta. */
+async function abrirSemOScript(page: Page, caminho = '/') {
+  let soltar = () => {};
+  const presos = new Promise<void>((pronto) => (soltar = pronto));
+  await page.route('**/*.js', async (rota) => {
+    await presos;
+    await rota.continue();
+  });
+  await page.goto(caminho, { waitUntil: 'commit' });
+  // Sem esperar as fontes: no WebKit, o document.fonts.ready só vem depois de a página carregar.
+  await page.getByRole('contentinfo').waitFor();
+  return soltar;
+}
+const alturaDaSecao = (page: Page) =>
+  secao(page).evaluate((parte) => parte.getBoundingClientRect().height);
+
+for (const [width, height] of [
+  [360, 640],
+  [360, 780],
+  [768, 1024],
+  [1000, 540],
+  [1280, 780],
+  [1920, 1080],
+] as const) {
+  test(`R-15: a ${width}x${height}, ligar a seção não muda a altura dela`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const soltar = await abrirSemOScript(page);
+    const antes = await alturaDaSecao(page);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    soltar();
+    await expect(secao(page)).toHaveAttribute('data-rolando');
+    expect(Math.abs((await alturaDaSecao(page)) - antes)).toBeLessThan(1);
+  });
+
+  test(`R-09: a ${width}x${height}, sem o script, há etapa à vista em cada ponto da seção`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const soltar = await abrirSemOScript(page);
+    expect(await paradas(page)).toEqual(PRONTAS);
+    const semEtapa = await secao(page).evaluate(async (parte) => {
+      const { top, height } = parte.getBoundingClientRect();
+      const comeco = top + scrollY;
+      const vazios: number[] = [];
+      for (let andado = 0; andado <= height - innerHeight; andado += 60) {
+        scrollTo({ top: comeco + andado, behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        const aVista = [...parte.querySelectorAll('li')].map((etapa) => {
+          const caixa = etapa.getBoundingClientRect();
+          return Math.min(caixa.bottom, innerHeight) - Math.max(caixa.top, 0);
+        });
+        if (Math.max(...aVista) < 150) vazios.push(andado);
+      }
+      return vazios;
+    });
+    expect(semEtapa).toEqual([]);
+    soltar();
+  });
+}
+
+test.describe('o movimento que chega depois da abertura', () => {
+  // Aqui, quem interage é cada teste.
+  test.use({ interage: false });
+  const ARQUIVO = /\/movimentos-[^/]+\.js$/;
+  const irParaASecao = (page: Page) =>
+    secao(page).evaluate((parte) => {
+      scrollTo({ top: parte.getBoundingClientRect().top + scrollY + 300, behavior: 'instant' });
+    });
+  const topoDaSecao = (page: Page) =>
+    secao(page).evaluate((parte) => parte.getBoundingClientRect().top);
+
+  test('R-14: se o arquivo não chega, as etapas ficam prontas, e o botão responde', async ({
+    page,
+    guarda,
+  }) => {
+    await page.route(ARQUIVO, (rota) => rota.abort());
+    await page.goto('/');
+    const falhou = page.waitForEvent('requestfailed');
+    await irParaASecao(page);
+    await falhou;
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    await secao(page).getByRole('button', { name: pt.comecar }).click();
+    await expect(page.getByRole('status').getByText(pt.aviso, { exact: true })).toBeVisible();
+    // O navegador escreve no console o arquivo que faltou, e só isso.
+    expect(
+      (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+    ).toEqual([]);
+  });
+
+  test('R-15: o arquivo que chega com a seção à vista não muda o que a pessoa vê', async ({
+    page,
+  }) => {
+    let soltar = () => {};
+    const solto = new Promise<void>((pronto) => (soltar = pronto));
+    await page.route(ARQUIVO, async (rota) => {
+      await solto;
+      await rota.continue();
+    });
+    await page.goto('/');
+    await irParaASecao(page);
+    const antes = await topoDaSecao(page);
+    soltar();
+    await esperarMovimento(page);
+    await page.waitForTimeout(300);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    expect(await topoDaSecao(page)).toBe(antes);
+  });
+
+  test('R-15: girar o celular no fim da seção, com as etapas ainda paradas, leva ao começo dela', async ({
+    page,
+  }) => {
+    await page.route(ARQUIVO, (rota) => rota.abort());
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/');
+    // Perto do fim da altura reservada, que some quando a tela deita.
+    await secao(page).evaluate((parte) => {
+      const { bottom } = parte.getBoundingClientRect();
+      scrollTo({ top: bottom + scrollY - innerHeight - 200, behavior: 'instant' });
+    });
+    await expect(secao(page)).toBeInViewport();
+    await page.setViewportSize({ width: 780, height: 360 });
+    // Sem quem a segure, sobraria só uma beira da seção no alto da tela.
+    await expect(secao(page).locator('h2')).toBeInViewport();
+  });
+});
+
+test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo antes', async ({
+  page,
+}) => {
+  await abrirRolando(page, '/#medida');
+  // A posição da rolagem é inteira, e a da seção, não.
+  await expect
+    .poll(() =>
+      page.locator('#medida').evaluate((parte) => Math.abs(parte.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(1.5);
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('R-09, R-14: as quatro etapas já saem prontas do build', async ({ page }) => {
+    await page.goto('/');
+    await expect(secao(page).locator('h3:visible')).toHaveText(
+      pt.como.etapas.map(({ nome }) => nome),
+    );
+    expect(await paradas(page)).toEqual(PRONTAS);
+    // Nada vai ligar a seção: ela tem a altura do que mostra.
+    const sobra = await secao(page).evaluate((parte) => {
+      const pe = parte.querySelector('.como-palco')?.getBoundingClientRect().bottom ?? 0;
+      return parte.getBoundingClientRect().bottom - pe;
+    });
+    expect(sobra).toBeLessThan(110);
+  });
+});

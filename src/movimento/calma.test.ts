@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { quandoCalma } from './calma';
 
 let avisar: (isIntersecting: boolean) => void;
+/** O aviso que já estava a caminho: o Firefox e o WebKit o entregam depois do disconnect. */
+let avisarAtrasado: () => void;
 let observando: boolean;
 let preferencia: EventTarget & { matches: boolean };
 let topo: number;
@@ -22,6 +24,7 @@ beforeEach(() => {
     'IntersectionObserver',
     class {
       constructor(aoMudar: (entradas: { isIntersecting: boolean }[]) => void) {
+        avisarAtrasado = () => aoMudar([{ isIntersecting: true }]);
         avisar = (isIntersecting) => {
           if (observando) aoMudar([{ isIntersecting }]);
         };
@@ -85,6 +88,16 @@ it('R-21: ela começa uma vez só, mesmo saindo e voltando', () => {
   avisar(false);
   avisar(true);
   rolar(10, 100);
+  expect(comecos).toBe(1);
+});
+
+it('R-21: um aviso que chega depois de ela começar ou de ser desligada não a começa', () => {
+  quandoCalma(cena, comecar);
+  avisar(true);
+  avisarAtrasado();
+  expect(comecos).toBe(1);
+  quandoCalma(cena, comecar)();
+  avisarAtrasado();
   expect(comecos).toBe(1);
 });
 
