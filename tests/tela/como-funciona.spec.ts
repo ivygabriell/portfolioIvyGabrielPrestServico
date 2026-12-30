@@ -539,7 +539,7 @@ test.describe('o movimento que chega depois da abertura', () => {
     expect(await topoDaSecao(page)).toBe(antes);
   });
 
-  test('R-15: girar o celular com as etapas ainda paradas mantém a pessoa na seção', async ({
+  test('R-15: girar o celular no fim da seção, com as etapas ainda paradas, leva ao começo dela', async ({
     page,
   }) => {
     await page.route(ARQUIVO, (rota) => rota.abort());
@@ -552,8 +552,8 @@ test.describe('o movimento que chega depois da abertura', () => {
     });
     await expect(secao(page)).toBeInViewport();
     await page.setViewportSize({ width: 780, height: 360 });
-    await page.waitForTimeout(300);
-    await expect(secao(page)).toBeInViewport();
+    // Sem quem a segure, sobraria só uma beira da seção no alto da tela.
+    await expect(secao(page).locator('h2')).toBeInViewport();
   });
 });
 
