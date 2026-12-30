@@ -134,8 +134,14 @@ export const blocosEmSequencia = comoRef((grupo) => {
       fill: 'backwards',
     });
   const mover = () => {
+    // O CSS tira o grupo das referências da rolagem: os blocos saem do lugar, e a página iria junto.
+    grupo.dataset.entrando = '';
     const animacoes = partes.map(subir);
-    return ateOFim(animacoes, pararNoAperto(grupo, animacoes));
+    const soltarAperto = pararNoAperto(grupo, animacoes);
+    return ateOFim(animacoes, () => {
+      soltarAperto();
+      delete grupo.dataset.entrando;
+    });
   };
   // No primeiro pixel: uma lista mais alta que a tela nunca mostraria uma parte grande dela.
   return entrarUmaVez(grupo, { partes, visivel: 0, mover });
