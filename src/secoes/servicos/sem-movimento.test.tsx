@@ -39,7 +39,7 @@ afterEach(async () => {
 const aberta = () => document.querySelector('[aria-expanded="true"]')?.textContent;
 const abrirUltima = () =>
   act(async () => [...document.querySelectorAll<HTMLElement>('h3 button')].at(-1)?.click());
-const pausa = () => document.querySelector('.servicos-pausa');
+const pausa = () => document.querySelector<HTMLElement>('.servicos-pausa');
 
 it('R-08: a frase abre na hora, parada, e volta para a tela se sairia por cima', async () => {
   const rolar = vi.fn();
@@ -56,9 +56,9 @@ it('R-08: a frase abre na hora, parada, e volta para a tela se sairia por cima',
 // O último: daqui em diante, o arquivo está na página.
 it('R-21: quando o arquivo chega, a frase já aberta não repete a troca, e a pausa aparece', async () => {
   await abrirUltima();
-  expect(pausa()?.className).toContain('servicos-pausa-espera');
+  expect(pausa()?.dataset.liga).toBeUndefined();
   await act(interagir);
-  expect(pausa()?.className).toBe('servicos-pausa');
+  expect(pausa()?.dataset.liga).toBe('');
   expect(aberta()).toBe('“O sistema funciona, mas podia ser bem melhor.”');
   expect(animar).not.toHaveBeenCalled();
   expect(

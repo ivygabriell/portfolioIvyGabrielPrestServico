@@ -335,7 +335,7 @@
   color: #fbf7f0;
 }
 /* Fora do Tab e do leitor de tela, com o lugar guardado. */
-.servicos-pausa-espera {
+.servicos-pausa:not([data-liga]) {
   visibility: hidden;
 }
 .servicos-pausa:focus-visible {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
@@ -64,18 +64,18 @@ function useMovimento(aberta: number) {
 /** Os fluxos só andam depois de começarem, com a cena à vista e a frase deles aberta. */
 function useFluxos(aberta: boolean) {
   const cena = useRef<HTMLDivElement>(null);
-  const [chegou, setChegou] = useState(false);
+  const botao = useRef<HTMLButtonElement>(null);
   const [comecou, setComecou] = useState(false);
   const [aVista, setAVista] = useState(false);
   const [pausado, setPausado] = useState(false);
 
   useEffect(() => {
     const { current } = cena;
-    if (!current) return;
-    return quandoChegar(({ ligarFluxos }) => {
-      setChegou(true);
-      return ligarFluxos(current, { comecar: () => setComecou(true), mudarVista: setAVista });
-    });
+    const pausa = botao.current;
+    if (!current || !pausa) return;
+    return quandoChegar(({ ligarFluxos }) =>
+      ligarFluxos(current, pausa, { comecar: () => setComecou(true), mudarVista: setAVista }),
+    );
   }, []);
 
   function alternar() {
@@ -89,14 +89,15 @@ function useFluxos(aberta: boolean) {
 
   const andando = aberta && aVista && !pausado;
   const classe = comecou ? ` fluxos-andando${andando ? '' : ' fluxos-pausados'}` : '';
-  return { cena, classe, chegou, pausado, alternar };
+  return { cena, botao, classe, pausado, alternar };
 }
 
-function BotaoDePausa({ texto, chegou, pausado, aoTocar }: BotaoDePausaProps) {
+function BotaoDePausa({ ref, texto, pausado, aoTocar }: BotaoDePausaProps) {
   return (
     <button
+      ref={ref}
       type="button"
-      className={`servicos-pausa${chegou ? '' : ' servicos-pausa-espera'}`}
+      className="servicos-pausa"
       aria-pressed={pausado}
       aria-label={texto}
       onClick={aoTocar}
@@ -108,9 +109,8 @@ function BotaoDePausa({ texto, chegou, pausado, aoTocar }: BotaoDePausaProps) {
   );
 }
 interface BotaoDePausaProps {
+  ref: Ref<HTMLButtonElement>;
   texto: string;
-  /** Antes de o movimento chegar, não há o que pausar: o botão só guarda o lugar. */
-  chegou: boolean;
   pausado: boolean;
   aoTocar: () => void;
 }
@@ -168,7 +168,7 @@ export function Servicos({ textos }: { textos: Textos }) {
                       {comFluxos && (
                         <BotaoDePausa
                           texto={pausar}
-                          chegou={fluxos.chegou}
+                          ref={fluxos.botao}
                           pausado={fluxos.pausado}
                           aoTocar={fluxos.alternar}
                         />

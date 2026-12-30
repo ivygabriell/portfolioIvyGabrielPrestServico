@@ -14,7 +14,11 @@ interface Avisos {
  * Acompanha a cena. A que já está à vista quando o arquivo chega também começa: os passos completos
  * só passam a andar, como em quem chega rolando, e nada se esconde nem muda de lugar.
  */
-export function ligarFluxos(cena: Element, { comecar, mudarVista }: Avisos): () => void {
+export function ligarFluxos(
+  cena: Element,
+  pausa: HTMLElement,
+  { comecar, mudarVista }: Avisos,
+): () => void {
   let naTela = false;
   const conferir = () => mudarVista(naTela && !document.hidden);
   const observador = new IntersectionObserver((avisos) => {
@@ -25,7 +29,10 @@ export function ligarFluxos(cena: Element, { comecar, mudarVista }: Avisos): () 
   document.addEventListener('visibilitychange', conferir);
   const desligarCalma = quandoCalma(cena, comecar);
   const desligarParada = quandoParar(cena, comecar);
+  // Antes daqui não há o que pausar, e o botão só guarda o lugar.
+  pausa.dataset.liga = '';
   return () => {
+    delete pausa.dataset.liga;
     observador.disconnect();
     document.removeEventListener('visibilitychange', conferir);
     desligarCalma();
