@@ -89,6 +89,8 @@ test.describe('com o relógio da página parado', () => {
   test.beforeEach(async ({ page, abrirBancada }) => {
     await page.clock.install();
     await abrirBancada();
+    // Pede um quadro de verdade: sem ele, um WebKit que acabou de abrir pode não avisar o observador.
+    await expect(page.locator('.bot-laranja')).toBeInViewport();
     await page.clock.pauseAt(Date.now() + 60_000);
     // Espera o observador avisar que a cena está na tela, e depois o bot parar.
     await expect

@@ -291,6 +291,9 @@ it('R-21: na abertura da página, o serviço já aberto não se anima', async ()
   expect(animar).not.toHaveBeenCalled();
   await abrir(3);
   expect(animar).toHaveBeenCalled();
+  // Só as partes da frase aberta: as outras dez entrariam na conta do atraso.
+  const daAberta = document.querySelector('#servico-4');
+  expect(animar.mock.contexts.filter((parte) => !daAberta?.contains(parte as Element))).toEqual([]);
 });
 
 /** O relógio é o do teste, e cada frase fica 100 px abaixo da anterior. */
@@ -458,7 +461,9 @@ it('R-08: os fluxos começam uma vez só, também se a rolagem para de novo depo
   dispatchEvent(new Event('scroll'));
   vi.advanceTimersByTime(2000);
   expect(comecar).toHaveBeenCalledTimes(1);
+  expect(botao.dataset.liga).toBe('');
   desligar();
+  expect(botao.dataset.liga).toBeUndefined();
 });
 
 it('R-08: longe da cena ou com a aba escondida, a rolagem parada não liga os fluxos', async () => {
