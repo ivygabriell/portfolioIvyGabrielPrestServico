@@ -173,9 +173,22 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'false');
     });
 
-    test('R-14, R-18: no escuro, o axe não acusa nada, nem com o menu ou o aviso', async ({
-      page,
-    }) => {
+    // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
+    test('R-14, R-18: no escuro, o axe não acusa nada', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.goto(caminho);
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+
+    test('R-14, R-18: no escuro, o axe não acusa nada com o menu aberto', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto(caminho);
+      await abrirMenu(page);
+      expect(await violacoesDoAxe(page)).toEqual([]);
+    });
+
+    test('R-14, R-18: no escuro, o axe não acusa nada com o aviso à vista', async ({ page }) => {
       // Só a contagem do aviso não corre: o axe não anda com o relógio parado.
       await page.addInitScript((duracao) => {
         const original = window.setTimeout.bind(window);
@@ -184,12 +197,8 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
         Object.assign(window, { setTimeout: semOAviso });
       }, DURACAO_DO_AVISO);
       await page.emulateMedia({ colorScheme: 'dark' });
-      await page.goto(caminho);
-      expect(await violacoesDoAxe(page)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 640 });
-      await abrirMenu(page);
-      expect(await violacoesDoAxe(page)).toEqual([]);
-      await page.keyboard.press('Escape');
+      await page.goto(caminho);
       await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
       await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
       expect(await violacoesDoAxe(page)).toEqual([]);
