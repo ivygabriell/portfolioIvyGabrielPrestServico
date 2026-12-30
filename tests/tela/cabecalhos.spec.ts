@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
+const CSP = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const ESPERADOS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -31,8 +32,28 @@ test('R-15: em inglês, a página e o script têm os cabeçalhos, e o script rod
   await conferir(page, '/en/');
 });
 
-test('R-15: a 404 tem os cabeçalhos', async ({ request }) => {
-  const resposta = await request.get('/nao-existe/');
-  expect(resposta.status()).toBe(404);
-  expect(resposta.headers()).toMatchObject(ESPERADOS);
+// Sem a barra e com ela: na Cloudflare, o endereço que não existe responde 404 sem redirecionar.
+for (const caminho of ['/nao-existe', '/nao-existe/', '/en/nao-existe', '/en/nao-existe/'])
+  test(`R-15: a 404 de ${caminho} tem os cabeçalhos e a CSP`, async ({ request }) => {
+    const resposta = await request.get(caminho, { maxRedirects: 0 });
+    expect(resposta.status()).toBe(404);
+    expect(resposta.headers()).toMatchObject({ ...ESPERADOS, 'content-security-policy': CSP });
+  });
+
+test('R-15: o redirecionamento para a barra final tem os cabeçalhos e a CSP', async ({
+  request,
+}) => {
+  const resposta = await request.get('/en', { maxRedirects: 0 });
+  expect([resposta.status(), resposta.headers().location]).toEqual([307, '/en/']);
+  expect(resposta.headers()).toMatchObject({ ...ESPERADOS, 'content-security-policy': CSP });
 });
+
+// O endereço do arquivo da 404 responde 200, e um buscador poderia guardá-lo.
+for (const caminho of ['/404/', '/en/404/'])
+  test(`R-16: ${caminho} responde sem outro salto e pede para não aparecer`, async ({
+    request,
+  }) => {
+    const resposta = await request.get(caminho, { maxRedirects: 0 });
+    expect(resposta.status()).toBe(200);
+    expect(await resposta.text()).toContain('<meta name="robots" content="noindex"');
+  });

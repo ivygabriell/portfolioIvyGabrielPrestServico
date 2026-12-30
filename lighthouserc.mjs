@@ -13,8 +13,9 @@ export default {
       startServerCommand: `PORTA=${PORTA} node scripts/servir.mjs`,
       startServerReadyPattern: 'http://127',
       startServerReadyTimeout: 30_000,
-      // As duas de 404 vão pelo arquivo, que responde 200: o Lighthouse não mede quem responde 404.
-      url: ['/', '/en/', '/404.html', '/en/404.html'].map(
+      // As duas de 404 vão pelo endereço do arquivo, que responde 200: o Lighthouse não mede quem
+      // responde 404.
+      url: ['/', '/en/', '/404/', '/en/404/'].map(
         (caminho) => `http://127.0.0.1:${PORTA}${caminho}`,
       ),
       numberOfRuns: 5,

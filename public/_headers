@@ -1,0 +1,6 @@
+# Os cabeçalhos de toda resposta do site, na Cloudflare e no scripts/servir.mjs.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
