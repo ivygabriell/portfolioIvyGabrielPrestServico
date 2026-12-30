@@ -18,3 +18,27 @@ it('R-14: o movimento só segue 100 ms depois de a pessoa soltar, porque o cliqu
   expect(soltar).toHaveBeenCalledTimes(1);
   desligar();
 });
+
+it('R-14: quem solta e aperta de novo logo depois continua segurando o movimento', () => {
+  const soltar = vi.fn();
+  const desligar = acompanharAperto(document.body, { apertar: () => {}, soltar, prazo: 600 });
+  document.body.dispatchEvent(new MouseEvent('pointerdown'));
+  window.dispatchEvent(new Event('pointerup'));
+  vi.advanceTimersByTime(50);
+  document.body.dispatchEvent(new MouseEvent('pointerdown'));
+  vi.advanceTimersByTime(100);
+  expect(soltar).not.toHaveBeenCalled();
+  desligar();
+});
+
+it('R-14: desligado no meio de um aperto, não avisa mais nada', () => {
+  const [apertar, soltar] = [vi.fn(), vi.fn()];
+  const desligar = acompanharAperto(document.body, { apertar, soltar, prazo: 600 });
+  document.body.dispatchEvent(new MouseEvent('pointerdown'));
+  desligar();
+  window.dispatchEvent(new Event('pointerup'));
+  document.body.dispatchEvent(new MouseEvent('pointerdown'));
+  vi.advanceTimersByTime(1000);
+  expect(apertar).toHaveBeenCalledTimes(1);
+  expect(soltar).not.toHaveBeenCalled();
+});

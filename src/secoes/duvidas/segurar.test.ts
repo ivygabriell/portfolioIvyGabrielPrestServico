@@ -5,12 +5,14 @@ import { segurarNaTela } from './segurar';
 
 /** Avisa que um bloco mudou de tamanho, se alguém ainda observa os blocos. */
 let mudarTamanho: () => void;
-/** O jsdom não anima: diz se a altura de uma resposta ainda muda. */
-let abrindo: boolean;
+/** O jsdom não anima: a resposta cuja altura ainda muda. Só há uma, e só depois do toque. */
+let abrindo: Element | null;
 beforeEach(() => {
   vi.useFakeTimers();
-  abrindo = true;
-  Element.prototype.getAnimations = () => (abrindo ? [{} as Animation] : []);
+  abrindo = null;
+  Element.prototype.getAnimations = function () {
+    return this === abrindo ? [{} as Animation] : [];
+  };
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal(
     'ResizeObserver',
@@ -49,6 +51,7 @@ function tocarNaQueSobe() {
   const segunda = document.querySelectorAll<HTMLElement>('.duvida')[1] ?? document.body;
   medirTopo(segunda, 300);
   segurar(segunda);
+  abrindo = document.querySelector('.duvida-resposta');
   return {
     rolar,
     desligar,
@@ -59,7 +62,7 @@ function tocarNaQueSobe() {
     /** O último passo da abertura, no quadro em que ela acaba. */
     acabar() {
       medirTopo(segunda, 140);
-      abrindo = false;
+      abrindo = null;
       vi.advanceTimersByTime(20);
     },
   };
@@ -83,7 +86,7 @@ it('R-12: se a pessoa rola durante a abertura, a página não a puxa de volta', 
 it('R-12: depois da abertura, um bloco que muda de tamanho não rola a página', () => {
   vi.stubGlobal('innerWidth', 360);
   const { rolar, subir } = tocarNaQueSobe();
-  abrindo = false;
+  abrindo = null;
   vi.advanceTimersByTime(1000);
   subir();
   expect(rolar).not.toHaveBeenCalled();
@@ -100,6 +103,7 @@ it('R-12: num aparelho lento, a página acompanha a pergunta até a abertura aca
 it('R-12: o último passo da abertura também é compensado, e só então a página é solta', () => {
   vi.stubGlobal('innerWidth', 360);
   const { rolar, subir, acabar } = tocarNaQueSobe();
+  vi.advanceTimersByTime(100);
   subir();
   acabar();
   expect(rolar.mock.calls.at(-1)).toEqual([{ top: -10, behavior: 'instant' }]);

@@ -138,6 +138,22 @@ it('R-13: a cena já à vista quando o script chega fica como está', () => {
   expect(medida('--vinda')).toBe(0);
 });
 
+it('R-13: a cena já à vista quando o script chega fica como está também depois de sair e voltar', () => {
+  topo = 100;
+  desligar = trazerPlaca(cena());
+  // O último é o da placa, e um aviso dele ainda pode chegar depois do disconnect.
+  const daPlaca = observadores.at(-1);
+  avisar();
+  rolarAte(2000);
+  daPlaca?.avisar(false);
+  expect(fase()).toBeUndefined();
+  passar(1000);
+  rolarAte(100);
+  passar(3000);
+  expect(fase()).toBeUndefined();
+  expect(medida('--vinda')).toBe(0);
+});
+
 it('R-13: com 30% da cena à vista a placa ainda espera, e com 50% ela vem', () => {
   ligar();
   rolarAte(ALTURA_DA_TELA - 150);
