@@ -18,7 +18,7 @@ Uma landing page em português e inglês, em nome de Ivy Gabriel, que leva donos
 |---|---|---|
 | 1 | Stack | **React com TypeScript** |
 | 2 | Foto | pasta `privado/`, que o Git ignora; o site de produção é montado no computador da pessoa, com as fotos e o número de lá, e enviado pronto (2026-12-29; decisão 002) |
-| 3 | Vercel | publicação automática **desligada** no repositório, para uma conta ligada por engano não pôr o site no ar |
+| 3 | Hospedagem | Cloudflare, só com arquivos (2026-12-29; decisão 003), **sem endereço público** no `wrangler.json`, para uma conta ligada por engano não pôr o site no ar |
 
 **O que a escolha do React muda:** o limite de JavaScript na abertura proposto antes, 30 KB, não cabe. Só o React com o código das ilhas do portfólio dá 69 KB comprimidos (medido em 2026-12-24). O limite passa a **90 KB**: o React, os 7 KB do movimento do protótipo e uma folga que ainda acusa uma biblioteca pesada. As metas de carregamento, deslocamento e bloqueio não mudam.
 
@@ -28,7 +28,7 @@ O Vite gera o HTML das páginas no build, e o React assume a página no navegado
 
 | Alternativa | Por que saiu |
 |---|---|
-| Next.js | Também é React e comum na Vercel, mas traz servidor e mais JavaScript, de que uma página estática não precisa. |
+| Next.js | Também é React, mas traz servidor e mais JavaScript, de que uma página estática não precisa. |
 | React só no navegador, sem HTML pronto | O texto só apareceria depois do JavaScript: pior para buscadores, para rede lenta e para o R-14. |
 
 ## Tech Stack
@@ -57,7 +57,7 @@ Instalar:         npm ci
 Servidor local:   npm run dev
 Build de prévia:  npm run build
 Build de produção: AMBIENTE=producao npm run build
-Servir o build:   npm run servir        (aplica os cabeçalhos e a 404 do vercel.json)
+Servir o build:   npm run servir        (responde como a Cloudflare, com os cabeçalhos e as 404)
 Tipos e lint:     npm run check         (tsc --noEmit, eslint e prettier --check)
 Testes:           npm test              (vitest run)
 Testes de tela:   npm run test:tela     (playwright test)
@@ -82,11 +82,11 @@ src/
   movimento/        laço de animação, olhos do bot e contas puras, com teste
   conversa.ts       o único ponto que decide o que "Vamos começar" faz
   estilos/          tokens e base
-public/             fonte, ícone e robots.txt
+public/             fonte, ícone, robots.txt e _headers, com os cabeçalhos de toda resposta
 privado/            as duas fotos, o número do WhatsApp e a lista do que não se cita; o Git ignora
 scripts/            build, verificações e o servidor de teste
 tests/tela/         Playwright
-vercel.json         cabeçalhos, 404 em inglês e publicação automática desligada
+wrangler.json       hospedagem: barra final, 404 por pasta e nenhum endereço público
 ```
 
 ## Code Style
@@ -120,7 +120,7 @@ export function suaviza(avanco: number): number {
 - **Como funciona (R-09):** a posição da linha é uma conta pura da rolagem. Assim dá para testar cada ponto sem depender do navegador.
 - **Movimento reduzido:** o CSS entrega o estado final, e o script não inicia o laço. As escolhas continuam respondendo.
 - **Sem JavaScript (R-14):** o HTML já traz tudo, e `@media (scripting: none)` abre os cinco serviços e as seis respostas. Conferido nos motores do Chrome e do Safari; a documentação confirma o Firefox.
-- **Página não encontrada (R-16):** `404.html` na raiz, e uma regra no `vercel.json` para `/en/...`. A documentação da Vercel não descreve a 404 por pasta, então o comportamento real se prova na primeira prévia hospedada.
+- **Página não encontrada (R-16):** `404.html` na raiz e em `en/`. A Cloudflare serve o mais próximo do endereço pedido (decisão 003).
 
 ## Segurança
 
@@ -133,7 +133,7 @@ O site não tem login, banco, formulário nem envio de dados. O que há para pro
 | Página dentro de outra, para enganar quem visita | `frame-ancestors 'none'` |
 | Arquivo lido como outro tipo; caminho da página revelado a outro site | `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`, nas páginas, nos arquivos e na 404 |
 | Dependência com falha conhecida | osv-scanner no CI; nota 7 ou mais bloqueia |
-| Publicação sem querer | publicação automática desligada e trava da produção |
+| Publicação sem querer | nenhum comando de envio, nenhum endereço público no `wrangler.json` e trava da produção |
 
 ## Testing Strategy
 
@@ -167,7 +167,7 @@ Depois da aprovação, viram o `CONSTRAINTS.md`. Todas bloqueiam o PR.
 
 ## O que vem do portfólio
 
-Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gerar.tsx` e `build.mjs`), as verificações de segredos, dados pessoais, dependências, testes pulados e cobertura, e a ordem dos jobs do CI. Ficam de lá: Zod, currículo, conteúdo por arquivo, medição, redirecionamentos e tudo da Cloudflare.
+Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gerar.tsx` e `build.mjs`), as verificações de segredos, dados pessoais, dependências, testes pulados e cobertura, e a ordem dos jobs do CI. Ficam de lá: Zod, currículo, conteúdo por arquivo, medição, redirecionamentos e o código que roda na Cloudflare.
 
 ## Boundaries
 
@@ -184,13 +184,13 @@ Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gera
 
 ## Out of Scope (Deferred)
 
-- Publicação, domínio, plano da Vercel e como enviar o site pronto.
+- Publicação, compra do domínio, conta na Cloudflare e como enviar o site pronto.
 - Imagem de prévia para redes sociais: pede desenho.
 - Medição de visitas e aviso de privacidade.
 
 ## Open Questions
 
-Nenhuma trava a construção. Para antes de publicar: domínio e plano da hospedagem.
+Nenhuma trava a construção. Para antes de publicar: a compra do domínio e a conta na Cloudflare.
 
 ## Fontes
 
@@ -199,6 +199,6 @@ Consultadas em 2026-12-24:
 - React, geração estática: https://react.dev/reference/react-dom/static/prerenderToNodeStream
 - React, assumir o HTML no navegador: https://react.dev/reference/react-dom/client/hydrateRoot
 - Vite, geração no build: https://vite.dev/guide/ssr#pre-rendering-ssg
-- Vercel, `vercel.json`: https://vercel.com/docs/project-configuration/vercel-json
-- Vercel, desligar a publicação automática: https://vercel.com/docs/project-configuration/git-configuration
+- Cloudflare, arquivos estáticos (2026-12-29): https://developers.cloudflare.com/workers/static-assets/
+- Cloudflare, `_headers` (2026-12-29): https://developers.cloudflare.com/workers/static-assets/headers/
 - `scripting` em `@media`: https://developer.mozilla.org/docs/Web/CSS/@media/scripting

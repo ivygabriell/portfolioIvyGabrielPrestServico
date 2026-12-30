@@ -89,7 +89,8 @@ jobs:
 
   # Os testes de tela de cada motor, em partes ao mesmo tempo. Para mudar o número, mude só a lista de
   # partes: o --shard e o nome usam o tamanho dela, o strategy.job-total. Os motores mais lentos têm
-  # mais partes. A conta roda até 20 jobs ao mesmo tempo, e o CI já usa os 20: 16 partes e 4 jobs.
+  # mais partes. São 21 partes e 4 jobs, e a conta roda até 20 ao mesmo tempo: os outros esperam a vez.
+  # O que importa é nenhuma parte chegar perto dos 12 minutos: com 3, o Chromium passou deles.
   # https://playwright.dev/docs/test-sharding
   # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#strategy-context
   # Um job por motor, e não um motor na matriz: o needs junta a matriz inteira num resultado só, e a
@@ -110,7 +111,7 @@ jobs:
     strategy:
       fail-fast: false # a falha numa parte não esconde o resultado das outras
       matrix:
-        parte: [1, 2, 3]
+        parte: [1, 2, 3, 4, 5]
     env:
       TELA_MOTOR: chromium
     steps: &passos-da-parte
@@ -165,7 +166,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6]
+        parte: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       TELA_MOTOR: firefox
     steps: *passos-da-parte
@@ -178,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7]
+        parte: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       TELA_MOTOR: webkit
     steps: *passos-da-parte
