@@ -136,6 +136,21 @@ test('R-14: o axe só mede depois que cada cena chega ao fim', async ({ page }) 
   await expect(page.locator('.ia-cena')).not.toHaveAttribute('data-cena', /espera|procura/);
 });
 
+test('R-14: o axe leva ao fim a cena que não acaba ao sair da tela, sem a esperar inteira', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Em câmera lenta, a cena de Sob medida passaria do prazo, e o axe a daria como presa.
+  await page.locator('.medida').evaluate((cena) => {
+    new MutationObserver(() => {
+      for (const animacao of cena.getAnimations()) animacao.playbackRate = 0.01;
+    }).observe(cena, { attributeFilter: ['data-cena'] });
+  });
+  await expect(page.locator('.medida')).toHaveAttribute('data-cena', 'espera');
+  expect(await violacoesDoAxe(page)).toEqual([]);
+  await expect(page.locator('.medida')).not.toHaveAttribute('data-cena');
+});
+
 for (const { estado, marca } of [
   { estado: 'na espera', marca: 'espera' },
   { estado: 'num estado que o axe não conhece', marca: 'anda-sem-parar' },
