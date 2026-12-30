@@ -178,6 +178,8 @@ for (const { inicio, outro, textos } of [
         page.locator('.bot').evaluate((bot) => bot.style.getPropertyValue('--altura'));
       await page.clock.install();
       await guarda.abrir404(page, ERRADO);
+      // Pede um quadro de verdade: sem ele, um WebKit que acabou de abrir pode ficar parado.
+      await expect(page.locator('.bot')).toBeInViewport();
       await esperarEntrada(page);
       await page.clock.pauseAt(Date.now() + 60_000);
       // O laço só anda depois de o navegador avisar que a cena está na tela.

@@ -5,6 +5,7 @@ import { DURACAO } from '../../src/secoes/ia/percurso';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { esperarMarca } from './apoio/marca';
 import { expect, test } from './apoio/tela';
 
 const PAGINAS = [
@@ -50,7 +51,7 @@ const ligacoes = (page: Page) =>
 /** Abre a página com a cena fora da tela, à espera. */
 async function abrir(page: Page, caminho = '/') {
   await page.goto(caminho);
-  await expect(cena(page)).toHaveAttribute('data-cena', 'espera');
+  await esperarMarca(page, '.ia-cena', 'data-cena', 'espera');
 }
 
 /** Rola de uma vez até pôr este ponto da cena, de 0 a 1, nesta altura da tela, também de 0 a 1. */
