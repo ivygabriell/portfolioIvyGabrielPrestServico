@@ -1,7 +1,7 @@
 // A abertura com o nome (R-19, R-14, R-15), no navegador. As regras de quando ela aparece e a ordem das
 // animações estão em src/abertura/navegador.test.ts.
 import type { Page } from '@playwright/test';
-import { botaoDoMenu } from './apoio/menu';
+import { abrirMenu, tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
@@ -163,8 +163,7 @@ test('R-14, R-19: o Tab encerra a abertura e leva o foco ao começo da página',
   await pararEm(page, 800);
   await page.goto('/');
   await esperarParada(page);
-  // No WebKit do Mac, o Tab só chega aos links com o Option.
-  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await page.keyboard.press(tab(browserName));
   await expect(abertura(page)).toBeHidden({ timeout: 300 });
   await expect(page.locator('.pular')).toBeFocused();
 });
@@ -221,9 +220,7 @@ test('R-03, R-19: quem troca de idioma não vê a abertura de novo', async ({ pa
   await page.goto('/');
   await expect(abertura(page)).toBeHidden({ timeout: 4000 });
   expect((await quadros(page)).cobertos).toBeGreaterThan(0);
-  // No celular, o link fica dentro do menu.
-  const menu = botaoDoMenu(page);
-  if (await menu.isVisible()) await menu.click();
+  await abrirMenu(page);
   await page.locator('a[hreflang="en"]:visible').first().click();
   await page.waitForURL('**/en/');
   await esperarReact(page);
