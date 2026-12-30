@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { semAbertura } from './apoio/abertura';
 import { violacoesDoAxe } from './apoio/axe';
 import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
 import { expect, test } from './apoio/tela';
@@ -37,12 +38,9 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
     test('R-18: a página já nasce no tema do aparelho, antes de qualquer script', async ({
       page,
     }) => {
-      // O script nunca chega: o que está na tela é a primeira pintura. O da abertura chega
-      // vazio: ele roda antes dela, e o navegador não monta a página enquanto ele não responde.
+      // O script nunca chega: o que está na tela é a primeira pintura.
       await page.route('**/*.js', () => {});
-      await page.route('**/abertura-*.js', (rota) =>
-        rota.fulfill({ contentType: 'text/javascript', body: '' }),
-      );
+      await semAbertura(page);
       await page.goto('/', { waitUntil: 'commit' });
       await expect(page.getByRole('contentinfo')).toBeVisible();
       await expect(fundo(page)).toHaveCSS('background-color', PAPEL[tema]);

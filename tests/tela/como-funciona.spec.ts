@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { linhaNaRolagem } from '../../src/secoes/como-funciona/linha';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
+import { semAbertura } from './apoio/abertura';
 import { violacoesDoAxe } from './apoio/axe';
 import { sobras } from './apoio/sobras';
 import { expect, test } from './apoio/tela';
@@ -430,6 +431,7 @@ async function abrirSemOScript(page: Page, caminho = '/') {
     await presos;
     await rota.continue();
   });
+  await semAbertura(page);
   await page.goto(caminho, { waitUntil: 'commit' });
   // Sem esperar as fontes: no WebKit, o document.fonts.ready só vem depois de a página carregar.
   await page.getByRole('contentinfo').waitFor();
