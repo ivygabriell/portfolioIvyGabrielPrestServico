@@ -193,6 +193,10 @@
   width: 22px;
   height: 22px;
 }
+/* Até a cena chegar, só o lugar dele. */
+.medida-repetir:not([data-liga]) {
+  visibility: hidden;
+}
 @media (hover: hover) {
   .medida-repetir:hover {
     background: var(--areia);

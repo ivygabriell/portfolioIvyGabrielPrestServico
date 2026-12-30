@@ -31,6 +31,8 @@ function quandoParar(desenho: HTMLElement, comecar: () => void): () => void {
   let espera: ReturnType<typeof setTimeout> | undefined;
   const contar = () => {
     clearTimeout(espera);
+    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+    if (signal.aborted) return;
     if (naTela && !document.hidden) espera = setTimeout(comecar, PARADA);
   };
   const observador = new IntersectionObserver((entradas) => {
@@ -94,6 +96,8 @@ export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Par
     construir();
   };
   repetir.addEventListener('click', tocarDeNovo, { signal });
+  // Antes disto, o botão não faria nada, e o CSS só guarda o lugar dele.
+  repetir.dataset.liga = '';
   // Quem chega pelo teclado vê o desenho pronto, sem esperar a cena.
   const focar = ({ target }: FocusEvent) => {
     const peloTeclado = target instanceof Element && target.matches(':focus-visible');
@@ -108,6 +112,7 @@ export function ligarCena(medida: HTMLElement, { cartao, desenho, repetir }: Par
 
   return () => {
     fim.abort();
+    delete repetir.dataset.liga;
     vida.desligar();
     ficarPronta();
   };

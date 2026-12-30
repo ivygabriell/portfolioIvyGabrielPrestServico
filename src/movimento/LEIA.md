@@ -1,13 +1,48 @@
 # O movimento comum: contrato de uso
 
-O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o laço de quadros têm o contrato em `bots.ts`.
+O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`; uma seção de verdade, em `src/secoes/ia/`. O bot e o laço de quadros têm o contrato em `bots.ts`.
 
-| Para                       | Use                                                              | Quando acontece                              |
-| -------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
-| Título de seção            | o `Secao`, que já faz, ou `<h2 ref={tituloQueSobe}>`             | metade do título à vista                     |
-| Lista ou grupo de blocos   | `<ul ref={blocosEmSequencia}>`; cada filho direto é um bloco     | o grupo toca a tela                          |
-| Botão com letras que giram | o `BotaoConversa`, que já faz, ou `ref={letrasQueGiram}`         | o mouse chega; o toque e o teclado não giram |
-| Cena que anda sozinha      | `quandoCalma(cena, comecar)`, num efeito, que devolve o desligar | metade da cena à vista, com a rolagem calma  |
+## O movimento chega depois da abertura
+
+O código que move as seções fica num arquivo à parte, `src/secoes/movimentos.ts`. O navegador o pede na primeira interação da pessoa: rolar, mover o ponteiro, tocar ou usar uma tecla. A página que já abre rolada o pede na hora. O porquê e os números estão em `processo/decisoes/004-movimento-depois-da-abertura.md`.
+
+Para uma seção entregar o movimento dela:
+
+1. Deixe o código num arquivo da seção, como `cena.ts`: uma função que recebe os elementos, liga e devolve o desligar.
+2. Acrescente uma linha em `src/secoes/movimentos.ts`: `export { ligarCena as ligarIa } from './ia/cena';`. O nome diz a seção.
+3. No componente, ligue num efeito, e não importe esse arquivo de outro jeito:
+
+   ```tsx
+   useEffect(() => {
+     const { current } = cena;
+     if (current) return quandoChegar(({ ligarIa }) => ligarIa(current));
+   }, []);
+   ```
+
+Se o movimento é de um elemento só, ele pode ir direto no ref, criado fora do componente: `const trazerPlaca = refQueChega('trazerPlaca');`.
+
+O `import type` pode: ele não pesa. O `abertura.test.ts` falha com o nome do arquivo que voltar para a abertura, também o que não está no `movimentos.ts`. O que precisa ficar nela entra na lista `FICAM` do teste, com o motivo.
+
+O que a seção precisa garantir:
+
+- **Antes de o arquivo chegar, a seção está inteira e parada, e tudo o que responde ao toque responde.** Ele pode atrasar ou não chegar nunca. Não esconda nada à espera dele.
+- **O que já está à vista quando ele chega não se esconde nem muda de lugar.** A cena que a pessoa já vê fica pronta, sem tocar. As peças daqui já fazem isso. A exceção é a cena que se repete: ela pode começar já à vista, se partir do estado completo, sem esconder nem mudar nada de lugar, e com a rolagem calma, pelo `quandoCalma`.
+- **Ligue sobre o estado de agora, lido da tela**, e não sobre o de quando a seção montou: a pessoa pode já ter aberto outro item. Não repita a troca que já aconteceu.
+- **A parte que segura a página fica na abertura**, num arquivo só dela: o que impede a página de andar num toque, ou o que muda a altura da seção. O resto chega depois.
+- **Um botão que só serve com o movimento** aparece quando a cena liga, com o lugar guardado. Quem marca é a cena, ao lado do `addEventListener` do clique: `botao.dataset.liga = ''`, e o desligar tira a marca. No CSS da seção, `.meu-botao:not([data-liga]) { visibility: hidden; }`. O exemplo é "Ver de novo", em `src/secoes/sob-medida/`.
+- **Um bot que o movimento põe no lugar** só aparece depois de posicionado, pela medida que o próprio movimento escreve: `.bot:not([style*='--x']) { visibility: hidden; }`. Antes disso, ele estaria no lugar errado e saltaria.
+- O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
+
+## O que usar
+
+| Para                       | Use                                                                      | Quando acontece                              |
+| -------------------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
+| Título de seção            | o `Secao`, que já faz, ou `<h2 ref={tituloQueSobe}>`                     | metade do título à vista                     |
+| Lista ou grupo de blocos   | `<ul ref={blocosEmSequencia}>`; cada filho direto é um bloco             | o grupo toca a tela                          |
+| Botão com letras que giram | o `BotaoConversa`, que já faz, ou `ref={letrasQueGiram}`                 | o mouse chega; o toque e o teclado não giram |
+| Cena que anda sozinha      | `quandoCalma(cena, comecar)`, no arquivo da cena, que devolve o desligar | metade da cena à vista, com a rolagem calma  |
+
+Os `ref` da tabela vêm do `refs.ts`.
 
 ## O que já vem pronto
 
@@ -30,5 +65,7 @@ O exemplo inteiro, que compila e é testado, está em `exemplo.tsx`. O bot e o l
 
 ## Nos testes
 
+- No jsdom, chame `await act(interagir)`, do `interagir.ts`, depois de montar: ele faz a primeira interação e espera o arquivo.
+- No navegador, a guarda de `tests/tela/apoio/tela.ts` interage quando a página carrega. Para ver a abertura parada, `test.use({ interage: false })`.
 - No jsdom faltam `IntersectionObserver` e `matchMedia`: troque os dois, como em `exemplo.test.tsx`.
 - No navegador, `violacoesDoAxe` passa pela página antes de medir e falha se um título ou bloco continuar escondido. Essa passagem é rápida e não inicia a cena calma: a seção que tem uma mede também o estado depois do `comecar`.

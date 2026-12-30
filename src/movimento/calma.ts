@@ -1,4 +1,5 @@
 import { parteAVista, rolouRapido } from './contas';
+import { chegouEm } from './depois';
 
 /** Quanto tempo depois da última rolagem rápida a página conta como calma. */
 const ACALMAR = 170;
@@ -18,7 +19,8 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
   const { signal } = fim;
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
   let naTela = false;
-  let ultimaRapida = -Infinity;
+  // A rolagem que pediu este código já passou, e ninguém a mediu aqui: conta como rápida.
+  let ultimaRapida = chegouEm;
   let anterior = { y: scrollY, quando: performance.now() };
   let espera: ReturnType<typeof setTimeout> | undefined;
 
@@ -38,6 +40,8 @@ export function quandoCalma(cena: Element, comecar: () => void, visivel = 0.5): 
 
   function conferir() {
     clearTimeout(espera);
+    // No Firefox e no WebKit, um aviso do observador ainda pode chegar depois do disconnect.
+    if (signal.aborted) return;
     if (!naTela || document.hidden || reduzido.matches) return;
     const falta = ultimaRapida + ACALMAR - performance.now();
     if (falta > 0) {

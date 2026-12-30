@@ -250,7 +250,17 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await duvidas(page).press('Enter');
       await expect(page).toHaveURL(`${caminho}#duvidas`);
       await page.keyboard.press(tab(browserName));
-      await expect(comecar(page.locator('#orcamento'))).toBeFocused();
+      // O primeiro controle à vista de dentro da seção em diante, pela ordem da página.
+      const focoNoProximo = () =>
+        page.locator('#duvidas').evaluate((secao) => {
+          const proximo = [...document.querySelectorAll('a[href], button, [tabindex="0"]')].find(
+            (controle) =>
+              controle.checkVisibility({ visibilityProperty: true }) &&
+              secao.compareDocumentPosition(controle) & Node.DOCUMENT_POSITION_FOLLOWING,
+          );
+          return proximo !== undefined && proximo === document.activeElement;
+        });
+      await expect.poll(focoNoProximo).toBe(true);
     });
   });
 }
