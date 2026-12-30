@@ -3,27 +3,45 @@ export const duvidas = {
   itens: [
     {
       pergunta: 'Quanto custa?',
-      resposta: 'Cobro por projeto. Você vê o valor no orçamento, antes de começar.',
+      resposta: 'O valor é adaptado à sua operação. Você recebe o preço fechado antes de começar.',
+    },
+    {
+      pergunta: 'Vou ter algum custo por mês?',
+      resposta: 'Depende do tipo de projeto, mas tudo é mapeado antes de começar.',
     },
     {
       pergunta: 'Quanto tempo leva?',
-      resposta: 'Depende do projeto. Você vê o prazo no orçamento, antes de começar.',
+      resposta: 'Coloco o prazo na proposta. Projetos pequenos costumam levar de 1 a 3 semanas.',
     },
     {
       pergunta: 'Preciso entender de tecnologia?',
-      resposta: 'Não. Você conta o problema do seu jeito, e eu cuido da parte técnica.',
+      resposta: 'Não. Você explica como trabalha e eu cuido do resto.',
+    },
+    {
+      pergunta: 'Posso pedir ajustes?',
+      resposta: 'Sim. Combinamos os ajustes antes de começar.',
     },
     {
       pergunta: 'E depois da entrega?',
-      resposta: 'Tem suporte. O prazo e o alcance dependem do contrato.',
+      resposta: 'Faço correções por 15 dias e ofereço planos de suporte.',
     },
     {
       pergunta: 'De quem fica o código?',
-      resposta: 'É seu. O código do projeto fica com o cliente.',
+      resposta: 'Seu, após o pagamento final.',
     },
     {
       pergunta: 'E se uma ferramenta pronta resolver?',
-      resposta: 'Pode acontecer. Se o seu processo é comum, uma ferramenta pronta pode bastar.',
+      resposta: 'Eu aviso na nossa conversa, antes de você gastar.',
+    },
+    {
+      pergunta: 'Você continua um projeto que outra pessoa começou?',
+      resposta:
+        'Sim. Primeiro analiso o projeto e como ele foi construído. Depois digo o que dá para aproveitar, o que precisa mudar e quanto custa.',
+    },
+    {
+      pergunta: 'Preciso refazer tudo do zero?',
+      resposta:
+        'Nem sempre. Se der para aproveitar, eu aproveito. Se refazer sair melhor, explico o motivo antes de você decidir.',
     },
   ],
 } as const;
