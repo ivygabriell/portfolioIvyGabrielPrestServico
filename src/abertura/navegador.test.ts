@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // Quando a abertura aparece, quando sai e onde a cor fecha (R-19), com o relógio simulado. O desenho e
 // os três navegadores estão em tests/tela/abertura.spec.ts.
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PRAZO_DA_FONTE } from './prazo';
 
 interface Pedida {
   alvo: Element;
@@ -113,18 +114,56 @@ it.each(['click', 'keydown', 'wheel', 'touchmove', 'scroll'])(
   },
 );
 
-it.each(['reload', 'back_forward'])(
-  'R-19: em %s, a cor só aparece depois de o navegador poder devolver a página ao lugar',
-  async (type) => {
+describe.each(['reload', 'back_forward'])('R-19: em %s', (type) => {
+  beforeEach(() => {
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
-    await abrir();
-    expect(document.documentElement.dataset.abertura).toBe('espera');
     fonte.resolve([]);
-    await passar(20);
-    expect(document.documentElement.dataset.abertura).toBe('');
+  });
+  const cor = () => document.documentElement.dataset.abertura;
+
+  it('no começo da página, a cor aparece depois de ela carregar', async () => {
+    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrir();
+    await passar(100);
+    expect(cor()).toBe('espera');
+    estado.mockReturnValue('complete');
+    dispatchEvent(new Event('load'));
+    await passar(40);
+    expect(cor()).toBe('');
     expect(pedidas.length).toBeGreaterThan(0);
-  },
-);
+  });
+
+  it('a cor não aparece se a página volta ao meio no quadro depois de carregar, como no WebKit', async () => {
+    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrir();
+    await passar(100);
+    estado.mockReturnValue('complete');
+    dispatchEvent(new Event('load'));
+    await passar(0);
+    vi.stubGlobal('scrollY', 1500);
+    await passar(100);
+    expect(cor()).toBeUndefined();
+    expect(pedidas).toEqual([]);
+  });
+
+  it('se a página nunca acaba de carregar, ela aparece sem a abertura em meio segundo', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrir();
+    await passar(400);
+    expect(cor()).toBe('espera');
+    await passar(200);
+    expect(cor()).toBeUndefined();
+    expect(pedidas).toEqual([]);
+  });
+
+  it('no meio da página, a cor não aparece, mesmo antes do aviso da rolagem', async () => {
+    vi.stubGlobal('scrollY', 1500);
+    await abrir();
+    await passar(100);
+    expect(cor()).toBeUndefined();
+    expect(pedidas).toEqual([]);
+  });
+});
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {
   await abrir();
@@ -156,7 +195,7 @@ it('R-19: se a fonte passa de meio segundo, a página aparece sem a abertura', a
 it('R-19: com a espera da fonte, tudo acaba em até 2,5 segundos', async () => {
   await abrirPronta();
   const fins = pedidas.map(({ opcoes }) => Number(opcoes.delay ?? 0) + Number(opcoes.duration));
-  expect(Math.max(...fins)).toBeLessThanOrEqual(2000);
+  expect(Math.max(...fins) + PRAZO_DA_FONTE).toBeLessThanOrEqual(2500);
 });
 
 it('R-19: cada letra sobe na sua vez', async () => {

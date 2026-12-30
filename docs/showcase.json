@@ -102,7 +102,8 @@
       "seen": {
         "src/abertura/Abertura.tsx": "db04bf02440d",
         "src/abertura/abertura.css": "b322cd468489",
-        "src/abertura/navegador.ts": "819af48dcf51",
+        "src/abertura/navegador.ts": "8985baf5540f",
+        "src/abertura/prazo.ts": "cf07ab13171b",
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
         "src/navegador.pt.tsx": "7ca0d260d8eb",
@@ -116,7 +117,7 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "1d9789ee347e"
+      "text": "76f972f6753c"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",

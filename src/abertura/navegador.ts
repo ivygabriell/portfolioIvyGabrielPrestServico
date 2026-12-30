@@ -1,18 +1,29 @@
 // A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo. Este script
 // é só dela e roda no <head>, antes da primeira pintura: por isso não é um módulo nem espera o React, e
-// não pode importar nada. O nome já está no HTML, escondido até este script pôr o data-abertura.
+// só pode importar o que mais nenhum script do site importa, que o build põe dentro dele. O nome já está
+// no HTML, escondido até este script pôr o data-abertura.
 
-/** Quanto a página espera a fonte, em milissegundos. Com o movimento, a abertura fica em até 2,5 s. */
-const PRAZO_DA_FONTE = 500;
+import { PRAZO_DA_FONTE } from './prazo';
+
 /** O toque é o click, e não o apertar: se a abertura saísse antes, o clique cairia no que está embaixo. */
 const ENCERRAM = ['click', 'keydown', 'wheel', 'touchmove', 'scroll'];
 
 const raiz = document.documentElement;
 
-const htmlPronto = () =>
-  new Promise<unknown>((pronto) => {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pronto);
-    else pronto(undefined);
+// Quem recarrega ou volta pode estar no meio da página.
+const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+const voltou = /^[rb]/.test(navegacao?.type ?? '');
+
+/**
+ * Espera o HTML. Para quem voltou, espera a página inteira e mais um quadro: é quando o último navegador,
+ * o WebKit, a devolve ao lugar.
+ */
+const paginaPronta = () =>
+  new Promise<unknown>((pronta) => {
+    const seguir = () => (voltou ? requestAnimationFrame(pronta) : pronta(undefined));
+    const falta = voltou ? document.readyState !== 'complete' : document.readyState === 'loading';
+    if (falta) addEventListener(voltou ? 'load' : 'DOMContentLoaded', seguir);
+    else seguir();
   });
 
 /** Pede todas as animações de uma vez, cada uma com a sua hora. Os tempos são os do protótipo. */
@@ -64,18 +75,17 @@ function abrir() {
 
   async function correr() {
     const prazo = setTimeout(terminar, PRAZO_DA_FONTE);
-    await Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
+    await Promise.all([paginaPronta(), document.fonts.load('900 1em Figtree')]);
     clearTimeout(prazo);
-    if (signal.aborted) return;
+    // A página já pode estar no meio, e o aviso da rolagem só vem no quadro seguinte.
+    if (signal.aborted || scrollY > 0) return;
     raiz.dataset.abertura = '';
     animacoes = mover();
     await Promise.all(animacoes.map(({ finished }) => finished));
   }
 
-  // Quem recarrega ou volta pode estar no meio da página, e o navegador só devolve o lugar depois do
-  // primeiro quadro: até lá, a cor é a da página. Se ele devolve, a rolagem encerra a abertura.
-  const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  raiz.dataset.abertura = /^[rb]/.test(navegacao?.type ?? '') ? 'espera' : '';
+  // Até a página voltar ao lugar, a cor é a dela, e não a da abertura.
+  raiz.dataset.abertura = voltou ? 'espera' : '';
   for (const nome of ENCERRAM)
     addEventListener(nome, terminar, { signal, capture: true, passive: true });
   // O primeiro quadro só vem com o estilo pronto e a aba à vista: é aí que a pessoa começa a ver.
@@ -85,6 +95,3 @@ function abrir() {
 // Quem vem de outra página do site, como na troca de idioma, já viu a abertura.
 const jaViu = document.referrer.startsWith(`${location.origin}/`);
 if (!location.hash && !jaViu && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
-
-// Só para o TypeScript: o build o tira, e o script sai sem import nem export.
-export {};
