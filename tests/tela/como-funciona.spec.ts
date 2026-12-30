@@ -374,9 +374,13 @@ test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ p
   }
 });
 
-/** O alto de uma seção em relação ao da tela, depois de a página voltar e o script a ligar. */
+/** O rodapé, fora da tela, diz que o arquivo do movimento chegou. */
+const esperarMovimento = (page: Page) =>
+  expect(page.locator('.rodape .logo')).toHaveAttribute('data-espera');
+
+/** O alto de uma seção em relação ao da tela, depois de o movimento chegar. */
 const ondeEsta = async (page: Page, id: string) => {
-  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await esperarMovimento(page);
   return page.locator(id).evaluate((parte) => parte.getBoundingClientRect().top);
 };
 /**
@@ -396,7 +400,9 @@ for (const { volta, voltar } of [
   { volta: 'recarregar', voltar: recarregar },
   { volta: 'voltar pelo histórico', voltar: irEVoltar },
 ]) {
-  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava`, async ({ page }) => {
+  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava, com as etapas prontas`, async ({
+    page,
+  }) => {
     await abrirRolando(page);
     for (const etapas of [1, 2]) {
       await irAte(page, etapas);
@@ -405,6 +411,11 @@ for (const { volta, voltar } of [
       await expect
         .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
         .toBeLessThan(2);
+      // Ligar agora trocaria o que a pessoa vê: a linha espera a seção sair da tela.
+      await expect(secao(page)).not.toHaveAttribute('data-rolando');
+      expect(await paradas(page)).toEqual(PRONTAS);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(secao(page)).toHaveAttribute('data-rolando');
     }
   });
 
@@ -477,6 +488,74 @@ for (const [width, height] of [
     soltar();
   });
 }
+
+test.describe('o movimento que chega depois da abertura', () => {
+  // Aqui, quem interage é cada teste.
+  test.use({ interage: false });
+  const ARQUIVO = /\/movimentos-[^/]+\.js$/;
+  const irParaASecao = (page: Page) =>
+    secao(page).evaluate((parte) => {
+      scrollTo({ top: parte.getBoundingClientRect().top + scrollY + 300, behavior: 'instant' });
+    });
+  const topoDaSecao = (page: Page) =>
+    secao(page).evaluate((parte) => parte.getBoundingClientRect().top);
+
+  test('R-14: se o arquivo não chega, as etapas ficam prontas, e o botão responde', async ({
+    page,
+    guarda,
+  }) => {
+    await page.route(ARQUIVO, (rota) => rota.abort());
+    await page.goto('/');
+    const falhou = page.waitForEvent('requestfailed');
+    await irParaASecao(page);
+    await falhou;
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    await secao(page).getByRole('button', { name: pt.comecar }).click();
+    await expect(page.getByRole('status').getByText(pt.aviso, { exact: true })).toBeVisible();
+    // O navegador escreve no console o arquivo que faltou, e só isso.
+    expect(
+      (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+    ).toEqual([]);
+  });
+
+  test('R-15: o arquivo que chega com a seção à vista não muda o que a pessoa vê', async ({
+    page,
+  }) => {
+    let soltar = () => {};
+    const solto = new Promise<void>((pronto) => (soltar = pronto));
+    await page.route(ARQUIVO, async (rota) => {
+      await solto;
+      await rota.continue();
+    });
+    await page.goto('/');
+    await irParaASecao(page);
+    const antes = await topoDaSecao(page);
+    soltar();
+    await esperarMovimento(page);
+    await page.waitForTimeout(300);
+    await expect(secao(page)).not.toHaveAttribute('data-rolando');
+    expect(await paradas(page)).toEqual(PRONTAS);
+    expect(await topoDaSecao(page)).toBe(antes);
+  });
+
+  test('R-15: girar o celular com as etapas ainda paradas mantém a pessoa na seção', async ({
+    page,
+  }) => {
+    await page.route(ARQUIVO, (rota) => rota.abort());
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/');
+    // Perto do fim da altura reservada, que some quando a tela deita.
+    await secao(page).evaluate((parte) => {
+      const { bottom } = parte.getBoundingClientRect();
+      scrollTo({ top: bottom + scrollY - innerHeight - 200, behavior: 'instant' });
+    });
+    await expect(secao(page)).toBeInViewport();
+    await page.setViewportSize({ width: 780, height: 360 });
+    await page.waitForTimeout(300);
+    await expect(secao(page)).toBeInViewport();
+  });
+});
 
 test('R-15: um link para a seção de baixo chega nela, mesmo com esta crescendo antes', async ({
   page,
