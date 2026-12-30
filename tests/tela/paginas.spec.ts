@@ -27,6 +27,16 @@ test('R-14: o axe não acusa nada em inglês', async ({ page }) => {
   expect(await violacoesDoAxe(page)).toEqual([]);
 });
 
+test('R-14: o axe mede com a passagem do topo parada', async ({ page }) => {
+  await page.goto('/');
+  await violacoesDoAxe(page);
+  const frase = page.locator('.topo-entra');
+  const medida = await frase.textContent();
+  // Mais que um passo dela, que é de 3,4 s.
+  await page.waitForTimeout(4000);
+  await expect(frase).toHaveText(medida ?? '');
+});
+
 // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
 for (const { caminho, textos } of [
   { caminho: '/', textos: pt },
@@ -36,8 +46,10 @@ for (const { caminho, textos } of [
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(caminho);
     await botaoDoMenu(page).click();
-    await expect(page.getByRole('banner').locator('a[hreflang]:visible')).toHaveCount(1);
+    const idioma = page.getByRole('banner').locator('a[hreflang]:visible');
+    await expect(idioma).toHaveCount(1);
     expect(await violacoesDoAxe(page)).toEqual([]);
+    await expect(idioma).toHaveCount(1);
   });
 
   test(`R-14: em ${caminho}, o axe não acusa nada com o aviso à vista`, async ({ page }) => {
