@@ -24,20 +24,16 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 
 | Onde | Português | Inglês |
 |---|---|---|
-| Frase | Construo **o aplicativo** da sua empresa. | I build **the app** your company needs. |
-| Palavras | o aplicativo · o sistema · o site · a automação · a IA | the app · the system · the website · the automation · the AI |
-| Botões | Aplicativo · Sistema · Site · Automação · IA | App · System · Website · Automation · AI |
-| Aplicativo | Para a equipe ou os clientes usarem no celular. | For your team or your customers to use on their phones. |
-| Sistema | Para reunir pedidos, cadastros e processos. | To bring orders, records and processes together. |
-| Site | Para apresentar a empresa e receber contatos. | To present your company and receive inquiries. |
-| Automação | Para o trabalho repetido andar por conta própria. | So repetitive work runs on its own. |
-| IA | Para achar respostas nos documentos da empresa. | To find answers in your company's documents. |
+| Frase, uma linha por parte | **A tecnologia certa** · para a sua empresa · começa aqui. | **The right technology** · for your company · starts here. |
+| IA: o que troca e o botão | A IA certa · IA | The right AI · AI |
+| Automação | A automação certa · Automação | The right automation · Automation |
+| Sistema | O sistema certo · Sistema | The right system · System |
+| Atendimento | O atendimento certo · Atendimento | The right service · Customer service |
+| Site | O site certo · Site | The right website · Website |
+| Apoio | Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha. | I build AI, automation, systems and websites around the way your company works. |
 | Marca | Telas de exemplo | Sample screens |
-| Tela do aplicativo | Hoje · Visita · Entrega · Reunião · Agendar | Today · Visit · Delivery · Meeting · Schedule |
-| Tela do sistema | Pedidos · Pedido 101 · Aprovado · Em análise | Orders · Order 101 · Approved · In review |
-| Tela do site | sua empresa · Sua empresa na internet. · Fale com a gente | your company · Your company online. · Get in touch |
-| Tela da automação | Pedido chega · Estoque confere · Cliente é avisado | Order comes in · Stock is checked · Customer is told |
-| Tela da IA | Quais contratos vencem este mês? · Dois. O primeiro vence no dia 12. · contratos.pdf | Which contracts expire this month? · Two. The first expires on the 12th. · contracts.pdf |
+| Grupo de botões (leitor de tela) | Escolher o serviço | Choose the service |
+| Etiqueta da foto | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
 | Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços

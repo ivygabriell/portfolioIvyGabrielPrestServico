@@ -251,12 +251,10 @@ async function apoiosSumidos(page: Page, esperados: string[]): Promise<string[]>
 }
 
 /** O apoio de cada seção que tem um. A ordem e os outros textos são do teste de cada seção. */
-const apoiosDe = (textos: Textos) => [
-  textos.topo.usos[0],
-  ...Object.entries(textos).flatMap(([nome, parte]) =>
+const apoiosDe = (textos: Textos) =>
+  Object.entries(textos).flatMap(([nome, parte]) =>
     nome !== 'naoEncontrada' && typeof parte === 'object' && 'apoio' in parte ? [parte.apoio] : [],
-  ),
-];
+  );
 
 test('R-03: o texto de apoio de cada seção aparece, nas duas línguas', async ({ page }) => {
   await page.goto('/');
