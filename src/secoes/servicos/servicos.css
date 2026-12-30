@@ -461,23 +461,20 @@
   }
 }
 
-/* A largura de cada texto, medida na letra dele. Com 2,5% de folga para cada lado, a Figtree, a reserva
-   e a Arial, que o Firefox usa na espera, quebram o texto nas mesmas linhas, nas duas línguas: a
-   página não anda quando a fonte chega. Se um texto mudar, o servicos.spec.ts diz se a largura dele
+/* A largura de cada texto, medida na letra dele. Com a letra 2,5% mais larga ou 5% mais estreita, como
+   pode sair em outro sistema, a Figtree, a reserva e a Arial, que o Firefox usa na espera, quebram o
+   texto nas mesmas linhas, nas duas línguas: a página não anda quando a fonte chega. Se um texto mudar, o servicos.spec.ts diz se a largura dele
    ainda serve. */
 .servicos-item {
   --linha-da-frase: 11.5em;
   --linha-do-nome: 12.2em;
   --linha-do-resumo: 12.3em;
 }
-.servicos-item:nth-child(5) {
-  --linha-do-resumo: 11.2em;
+.servicos-item:is(:nth-child(1), :nth-child(5), :nth-child(9)) {
+  --linha-do-resumo: 10.7em;
 }
-.servicos-item:nth-child(6) {
+.servicos-item:is(:nth-child(6), :nth-child(7)) {
   --linha-da-frase: 10em;
-}
-.servicos-item:nth-child(9) {
-  --linha-do-resumo: 12.05em;
 }
 .servicos-item:nth-child(11) {
   --linha-da-frase: 11.65em;
@@ -486,6 +483,9 @@
 @media (min-width: 720px) {
   .servicos-item:nth-child(n) {
     --linha-da-frase: 15.05em;
+  }
+  .servicos-item:nth-child(7) {
+    --linha-da-frase: 13.8em;
   }
 }
 @media (min-width: 900px) {
@@ -496,6 +496,9 @@
 @media (min-width: 360px) and (max-width: 389px), (min-width: 940px) and (max-width: 1019px) {
   .servicos-item:nth-child(n) {
     --linha-do-nome: 14.17em;
+  }
+  .servicos-item:nth-child(2) {
+    --linha-do-nome: 13.7em;
   }
   .servicos-item:nth-child(11) {
     --linha-do-nome: 12.2em;
@@ -516,18 +519,18 @@
 }
 @media (min-width: 360px) and (max-width: 389px), (min-width: 900px) and (max-width: 959px) {
   .servicos-item:nth-child(n) {
-    --linha-do-resumo: 14.1em;
-  }
-  .servicos-item:nth-child(11) {
-    --linha-do-resumo: 13.8em;
+    --linha-do-resumo: 13.5em;
   }
 }
 @media (min-width: 390px) and (max-width: 499px), (min-width: 960px) and (max-width: 1259px) {
   .servicos-item:nth-child(n) {
     --linha-do-resumo: 16.3em;
   }
-  .servicos-item:nth-child(10) {
-    --linha-do-resumo: 15.9em;
+  .servicos-item:is(:nth-child(4), :nth-child(10)) {
+    --linha-do-resumo: 15.5em;
+  }
+  .servicos-item:nth-child(11) {
+    --linha-do-resumo: 15.95em;
   }
 }
 @media (min-width: 500px) and (max-width: 899px), (min-width: 1260px) {
@@ -535,7 +538,7 @@
     --linha-do-resumo: 20.6em;
   }
   .servicos-item:nth-child(5) {
-    --linha-do-resumo: 19.9em;
+    --linha-do-resumo: 19.2em;
   }
 }
 
