@@ -53,7 +53,7 @@ function esperarRecusa(...motivos: string[]) {
 it('R-02: a produção pronta passa, e a saída não traz o número nem o endereço', () => {
   const { passou, saida } = conferir();
   expect(passou, saida).toBe(true);
-  expect(saida.trim()).toBe('O dist/ é a produção pronta: pode ser enviado.');
+  expect(saida.trim()).toBe('Nada impede o envio do dist/.');
 });
 
 it('R-02: a prévia gravada por cima da produção não passa', () => {
@@ -99,6 +99,25 @@ it('R-01, R-02: o número dos testes não passa, e a recusa não o mostra', () =
 it.each(['404.html', 'en/404.html'])('R-02, R-16: sem %s, não passa', (pagina) => {
   rmSync(join(pasta, 'dist', pagina));
   esperarRecusa(`${pagina} não existe como arquivo comum.`);
+});
+
+it.each(['404.html', 'en/404.html'])('R-16: %s vazia não passa', (pagina) => {
+  escrever(pasta, `dist/${pagina}`, '');
+  esperarRecusa(`${pagina} está vazia.`);
+});
+
+it.each([
+  ['o número', 'privado/whatsapp.txt'],
+  ['a foto original', 'foto-topo.webp'],
+  ['uma foto na pasta dos scripts', 'assets/foto-topo.webp'],
+  ['o mapa de um script', 'assets/navegador.js.map'],
+  ['um script fora do lugar', 'assets/en/navegador.js'],
+  ['uma regra da Cloudflare', '_redirects'],
+  ['um site dentro do outro', 'dist/index.html'],
+  ['uma página a mais', 'en/rascunho.html'],
+])('R-01, R-02: %s, em %s, não passa', (_, arquivo) => {
+  escrever(pasta, `dist/${arquivo}`, 'não é do site');
+  esperarRecusa(`${arquivo} não é do site: apague-o.`);
 });
 
 it('R-02: sem o _headers, não passa', () => {
