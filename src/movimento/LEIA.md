@@ -31,7 +31,7 @@ O que a seção precisa garantir:
 - **A parte que segura a página fica na abertura**, num arquivo só dela: o que impede a página de andar num toque, ou o que muda a altura da seção. O resto chega depois.
 - **Um botão que só serve com o movimento** aparece quando a cena liga, com o lugar guardado. Quem marca é a cena, ao lado do `addEventListener` do clique: `botao.dataset.liga = ''`, e o desligar tira a marca. No CSS da seção, `.meu-botao:not([data-liga]) { visibility: hidden; }`. O exemplo é "Ver de novo", em `src/secoes/sob-medida/`.
 - **Um bot que o movimento põe no lugar** só aparece depois de posicionado, pela medida que o próprio movimento escreve: `.bot:not([style*='--x']) { visibility: hidden; }`. Antes disso, ele estaria no lugar errado e saltaria.
-- O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
+- O movimento da primeira tela não espera: importe o `bots.ts` direto, como a página não encontrada. O `calma.ts`, o `quando-parar.ts`, o `aperto.ts`, o `entrada.ts` e o `letras.ts` só entram pelo `movimentos.ts`.
 
 ## O que usar
 
@@ -57,7 +57,8 @@ Os `ref` da tabela vêm do `refs.ts`.
 - Com movimento reduzido, o `comecar` não é chamado. Se a pessoa reduz o movimento no meio da cena, quem para é a seção.
 - A cena que passa de 5 segundos ou se repete precisa de um botão que a pausa (WCAG 2.2.2).
 - `quandoCalma(cena, comecar, 0.3)` muda quanto da cena precisa estar à vista. A mais alta que a tela conta pela parte da tela que ocupa.
-- `quandoParar(parte, comecar)` começa a cena 1 segundo depois de a rolagem parar com só um pedaço à vista. Use junto com o `quandoCalma`, e desligue os dois quando ela começar ou sair.
+- `quandoParar(parte, comecar)` começa a cena 1 segundo depois de a rolagem parar com só um pedaço à vista. Use junto com o `quandoCalma`, e desligue os dois quando ela começar ou sair. Serve à cena que espera vazia ou escondida: IA, Serviços, Sob medida e Chamada final.
+- `acompanharAperto(alvo, { apertar, soltar, prazo })` avisa quando a pessoa aperta algo no alvo e 100 ms depois de ela soltar. Use quando o que se move leva junto um link ou um botão: pare o movimento no `apertar` e siga no `soltar`. O `prazo` é o máximo da parada, para quando o aviso de soltar não vem. Os blocos em sequência já fazem isso.
 - O título e o botão têm um estilo só: uma palavra de outra cor ou peso lá dentro ganharia, no movimento, o estilo do título. Um texto em `.so-leitor` pode ficar lá dentro: ele não se move nem aparece.
 - Os blocos são os que existem ao montar. Um grupo que muda os filhos depois não anima os novos.
 - Para um aparelho entrar em sequência, o bloco é o elemento em volta do `<Aparelho>`, nunca uma parte de dentro da tela. A espera do bloco é passageira: para trocar de tela, vale a receita de `src/aparelhos/LEIA.md`, sem `opacity`.

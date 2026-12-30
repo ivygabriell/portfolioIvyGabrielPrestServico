@@ -1,4 +1,5 @@
 // A entrada dos blocos e o que ela divide com as letras (R-21, R-14). O contrato está no LEIA.md.
+import { acompanharAperto } from './aperto';
 import './movimento.css';
 
 /** A curva de tudo o que entra, no protótipo. */
@@ -102,24 +103,13 @@ export const comoRef =
   (ligar: (elemento: HTMLElement) => () => void) => (elemento: HTMLElement | null) =>
     elemento ? ligar(elemento) : () => {};
 
-/** O clique do toque só vem um pouco depois de o dedo sair. */
-const DEPOIS_DE_SOLTAR = 100;
-/** Arrastar um link ou abrir o menu dele engole o aviso de que a pessoa soltou. */
+/** Quanto a entrada fica parada, no máximo, por um aperto. */
 const PRAZO_DA_PAUSA = 600;
 
-/**
- * Para as animações enquanto a pessoa aperta: ela solta no mesmo link em que apertou, e o clique vale.
- * A volta solta os ouvintes.
- */
+/** Para as animações enquanto a pessoa aperta o grupo. A volta desliga. */
 function pararNoAperto(grupo: HTMLElement, animacoes: Animation[]): () => void {
-  const fim = new AbortController();
-  const { signal } = fim;
   const paradas: Animation[] = [];
-  let espera: ReturnType<typeof setTimeout> | undefined;
-  const seguir = () => paradas.splice(0).forEach((animacao) => animacao.play());
-  const parar = ({ button }: PointerEvent) => {
-    if (button !== 0) return;
-    clearTimeout(espera);
+  const apertar = () => {
     const andando = animacoes.filter(({ playState }) => playState === 'running');
     andando.forEach((animacao) => {
       // Só a pausa ainda andaria um quadro, e o link sairia de baixo do ponteiro.
@@ -128,19 +118,9 @@ function pararNoAperto(grupo: HTMLElement, animacoes: Animation[]): () => void {
       animacao.currentTime = currentTime;
     });
     paradas.push(...andando);
-    espera = setTimeout(seguir, PRAZO_DA_PAUSA);
   };
-  const soltar = () => {
-    clearTimeout(espera);
-    espera = setTimeout(seguir, DEPOIS_DE_SOLTAR);
-  };
-  grupo.addEventListener('pointerdown', parar, { signal });
-  addEventListener('pointerup', soltar, { signal });
-  addEventListener('pointercancel', soltar, { signal });
-  return () => {
-    fim.abort();
-    clearTimeout(espera);
-  };
+  const soltar = () => paradas.splice(0).forEach((animacao) => animacao.play());
+  return acompanharAperto(grupo, { apertar, soltar, prazo: PRAZO_DA_PAUSA });
 }
 
 /** Os filhos do grupo entram um depois do outro. Use como ref: `<ul ref={blocosEmSequencia}>`. */

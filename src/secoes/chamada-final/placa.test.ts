@@ -157,6 +157,19 @@ it('R-13: só uma beirada à vista e a rolagem parada, a placa também vem', () 
   expect(fase()).toBe('vindo');
 });
 
+it('R-13: parada com a aba escondida, a placa espera a pessoa voltar', () => {
+  ligar();
+  rolarAte(ALTURA_DA_TELA - 12);
+  const escondida = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  passar(5000);
+  expect(fase()).toBe('fora');
+  escondida.mockRestore();
+  document.dispatchEvent(new Event('visibilitychange'));
+  passar(1050);
+  expect(fase()).toBe('vindo');
+});
+
 it('R-14: o foco do teclado mostra a placa na hora, na espera e no caminho', () => {
   ligar();
   expect(fase()).toBe('fora');
