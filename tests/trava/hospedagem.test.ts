@@ -30,3 +30,18 @@ it('R-02: nenhum script do npm, job do CI ou gancho chama a ferramenta de envio'
     /wrangler|cloudflare|vercel/i,
   );
 });
+
+// O que um script do npm chama. O wrangler.json, que o servir.mjs lê, não é a ferramenta.
+const ENVIO = /\bwrangler(?!\.json)[^;]{0,60}?\b(?:deploy|preview|versions)\b/i;
+
+it('R-02: nenhum arquivo de scripts/ chama o envio', () => {
+  expect(lerPasta('scripts').join('\n')).not.toMatch(ENVIO);
+});
+
+it.each([
+  'npx wrangler deploy',
+  "spawnSync('npx', ['wrangler@4', 'versions', 'upload'])",
+  "spawnSync('npx', [\n  'wrangler',\n  '--config',\n  'wrangler.json',\n  'preview',\n])",
+])('R-02: a procura acusa %j', (chamada) => {
+  expect(chamada).toMatch(ENVIO);
+});

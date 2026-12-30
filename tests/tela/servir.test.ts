@@ -143,6 +143,13 @@ it.each(['/en/nao-existe/', '/en/nao-existe', '/en/a/b/c.js', `/en/${'a'.repeat(
   },
 );
 
+it('sem nenhum 404.html, responde 404 com o corpo vazio e os cabeçalhos', async () => {
+  rmSync(join(pasta, 'dist/404.html'));
+  rmSync(join(pasta, 'dist/en/404.html'));
+  const { codigo, headers, corpo } = await pedir('/en/nao-existe/');
+  expect([codigo, corpo, headers['x-teste']]).toEqual([404, '', 'um']);
+});
+
 it('não serve o _headers, que é só configuração', async () => {
   expect((await pedir('/_headers')).codigo).toBe(404);
 });
@@ -198,6 +205,8 @@ it.each([
   ['um caminho com nome', '/:pagina\n  X-Teste: um', '/:pagina'],
   ['um caminho com dois asteriscos', '/*/a/*\n  X-Teste: um', '/*/a/*'],
   ['um endereço completo', 'https://example.com/*\n  X-Teste: um', 'https://example.com/*'],
+  ['um caminho que sobe de pasta', '/en/../*\n  X-Teste: um', '/en/../*'],
+  ['uma regra sem cabeçalho', '/en/\n/*\n  X-Teste: um', 'sem cabeçalho'],
   ['uma linha longa demais', `/*\n  X-Teste: ${'a'.repeat(2000)}`, '2.000'],
   ['o mesmo cabeçalho em duas regras', '/*\n  X-Teste: um\n/en/\n  x-teste: dois', 'x-teste'],
 ])('recusa, no _headers, %s', (_, headers, motivo) => {

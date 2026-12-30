@@ -55,7 +55,8 @@ function conferirConfiguracao(arquivo) {
  * @param {string} linha
  */
 function lerCaminho(linha) {
-  if (!/^\/[\w\-./]*\*?[\w\-./]*$/.test(linha)) recusar(`o caminho ${linha}, do _headers`);
+  if (!/^\/[\w\-./]*\*?[\w\-./]*$/.test(linha) || linha.includes('..'))
+    recusar(`o caminho ${linha}, do _headers`);
   return new RegExp(`^${linha.replaceAll('.', '\\.').replace('*', '.*')}$`);
 }
 
@@ -84,6 +85,8 @@ function lerCabecalhos(texto) {
     usados.add(nome.toLowerCase());
     regra.cabecalhos.push([nome, valor]);
   }
+  if (regras.some(({ cabecalhos }) => cabecalhos.length === 0))
+    recusar('uma regra sem cabeçalho, no _headers');
   return regras;
 }
 
