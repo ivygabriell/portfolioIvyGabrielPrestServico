@@ -45,6 +45,6 @@ it('diz quanto cada página carrega', () => {
 });
 
 it('conta o que o script importa, mesmo sem modulepreload', () => {
-  trocar('scripts/build.mjs', 'return { arquivos, comuns,', 'return { arquivos, comuns: [],');
+  trocar('scripts/build.mjs', '    comuns,\n', '    comuns: [],\n');
   expect(construir().saida).toMatch(/^JavaScript de index\.html: [5-8]\d{4} de 90000 bytes$/m);
 });

@@ -17,6 +17,8 @@ export default defineConfig({
       input: {
         'navegador.pt': 'src/navegador.pt.tsx',
         'navegador.en': 'src/navegador.en.tsx',
+        // À parte dos dois: roda antes da primeira pintura.
+        abertura: 'src/abertura/navegador.ts',
       },
     },
   },

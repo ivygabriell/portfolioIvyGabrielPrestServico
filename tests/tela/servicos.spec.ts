@@ -542,19 +542,9 @@ test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos
     });
   });
   const medidas = () => page.evaluate(() => (window as unknown as { medidas: string[] }).medidas);
-  // O navegador calcula a página sem estilo antes de ele chegar.
-  let soltar = () => {};
-  const preso = new Promise<void>((pronto) => (soltar = pronto));
-  await page.route('**/*.css', async (rota) => {
-    await preso;
-    await rota.continue();
-  });
-  await page.goto('/', { waitUntil: 'commit' });
-  await page.locator('#servicos').waitFor({ state: 'attached' });
-  await page.locator('#servicos').evaluate((secao) => secao.getBoundingClientRect().height);
-  soltar();
-  await expect(page.locator('.servicos-lista')).toHaveCSS('display', 'grid');
-  await page.waitForLoadState();
+  // A seção não existe antes do estilo: o script da abertura vem depois dele e segura o resto do HTML
+  // até ele chegar. Quem confere essa ordem é o src/gerar.test.ts.
+  await page.goto('/');
   await esperarMovimento(page);
   expect(await medidas()).toEqual([]);
   // E a escolha, sim, abre aos poucos.

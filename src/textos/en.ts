@@ -33,6 +33,7 @@ export const en: Textos = {
   rodape: { whatsapp: 'WhatsApp', cidade: 'Anápolis, Brazil', direitos: '© 2026 Ivy Gabriel' },
   som: 'Sound',
   temaEscuro: 'Dark theme',
+  abertura: 'IVY GABRIEL',
   leitor: {
     logo: 'Ivy Gabriel, home',
     menu: 'Sections',
