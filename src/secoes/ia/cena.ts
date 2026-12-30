@@ -7,7 +7,7 @@
 import { animarBots } from '../../movimento/bots';
 import { quandoCalma } from '../../movimento/calma';
 import { DURACAO, noPercurso, type Lugar, type Passo } from './percurso';
-import { quandoParar } from './quando-parar';
+import { quandoParar } from '../../movimento/quando-parar';
 
 /** Quanto da cena precisa estar à vista para ela começar, como no protótipo. */
 const A_VISTA = 0.45;

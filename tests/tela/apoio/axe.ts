@@ -3,14 +3,25 @@ import { expect, type Page } from '@playwright/test';
 import { esperarReact } from './react';
 import { pararOTopo } from './topo';
 
-/** Espera cada animação e transição em curso acabar. A que se repete sem fim não conta. */
+/**
+ * Espera cada animação e transição em curso acabar. A que se repete sem fim não conta, nem a de uma
+ * tela que o navegador pulou, por content-visibility: no WebKit, o fim dela nunca é avisado. A tela
+ * pode ser pulada no meio da espera, e por isso a conferência é a cada quadro.
+ */
 const esperarMovimento = (page: Page) =>
   page.evaluate(async () => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    const pulada = ({ effect }: Animation) =>
+      effect instanceof KeyframeEffect &&
+      effect.target?.checkVisibility({ contentVisibilityAuto: true }) === false;
     const comFim = document
       .getAnimations()
       .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity);
+    const emCurso = new Set(comFim);
     // A cancelada no meio também acabou.
-    await Promise.allSettled(comFim.map(({ finished }) => finished));
+    for (const animacao of comFim)
+      void Promise.allSettled([animacao.finished]).then(() => emCurso.delete(animacao));
+    while ([...emCurso].some((animacao) => !pulada(animacao))) await quadro();
   });
 
 /**
