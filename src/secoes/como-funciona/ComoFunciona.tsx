@@ -8,6 +8,7 @@ import { Secao } from '../Secao';
 import { Figura } from './figuras';
 import { DESENHOS } from './desenhos';
 import type { prenderNaRolagem } from './rolar';
+import { segurarAoGirar } from './segurar';
 import './como-funciona.css';
 
 /**
@@ -27,6 +28,10 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
     return quandoChegar(({ acompanharComo, prenderComo }) =>
       acompanharComo(secao, (pode) => setPrender(() => (pode ? prenderComo : undefined))),
     );
+  }, []);
+  useEffect(() => {
+    const secao = palco.current?.closest('section');
+    if (secao) return segurarAoGirar(secao);
   }, []);
   // Antes de a página ser pintada: a troca não pisca.
   useLayoutEffect(() => {
