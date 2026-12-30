@@ -255,7 +255,7 @@
     max-width: 11em;
   }
 }
-/* Aqui, só "We agree on everything before we start" ocupa duas. De 460 px em diante, nenhuma. */
+/* Aqui, só "We agree on everything before we start" ocupa duas. De 460 a 899 px, nenhuma. */
 @media (min-width: 420px) and (max-width: 459px) {
   .sobre-promessas span {
     max-width: 16em;
