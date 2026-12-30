@@ -8,6 +8,8 @@ import { expect, it } from 'vitest';
 
 /** Das seções, o que fica na abertura além dos componentes e dos textos, e por quê. */
 const FICAM = [
+  // Os traços parados da linha, que o componente põe na página com a cor do tema.
+  'src/secoes/como-funciona/desenhos.ts',
   // Segura a página no toque.
   'src/secoes/duvidas/segurar.ts',
   // Lê os trabalhos do HTML.
