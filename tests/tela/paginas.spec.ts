@@ -139,6 +139,56 @@ test('R-14: o axe acusa um contraste ruim na placa, que só aparece quando os bo
   expect(await violacoesDoAxe(page)).toEqual([expect.stringContaining('color-contrast')]);
 });
 
+test.describe('onde o axe não decide, a conta pela imagem', () => {
+  // A captura no WebKit viola a CSP, como conta o tela.ts.
+  test.use({ bypassCSP: true, viewport: { width: 360, height: 640 } });
+
+  test('R-14: acusa um contraste ruim na placa', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule('.placa h2 + p { color: #7f97e8 !important; }');
+    });
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: p "São 30 minutos.* tem 2\.[34]\d:1/),
+    ]);
+  });
+
+  test('R-14: acusa um contraste ruim no menu aberto', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule(
+        '#cabecalho-lista li:first-child a { color: #999 !important; }',
+      );
+    });
+    await botaoDoMenu(page).click();
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: a "Serviços" tem 2\.8\d:1/),
+    ]);
+  });
+
+  test('R-14: acusa um contraste ruim na pergunta aberta de Dúvidas, que o axe pula', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.styleSheets[0]?.insertRule(
+        '#duvidas [aria-disabled="true"] * { color: #7f97e8 !important; }',
+      );
+    });
+    expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
+      expect.stringMatching(/^color-contrast: span "Quanto custa\?" tem 2\.[34]\d:1/),
+    ]);
+  });
+
+  test('R-14: não muda nada na página', async ({ page }) => {
+    await page.goto('/');
+    await violacoesDoAxe(page, { pelaImagem: false });
+    const antes = await page.locator('body').innerHTML();
+    await violacoesDoAxe(page, { pelaImagem: true });
+    expect(await page.locator('body').innerHTML()).toBe(antes);
+  });
+});
+
 test('R-14: o axe só mede depois que cada cena chega ao fim', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.chamada-cena')).toHaveAttribute('data-placa', 'fora');

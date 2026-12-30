@@ -1,10 +1,13 @@
 // O contraste dos textos que o axe não decide (R-14). Sobre degradê, desenho, foto ou outro elemento,
-// ele os devolve como incompletos. Aqui a conta sai da imagem: duas capturas, uma com essas letras
-// transparentes e outra com elas pintadas. O que muda são os pontos das letras, e a primeira mostra
-// o que está atrás de cada um. O texto coberto por outra coisa não muda ponto nenhum.
+// ele os devolve como incompletos. Aqui a conta sai da imagem: duas capturas da página, uma com essas
+// letras transparentes e outra com elas pintadas. O que muda são os pontos das letras, e a primeira
+// mostra o que está atrás de cada um.
+//
+// No WebKit, a captura do Playwright viola a CSP do site, como conta o tela.ts: quem chama escolhe onde.
 // https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 import type { Page } from '@playwright/test';
 import sharp from 'sharp';
+import { acusar } from './contraste-das-telas';
 
 /** Vermelho, verde e azul, de 0 a 255. */
 type Cor = [number, number, number];
@@ -15,6 +18,7 @@ interface Caixa {
   altura: number;
 }
 interface Texto {
+  /** O elemento e o começo do texto. Na bancada dos aparelhos, com o nome da tela na frente. */
   nome: string;
   cor: Cor;
   /** O da cor e o de cada elemento em volta, multiplicados. */
@@ -35,14 +39,16 @@ const TINTAS: Cor[] = [
   [255, 255, 0],
   [0, 0, 255],
 ];
-/** Quanto a letra precisa cobrir do ponto. A borda suave dela mistura as duas cores. */
-const COBERTURA = 0.5;
+/** Quanto a letra precisa cobrir do ponto. Numa letra miúda, nenhum fica coberto por inteiro. */
+const COBERTURA = 0.3;
 /** A parte das letras que pode cruzar um traço fino do fundo, como a grade de Sob medida. */
 const SOBRE_TRACO = 0.05;
-/** As faixas da página mais perto que isto, em pixels, saem na mesma captura. */
-const JUNTAR = 200;
 
-/** Marca os elementos com texto próprio e lê a cor, o tamanho e o lugar de cada um. */
+/**
+ * Marca os elementos com texto próprio e lê a cor, o tamanho e o lugar de cada um. Ficam de fora:
+ * - as telas dos aparelhos nas páginas, porque a bancada mede todas elas, nas duas línguas;
+ * - o texto que o menu aberto cobre, porque os testes com ele fechado o medem.
+ */
 const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
   page.evaluate(
     ({ seletores, marca }) => {
@@ -56,21 +62,27 @@ const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
         const [r = 0, g = 0, b = 0, a = 0] = tela.getImageData(0, 0, 1, 1).data;
         return { cor: [r, g, b] as [number, number, number], alfa: a / 255 };
       };
+      const telas = document.querySelector('main')?.dataset.telas?.split(' ') ?? [];
+      const lugares = [...document.querySelectorAll('.bancada-tela')];
+      const menu = document.querySelector(':popover-open');
+      const cobre = (caixa: DOMRect) => {
+        if (!menu) return false;
+        const { left, right, top, bottom } = menu.getBoundingClientRect();
+        return caixa.left < right && caixa.right > left && caixa.top < bottom && caixa.bottom > top;
+      };
       const achados = seletores.flatMap((seletor) => [...document.querySelectorAll(seletor)]);
       let marcados = 0;
       return [...new Set(achados)].flatMap((elemento) => {
-        const caixas = [...elemento.childNodes].flatMap((no) => {
+        const lugar = elemento.closest('.bancada-tela');
+        if (elemento.closest('.aparelho') && !lugar) return [];
+        const linhas = [...elemento.childNodes].flatMap((no) => {
           if (!(no instanceof Text) || !no.data.trim()) return [];
           const trecho = document.createRange();
           trecho.selectNodeContents(no);
-          return [...trecho.getClientRects()].map(({ x, y, width, height }) => ({
-            x: x + scrollX,
-            y: y + scrollY,
-            largura: width,
-            altura: height,
-          }));
+          return [...trecho.getClientRects()];
         });
-        if (caixas.length === 0) return [];
+        if (linhas.length === 0) return [];
+        if (!menu?.contains(elemento) && linhas.some(cobre)) return [];
         const estilo = getComputedStyle(elemento);
         const emSvg = elemento instanceof SVGElement;
         const { cor, alfa } = separar(emSvg ? estilo.fill : estilo.webkitTextFillColor);
@@ -79,7 +91,8 @@ const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
           total *= Number(getComputedStyle(parte).opacity);
         const tamanho = parseFloat(estilo.fontSize);
         const grande = tamanho >= 24 || (tamanho >= 18.66 && Number(estilo.fontWeight) >= 700);
-        const nome = [elemento.localName, ...elemento.classList].join('.');
+        const tela = lugar ? `${telas[lugares.indexOf(lugar)]}: ` : '';
+        const nome = tela + [elemento.localName, ...elemento.classList].join('.');
         elemento.setAttribute(marca, String(marcados++));
         return [
           {
@@ -87,7 +100,12 @@ const lerTextos = (page: Page, seletores: string[]): Promise<Texto[]> =>
             cor,
             alfa: total,
             minimo: grande ? 3 : 4.5,
-            caixas,
+            caixas: linhas.map(({ x, y, width, height }) => ({
+              x: x + scrollX,
+              y: y + scrollY,
+              largura: width,
+              altura: height,
+            })),
           },
         ];
       });
@@ -147,36 +165,10 @@ function escolherTintas(textos: Texto[]): Cor[] {
   return tintas;
 }
 
-/** As partes da página que têm texto a medir, de cima a baixo. */
-function juntarFaixas(textos: Texto[]): Caixa[] {
-  const faixas: Caixa[] = [];
-  const caixas = textos.flatMap((texto) => texto.caixas).sort((a, b) => a.y - b.y);
-  for (const { x, y, largura, altura } of caixas) {
-    const faixa = faixas.at(-1);
-    if (!faixa || y > faixa.y + faixa.altura + JUNTAR) faixas.push({ x, y, largura, altura });
-    else {
-      const direita = Math.max(faixa.x + faixa.largura, x + largura);
-      faixa.x = Math.min(faixa.x, x);
-      faixa.largura = direita - faixa.x;
-      faixa.altura = Math.max(faixa.altura, y + altura - faixa.y);
-    }
-  }
-  return faixas.map(({ x, y, largura, altura }) => {
-    const [esquerda, topo] = [Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y))];
-    return {
-      x: esquerda,
-      y: topo,
-      largura: Math.ceil(x + largura) - esquerda,
-      altura: Math.ceil(y + altura) - topo,
-    };
-  });
-}
-
-async function capturar(page: Page, { x, y, largura, altura }: Caixa) {
+async function capturar(page: Page) {
   const imagem = await page.screenshot({
     fullPage: true,
-    clip: { x, y, width: largura, height: altura },
-    // Sem mexer na página: o padrão poria nela um estilo para esconder o cursor.
+    // Sem mexer na página: o padrão esconderia o cursor pelo estilo de cada campo.
     caret: 'initial',
     scale: 'css',
   });
@@ -184,7 +176,7 @@ async function capturar(page: Page, { x, y, largura, altura }: Caixa) {
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return { x, y, largura: info.width, altura: info.height, pontos: data };
+  return { largura: info.width, altura: info.height, pontos: data };
 }
 type Imagem = Awaited<ReturnType<typeof capturar>>;
 
@@ -222,48 +214,38 @@ function cobertura(antes: Cor, depois: Cor, tinta: Cor) {
 }
 
 /** O contraste em cada ponto à vista das letras, do menor para o maior. */
-function medir({ cor, alfa, caixas }: Texto, tinta: Cor, pares: [Imagem, Imagem][]) {
+function medir({ cor, alfa, caixas }: Texto, tinta: Cor, sem: Imagem, com: Imagem) {
   const razoes: number[] = [];
-  for (const [sem, com] of pares)
-    for (const caixa of caixas) {
-      const direita = Math.min(sem.largura, caixa.x + caixa.largura - sem.x);
-      const fim = Math.min(sem.altura, caixa.y + caixa.altura - sem.y);
-      for (let y = Math.max(0, Math.floor(caixa.y - sem.y)); y < fim; y += 1)
-        for (let x = Math.max(0, Math.floor(caixa.x - sem.x)); x < direita; x += 1) {
-          const i = (y * sem.largura + x) * 3;
-          const fundo = lerPonto(sem, i);
-          if (cobertura(fundo, lerPonto(com, i), tinta) < COBERTURA * alfa) continue;
-          const letra = cor.map((canal, c) => canal * alfa + (fundo[c] ?? 0) * (1 - alfa)) as Cor;
-          razoes.push(contraste(letra, fundo));
-        }
-    }
+  for (const { x, y, largura, altura } of caixas) {
+    const [direita, fim] = [Math.min(sem.largura, x + largura), Math.min(sem.altura, y + altura)];
+    for (let linha = Math.max(0, Math.floor(y)); linha < fim; linha += 1)
+      for (let coluna = Math.max(0, Math.floor(x)); coluna < direita; coluna += 1) {
+        const i = (linha * sem.largura + coluna) * 3;
+        const fundo = lerPonto(sem, i);
+        if (cobertura(fundo, lerPonto(com, i), tinta) < COBERTURA) continue;
+        const letra = cor.map((canal, c) => canal * alfa + (fundo[c] ?? 0) * (1 - alfa)) as Cor;
+        razoes.push(contraste(letra, fundo));
+      }
+  }
   return razoes.sort((a, b) => a - b);
 }
 
-/** O contraste de cada texto e o mínimo dele. Sem nenhum ponto à vista, o contraste não existe. */
-export async function medirContrastes(page: Page, seletores: string[]) {
+/** O que está abaixo do mínimo, ou que não deu para medir, entre os textos destes seletores. */
+export async function contrastesRuins(page: Page, seletores: string[]): Promise<string[]> {
   try {
     const textos = await lerTextos(page, seletores);
+    if (textos.length === 0) return [];
     const tintas = escolherTintas(textos);
-    const faixas = juntarFaixas(textos);
     await pintar(page, []);
-    const sem: Imagem[] = [];
-    for (const faixa of faixas) sem.push(await capturar(page, faixa));
+    const sem = await capturar(page);
     await pintar(
       page,
       tintas.map((tinta) => `rgb(${tinta.join()})`),
     );
-    const pares: [Imagem, Imagem][] = [];
-    for (const antes of sem) pares.push([antes, await capturar(page, antes)]);
-    return textos.map((texto, i) => {
-      const razoes = medir(texto, tintas[i] ?? [255, 0, 255], pares);
-      return {
-        nome: texto.nome,
-        minimo: texto.minimo,
-        contraste: razoes[Math.floor(razoes.length * SOBRE_TRACO)],
-        pontos: razoes.length,
-        pior: razoes[0],
-      };
+    const com = await capturar(page);
+    return textos.flatMap((texto, i) => {
+      const razoes = medir(texto, tintas[i] ?? [255, 0, 255], sem, com);
+      return acusar({ ...texto, contraste: razoes[Math.floor(razoes.length * SOBRE_TRACO)] });
     });
   } finally {
     await limpar(page);

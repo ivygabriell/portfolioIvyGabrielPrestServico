@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { contrastesRuins } from './contraste';
 import { esperarReact } from './react';
 import { pararOTopo } from './topo';
 
@@ -108,12 +109,25 @@ const presos = (page: Page) =>
     .locator(INACABADOS)
     .evaluateAll((partes) => partes.map(({ outerHTML }) => outerHTML.slice(0, 80)));
 
+/** O texto que o axe deixa fora do contraste sem dizer. À vista, ele é lido como os outros. */
+const PULADOS = ['[aria-disabled="true"]', '[aria-disabled="true"] *'];
+
 /**
- * As regras que a página quebra, nas da WCAG 2.2 AA. Antes, faz tudo entrar, leva cada cena até o
+ * Só o Chromium confere o que o axe não decide: no WebKit, a captura viola a CSP do site. As cores vêm
+ * do mesmo CSS, e em 2026-12-30 os dois deram o mesmo contraste. Um teste sem a CSP pede em qualquer um.
+ */
+const noChromium = (page: Page) => page.context().browser()?.browserType().name() === 'chromium';
+
+/**
+ * As regras que a página quebra, nas da WCAG 2.2 AA, e cada texto com contraste ruim onde o axe não
+ * decide. Antes, faz tudo entrar, leva cada cena até o
  * fim e espera o movimento parar: um texto que ainda está aparecendo é transparente, e o axe o
  * acusaria de falta de contraste. Falha se sobrar algo escondido, que o axe pularia sem avisar.
  */
-export async function violacoesDoAxe(page: Page): Promise<string[]> {
+export async function violacoesDoAxe(
+  page: Page,
+  { pelaImagem = noChromium(page) } = {},
+): Promise<string[]> {
   // Antes de o React ligar a página, nada espera: a passagem não acharia o que mostrar.
   await esperarReact(page);
   await pararOTopo(page);
@@ -123,12 +137,16 @@ export async function violacoesDoAxe(page: Page): Promise<string[]> {
   await percorrer(page);
   await levarCenasAoFim(page);
   await esperarMovimento(page);
-  const { violations } = await new AxeBuilder({ page })
+  const { violations, incomplete } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+  const semDecisao = incomplete
+    .filter(({ id }) => id === 'color-contrast')
+    .flatMap(({ nodes }) => nodes.map(({ target }) => target.join(' ')));
+  const ruins = pelaImagem ? await contrastesRuins(page, [...semDecisao, ...PULADOS]) : [];
   // Depois da medida: o que se escondeu no meio dela também aparece aqui.
   expect(await presos(page), 'o axe não mediu o que continua escondido ou em movimento').toEqual(
     [],
   );
-  return violations.map(({ id, help }) => `${id}: ${help}`);
+  return [...violations.map(({ id, help }) => `${id}: ${help}`), ...ruins];
 }
