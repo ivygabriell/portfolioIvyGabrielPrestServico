@@ -11,6 +11,7 @@ import { interagir } from '../../movimento/interagir';
 import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
+import { ligarFluxos } from './fluxos';
 import { Servicos } from './Servicos';
 
 /** O jsdom não tem o observador: aqui, quem diz o que está na tela é o teste. */
@@ -442,6 +443,22 @@ it('R-08: com só um pedaço da cena à vista, os fluxos andam um segundo depois
   expect(fluxos()).toEqual([]);
   await act(async () => vi.advanceTimersByTime(200));
   expect(fluxos()).toEqual(['fluxos-andando']);
+});
+
+it('R-08: os fluxos começam uma vez só, também se a rolagem para de novo depois', async () => {
+  vi.useFakeTimers();
+  reduzido = false;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 100, 100, 100),
+  );
+  const comecar = vi.fn();
+  const [cena, botao] = [document.createElement('div'), document.createElement('button')];
+  const desligar = ligarFluxos(cena, botao, { comecar, mudarVista() {} });
+  Observador.mostrar(true);
+  dispatchEvent(new Event('scroll'));
+  vi.advanceTimersByTime(2000);
+  expect(comecar).toHaveBeenCalledTimes(1);
+  desligar();
 });
 
 it('R-08: longe da cena ou com a aba escondida, a rolagem parada não liga os fluxos', async () => {

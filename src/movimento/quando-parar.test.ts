@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Quando a cena de IA começa com só um pedaço à vista (R-20, R-21). O jsdom não tem o observador.
+// Quando uma cena, como a de IA e a de Serviços, começa com só um pedaço à vista (R-20, R-08, R-21). O jsdom não tem o observador.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { quandoParar } from './quando-parar';
 

@@ -1,7 +1,7 @@
 // Quando os quatro fluxos da automação andam (R-08). O movimento em si é da tela, no estilo dela, e o
 // botão que os pausa é do componente. Chega depois da abertura.
 import { quandoCalma } from '../../movimento/calma';
-import { quandoParar } from './quando-parar';
+import { quandoParar } from '../../movimento/quando-parar';
 
 interface Avisos {
   /** Uma vez, com metade da cena à vista ou com a rolagem parada num pedaço dela. */
@@ -27,15 +27,22 @@ export function ligarFluxos(
   });
   observador.observe(cena);
   document.addEventListener('visibilitychange', conferir);
-  const desligarCalma = quandoCalma(cena, comecar);
-  const desligarParada = quandoParar(cena, comecar);
+  const pararDeEsperar = () => {
+    desligarCalma();
+    desligarParada();
+  };
+  const comecarUmaVez = () => {
+    pararDeEsperar();
+    comecar();
+  };
+  const desligarCalma = quandoCalma(cena, comecarUmaVez);
+  const desligarParada = quandoParar(cena, comecarUmaVez);
   // Antes daqui não há o que pausar, e o botão só guarda o lugar.
   pausa.dataset.liga = '';
   return () => {
     delete pausa.dataset.liga;
     observador.disconnect();
     document.removeEventListener('visibilitychange', conferir);
-    desligarCalma();
-    desligarParada();
+    pararDeEsperar();
   };
 }
