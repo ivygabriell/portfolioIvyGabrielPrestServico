@@ -10,6 +10,10 @@ import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
+/** As dos celulares, e as de perto de onde o apoio e a fila de botões mudam de linha. */
+const LARGURAS_DAS_LINHAS = [
+  320, 330, 345, 360, 375, 390, 393, 412, 430, 480, 540, 768, 900, 1024, 1060, 1080, 1280,
+];
 /** IA, automação, sistema, atendimento e site. */
 const CORES = [
   'rgb(45, 79, 209)',
@@ -373,7 +377,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         await page.evaluate(() => document.fonts.ready);
         if (nome) await escolher(page, nome);
         const mudadas: string[] = [];
-        for (const width of [320, 330, 345, 360, 375, 390, 393, 412, 430, 768, 900, 1024, 1280]) {
+        for (const width of LARGURAS_DAS_LINHAS) {
           await page.setViewportSize({ width, height: 800 });
           mudadas.push(...(await mudamDeLinha(page)));
         }

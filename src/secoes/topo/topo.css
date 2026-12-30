@@ -96,11 +96,12 @@
 .topo-acao {
   margin-top: 16px;
 }
-/* Cada texto fica a pelo menos 2,5% da largura em que mudaria de linha: a chegada da Figtree e as
-   letras mais largas do Linux não mexem na página. O apoio tem três linhas até aqui, e duas depois. */
+/* Cada texto fica a pelo menos 2,5% da largura em que ganharia uma linha, e a 5% da em que perderia: a
+   chegada da Figtree e as letras do Linux não mexem na página. O apoio tem três linhas até aqui, e
+   duas depois. */
 @media (max-width: 389px) {
   .topo-apoio {
-    max-width: 18.1em;
+    max-width: 17.8em;
   }
 }
 @media (max-width: 407px) {
@@ -282,6 +283,17 @@
   gap: 6px;
   margin-top: 108px;
 }
+/* A mesma folga: duas filas até aqui, e uma depois. */
+@media (max-width: 489px) {
+  .topo-escolha {
+    max-width: 400px;
+  }
+}
+@media (max-width: 559px) {
+  .topo:lang(en) .topo-escolha {
+    max-width: 465px;
+  }
+}
 .topo-escolha button {
   height: 44px;
   padding: 0 14px;
@@ -461,5 +473,11 @@
   .topo:lang(en) .topo-escolha button {
     padding: 0 13px;
     font-size: 15px;
+  }
+}
+/* Duas filas até aqui, e uma depois, com a folga das letras. */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .topo:lang(en) .topo-escolha {
+    max-width: min(54vw - 100px, 455px);
   }
 }
