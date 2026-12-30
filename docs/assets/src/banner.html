@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Banner</title>
+    <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="desenho.css" />
+    <style>
+      body {
+        position: relative;
+        height: 400px;
+        overflow: hidden;
+        padding: 36px 64px;
+      }
+      .de-quem {
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 26px;
+      }
+      h1 {
+        margin-top: 18px;
+        font-size: 74px;
+        line-height: 1.12;
+        letter-spacing: -0.05em;
+      }
+      h1 span {
+        display: inline-block;
+        margin-left: -8px;
+        padding: 0 28px 8px 22px;
+        border-radius: 99px;
+        background: var(--cobalto);
+        color: #fff;
+      }
+      .bot {
+        position: absolute;
+        bottom: var(--chao, 0);
+        left: var(--x);
+      }
+      .chao {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 34px;
+        background: var(--surface);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="de-quem">O site de serviços de Ivy Gabriel, Engenheiro de Software</p>
+    <h1><span>A tecnologia certa</span><br />para a sua empresa<br />começa aqui.</h1>
+    <div class="chao"></div>
+    <svg
+      class="bot mostarda"
+      data-giro="-0.5"
+      data-inclina="0.25"
+      style="--tamanho: 84px; --x: 700px; --chao: 34px"
+    ></svg>
+    <svg
+      class="bot verde"
+      data-giro="-0.55"
+      data-inclina="0.2"
+      style="--tamanho: 118px; --x: 794px; --chao: 34px"
+    ></svg>
+    <svg
+      class="bot laranja"
+      data-giro="-0.55"
+      data-inclina="0"
+      style="--tamanho: 250px; --x: 930px; --chao: 34px"
+    ></svg>
+    <svg
+      class="bot cobalto"
+      data-giro="-0.5"
+      data-inclina="0.1"
+      style="--tamanho: 70px; --x: 1190px; --chao: 34px"
+    ></svg>
+    <svg
+      class="bot tinta"
+      data-giro="-0.4"
+      data-inclina="-0.35"
+      style="--tamanho: 62px; --x: 1024px; --chao: 284px"
+    ></svg>
+  </body>
+</html>

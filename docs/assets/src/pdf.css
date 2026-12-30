@@ -1,0 +1,121 @@
+/* O PDF da documentação técnica. As cores e a letra vêm do identity.css. */
+@page {
+  size: A4;
+  margin: 20mm 18mm 18mm;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 10.5pt/1.5 var(--font-body);
+}
+h1,
+h2,
+h3 {
+  break-after: avoid;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 {
+  margin: 0 0 7mm;
+  font-weight: 800;
+  font-size: 28pt;
+}
+h2 {
+  margin: 9mm 0 3mm;
+  font-weight: 800;
+  font-size: 16pt;
+}
+h3 {
+  margin: 7mm 0 2mm;
+  font-weight: 700;
+  font-size: 12.5pt;
+}
+p,
+li {
+  orphans: 3;
+  widows: 3;
+}
+li {
+  margin: 1.5mm 0;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 2px;
+}
+img {
+  display: block;
+  max-width: 100%;
+  margin: 5mm auto;
+  border-radius: 3mm;
+  break-inside: avoid;
+}
+code {
+  font: 0.86em var(--font-mono);
+  overflow-wrap: break-word;
+}
+td:first-child code {
+  white-space: nowrap;
+}
+table {
+  width: 100%;
+  margin: 4mm 0;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+th {
+  font-weight: 700;
+}
+th,
+td {
+  padding: 2mm 3mm 2mm 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+tr {
+  break-inside: avoid;
+}
+section {
+  break-before: page;
+}
+
+.capa {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 255mm;
+}
+.capa p {
+  margin: 0 0 4mm;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14pt;
+}
+.capa h1 {
+  margin: 0 0 6mm;
+  font-weight: 900;
+  font-size: 46pt;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.capa img {
+  width: 100%;
+  margin-top: 18mm;
+  border-radius: 0;
+}
+nav {
+  break-before: page;
+}
+nav ol {
+  padding-left: 7mm;
+  font-size: 13pt;
+}
+nav a {
+  text-decoration: none;
+}

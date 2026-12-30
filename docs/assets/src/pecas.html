@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>As peças</title>
+    <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="desenho.css" />
+    <style>
+      .mapa {
+        display: grid;
+        grid-template-columns: 320px 1fr 300px 1fr 320px;
+        column-gap: 12px;
+      }
+      .build {
+        grid-area: 1 / 3 / 4 / 4;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .build .bot {
+        margin-bottom: 20px;
+      }
+      .tracejado {
+        background: none;
+        border: 3px dashed var(--line);
+      }
+      .c1 {
+        grid-column: 1;
+      }
+      .c2 {
+        grid-column: 2;
+      }
+      .c4 {
+        grid-column: 4;
+      }
+      .c5 {
+        grid-column: 5;
+      }
+      .l1 {
+        grid-row: 1;
+      }
+      .l2 {
+        grid-row: 2;
+      }
+      .l3 {
+        grid-row: 3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mapa">
+      <div class="cartao c1 l1">
+        <h2>Código</h2>
+        <code>src/</code>
+        <p>As nove seções em React e os textos em português e inglês.</p>
+      </div>
+      <div class="seta c2 l1">vira página<i></i></div>
+      <div class="cartao cheio laranja build">
+        <svg
+          class="bot tinta"
+          data-giro="0.35"
+          style="--tamanho: 92px; --corpo: #1b1613; --olhos: #f24a1d"
+        ></svg>
+        <h2>Build</h2>
+        <code>scripts/build.mjs</code>
+        <p>Desenha cada página uma vez, pesa o JavaScript e para se faltar algo.</p>
+      </div>
+      <div class="seta c4 l1">grava<i></i></div>
+      <div class="cartao c5 l1">
+        <h2>Site pronto</h2>
+        <code>dist/</code>
+        <p>Quatro páginas em HTML, com o estilo, os scripts e as imagens.</p>
+      </div>
+      <div class="cartao tracejado c1 l3">
+        <h2>Dados privados</h2>
+        <code>privado/</code>
+        <p>As fotos e o número do WhatsApp, fora do Git. Sem eles, só sai a prévia.</p>
+      </div>
+      <div class="seta c2 l3">completa<i></i></div>
+      <div class="seta em-pe c5 l2"><i></i>o servidor entrega</div>
+      <div class="cartao c5 l3">
+        <h2>Navegador</h2>
+        <code>src/navegador.tsx</code>
+        <p>Mostra o HTML na hora. Depois, o React o assume e liga as escolhas.</p>
+      </div>
+    </div>
+  </body>
+</html>

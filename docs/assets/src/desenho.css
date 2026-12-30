@@ -1,0 +1,168 @@
+/* O que os desenhos dividem. As cores e a letra vêm do identity.css; os olhos dos bots, do gerar.mjs. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  width: 1280px;
+  padding: 44px 48px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 21px/1.35 var(--font-body);
+}
+h1,
+h2 {
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: 28px;
+}
+code {
+  display: block;
+  font: 500 17px/1.35 var(--font-mono);
+  color: var(--muted);
+}
+p {
+  color: var(--muted);
+}
+
+.bot {
+  display: block;
+  width: var(--tamanho, 64px);
+  height: var(--tamanho, 64px);
+  overflow: visible;
+}
+.bot circle {
+  fill: var(--corpo);
+}
+.bot path {
+  fill: var(--olhos);
+}
+.laranja {
+  --corpo: var(--accent);
+  --olhos: var(--tinta-fixa);
+}
+.mostarda {
+  --corpo: var(--mostarda);
+  --olhos: var(--tinta-fixa);
+}
+.cobalto {
+  --corpo: var(--cobalto);
+  --olhos: #fff;
+}
+.verde {
+  --corpo: var(--verde);
+  --olhos: #fff;
+}
+.tinta {
+  --corpo: var(--ink);
+  --olhos: var(--bg);
+}
+
+.cartao {
+  padding: 24px 26px;
+  border-radius: 24px;
+  background: var(--surface);
+}
+.cartao code {
+  margin: 6px 0 10px;
+}
+.cheio {
+  background: var(--corpo);
+  color: var(--olhos);
+}
+.cheio :is(p, code) {
+  color: inherit;
+}
+.numero {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--corpo);
+  color: var(--olhos);
+  font-weight: 800;
+  font-size: 26px;
+}
+
+/* A seta ocupa a coluna entre dois cartões; o texto dela diz o que passa. */
+.seta {
+  align-self: center;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: center;
+}
+.seta i {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin: 12px 2px 0;
+  background: var(--ink);
+}
+.seta i::after {
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  border: 8.5px solid transparent;
+  border-right: 0;
+  border-left: 14px solid var(--ink);
+  content: '';
+}
+/* Entre dois cartões, um em cima do outro. O texto fica ao lado da linha. */
+.em-pe {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  height: 64px;
+  padding-left: 40px;
+}
+.em-pe i {
+  width: 3px;
+  height: 56px;
+  margin: 0;
+}
+.em-pe i::after {
+  top: auto;
+  right: -7px;
+  bottom: -2px;
+  border: 8.5px solid transparent;
+  border-bottom: 0;
+  border-top: 14px solid var(--ink);
+}
+.para-cima i {
+  transform: rotate(180deg);
+}
+
+/* Um fluxo: os passos lado a lado, ligados por uma linha, como em "Como funciona". */
+.passos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+  list-style: none;
+}
+.passos li {
+  position: relative;
+}
+.passos li:not(:last-child)::after {
+  position: absolute;
+  top: 24px;
+  right: -24px;
+  left: 62px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  content: '';
+}
+.passos h2 {
+  margin: 20px 0 10px;
+  font-size: 26px;
+}
+.passos code {
+  margin-bottom: 10px;
+}

@@ -1,0 +1,127 @@
+{
+  "watch": [
+    "src/**",
+    "scripts/**",
+    "public/_headers",
+    "wrangler.json",
+    "package.json",
+    "vite.config.ts"
+  ],
+  "ignore": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "scripts/binarios-conhecidos.txt",
+    "src/movimento/exemplo.tsx",
+    "src/movimento/interagir.ts",
+    "src/abrir-no-navegador.ts",
+    "src/ler-pagina.ts"
+  ],
+  "sections": [
+    {
+      "doc": "docs/assets/src/identity.json",
+      "covers": [
+        "src/estilos/tokens.css",
+        "src/estilos/fonte.css",
+        "src/componentes/Bot.tsx",
+        "public/icone.svg"
+      ],
+      "media": ["docs/assets/src/banner.html", "docs/assets/src/capa.html"]
+    },
+    {
+      "doc": "README.md#a-página-em-movimento",
+      "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
+      "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"]
+    },
+    {
+      "doc": "README.md#as-peças",
+      "covers": ["src/paginas/**", "src/secoes/Secao.tsx", "scripts/servir.mjs", "wrangler.json"],
+      "media": ["docs/assets/src/pecas.html"]
+    },
+    {
+      "doc": "README.md#do-código-às-quatro-páginas",
+      "covers": [
+        "scripts/build.mjs",
+        "scripts/ambiente.mjs",
+        "scripts/fotos.mjs",
+        "src/gerar.tsx",
+        "src/textos/tipos.ts",
+        "vite.config.ts"
+      ],
+      "media": ["docs/assets/src/fluxo-build.html"]
+    },
+    {
+      "doc": "README.md#da-chegada-à-primeira-interação",
+      "covers": [
+        "src/abertura/**",
+        "src/navegador*.tsx",
+        "src/som/**",
+        "src/movimento/depois.ts",
+        "src/secoes/movimentos.ts"
+      ],
+      "media": ["docs/assets/src/fluxo-chegada.html"]
+    },
+    {
+      "doc": "README.md#tecnologias-e-conceitos",
+      "covers": [
+        "public/_headers",
+        "src/estilos/fonte.css",
+        "src/conversa.ts",
+        "src/layout/tema.ts"
+      ]
+    },
+    { "doc": "README.md#comece-aqui", "covers": ["package.json", "scripts/ligar-ganchos.mjs"] },
+    {
+      "doc": "README.md#uso",
+      "covers": [
+        "package.json",
+        "scripts/conferir-envio.mjs",
+        "src/secoes/trabalhos/lista.textos.ts"
+      ]
+    },
+    { "doc": "README.md#testes", "covers": ["playwright.config.ts", ".github/workflows/ci.yml"] },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/visao-geral.md",
+      "covers": ["CONSTRAINTS.md"],
+      "media": ["docs/assets/src/contexto.html"]
+    },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/regras-de-negocio.md",
+      "covers": [
+        "processo/requisitos.md",
+        "src/secoes/**",
+        "src/layout/**",
+        "src/textos/**",
+        "src/componentes/**"
+      ],
+      "media": ["docs/assets/src/gerar.mjs"]
+    },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
+      "covers": [
+        "src/aparelhos/**",
+        "src/fotos/**",
+        "src/movimento/**",
+        "src/previa.ts",
+        "src/estilos/base.css"
+      ]
+    },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",
+      "covers": ["processo/decisoes/**"]
+    },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
+      "covers": [
+        ".githooks/pre-push",
+        ".github/workflows/ci.yml",
+        "scripts/conferir-envio.mjs",
+        "scripts/ambiente.mjs"
+      ],
+      "media": ["docs/assets/src/publicacao.html"]
+    },
+    {
+      "doc": "docs/assets/src/documentacao/tecnica/referencia.md",
+      "covers": ["package.json", "public/_headers", "wrangler.json", "scripts/**"]
+    }
+  ]
+}
