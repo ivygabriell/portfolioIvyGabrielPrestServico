@@ -88,8 +88,8 @@ jobs:
       - run: npm run lhci
 
   # Os testes de tela de cada motor, em partes ao mesmo tempo. Para mudar o número, mude só a lista de
-  # partes: o --shard e o nome usam o tamanho dela, o strategy.job-total. O Firefox e o WebKit, mais
-  # lentos, têm a mesma lista. A conta roda até 20 jobs ao mesmo tempo, e o CI inteiro tem de caber.
+  # partes: o --shard e o nome usam o tamanho dela, o strategy.job-total. Os motores mais lentos têm
+  # mais partes. A conta roda até 20 jobs ao mesmo tempo, e o CI já usa os 20: 16 partes e 4 jobs.
   # https://playwright.dev/docs/test-sharding
   # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#strategy-context
   # Um job por motor, e não um motor na matriz: o needs junta a matriz inteira num resultado só, e a
@@ -162,10 +162,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: *navegadores
-    strategy: &firefox-e-webkit
+    strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5]
+        parte: [1, 2, 3, 4, 5, 6]
     env:
       TELA_MOTOR: firefox
     steps: *passos-da-parte
@@ -175,7 +175,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: *navegadores
-    strategy: *firefox-e-webkit
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7]
     env:
       TELA_MOTOR: webkit
     steps: *passos-da-parte
