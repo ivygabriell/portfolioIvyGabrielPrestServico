@@ -6,6 +6,12 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 18px var(--lado) 84px;
+  /* O toque para a passagem, e por isso o iPhone piscaria a seção inteira. */
+  -webkit-tap-highlight-color: transparent;
+}
+/* A cor é herdada: nos botões e links, volta a do navegador. */
+.topo :is(a, button) {
+  -webkit-tap-highlight-color: initial;
 }
 /* A cor do serviço escolhido e a da letra em cima dela. */
 .topo[data-servico='ia'] {

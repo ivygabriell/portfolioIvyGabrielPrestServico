@@ -844,8 +844,11 @@ for (const { width, parte } of [
     expect(Math.abs(medida - parte)).toBeLessThanOrEqual(0.002);
   });
 
-for (const caminho of ['/', '/en/']) {
-  for (const width of [560, 768, 899])
+for (const { caminho, umaFila } of [
+  { caminho: '/', umaFila: [500, 560, 768, 899] },
+  { caminho: '/en/', umaFila: [560, 768, 899] },
+]) {
+  for (const width of umaFila)
     test(`R-07: em ${caminho}, a ${width} px, os botões ficam numa fila, à direita, embaixo do disco`, async ({
       page,
     }) => {
@@ -867,6 +870,27 @@ for (const caminho of ['/', '/en/']) {
       expect(Math.abs(esquerda - texto)).toBeLessThanOrEqual(1);
     });
 }
+
+test('R-07: o toque no topo não pisca a seção, e os botões dela ainda piscam', async ({ page }) => {
+  await page.goto('/');
+  // Num motor sem esse destaque, as quatro cores saem vazias.
+  const { secao, nenhuma, acao, servico, doMenu } = await page.evaluate(() => {
+    const destaque = (parte: Element | null) =>
+      parte && getComputedStyle(parte).getPropertyValue('-webkit-tap-highlight-color');
+    const semDestaque = document.createElement('p');
+    semDestaque.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+    document.body.append(semDestaque);
+    return {
+      secao: destaque(document.querySelector('.topo')),
+      nenhuma: destaque(semDestaque),
+      acao: destaque(document.querySelector('.topo .botao')),
+      servico: destaque(document.querySelector('.topo-escolha button')),
+      doMenu: destaque(document.querySelector('.cabecalho-menu > button')),
+    };
+  });
+  expect(secao).toBe(nenhuma);
+  expect([acao, servico]).toEqual([doMenu, doMenu]);
+});
 
 test('no papel, a palavra sai na cor do texto, e os botões não saem', async ({ page }) => {
   await semMovimento(page);
