@@ -212,7 +212,7 @@
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
-        "src/secoes/como-funciona/como-funciona.css": "13084e041b24",
+        "src/secoes/como-funciona/como-funciona.css": "f5d1441f4d02",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
         "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
@@ -277,7 +277,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "b8f728cd2801",
-      "note": "só o arranjo da linha e as larguras dela mudaram; a regra é a mesma"
+      "note": "só uma faixa de largura do CSS encurtou, sem mudar o que aparece"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

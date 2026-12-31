@@ -173,7 +173,7 @@
   }
 }
 /* Numa tela baixa a letra é menor, e cabem mais palavras em cada linha. */
-@media screen and (min-width: 353px) and (max-width: 483px) and (max-height: 680px) {
+@media screen and (min-width: 353px) and (max-width: 373px) and (max-height: 680px) {
   [data-rolando] .como-pronto:lang(pt) {
     max-width: 26.3em;
   }

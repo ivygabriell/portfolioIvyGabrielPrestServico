@@ -460,18 +460,34 @@ test('R-14: girar o celular no meio da rolagem mostra as quatro prontas, e pô-l
   expect(await cobertos(page)).toEqual([]);
 });
 
-test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ page }) => {
-  await abrirRolando(page);
+/** Os espaços que uma pessoa pode impor ao texto (WCAG 1.4.12). */
+async function espacarTexto(page: Page) {
   await page.evaluate(() =>
     document.styleSheets[0]?.insertRule(
       '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
     ),
   );
   await expect(secao(page).locator('h3').first()).toHaveCSS('word-spacing', /^[1-9]/);
+}
+
+test('R-14: com o texto mais espaçado, nada se cobre (WCAG 1.4.12)', async ({ page }) => {
+  await abrirRolando(page);
+  await espacarTexto(page);
   for (const etapa of [0, 1, 2, 3]) {
     await irAte(page, etapa);
     expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
   }
+});
+
+test('R-14: no computador, a linha de baixo mais espaçada cresce sem chegar ao pé da tela', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await abrirRolando(page);
+  await espacarTexto(page);
+  await irAte(page, 1);
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  expect(await vaoDaLinha(page)).toBeGreaterThanOrEqual(8);
 });
 
 /** O rodapé, fora da tela, diz que o arquivo do movimento chegou. */
