@@ -231,9 +231,18 @@ test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
     expect((await audio(page)).abertos).toBe(1);
   });
 
-  test('R-22: nada na página para a música do celular', async ({ page }) => {
+  // Decisão da pessoa em 2026-12-31. O WebKit ignora o pedido, sem erro, se um cabeçalho da página
+  // fechar o microfone. Só ele tem a sessão de áudio.
+  test('R-22: o toque pede o volume de mídia, e desligar o som o devolve', async ({ page }) => {
+    const tipo = () => page.evaluate(() => navigator.audioSession?.type);
     await page.goto('/');
-    await expect(page.locator('audio, video')).toHaveCount(0);
+    await esperarFita(page);
+    const antes = await tipo();
+    await ouvirPrimeiroSom(page, () => logo(page).tap());
+    expect(await tipo()).toBe(antes && 'playback');
+    await botaoDeSom(page).tap();
+    await expect.poll(tipo).toBe(antes);
+    await expect.poll(async () => (await audio(page)).estado).toBe(antes ? 'suspended' : 'running');
   });
 });
 

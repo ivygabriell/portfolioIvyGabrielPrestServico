@@ -51,7 +51,9 @@ O estado parado do CSS é sempre o desenho final. Sem script, com o arquivo atra
 
 Um ouvinte só, no documento, decide o som de cada clique pela marca `data-som` do elemento. A nota muda com a posição do elemento entre os iguais. O som novo apaga o anterior, e o que não sai em 0,3 segundo é descartado. O toque com o dedo tem até 1 segundo enquanto o aparelho liga o áudio.
 
-No celular, o navegador só libera o áudio quando o dedo solta, e é aí que ele abre. O iPhone pode interromper o áudio e não o devolver, às vezes sem mudar o estado que informa. Por isso o tocador confere o relógio do áudio: se ele parou, o toque seguinte abre outro. A tabela das marcas está no [contrato do som](../../../../../src/som/LEIA.md).
+No celular, o navegador só libera o áudio quando o dedo solta, e é aí que ele abre. O iPhone pode interromper o áudio e não o devolver, às vezes sem mudar o estado que informa. Por isso o tocador confere o relógio do áudio: se ele parou, o toque seguinte abre outro.
+
+No Safari, o toque que abre o áudio também pede à **sessão de áudio**, a parte do navegador que diz ao aparelho como tratar o som da página, o tipo de mídia (`playback`). Com ele, o site toca mesmo no silencioso, por decisão de 2026-12-31, e a música de outro aplicativo pode parar. Desligar o som ou esconder a aba devolve o tipo automático e pausa o áudio. A tabela das marcas está no [contrato do som](../../../../../src/som/LEIA.md).
 
 ## Fotos
 

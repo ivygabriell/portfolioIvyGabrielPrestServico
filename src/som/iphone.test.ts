@@ -409,6 +409,19 @@ it('R-22: voltar à aba não abre outro áudio, porque a volta não é um gesto'
   expect(audios).toHaveLength(1);
 });
 
+it('R-22: o tempo com a aba escondida não conta como áudio preso', async () => {
+  demoraParaLigar = 800;
+  await tocarEm('a');
+  await passar(100);
+  esconder(true);
+  await passar(5_000);
+  esconder(false);
+  await tocarEm('a');
+  await passar(2_000);
+  expect(sons).toHaveLength(1);
+  expect(audios).toHaveLength(1);
+});
+
 // Decisão da pessoa em 2026-12-31: o som toca também no silencioso, e a música pode parar.
 it('R-22: carregar a página, encostar e rolar não param a música', async () => {
   await rolarComODedo();

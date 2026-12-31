@@ -116,7 +116,7 @@ Provada em [movimento.spec.ts](../../../../../tests/tela/movimento.spec.ts) e [d
 
 ### R-22 · Som só em resposta a um toque
 
-Um clique, um toque ou uma tecla faz um som, um por vez e de até 0,6 segundo. Rolar, passar o mouse e as cenas são mudos. Um botão desliga tudo, até a página fechar. Nenhuma informação existe só no som. No celular, a música de outro aplicativo continua, e o silencioso do iPhone cala o site.
+Um clique, um toque ou uma tecla faz um som, um por vez e de até 0,6 segundo. Rolar, passar o mouse e as cenas são mudos. Um botão desliga tudo, até a página fechar. Nenhuma informação existe só no som. No iPhone, o som toca também no silencioso, no volume de mídia, e a música de outro aplicativo pode parar no primeiro toque. Desligar o som ou sair da aba devolve o áudio do aparelho.
 
 | Ação                                | Som                     |
 | ----------------------------------- | ----------------------- |

@@ -424,7 +424,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Só um clique, um toque ou uma tecla faz som. Rolar a página, passar o mouse, as cenas que andam sozinhas e as trocas automáticas são mudos.
   - Um som por ação e um por vez: o novo apaga o anterior. O que não puder sair em até 0,3 segundo não sai atrasado. Só o toque com o dedo, enquanto o aparelho liga o áudio, tem até 1 segundo, e não sai se a pessoa tocar de novo antes, em qualquer lugar.
   - No celular, o áudio abre quando o dedo solta, porque encostar ainda não o libera. Se ele ficar preso ou não voltar de uma interrupção, como uma ligação, o toque seguinte abre outro.
-  - A música de outro aplicativo continua. Com o iPhone no silencioso, o site fica mudo.
+  - No iPhone, o som toca também no silencioso, pelo volume normal de mídia. Em troca, a música de outro aplicativo pode parar no primeiro toque, e não antes dele. Quem desliga o som no botão ou sai da aba devolve o áudio do aparelho, e a música pode voltar. Decisão da pessoa em 2026-12-31, depois de testar no iPhone dela.
   - Os sons são criados pelo navegador, na mesma escala musical, e ficam prontos antes do primeiro toque. Nenhum arquivo de áudio nem pedido a outro domínio.
   - Respondem: "Vamos começar", menu, tema, opções do topo, de Serviços, de Sobre mim, de Trabalhos e de Dúvidas, "Ver de novo" e o toque num bot. Os outros links e botões têm um toque curto.
   - O botão do tema faz só o clique de um interruptor, sem nota musical. Pedido da pessoa em 2026-12-28.
@@ -440,6 +440,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Nenhum som passa de 0,6 segundo.
   - [ ] `[auto]` O áudio é suspenso com a aba escondida e volta com ela.
   - [ ] `[auto]` Com um áudio que imita o do iPhone, preso até o gesto certo, lento para ligar, interrompido ou com o relógio parado, o toque é ouvido, ou o seguinte.
+  - [ ] `[auto]` O volume de mídia só é pedido num gesto, e é devolvido por quem desliga o som ou esconde a aba.
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
   - [ ] `[manual]` A pessoa ouve no computador e num celular antes de publicar.
 - **Dependências:** R-04, R-14, R-21. **Telas:** botão no cabeçalho.
