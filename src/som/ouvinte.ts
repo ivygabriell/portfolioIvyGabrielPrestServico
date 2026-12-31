@@ -14,6 +14,9 @@ interface Pedido {
   posicao?: number;
 }
 
+/** O fim de uma rolagem com o dedo também é um touchend, e o navegador pode não liberar o áudio nele. */
+const liberaOAudio = () => !('userActivation' in navigator) || navigator.userActivation.isActive;
+
 const queResponde = ({ target }: Event) =>
   target instanceof Element ? target.closest<HTMLElement>(RESPONDE) : null;
 
@@ -48,7 +51,8 @@ export function ouvirPagina({
     'pointerdown',
     (evento) => {
       gestoTemSom = queResponde(evento) !== null;
-      acordar();
+      // https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model
+      acordar(evento.pointerType === 'mouse' ? 'aperta' : 'encosta');
     },
     opcoes,
   );
@@ -56,12 +60,18 @@ export function ouvirPagina({
     'keydown',
     ({ key }) => {
       gestoTemSom = key !== 'Escape';
-      acordar();
+      // O Esc não libera o áudio.
+      if (gestoTemSom) acordar('aperta');
     },
     opcoes,
   );
-  // No toque, é o fim dele que libera o áudio: https://html.spec.whatwg.org/#user-activation-processing-model
-  document.addEventListener('touchend', acordar, opcoes);
+  document.addEventListener(
+    'touchend',
+    () => {
+      if (liberaOAudio()) acordar();
+    },
+    opcoes,
+  );
 
   document.addEventListener(
     'click',

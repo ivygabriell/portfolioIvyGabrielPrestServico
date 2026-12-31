@@ -90,7 +90,7 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
       visivel: janela.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
       titulo: titulo.offsetTop + titulo.offsetHeight,
-      pronto: pronto.offsetHeight,
+      pronto: pronto.offsetTop,
       bot: bot.offsetWidth,
     };
     // A largura dos textos segue a escala, e a altura deles muda a escala: acerta em três voltas.

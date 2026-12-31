@@ -217,6 +217,52 @@ test('R-22: sem suporte a áudio, a página responde igual e sem erro', async ({
   await expect(botaoDeSom(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
+const tipoDaSessao = (page: Page) => page.evaluate(() => navigator.audioSession?.type);
+
+test(
+  'R-22: sem tela de toque, como no Safari do computador, o clique não muda a sessão de áudio',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    const antes = await tipoDaSessao(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
+    expect(await tipoDaSessao(page)).toBe(antes);
+  },
+);
+
+test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
+  test.use({ hasTouch: true });
+
+  test('R-22: rolar não abre o áudio, e o primeiro toque é ouvido', async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    // Só o começo do gesto: é o que chega quando o dedo encosta para rolar.
+    await logo(page).dispatchEvent('pointerdown', { pointerType: 'touch' });
+    expect(await audio(page)).toEqual({ abertos: 0, estado: undefined });
+    await ouvirPrimeiroSom(page, () => logo(page).tap());
+    expect(await sonsPedidos(page)).toEqual(['passo']);
+    expect((await audio(page)).abertos).toBe(1);
+  });
+
+  // Decisão da pessoa em 2026-12-31. Destes navegadores, só o WebKit tem a sessão de áudio.
+  test('R-22: o toque pede o volume de mídia, e desligar o som o devolve', async ({ page }) => {
+    // O WebKit do Playwright recebe o toque, mas diz que a tela não o tem.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }),
+    );
+    const tipo = () => tipoDaSessao(page);
+    await page.goto('/');
+    await esperarFita(page);
+    const antes = await tipo();
+    await ouvirPrimeiroSom(page, () => logo(page).tap());
+    expect(await tipo()).toBe(antes && 'playback');
+    await botaoDeSom(page).tap();
+    await expect.poll(tipo).toBe(antes);
+    await expect.poll(async () => (await audio(page)).estado).toBe(antes ? 'suspended' : 'running');
+  });
+});
+
 test.describe('no menu do celular', { tag: SAIDA_DE_AUDIO }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });

@@ -1,9 +1,9 @@
-// O que se move em Dúvidas (R-21): o bot, que pula para o canto da pergunta aberta, e a resposta, que
-// sobe palavra por palavra. Os tempos e as distâncias são os do protótipo.
+// O que se move em Dúvidas (R-21): o bot, que pula para a pergunta tocada, e a resposta, que sobe
+// palavra por palavra. Os tempos e as distâncias são os do protótipo.
 import { animarBots } from '../../movimento/bots';
 import { suaviza } from '../../movimento/contas';
 import { CHEGAR, ateOFim, semMovimento } from '../../movimento/entrada';
-import { emLista } from './segurar';
+import { emLista } from '../abertas';
 
 interface Ponto {
   x: number;
@@ -22,21 +22,30 @@ export function noArco(de: Ponto, ate: Ponto, avanco: number): Ponto {
   };
 }
 
-/** O canto de baixo da pergunta aberta. A entrada dos blocos os desloca, e estas medidas a ignoram. */
-function cantoDaAberta(quadro: HTMLElement): Ponto {
-  const aberta = quadro.querySelector<HTMLElement>('.duvida[data-aberta]');
-  if (!aberta) throw new Error('Dúvidas ficou sem nenhuma pergunta aberta.');
+/** A metade da largura e da altura do bot na lista, como em duvidas.css. */
+const METADE_DO_BOT = 23;
+
+/**
+ * Onde o bot pisa na última pergunta tocada: no canto de baixo dela, ou, se ela fechou, no lugar do
+ * desenho. A entrada dos blocos os desloca, e estas medidas a ignoram.
+ */
+function lugarNaAtual(quadro: HTMLElement): Ponto {
+  const atual = quadro.querySelector<HTMLElement>('.duvida[data-atual]');
+  if (!atual) throw new Error('Dúvidas ficou sem a última pergunta tocada.');
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = atual;
+  if (!atual.hasAttribute('data-aberta'))
+    return {
+      x: offsetLeft + offsetWidth - 10 - METADE_DO_BOT,
+      y: offsetTop + offsetHeight / 2 + METADE_DO_BOT,
+    };
   const [aDireita, embaixo] = emLista() ? [38, 10] : [48, 16];
-  return {
-    x: aberta.offsetLeft + aberta.offsetWidth - aDireita,
-    y: aberta.offsetTop + aberta.offsetHeight - embaixo,
-  };
+  return { x: offsetLeft + offsetWidth - aDireita, y: offsetTop + offsetHeight - embaixo };
 }
 
-/** Põe o bot na pergunta aberta e o mantém lá. Chame num efeito, e desligue ao desmontar. */
+/** Põe o bot na última pergunta tocada e o mantém lá. Chame num efeito, e desligue ao desmontar. */
 export function ligarBot(quadro: HTMLElement) {
   const elemento = quadro.querySelector<HTMLElement>('.bot');
-  let lugar = cantoDaAberta(quadro);
+  let lugar = lugarNaAtual(quadro);
   let pulo: { de: Ponto; inicio: number } | undefined;
 
   function pisar(ponto: Ponto) {
@@ -44,7 +53,7 @@ export function ligarBot(quadro: HTMLElement) {
     elemento?.style.setProperty('--x', `${ponto.x.toFixed(1)}px`);
     elemento?.style.setProperty('--y', `${ponto.y.toFixed(1)}px`);
   }
-  const pisarNaAberta = () => pisar(cantoDaAberta(quadro));
+  const pisarNaAtual = () => pisar(lugarNaAtual(quadro));
 
   const animados = animarBots(quadro, {
     olha: () => {
@@ -53,34 +62,34 @@ export function ligarBot(quadro: HTMLElement) {
     },
     movimento: {
       avancar(_dt, agora) {
-        const canto = cantoDaAberta(quadro);
+        const destino = lugarNaAtual(quadro);
         const avanco = pulo ? Math.max(0, agora - pulo.inicio) / DURACAO_DO_PULO : 1;
         if (pulo && avanco < 1) {
-          pisar(noArco(pulo.de, canto, avanco));
+          pisar(noArco(pulo.de, destino, avanco));
           return true;
         }
         // Parado, ele também segue o bloco, que ainda pode estar mudando de tamanho.
-        pisar(canto);
+        pisar(destino);
         if (pulo) animados.bots[0]?.amassar(5);
         pulo = undefined;
         return false;
       },
       terminar() {
         pulo = undefined;
-        pisarNaAberta();
+        pisarNaAtual();
       },
     },
   });
-  pisarNaAberta();
+  pisarNaAtual();
   // Com o laço parado, só isto acompanha os blocos: a janela que muda, a fonte que chega depois.
-  // No pulo, o próprio passo já mede o canto.
+  // No pulo, o próprio passo já mede o lugar.
   const tamanhos = new ResizeObserver(() => {
-    if (!pulo) pisarNaAberta();
+    if (!pulo) pisarNaAtual();
   });
   quadro.querySelectorAll('.duvida').forEach((bloco) => tamanhos.observe(bloco));
 
   return {
-    irParaAberta() {
+    irParaAtual() {
       pulo = { de: lugar, inicio: performance.now() };
       animados.bots[0]?.amassar(-3);
       animados.acordar();

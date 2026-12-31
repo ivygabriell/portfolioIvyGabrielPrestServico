@@ -1,7 +1,7 @@
 /* A lista é uma grade: cada frase tem a sua linha, e cada serviço, a linha embaixo dela. Todos os itens
    ocupam a grade inteira, um sobre o outro, e os serviços fechados esperam, invisíveis, na linha do
    aberto. Assim ela tem sempre a altura do maior, sem medir nada no navegador, e a página não muda de
-   altura ao trocar. */
+   altura ao trocar. Até 899 px é outra conta, lá embaixo. */
 .servicos-lista {
   --lado-do-item: 20px;
   --espaco-do-bot: 62px;
@@ -37,48 +37,48 @@
 .servicos-lista[data-em-uso] {
   --troca: 0.5s;
 }
-[data-aberta='1'] {
-  --aberta: 1;
+.servicos-lista[data-atual='1'] {
+  --atual: 1;
   --l1: 1fr;
 }
-[data-aberta='2'] {
-  --aberta: 2;
+.servicos-lista[data-atual='2'] {
+  --atual: 2;
   --l2: 1fr;
 }
-[data-aberta='3'] {
-  --aberta: 3;
+.servicos-lista[data-atual='3'] {
+  --atual: 3;
   --l3: 1fr;
 }
-[data-aberta='4'] {
-  --aberta: 4;
+.servicos-lista[data-atual='4'] {
+  --atual: 4;
   --l4: 1fr;
 }
-[data-aberta='5'] {
-  --aberta: 5;
+.servicos-lista[data-atual='5'] {
+  --atual: 5;
   --l5: 1fr;
 }
-[data-aberta='6'] {
-  --aberta: 6;
+.servicos-lista[data-atual='6'] {
+  --atual: 6;
   --l6: 1fr;
 }
-[data-aberta='7'] {
-  --aberta: 7;
+.servicos-lista[data-atual='7'] {
+  --atual: 7;
   --l7: 1fr;
 }
-[data-aberta='8'] {
-  --aberta: 8;
+.servicos-lista[data-atual='8'] {
+  --atual: 8;
   --l8: 1fr;
 }
-[data-aberta='9'] {
-  --aberta: 9;
+.servicos-lista[data-atual='9'] {
+  --atual: 9;
   --l9: 1fr;
 }
-[data-aberta='10'] {
-  --aberta: 10;
+.servicos-lista[data-atual='10'] {
+  --atual: 10;
   --l10: 1fr;
 }
-[data-aberta='11'] {
-  --aberta: 11;
+.servicos-lista[data-atual='11'] {
+  --atual: 11;
   --l11: 1fr;
 }
 
@@ -262,7 +262,7 @@
 
 .servicos-painel {
   position: relative;
-  grid-area: calc(2 * var(--aberta)) / 1;
+  grid-area: calc(2 * var(--atual)) / 1;
   display: grid;
   gap: 20px;
   align-content: start;
@@ -311,6 +311,13 @@
 @media (max-width: 359px) {
   .servicos-acoes .botao {
     padding: 0 16px;
+  }
+}
+/* A pausa cabe ao lado da ação em qualquer fonte: se ela descesse, o cartão cresceria 52 px quando a
+   fonte chega. */
+@media (max-width: 339px) {
+  .servicos-acoes .botao {
+    padding: 0 10px;
   }
 }
 /* Claro também no tema escuro, como as telas. */
@@ -384,14 +391,14 @@
   }
 }
 
-/* O bot pisa no canto da frase aberta, da cor dela. O --y é a distância que falta, na troca. */
+/* O bot pisa no canto da última frase tocada, da cor dela. O --y é a distância que falta, na troca. */
 .servicos-lista > .bot {
   --corpo: var(--fundo);
   --olhos: var(--frente);
   top: 3px;
   left: calc(100% - 38px);
   z-index: 1;
-  grid-area: calc(2 * var(--aberta) - 1) / 1;
+  grid-area: calc(2 * var(--atual) - 1) / 1;
 }
 #servicos > .secao-cabeca {
   margin-bottom: 52px;
@@ -456,6 +463,50 @@
   #servicos > .secao-cabeca {
     margin-bottom: 28px;
     padding-right: 150px;
+  }
+}
+
+/* No celular e no tablet, cada serviço abre embaixo da frase dele, e fica aberto: a lista cresce para
+   baixo, e nada do que está acima do toque sai do lugar. */
+@media screen and (max-width: 899px) {
+  .servicos-lista {
+    grid-template-rows: repeat(11, auto);
+    /* Nada muda acima da parte que o navegador segura. */
+    overflow-anchor: auto;
+  }
+  .servicos-item {
+    grid-row: auto;
+    grid-template-rows: auto minmax(0, 0fr);
+    transition: grid-template-rows var(--troca) var(--saida);
+  }
+  .servicos-aberto {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .servicos-item::before {
+    grid-row: 1 / span 2;
+  }
+  .servicos-item::after,
+  .servicos-item h3 {
+    grid-row: 1;
+  }
+  /* O mesmo espaço em cima, aberta e fechada, para o texto não descer ao abrir. */
+  .servicos-item h3 {
+    padding-top: 2px;
+  }
+  .servicos-item h3 button {
+    padding-top: calc(0.5em - 2px);
+    cursor: pointer;
+  }
+  .servicos-painel {
+    grid-row: 2;
+    /* Embaixo, o lugar do bot, que pode estar na frase seguinte. */
+    padding-bottom: 36px;
+    transition:
+      opacity 0.15s,
+      visibility 0s 0.15s;
+  }
+  .servicos-lista > .bot {
+    grid-row: var(--atual);
   }
 }
 

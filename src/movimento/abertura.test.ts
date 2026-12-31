@@ -8,15 +8,15 @@ import { expect, it } from 'vitest';
 
 /** Das seções, o que fica na abertura além dos componentes e dos textos, e por quê. */
 const FICAM = [
+  // O que abre e fecha em Serviços e em Dúvidas.
+  'src/secoes/abertas.ts',
   // Os traços parados da linha, que o componente põe na página com a cor do tema.
   'src/secoes/como-funciona/desenhos.ts',
   // Seguram a página quando o celular gira.
   'src/secoes/como-funciona/pagina.ts',
   'src/secoes/como-funciona/segurar.ts',
-  // Segura a página no toque.
-  'src/secoes/duvidas/segurar.ts',
-  // Idem: a frase escolhida não sai da tela quando a de cima fecha.
-  'src/secoes/servicos/segurar.ts',
+  // Segura a página em Serviços e em Dúvidas: no toque, no computador, e quando o tablet gira.
+  'src/secoes/segurar.ts',
   // Lê os trabalhos do HTML.
   'src/secoes/trabalhos/da-pagina.ts',
 ];

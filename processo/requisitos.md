@@ -231,17 +231,20 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** quem visita conhece o problema, não o nome da solução. Hipótese que sustenta o desenho aprovado.
 - **História:** como gestor, quero achar a frase que ouço na empresa, para descobrir qual serviço resolve.
 - **Regras de negócio:**
-  - Onze frases, uma aberta por vez. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
-  - Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
+  - Onze frases, começando pela primeira aberta. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
+  - Até 899 px, cada frase abre e fecha por si. Tocar numa delas não move nada do que está acima, nem o título dela: o serviço abre para baixo, no lugar. Abrir uma não fecha as outras, e tocar na aberta a fecha. Pedido da pessoa em 2026-12-31.
+  - A partir de 900 px, fica uma aberta por vez, e a aberta não fecha. Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
+  - Quando o tablet gira e a tela passa a ter 900 px ou mais, fica aberta só a última frase tocada. Quem estava dentro da seção vai para ela; quem lia outra parte não é levado. Se a pessoa desvira o tablet sem tocar em nada, continua aberta só essa frase, no mesmo lugar da tela. O foco que estava num serviço que fechou vai para o título dele.
   - As cenas não levam marca de exemplo. Escolha da pessoa em 2026-12-30.
   - A cena da automação mostra quatro fluxos ao mesmo tempo, em sequência e sem parar enquanto está à vista. Como passa de 5 segundos, um botão pausa e retoma (WCAG 2.2.2).
   - A cena do App mobile é um aplicativo que o cliente da empresa usa: pedido a caminho, agendar, pagar e produtos.
 - **Casos de erro:** sem JavaScript, as onze aparecem abertas. Com movimento reduzido ou sem JavaScript, os quatro fluxos aparecem completos, sem o botão de pausa.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` Abrir uma frase fecha a anterior, por clique e por teclado, com o estado anunciado.
-  - [ ] `[auto]` A altura da seção é a mesma com qualquer frase aberta.
-  - [ ] `[auto]` Depois da troca, a frase escolhida está visível na tela.
-  - [ ] `[auto]` O botão pausa e retoma os fluxos por clique e teclado e anuncia o estado; fora da tela, com outra frase aberta ou com a aba escondida, eles param.
+  - [ ] `[auto]` Até 899 px, tocar numa frase abre ou fecha só ela, por clique e por teclado, com o estado anunciado. A cada quadro, o título tocado, os de cima e a rolagem ficam parados, com 1 px de arredondamento.
+  - [ ] `[auto]` A partir de 900 px, abrir uma frase fecha a anterior, por clique e por teclado, com o estado anunciado.
+  - [ ] `[auto]` A partir de 900 px, a altura da seção é a mesma com qualquer frase aberta, e a escolhida está visível depois da troca.
+  - [ ] `[auto]` Quando o tablet gira com cinco frases abertas, a última tocada fica no alto da tela para quem estava na seção, e a página não vai até ela para quem não estava.
+  - [ ] `[auto]` O botão pausa e retoma os fluxos por clique e teclado e anuncia o estado; fora da tela, com a frase deles fechada ou com a aba escondida, eles param.
 - **Dependências:** R-05, R-06. **Telas:** Serviços.
 - **Peso:** valor alto, esforço M, risco baixo.
 
@@ -308,11 +311,13 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** preço, prazo, suporte e dono do código travam a decisão. As respostas são da pessoa; as perguntas são hipótese.
 - **História:** como gestor, quero respostas diretas, para marcar a conversa sem medo.
 - **Regras de negócio:**
-  - Dez perguntas, uma aberta por vez, começando por "Quanto custa?".
+  - Dez perguntas, começando por "Quanto custa?" aberta.
+  - Até 899 px, cada pergunta abre e fecha por si, no lugar, como as frases do R-08. A partir de 900 px, fica uma aberta por vez, e o tablet que gira segue a mesma regra do R-08. Pedido da pessoa em 2026-12-31.
   - Número, prazo e garantia só os que a pessoa escreveu, em `processo/textos.md`. Nenhum valor em dinheiro.
 - **Casos de erro:** sem JavaScript, as dez respostas aparecem.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` Abrir uma pergunta fecha a anterior, por clique e por teclado, com o estado anunciado.
+  - [ ] `[auto]` Até 899 px, tocar numa pergunta abre ou fecha só ela, com o estado anunciado. A cada quadro, o título tocado, os de cima e a rolagem ficam parados, com 1 px de arredondamento.
+  - [ ] `[auto]` A partir de 900 px, abrir uma pergunta fecha a anterior, por clique e por teclado, com o estado anunciado.
   - [ ] `[auto]` Nenhuma página gerada contém "Falta a resposta" nem outro texto provisório.
 - **Dependências:** R-05, R-06. **Telas:** Dúvidas.
 - **Peso:** valor alto, esforço P, risco baixo.
@@ -437,7 +442,9 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como visitante, quero que o site responda também com som, sem susto e sem perder o controle.
 - **Regras de negócio:**
   - Só um clique, um toque ou uma tecla faz som. Rolar a página, passar o mouse, as cenas que andam sozinhas e as trocas automáticas são mudos.
-  - Um som por ação e um por vez: o novo apaga o anterior. O que não puder sair em até 0,3 segundo não sai atrasado.
+  - Um som por ação e um por vez: o novo apaga o anterior. O que não puder sair em até 0,3 segundo não sai atrasado. Só o toque com o dedo, enquanto o aparelho liga o áudio, tem até 1 segundo, e não sai se a pessoa tocar de novo antes, em qualquer lugar.
+  - No celular, o áudio abre quando o dedo solta, porque encostar ainda não o libera. Se ele ficar preso ou não voltar de uma interrupção, como uma ligação, o toque seguinte abre outro.
+  - No iPhone e no iPad, o som toca também no silencioso, pelo volume normal de mídia. Em troca, a música de outro aplicativo pode parar no primeiro toque, e não antes dele. Quem desliga o som no botão ou sai da aba devolve o áudio do aparelho, e a música pode voltar. Decisão da pessoa em 2026-12-31, depois de testar no iPhone dela.
   - Os sons são criados pelo navegador, na mesma escala musical, e ficam prontos antes do primeiro toque. Nenhum arquivo de áudio nem pedido a outro domínio.
   - Respondem: "Vamos começar", menu, tema, opções do topo, de Serviços, de Sobre mim, de Trabalhos e de Dúvidas, "Ver de novo" e o toque num bot. Os outros links e botões têm um toque curto.
   - O botão do tema faz só o clique de um interruptor, sem nota musical. Pedido da pessoa em 2026-12-28.
@@ -452,6 +459,8 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` O botão funciona por clique e teclado, anuncia o estado e silencia tudo.
   - [ ] `[auto]` Nenhum som passa de 0,6 segundo.
   - [ ] `[auto]` O áudio é suspenso com a aba escondida e volta com ela.
+  - [ ] `[auto]` Com um áudio que imita o do iPhone, preso até o gesto certo, lento para ligar, interrompido ou com o relógio parado, o toque é ouvido, ou o seguinte.
+  - [ ] `[auto]` O volume de mídia só é pedido num gesto, e é devolvido por quem desliga o som ou esconde a aba.
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ele.
   - [ ] `[manual]` A pessoa ouve no computador e num celular antes de publicar.
 - **Dependências:** R-04, R-14, R-21. **Telas:** botão no cabeçalho.

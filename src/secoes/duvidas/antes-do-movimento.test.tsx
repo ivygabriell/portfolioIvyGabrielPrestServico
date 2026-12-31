@@ -9,11 +9,12 @@ import { pt } from '../../textos/pt';
 import { Duvidas } from './Duvidas';
 
 const animar = vi.fn(() => ({ finished: new Promise(() => {}), cancel() {} }));
-let mudarTamanho: () => void;
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('innerWidth', 360);
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  // Na lista do celular, com movimento.
+  vi.stubGlobal('matchMedia', (pergunta: string) =>
+    Object.assign(new EventTarget(), { matches: pergunta.includes('width') }),
+  );
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -27,36 +28,31 @@ beforeEach(async () => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(aoMudar: () => void) {
-        mudarTamanho = aoMudar;
-      }
       observe() {}
       disconnect() {}
     },
   );
   Element.prototype.animate = animar as unknown as Element['animate'];
-  Element.prototype.getAnimations = () => [{} as Animation];
+  Element.prototype.getAnimations = () => [];
   document.body.innerHTML = '<div></div>';
   const raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Duvidas textos={pt} />));
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it('R-12, R-21: o toque que vem antes do movimento já segura a página, e a resposta não pisca depois', async () => {
-  const rolar = vi.fn();
-  vi.stubGlobal('scrollBy', rolar);
-  const segunda = document.querySelectorAll<HTMLElement>('.duvida')[1];
-  await act(async () => segunda?.querySelector('button')?.click());
-  Object.defineProperty(segunda, 'offsetTop', { value: -150 });
-  mudarTamanho();
-  expect(rolar.mock.calls).toEqual([[{ top: -150, behavior: 'instant' }]]);
+it('R-12, R-21: o toque que vem antes do movimento já abre, e a resposta não pisca depois', async () => {
+  const perguntas = document.querySelectorAll<HTMLElement>('.duvida button');
+  await act(async () => perguntas[1]?.click());
+  expect(perguntas[1]?.getAttribute('aria-expanded')).toBe('true');
 
   await act(interagir);
-  // O bot já nasce na pergunta aberta, e a resposta que está à vista fica como está.
+  // O bot já nasce na pergunta tocada, e a resposta que está à vista fica como está.
   expect(document.querySelector<HTMLElement>('.bot')?.style.getPropertyValue('--y')).not.toBe('');
   expect(document.querySelectorAll('.duvida-palavra')).toHaveLength(0);
 
-  // Daqui em diante, a resposta sobe palavra por palavra, como sempre.
-  await act(async () => document.querySelectorAll<HTMLElement>('.duvida button')[2]?.click());
+  // Daqui em diante, a resposta sobe palavra por palavra, e a que fecha não.
+  await act(async () => perguntas[2]?.click());
   expect(document.querySelectorAll('.duvida-palavra').length).toBeGreaterThan(0);
+  await act(async () => perguntas[2]?.click());
+  expect(document.querySelectorAll('.duvida-palavra')).toHaveLength(0);
 });
