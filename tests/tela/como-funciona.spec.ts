@@ -547,6 +547,54 @@ test('R-14: girar o celular no meio da rolagem mostra as quatro prontas, e pô-l
   expect(await cobertos(page)).toEqual([]);
 });
 
+/**
+ * Segura o que o React agenda, como num aparelho lento, sem depender da máquina: ele agenda por
+ * MessageChannel. O soltarReact entrega tudo na ordem e espera a página desenhar.
+ */
+async function segurarReact(page: Page) {
+  await page.evaluate(() => {
+    const entregar = MessagePort.prototype.postMessage;
+    const presas: (() => void)[] = [];
+    MessagePort.prototype.postMessage = function (this: MessagePort, mensagem: unknown) {
+      presas.push(() => entregar.call(this, mensagem));
+    };
+    Object.assign(window, {
+      soltarReact: () => {
+        MessagePort.prototype.postMessage = entregar;
+        presas.forEach((soltar) => soltar());
+      },
+    });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { soltarReact: () => void }).soltarReact());
+}
+
+/** Muda a janela e espera a página receber os avisos do tamanho novo: o da janela e o da medida. */
+async function mudarJanela(page: Page, tamanho: { width: number; height: number }) {
+  await page.setViewportSize(tamanho);
+  await page.evaluate(async ({ width, height }) => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    while (innerWidth !== width || innerHeight !== height) await quadro();
+    for (let i = 0; i < 3; i += 1) await quadro();
+  }, tamanho);
+}
+
+test('R-14: num aparelho lento, a janela que encolhe e logo volta deixa a seção rolando', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await abrirRolando(page);
+  const soltarReact = await segurarReact(page);
+  await mudarJanela(page, { width: 1280, height: 400 });
+  await mudarJanela(page, { width: 1280, height: 720 });
+  await soltarReact();
+  // Mais três quadros: antes de o React desenhar, a marca antiga ainda estaria lá.
+  await mudarJanela(page, { width: 1280, height: 720 });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await irAte(page, 2);
+  expect(await desenho(page)).toMatchObject({ acesos: 3, cheias: 3 });
+});
+
 /** Os espaços que uma pessoa pode impor ao texto (WCAG 1.4.12). */
 async function espacarTexto(page: Page) {
   await page.evaluate(() =>
