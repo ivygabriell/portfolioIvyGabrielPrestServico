@@ -14,10 +14,11 @@
   --mola: cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 
-/* O tema claro. A classe é para as telas de exemplo, que ficam claras também no escuro. */
+/* O tema claro. A classe é para as telas de exemplo, que ficam claras também no escuro. O only impede o
+   navegador que escurece os sites sozinho de mudar as cores. */
 :root,
 .sempre-claro {
-  color-scheme: light;
+  color-scheme: only light;
   --papel: #fbf7f0;
   --areia: #efe6da;
   --tinta: #1b1613;
@@ -41,26 +42,7 @@
   color: var(--tinta);
 }
 
-/* O tema escuro, duas vezes: o do aparelho, enquanto ninguém escolhe, e o do botão. O CSS não junta
-   uma condição de tela com um seletor, e o light-dark() ainda falta em navegadores em uso. Mude os
-   dois juntos: o tests/tela/tema.spec.ts compara. Só na tela: no papel, a letra clara não se lê. */
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-tema]) {
-    color-scheme: dark;
-    --papel: #1b1613;
-    --areia: #2e2621;
-    --tinta: #fbf7f0;
-    --cinza: #bdb0a4;
-    --apagado: #93877c;
-    --fio: #453b34;
-    --superficie: #2e2621;
-    --sobre-tinta: #1b1613;
-    --tinta-tocada: #e3d9cd;
-    --laranja-na-areia: var(--laranja);
-    --lua: none;
-    --sol: inline;
-  }
-}
+/* O tema escuro, só pelo botão: o do aparelho não conta. Só na tela: no papel, a letra clara não se lê. */
 @media screen {
   :root[data-tema='escuro'] {
     color-scheme: dark;

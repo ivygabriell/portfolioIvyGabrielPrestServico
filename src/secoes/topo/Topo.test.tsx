@@ -232,7 +232,6 @@ it.each([pt, en])(
       ['celular', 'false'],
       ['notebook tela-site', 'false'],
     ]);
-    expect(texto('.topo-marca')).toBe(textos.topo.marca);
   },
 );
 

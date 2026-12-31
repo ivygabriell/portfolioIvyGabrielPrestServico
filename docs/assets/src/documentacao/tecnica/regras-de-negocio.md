@@ -91,7 +91,7 @@ Provada em [nao-encontrada.spec.ts](../../../../../tests/tela/nao-encontrada.spe
 
 ### R-18 · Tema claro e escuro
 
-A página abre no tema do aparelho, e um botão troca. A escolha vale até a página fechar, porque nada é guardado. As telas de exemplo ficam claras nos dois temas.
+A página abre sempre no claro, também com o aparelho no escuro ou com o escurecimento automático do navegador ligado, e um botão troca. A escolha vale até a página fechar, porque nada é guardado. As telas de exemplo ficam claras nos dois temas.
 
 Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 
@@ -180,12 +180,14 @@ Uma janela de navegador com cinco categorias. Cada trabalho leva ao site dele e 
 
 ![Trabalhos na categoria Sistemas: três cartões, todos com o selo Projeto demonstrativo](../../../tela-trabalhos.png)
 
-| Trabalho     | Prévia                   | Produção             |
-| ------------ | ------------------------ | -------------------- |
-| Com endereço | O cartão abre o site     | O cartão abre o site |
-| Sem endereço | O clique mostra um aviso | O cartão não aparece |
+Os doze trabalhos aparecem sempre, na prévia e na produção.
 
-Provada em [trabalhos.spec.ts](../../../../../tests/tela/trabalhos.spec.ts) e [visiveis.test.ts](../../../../../src/secoes/trabalhos/visiveis.test.ts).
+| Trabalho     | O que o clique faz |
+| ------------ | ------------------ |
+| Com endereço | Abre o site        |
+| Sem endereço | Mostra um aviso    |
+
+Provada em [trabalhos.spec.ts](../../../../../tests/tela/trabalhos.spec.ts) e [gerar.test.ts](../../../../../src/gerar.test.ts).
 
 ### R-11 · Sobre mim
 

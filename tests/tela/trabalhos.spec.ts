@@ -10,6 +10,7 @@ import { FOLGA } from './apoio/folga';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
 /** O espaçamento que a WCAG 1.4.12 manda aceitar. */
@@ -239,13 +240,14 @@ for (const caminho of ['/', '/en/'])
   });
 
 // Uma medida por teste: no Firefox do CI, cada uma leva vários segundos.
-for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const])
+for (const tema of ['claro', 'escuro'] as const)
   for (const { id } of LISTA) {
     const nome = pt.trabalhos.categorias[id];
     test(`R-14: o axe não acusa nada em ${nome}, no tema ${tema}`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
       await esperarReact(page);
+      await escolherTema(page, tema);
       await abas(page).filter({ hasText: nome }).click();
       await expect(categorias(page)).toHaveText([nome]);
       expect(await violacoesDoAxe(page)).toEqual([]);
@@ -477,7 +479,7 @@ bancada.describe('na bancada', () => {
   );
 
   bancada(
-    'R-17: na prévia, o clique em qualquer parte do cartão sem endereço avisa',
+    'R-17: o clique em qualquer parte do cartão sem endereço avisa',
     async ({ page, abrirBancada }) => {
       await abrirBancada();
       await esperarReact(page);

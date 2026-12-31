@@ -63,5 +63,4 @@ export const servicos: Forma<typeof pt> = {
   ],
   // O botão da cena da automação. Só o leitor de tela o lê.
   pausar: 'Pause the flows',
-  marca: 'Sample scenes',
 };

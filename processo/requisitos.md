@@ -6,6 +6,8 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 
 **Segunda revisão de 2026-12-28:** a pessoa mandou a copy completa, pôs IA e Automação no topo, escolheu telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e aprovou a página com os sons refeitos. Mudaram R-04, R-05, R-07, R-08, R-10, R-12, R-13, R-17, R-21 e R-22. O protótipo passou a ser o `viva/`.
 
+**Ajustes de 2026-12-30, depois de ver o site no ar:** a pessoa pediu que a página abra sempre no tema claro, que as marcas "Telas de exemplo" e "Cenas de exemplo" saiam, e que Trabalhos apareça inteira também na produção, com ou sem endereço. Mudaram R-07, R-08, R-10, R-17 e R-18.
+
 ## Entendimento
 
 - **Resultado:** uma landing page em nome de Ivy Gabriel que leva quem visita a clicar em "Vamos começar", que abre o WhatsApp.
@@ -50,7 +52,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 | Condições | Preço fechado antes de começar; ajustes combinados antes de começar; correções por 15 dias; código da empresa após o pagamento final; projetos pequenos costumam levar de 1 a 3 semanas |
 | Contato | WhatsApp e cidade no rodapé. O número fica fora do repositório. |
 | Projetos de exemplo | Entram em Trabalhos, marcados "Projeto demonstrativo" |
-| Tema | Claro e escuro |
+| Tema | Claro e escuro. A página abre sempre no claro; o escuro entra só pelo botão. |
 | Quem faz | Vira "Sobre mim" e passa a dizer "Engenheiro de Software" |
 
 ## Lista e ordem proposta
@@ -202,7 +204,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Começa em "A tecnologia certa para a sua empresa começa aqui.". O começo da frase troca entre IA, automação, sistema, atendimento e site, junto com a cor, a tela de exemplo e o bot. O texto de apoio não muda.
   - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e um toque em qualquer ponto do topo também, na frase que está na tela. Rolar com o dedo não conta. Escolha da pessoa em 2026-12-30.
-  - As telas são marcadas como exemplo.
+  - As telas de exemplo não levam marca. Escolha da pessoa em 2026-12-30.
   - A foto da pessoa, de perfil e colorida, fica no círculo e olha para a frase. A cor do círculo troca com o serviço; a foto não troca. Escolha dela em 2026-12-28.
   - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz o nome e a profissão, como em Sobre mim.
   - Em telas de até 899 px, a foto vem logo depois do botão, antes das opções.
@@ -226,7 +228,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Onze frases, uma aberta por vez. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
   - Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
-  - As cenas são marcadas como exemplo.
+  - As cenas não levam marca de exemplo. Escolha da pessoa em 2026-12-30.
   - A cena da automação mostra quatro fluxos ao mesmo tempo, em sequência e sem parar enquanto está à vista. Como passa de 5 segundos, um botão pausa e retoma (WCAG 2.2.2).
   - A cena do App mobile é um aplicativo que o cliente da empresa usa: pedido a caminho, agendar, pagar e produtos.
 - **Casos de erro:** sem JavaScript, as onze aparecem abertas. Com movimento reduzido ou sem JavaScript, os quatro fluxos aparecem completos, sem o botão de pausa.
@@ -263,6 +265,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Dois cartões lado a lado. "Pronto" fica parado, cinza, com palavras de modelo. "Sob medida" aparece como planta, e cada parte entra no lugar até virar o site e o atendimento de uma cafeteria.
   - Os três motivos ficam embaixo e ganham cor enquanto a cena avança.
   - A cena toca uma vez, quando aparece, e dura menos de 5 segundos. "Ver de novo" repete.
+  - Os cartões não levam marca de exemplo. Escolha da pessoa em 2026-12-30.
 - **Casos de erro:** com movimento reduzido ou sem JavaScript, os dois cartões aparecem prontos, e "Ver de novo" não aparece.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A cena toca uma vez ao aparecer, termina em até 5 segundos e repete pelo botão, com clique e teclado.
@@ -331,15 +334,15 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Regras de negócio:**
   - Uma janela de navegador com uma aba por categoria: Sistemas, Aplicativos, Sites, Painéis e Atendimento.
   - Cada categoria mostra um ou mais trabalhos. A janela se ajeita à quantidade: um grande; dois lado a lado; um grande e dois menores; de quatro em diante, de dois em dois.
-  - Cada trabalho é um cartão todo clicável, que leva ao site dele. Sem endereço, na prévia, o clique mostra um aviso; na produção, o cartão não aparece, nem a categoria que ficar vazia.
+  - Cada trabalho é um cartão todo clicável, que leva ao site dele. Sem endereço, o clique mostra um aviso, na prévia e na produção. Os doze trabalhos e as cinco abas aparecem sempre. Escolha da pessoa em 2026-12-30.
   - Acrescentar um trabalho é acrescentar uma linha a uma lista, sem mexer no desenho.
   - Projeto de exemplo leva o selo "Projeto demonstrativo". Nenhum cliente, número ou depoimento inventado.
   - Os doze trabalhos do protótipo e os textos deles são exemplos da Lead, aprovados por enquanto para a construção. A pessoa troca o que quiser e diz onde ficam os sites.
-  - Os endereços são pendência da pessoa e não impedem a publicação. Sem nenhum, na produção, a seção mostra só o título e "Vamos começar". Decisão da pessoa em 2026-12-29.
+  - Os endereços são pendência da pessoa e não impedem a publicação. Decisão dela em 2026-12-29.
 - **Casos de erro:** sem JavaScript, todas as categorias aparecem, uma embaixo da outra, com os links funcionando.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Escolher uma categoria mostra só os trabalhos dela, por clique e por teclado, com o estado anunciado; no celular, a aba escolhida fica à vista.
-  - [ ] `[auto]` Com endereços falsos, todo cartão leva ao do seu trabalho; sem endereço, a prévia avisa e a produção esconde o cartão.
+  - [ ] `[auto]` Com endereços falsos, todo cartão leva ao do seu trabalho; sem endereço, o clique avisa, também na produção.
   - [ ] `[auto]` Com 1, 2, 3, 4, 5 e 6 trabalhos, nada é cortado nem se sobrepõe em 320, 360, 900, 1280 e 1920 px.
   - [ ] `[auto]` Todo projeto de exemplo mostra o selo, nas duas línguas.
 - **Dependências:** R-05, R-06. **Telas:** Trabalhos.
@@ -347,15 +350,18 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 
 ## R-18 · Escolher o tema claro ou escuro
 
-- **Necessidade:** quem usa o aparelho no escuro não leva uma tela clara no rosto. Pedido da pessoa em 2026-12-28.
+- **Necessidade:** quem prefere ler no escuro pode trocar. Pedido da pessoa em 2026-12-28. Em 2026-12-30, depois de ver o site no ar, ela decidiu que a página abre sempre no claro.
 - **História:** como visitante, quero ler no tema que prefiro, para ter conforto.
 - **Regras de negócio:**
-  - A página abre no tema do aparelho. Um botão no cabeçalho troca.
+  - A página abre sempre no claro, também com o aparelho no escuro. O escuro entra só pelo botão do cabeçalho.
+  - Vale também com o escurecimento automático do navegador ligado: ele não escurece a página nem as telas de exemplo. Decisão da Lead em 2026-12-31, a partir do pedido da pessoa.
+  - A cor da barra do navegador acompanha o tema da página.
   - A escolha vale enquanto a página está aberta: o site não guarda nada no aparelho (meta de cookies e armazenamento).
   - As telas de exemplo ficam claras nos dois temas. As cores da marca não mudam.
-- **Casos de erro:** sem JavaScript, vale o tema do aparelho, e o botão não aparece.
+- **Casos de erro:** sem JavaScript, a página fica no claro, e o botão não aparece.
 - **Critérios de sucesso:**
-  - [ ] `[auto]` A página abre no tema do aparelho, sem piscar no outro.
+  - [ ] `[auto]` Com o aparelho no claro ou no escuro, a página inicial e a não encontrada abrem no claro, sem piscar no outro, também sem JavaScript.
+  - [ ] `[auto]` No Chromium, o escurecimento automático ligado não escurece o topo, Serviços, Sob medida nem Trabalhos, com as telas de exemplo deles, no claro e no escuro do botão.
   - [ ] `[auto]` O botão troca o tema por clique e teclado e anuncia o estado.
   - [ ] `[auto]` Zero violações do axe em cada seção, nos dois temas e nas duas línguas.
 - **Dependências:** R-04, R-14. **Telas:** todas, inclusive a página não encontrada.

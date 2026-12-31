@@ -34,7 +34,11 @@ interface Guarda {
    */
   recolher: () => Promise<string[]>;
   /** Abre um endereço errado de propósito. Só o 404 desse documento deixa de ser um aviso. */
-  abrir404: (page: Page, caminho: string) => Promise<Response | null>;
+  abrir404: (
+    page: Page,
+    caminho: string,
+    opcoes?: Parameters<Page['goto']>[1],
+  ) => Promise<Response | null>;
 }
 
 /** localStorage e IndexedDB de todo o contexto; sessionStorage e Cache Storage das páginas abertas. */
@@ -199,9 +203,9 @@ export const test = base.extend<Apoio, ApoioDoProcesso>({
         ];
       };
 
-      const abrir404 = async (page: Page, caminho: string) => {
+      const abrir404: Guarda['abrir404'] = async (page, caminho, opcoes) => {
         errados.add(semSecao(new URL(caminho, site).href));
-        const resposta = await page.goto(caminho);
+        const resposta = await page.goto(caminho, opcoes);
         expect(resposta?.status()).toBe(404);
         return resposta;
       };

@@ -40,10 +40,10 @@ const tocar = () => act(async () => document.querySelector('button')?.click());
 const estados = () =>
   [...document.querySelectorAll('button')].map((botao) => botao.getAttribute('aria-pressed'));
 
-it('R-18: sem escolha, o estado anunciado é o do aparelho, também quando ele muda', async () => {
+it('R-18: sem escolha, o estado anunciado é o do claro, também com o aparelho no escuro', async () => {
   expect(estados()).toEqual(['false', 'false']);
   await act(async () => aparelho.mudarPara(true));
-  expect(estados()).toEqual(['true', 'true']);
+  expect(estados()).toEqual(['false', 'false']);
 });
 
 it('R-18: o toque troca o tema e o estado dos dois botões', async () => {
@@ -59,10 +59,10 @@ it('R-18: outro toque volta ao claro', async () => {
   expect(estados()).toEqual(['false', 'false']);
 });
 
-it('R-18: num aparelho no escuro, o primeiro toque leva ao claro', async () => {
+it('R-18: num aparelho no escuro, o primeiro toque também leva ao escuro', async () => {
   await act(async () => aparelho.mudarPara(true));
   await tocar();
-  expect(document.documentElement.dataset.tema).toBe('claro');
+  expect(document.documentElement.dataset.tema).toBe('escuro');
 });
 
 it('R-18: depois da escolha, o aparelho não muda mais o tema', async () => {
@@ -143,10 +143,10 @@ describe('num navegador que sabe espalhar a cor', () => {
 
   it('R-14: com movimento reduzido, o tema troca sem espalhar a cor', async () => {
     porTransicao(() => Promise.resolve());
-    // O aparelho falso responde sim às duas perguntas: movimento reduzido e tema escuro.
+    // O aparelho falso responde sim a qualquer pergunta: aqui, a do movimento reduzido.
     aparelho.matches = true;
     await tocar();
-    expect(document.documentElement.dataset.tema).toBe('claro');
+    expect(document.documentElement.dataset.tema).toBe('escuro');
     expect(pedidas).toEqual([]);
   });
 });

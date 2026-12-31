@@ -11,6 +11,6 @@ export const trabalhos = {
   contagem: { um: '1 trabalho', varios: '{n} trabalhos' },
   selo: 'Projeto demonstrativo',
   grupo: 'Escolher o tipo de trabalho',
-  // Só na prévia, no trabalho que ainda não tem endereço. O {nome} é o do trabalho.
+  // No trabalho que ainda não tem endereço. O {nome} é o do trabalho.
   aviso: 'Aqui abre o site deste trabalho: {nome}. Ele ainda vai ser criado.',
 } as const;

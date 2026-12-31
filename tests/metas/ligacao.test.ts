@@ -65,9 +65,9 @@ it('a cobertura tem todo o histórico e a base de cada envio', () => {
 });
 
 // O total no nome vem da lista: escrito à mão, ficaria para trás quando ela mudasse.
-it('o Chromium roda em oito partes, e a falha de uma não cancela as outras', () => {
+it('o Chromium roda em doze partes, e a falha de uma não cancela as outras', () => {
   expect(matrizDe('partes-chromium')).toBe(
-    '    strategy:\n      fail-fast: false\n      matrix:\n        parte: [1, 2, 3, 4, 5, 6, 7, 8]\n',
+    '    strategy:\n      fail-fast: false\n      matrix:\n        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]\n',
   );
   expect(jobDe('partes-chromium')).toContain(
     '\n    name: Parte ${{ matrix.parte }} de ${{ strategy.job-total }} (chromium)\n',
@@ -76,8 +76,8 @@ it('o Chromium roda em oito partes, e a falha de uma não cancela as outras', ()
 });
 
 it.each([
-  ['firefox', '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]'],
-  ['webkit', '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]'],
+  ['firefox', '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]'],
+  ['webkit', '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]'],
 ])('o %s roda os mesmos passos do Chromium, nas partes %s', (motor, partes) => {
   expect(jobDe(`partes-${motor}`).trimEnd()).toBe(
     [

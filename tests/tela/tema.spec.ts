@@ -1,5 +1,6 @@
 // O tema claro e o escuro (R-18), nas duas línguas e na página não encontrada.
 import type { Locator, Page } from '@playwright/test';
+import sharp from 'sharp';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
@@ -7,7 +8,9 @@ import { semAbertura } from './apoio/abertura';
 import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
+import { ESCURECE_SOZINHO } from './apoio/motores';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const PAPEL = { claro: 'rgb(251, 247, 240)', escuro: 'rgb(27, 22, 19)' };
 const botaoDeTema = (page: Page) =>
@@ -26,27 +29,62 @@ function contraste(uma: string, outra: string): number {
   return maior / menor;
 }
 
+/** A maior mudança num canal de cor, de 0 a 255, entre duas capturas do mesmo tamanho. */
+async function maiorMudanca(antes: Buffer, depois: Buffer): Promise<number> {
+  const canais = (captura: Buffer) => sharp(captura).removeAlpha().raw().toBuffer();
+  const [uns, outros] = await Promise.all([canais(antes), canais(depois)]);
+  expect(outros).toHaveLength(uns.length);
+  return uns.reduce((maior, canal, i) => Math.max(maior, Math.abs(canal - (outros[i] ?? 0))), 0);
+}
+
 const coresDe = (parte: Locator) =>
   parte.evaluate((elemento) => {
     const { color, backgroundColor, outlineColor } = getComputedStyle(elemento);
     return { texto: color, fundo: backgroundColor, contorno: outlineColor };
   });
 
-for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const]) {
-  test.describe(`com o aparelho no ${tema}`, () => {
+for (const [aparelho, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark'] as const]) {
+  test.describe(`com o aparelho no ${aparelho}`, () => {
     test.use({ colorScheme });
 
-    test('R-18: a página já nasce no tema do aparelho, antes de qualquer script', async ({
-      page,
-    }) => {
-      // O script nunca chega: o que está na tela é a primeira pintura.
+    /** O script nunca chega: o que está na tela é a primeira pintura. */
+    const semScript = async (page: Page) => {
       await page.route('**/*.js', () => {});
       await semAbertura(page);
-      await page.goto('/', { waitUntil: 'commit' });
-      await expect(page.getByRole('contentinfo')).toBeVisible();
-      await expect(fundo(page)).toHaveCSS('background-color', PAPEL[tema]);
-      await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
+    };
+    const conferirClaro = async (page: Page) => {
+      await expect(page.getByRole('main')).toBeVisible();
+      await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
+      await expect(page.locator('html')).toHaveCSS('color-scheme', /light/);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
+    };
+
+    for (const caminho of ['/', '/en/'])
+      test(`R-18: ${caminho} já nasce no claro, antes de qualquer script`, async ({ page }) => {
+        await semScript(page);
+        await page.goto(caminho, { waitUntil: 'commit' });
+        await conferirClaro(page);
+      });
+
+    for (const caminho of ['/nao-existe/', '/en/nao-existe/'])
+      test(`R-16, R-18: ${caminho} já nasce no claro, antes de qualquer script`, async ({
+        page,
+        guarda,
+      }) => {
+        await semScript(page);
+        await guarda.abrir404(page, caminho, { waitUntil: 'commit' });
+        await conferirClaro(page);
+      });
+
+    test('R-18: antes de o estilo chegar, a página vazia já é clara', async ({ page }) => {
+      await page.goto('/');
+      // Sem o estilo do site, a letra é a que o navegador escolhe para o fundo dele.
+      await page.evaluate(() => {
+        for (const folha of document.styleSheets) folha.disabled = true;
+      });
+      await expect
+        .poll(async () => contraste((await coresDe(fundo(page))).texto, 'rgb(255, 255, 255)'))
+        .toBeGreaterThan(15);
     });
 
     test('R-18: a barra do navegador tem a cor da página, também depois da troca', async ({
@@ -62,10 +100,89 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
           return cor;
         });
       await page.goto('/');
-      expect(await barra()).toBe(PAPEL[tema]);
+      expect(await barra()).toBe(PAPEL.claro);
       await botaoDeTema(page).click();
-      await expect.poll(barra).toBe(PAPEL[tema === 'claro' ? 'escuro' : 'claro']);
+      await expect.poll(barra).toBe(PAPEL.escuro);
     });
+
+    test('R-18: o botão começa solto, o primeiro toque leva ao escuro, e a página reaberta volta ao claro', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'false');
+      await botaoDeTema(page).click();
+      await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'true');
+      await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
+      await page.reload();
+      await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
+    });
+
+    test.describe('sem JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+
+      test('R-18: a página é clara, e o botão não aparece', async ({ page, guarda }) => {
+        for (const caminho of ['/', '/en/']) {
+          await page.goto(caminho);
+          await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
+          await expect(page.locator('.botao-de-tema')).toHaveCount(2);
+          await expect(page.locator('.botao-de-tema:visible')).toHaveCount(0);
+        }
+        for (const caminho of ['/nao-existe/', '/en/nao-existe/']) {
+          await guarda.abrir404(page, caminho);
+          await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
+          await expect(page.locator('.botao-de-tema:visible')).toHaveCount(0);
+        }
+      });
+    });
+  });
+}
+
+test('R-18: o aparelho que muda de tema com a página aberta não muda a página', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
+  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
+  await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
+for (const tema of ['claro', 'escuro'] as const) {
+  test.describe(`no tema ${tema}`, () => {
+    test(
+      'R-18: o navegador que escurece os sites sozinho não escurece a página nem as telas de exemplo',
+      { tag: ESCURECE_SOZINHO },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+        await page.goto('/');
+        await escolherTema(page, tema);
+        const navegador = await page.context().newCDPSession(page);
+        const escurecer = (enabled: boolean) =>
+          navegador.send('Emulation.setAutoDarkModeOverride', { enabled });
+        // Uma foto que chegasse entre as duas capturas pareceria uma mudança de cor.
+        await page.locator(':is(.topo, #servicos, #medida, #trabalhos) img').evaluateAll((fotos) =>
+          Promise.all(
+            (fotos as HTMLImageElement[]).map((foto) => {
+              foto.loading = 'eager';
+              return foto.decode();
+            }),
+          ),
+        );
+        // As partes da página com aparelhos: as telas deles ficam claras nos dois temas.
+        for (const secao of ['.topo', '#servicos', '#medida .medida-desenho', '#trabalhos']) {
+          await page
+            .locator(secao)
+            .first()
+            .evaluate((parte) => parte.scrollIntoView());
+          // Nesta ordem: a primeira troca redesenha a foto e a letra em cima dela, e as mudaria um pouco.
+          await escurecer(true);
+          const escurecendo = await page.screenshot();
+          await escurecer(false);
+          // Escurecer muda mais de 200.
+          expect(await maiorMudanca(escurecendo, await page.screenshot()), secao).toBeLessThan(64);
+        }
+      },
+    );
 
     test('R-14, R-18: o botão laranja tem contraste parado, com o mouse e com o foco', async ({
       page,
@@ -73,6 +190,7 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
+      await escolherTema(page, tema);
       const botao = page.locator('.topo .botao');
       const parado = await coresDe(botao);
       expect(parado.fundo).toBe('rgb(242, 74, 29)');
@@ -92,6 +210,7 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
 
     test('R-06, R-18: os olhos de cada bot aparecem no corpo dele', async ({ page, guarda }) => {
       await guarda.abrir404(page, '/nao-existe/');
+      await escolherTema(page, tema);
       const bots = await page.locator('.bot').evaluate((bot) =>
         ['cobalto', 'mostarda', 'laranja', 'verde', 'tinta'].map((cor) => {
           const copia = bot.cloneNode(true) as Element;
@@ -111,25 +230,21 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
       expect(tinta?.corpo).toBe(PAPEL[tema === 'claro' ? 'escuro' : 'claro']);
     });
 
-    test('R-16, R-18: o primeiro 4 da página não encontrada tem contraste, também depois da troca', async ({
+    test('R-16, R-18: o primeiro 4 da página não encontrada tem contraste', async ({
       page,
       guarda,
     }) => {
       const COR = { claro: 'rgb(45, 79, 209)', escuro: 'rgb(143, 165, 238)' };
-      const outro = tema === 'claro' ? 'escuro' : 'claro';
-      const quatro = page.locator('.nao-encontrada-numero > span').first();
-      await page.emulateMedia({ reducedMotion: 'reduce' });
       await guarda.abrir404(page, '/nao-existe/');
+      await escolherTema(page, tema);
+      const quatro = page.locator('.nao-encontrada-numero > span').first();
       await expect(quatro).toHaveCSS('color', COR[tema]);
       expect(contraste(COR[tema], PAPEL[tema])).toBeGreaterThanOrEqual(3);
-      await botaoDeTema(page).click();
-      await expect(fundo(page)).toHaveCSS('background-color', PAPEL[outro]);
-      await expect(quatro).toHaveCSS('color', COR[outro]);
-      expect(contraste(COR[outro], PAPEL[outro])).toBeGreaterThanOrEqual(3);
     });
 
     test('R-18: o que fica sempre claro não muda com o tema', async ({ page }) => {
       await page.goto('/');
+      await escolherTema(page, tema);
       const cores = await page.evaluate(() => {
         const tela = document.body.appendChild(document.createElement('div'));
         tela.className = 'sempre-claro';
@@ -141,7 +256,7 @@ for (const [tema, colorScheme] of [['claro', 'light'] as const, ['escuro', 'dark
       expect(cores).toEqual({
         color: PAPEL.escuro,
         backgroundColor: PAPEL.claro,
-        colorScheme: 'light',
+        colorScheme: expect.stringContaining('light'),
       });
     });
   });
@@ -165,28 +280,17 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       await expect(botao).toBeFocused();
     });
 
-    test('R-18: com o aparelho no escuro, o botão já anuncia o estado e leva ao claro', async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: 'dark' });
-      await page.goto(caminho);
-      await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'true');
-      await botaoDeTema(page).click();
-      await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
-      await expect(botaoDeTema(page)).toHaveAttribute('aria-pressed', 'false');
-    });
-
     // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
     test('R-14, R-18: no escuro, o axe não acusa nada', async ({ page }) => {
-      await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(caminho);
+      await escolherTema(page, 'escuro');
       expect(await violacoesDoAxe(page)).toEqual([]);
     });
 
     test('R-14, R-18: no escuro, o axe não acusa nada com o menu aberto', async ({ page }) => {
-      await page.emulateMedia({ colorScheme: 'dark' });
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(caminho);
+      await escolherTema(page, 'escuro');
       await abrirMenu(page);
       expect(await violacoesDoAxe(page)).toEqual([]);
     });
@@ -199,9 +303,9 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
           ms === duracao ? 0 : original(acao, ms);
         Object.assign(window, { setTimeout: semOAviso });
       }, DURACAO_DO_AVISO);
-      await page.emulateMedia({ colorScheme: 'dark' });
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(caminho);
+      await escolherTema(page, 'escuro');
       await page.locator('.topo').getByRole('button', { name: textos.comecar }).click();
       await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
       expect(await violacoesDoAxe(page)).toEqual([]);
@@ -225,14 +329,15 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       expect(contraste(comMouse.texto, comMouse.fundo)).toBeGreaterThanOrEqual(4.5);
     });
 
-    for (const colorScheme of ['light', 'dark'] as const)
-      test(`R-14, R-16, R-18: na 404, no tema ${colorScheme}, o axe não acusa nada com o aviso à vista`, async ({
+    for (const tema of ['claro', 'escuro'] as const)
+      test(`R-14, R-16, R-18: na 404, no tema ${tema}, o axe não acusa nada com o aviso à vista`, async ({
         page,
         guarda,
       }) => {
-        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.setViewportSize({ width: 1280, height: 720 });
         await guarda.abrir404(page, `${caminho}nao-existe/`);
+        await escolherTema(page, tema);
         await segurarAviso(page);
         await page.getByRole('banner').getByRole('button', { name: textos.comecar }).click();
         await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
@@ -279,43 +384,6 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
   });
 }
 
-/** Todas as propriedades de cor, como o tema em uso as define. */
-const coresDoTema = (page: Page) =>
-  page.evaluate(() => {
-    const estilo = getComputedStyle(document.documentElement);
-    const nomes = [...document.styleSheets]
-      .flatMap((folha) => [...folha.cssRules])
-      .flatMap((regra) => regra.cssText.match(/--[\w-]+(?=:)/g) ?? []);
-    return Object.fromEntries(
-      [...new Set(nomes)].sort().map((nome) => [nome, estilo.getPropertyValue(nome).trim()]),
-    );
-  });
-
-test('R-18: o escuro do botão é igual ao do aparelho, e o claro também', async ({ page }) => {
-  await page.goto('/');
-  const claroDoAparelho = await coresDoTema(page);
-  await botaoDeTema(page).click();
-  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
-  const escuroDoBotao = await coresDoTema(page);
-  expect(escuroDoBotao).not.toEqual(claroDoAparelho);
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.reload();
-  expect(await coresDoTema(page)).toEqual(escuroDoBotao);
-  await botaoDeTema(page).click();
-  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
-  expect(await coresDoTema(page)).toEqual(claroDoAparelho);
-});
-
-test('R-18: a escolha não é guardada: a página aberta de novo volta ao tema do aparelho', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await botaoDeTema(page).click();
-  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
-  await page.reload();
-  await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
-});
-
 test('R-18: o botão mostra a lua no claro e o sol no escuro', async ({ page }) => {
   await page.goto('/');
   const desenho = (nome: string) => botaoDeTema(page).locator(`.botao-de-tema-${nome}`);
@@ -326,38 +394,18 @@ test('R-18: o botão mostra a lua no claro e o sol no escuro', async ({ page }) 
   await expect(desenho('lua')).toBeHidden();
 });
 
-test('R-18: no papel, a letra é sempre escura, com o escuro do botão ou do aparelho', async ({
-  page,
-}) => {
+test('R-18: no papel, a letra é sempre escura, também com a página no escuro', async ({ page }) => {
   await page.goto('/');
   await botaoDeTema(page).click();
   await expect(fundo(page)).toHaveCSS('color', PAPEL.claro);
   await page.emulateMedia({ media: 'print' });
   await expect(fundo(page)).toHaveCSS('color', PAPEL.escuro);
-  await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
-  await page.reload();
-  await expect(fundo(page)).toHaveCSS('color', PAPEL.claro);
-  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
-  await expect(fundo(page)).toHaveCSS('color', PAPEL.escuro);
-});
-
-test('R-18: antes de o estilo chegar, a página vazia já segue o aparelho', async ({ page }) => {
-  await page.goto('/');
-  // Sem o estilo do site, a letra é a que o navegador escolhe para o fundo dele.
-  await page.evaluate(() => {
-    for (const folha of document.styleSheets) folha.disabled = true;
-  });
-  // O tom é de cada navegador: no escuro, o Firefox não usa o branco puro.
-  const contrasteComBranco = async () =>
-    contraste((await coresDe(fundo(page))).texto, 'rgb(255, 255, 255)');
-  await expect.poll(contrasteComBranco).toBeGreaterThan(15);
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(contrasteComBranco).toBeLessThan(1.5);
 });
 
 test('R-14, R-18: o desenho do botão tem contraste, também com o mouse', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await escolherTema(page, 'escuro');
   const parado = await coresDe(botaoDeTema(page));
   expect(contraste(parado.texto, parado.fundo)).toBeGreaterThanOrEqual(3);
   await botaoDeTema(page).hover();
@@ -469,27 +517,11 @@ test('R-14, R-18: com movimento reduzido, a cor troca de uma vez', async ({ page
 });
 
 test('R-04, R-18: no escuro, a lista do menu se destaca da página', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');
+  await escolherTema(page, 'escuro');
   await botaoDoMenu(page).click();
   const lista = await coresDe(page.locator('#cabecalho-lista'));
   expect(lista.fundo).toBe('rgb(46, 38, 33)');
   expect(contraste(lista.texto, lista.fundo)).toBeGreaterThanOrEqual(4.5);
-});
-
-test.describe('sem JavaScript', () => {
-  test.use({ javaScriptEnabled: false, colorScheme: 'dark' });
-
-  test('R-18: vale o tema do aparelho, e o botão não aparece', async ({ page, guarda }) => {
-    for (const caminho of ['/', '/en/']) {
-      await page.goto(caminho);
-      await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
-      await expect(page.locator('.botao-de-tema')).toHaveCount(2);
-      await expect(page.locator('.botao-de-tema:visible')).toHaveCount(0);
-    }
-    await guarda.abrir404(page, '/nao-existe/');
-    await expect(fundo(page)).toHaveCSS('background-color', PAPEL.escuro);
-    await expect(page.locator('.botao-de-tema:visible')).toHaveCount(0);
-  });
 });
