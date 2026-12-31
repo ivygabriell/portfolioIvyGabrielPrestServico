@@ -11,7 +11,6 @@ export const topo: Forma<typeof pt> = {
     site: { palavra: 'The right website', nome: 'Website' },
   },
   apoio: 'I build AI, automation, systems and websites around the way your company works.',
-  marca: 'Sample screens',
   escolha: 'Choose the service',
   etiqueta: 'Ivy Gabriel · Software Engineer',
   foto: 'Foto de Ivy Gabriel de perfil',

@@ -9,6 +9,7 @@ import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1280, 1920];
 /** O espaçamento que a WCAG 1.4.12 manda aceitar. */
@@ -454,14 +455,14 @@ test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
 });
 
 // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
-for (const colorScheme of ['light', 'dark'] as const)
+for (const tema of ['claro', 'escuro'] as const)
   for (const i of [5, 6])
-    test(`R-14: no tema ${colorScheme}, o axe não acusa nada com a resposta ${i + 1} aberta`, async ({
+    test(`R-14: no tema ${tema}, o axe não acusa nada com a resposta ${i + 1} aberta`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme });
       await page.goto('/');
       await esperarReact(page);
+      await escolherTema(page, tema);
       await perguntas(page).nth(i).click();
       await expect(perguntas(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
       expect(await violacoesDoAxe(page)).toEqual([]);

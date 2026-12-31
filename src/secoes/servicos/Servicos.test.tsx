@@ -250,12 +250,6 @@ it('R-22: cada frase que abre toca a nota dela; a aberta e a pausa, o toque curt
   ]);
 });
 
-it('R-08: as cenas são marcadas como exemplo', () => {
-  expect(document.querySelector('#servicos')?.lastElementChild?.textContent).toBe(
-    'Cenas de exemplo',
-  );
-});
-
 it('R-08: sem movimento, a frase que sairia por cima volta para a tela na hora', async () => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, -300, 100, 40),

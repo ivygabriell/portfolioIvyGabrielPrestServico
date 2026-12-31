@@ -3,7 +3,6 @@ import { LinkDaConversa, lerLink } from './conversa';
 import { pedirMovimento } from './movimento/depois';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
-import { Previa, lerPrevia } from './previa';
 import { ListaDaPagina, lerLista } from './secoes/trabalhos/da-pagina';
 import { ligarSom } from './som';
 import type { Textos } from './textos/tipos';
@@ -16,11 +15,9 @@ export function ligar(textos: Textos) {
   hydrateRoot(
     document,
     <LinkDaConversa value={lerLink(document)}>
-      <Previa value={lerPrevia(document)}>
-        <ListaDaPagina value={lerLista(document)}>
-          <Pagina textos={textos} />
-        </ListaDaPagina>
-      </Previa>
+      <ListaDaPagina value={lerLista(document)}>
+        <Pagina textos={textos} />
+      </ListaDaPagina>
     </LinkDaConversa>,
   );
   ligarSom();

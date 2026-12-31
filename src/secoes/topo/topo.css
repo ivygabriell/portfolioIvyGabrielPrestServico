@@ -275,19 +275,13 @@
   font-size: 14px;
   line-height: 1.3;
 }
-.topo-marca {
-  position: absolute;
-  right: 0;
-  bottom: -90px;
-  color: var(--cinza);
-  font-size: 14px;
-}
 
 .topo-escolha {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 108px;
+  /* A etiqueta desce 64 px do disco. */
+  margin-top: 82px;
 }
 /* A mesma folga: duas filas até aqui, e uma depois. A fila única fica embaixo do disco, à direita; as
    duas, embaixo do texto. */
@@ -337,15 +331,6 @@
 .topo[data-servico='site'] {
   --contorno: var(--letra);
 }
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-tema]) .topo {
-    --borda: #7d7168;
-    --contorno: transparent;
-  }
-  :root:not([data-tema]) .topo[data-servico='ia'] {
-    --contorno: var(--letra);
-  }
-}
 @media screen {
   :root[data-tema='escuro'] .topo {
     --borda: #7d7168;
@@ -379,8 +364,7 @@
   .topo-palavra {
     padding: 0;
   }
-  .topo-escolha,
-  .topo-marca {
+  .topo-escolha {
     display: none;
   }
 }
@@ -461,9 +445,6 @@
 @media (min-width: 1200px) {
   .topo-etiqueta {
     bottom: -14px;
-  }
-  .topo-marca {
-    bottom: -42px;
   }
   .topo-tela {
     --largura: 68.2%;

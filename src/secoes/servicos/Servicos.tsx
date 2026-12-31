@@ -116,7 +116,7 @@ interface BotaoDePausaProps {
 
 /** As frases que se ouvem na empresa: cada uma, aberta, mostra o serviço que resolve. */
 export function Servicos({ textos }: { textos: Textos }) {
-  const { apoio, itens, pausar, marca } = textos.servicos;
+  const { apoio, itens, pausar } = textos.servicos;
   const abertas = useAbertas();
   const { atual, jaTocou, umPorVez, estaAberta, tocar } = abertas;
   const { lista, sair } = useMovimento(abertas);
@@ -190,7 +190,6 @@ export function Servicos({ textos }: { textos: Textos }) {
         </ul>
         <Bot cor="tinta" />
       </div>
-      <p className="servicos-marca">{marca}</p>
     </Secao>
   );
 }

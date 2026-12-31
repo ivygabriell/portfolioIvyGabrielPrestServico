@@ -390,12 +390,6 @@
     content-visibility: hidden;
   }
 }
-.servicos-marca {
-  margin-top: 14px;
-  color: var(--cinza);
-  font-size: 14px;
-  text-align: right;
-}
 
 /* O bot pisa no canto da última frase tocada, da cor dela. O --y é a distância que falta, na troca. */
 .servicos-lista > .bot {
@@ -640,7 +634,6 @@
   }
   .servicos-cena,
   .servicos-acoes,
-  .servicos-marca,
   .servicos-lista > .bot {
     display: none;
   }

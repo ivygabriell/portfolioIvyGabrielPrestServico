@@ -5,7 +5,6 @@ import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
 import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
-import { Previa } from '../../previa';
 import type { Textos } from '../../textos/tipos';
 import { Secao } from '../Secao';
 import { useAviso } from './Aviso';
@@ -99,10 +98,9 @@ function useMovimento(atual: number) {
 interface PropsDaJanela {
   categorias: CategoriaDaPagina[];
   textos: Textos;
-  previa: boolean;
 }
 
-function Janela({ categorias, textos, previa }: PropsDaJanela) {
+function Janela({ categorias, textos }: PropsDaJanela) {
   const [{ atual, trocou }, mudar] = useState({ atual: 0, trocou: false });
   const { avisar, aviso } = useAviso();
   const cena = useMovimento(atual);
@@ -110,11 +108,7 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
 
   return (
     <>
-      <div
-        ref={cena}
-        className={`trabalhos trabalhos-${categorias[atual]?.cor}`}
-        data-previa={previa || undefined}
-      >
+      <div ref={cena} className={`trabalhos trabalhos-${categorias[atual]?.cor}`}>
         <div ref={blocosEmSequencia}>
           <div className="trabalhos-janela">
             {/* No celular, a fileira rola, e o Firefox pararia nela antes da primeira aba. */}
@@ -171,22 +165,16 @@ function Janela({ categorias, textos, previa }: PropsDaJanela) {
         {/* A cor é a da categoria. */}
         <Bot cor="mostarda" />
       </div>
-      {previa && aviso}
+      {aviso}
     </>
   );
 }
 
 export function Trabalhos({ textos }: { textos: Textos }) {
-  const previa = useContext(Previa);
   const categorias = useContext(ListaDaPagina);
-  const vazia = categorias.length === 0;
   return (
-    <Secao
-      id="trabalhos"
-      titulo={textos.secoes.trabalhos}
-      {...(!vazia && { apoio: textos.trabalhos.apoio })}
-    >
-      {!vazia && <Janela categorias={categorias} textos={textos} previa={previa} />}
+    <Secao id="trabalhos" titulo={textos.secoes.trabalhos} apoio={textos.trabalhos.apoio}>
+      <Janela categorias={categorias} textos={textos} />
       <BotaoConversa texto={textos.comecar} />
     </Secao>
   );

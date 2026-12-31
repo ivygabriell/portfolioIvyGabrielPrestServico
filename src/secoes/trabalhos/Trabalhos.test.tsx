@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cabecaDe } from '../../../tests/textos/cabeca';
 import { TELAS, type NomeDaTela } from '../../aparelhos/telas';
-import { Previa } from '../../previa';
 import { ouvirPagina } from '../../som/ouvinte';
 import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
@@ -67,19 +66,12 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-const naPrevia = (textos: Textos, lista = EXEMPLOS) => (
-  <Previa value={true}>
-    <ListaDaPagina value={montarLista(lista, textos.lang, true)}>
-      <Trabalhos textos={textos} />
-    </ListaDaPagina>
-  </Previa>
-);
-const naProducao = (lista: Categoria[]) => (
-  <ListaDaPagina value={montarLista(lista, 'pt-BR', false)}>
-    <Trabalhos textos={pt} />
+const comLista = (textos: Textos, lista = EXEMPLOS) => (
+  <ListaDaPagina value={montarLista(lista, textos.lang)}>
+    <Trabalhos textos={textos} />
   </ListaDaPagina>
 );
-const montar = (lista = EXEMPLOS) => act(async () => raiz.render(naPrevia(pt, lista)));
+const montar = (lista = EXEMPLOS) => act(async () => raiz.render(comLista(pt, lista)));
 
 const abas = () => [...document.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
 const apertadas = () =>
@@ -100,14 +92,14 @@ const cartao = (nome: string) =>
 const aviso = () => document.querySelector('[aria-live]');
 
 it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
-  expect(cabecaDe(naPrevia(pt))).toEqual([
+  expect(cabecaDe(comLista(pt))).toEqual([
     'Trabalhos',
     'Escolha o tipo e abra o site de cada trabalho.',
   ]);
 });
 
 it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
-  expect(cabecaDe(naPrevia(en))).toEqual(['Work', "Pick a type and open each project's site."]);
+  expect(cabecaDe(comLista(en))).toEqual(['Work', "Pick a type and open each project's site."]);
 });
 
 it('R-17: começa em Sistemas, com o endereço, a quantidade e os trabalhos dela', async () => {
@@ -202,7 +194,7 @@ it('R-17: qualquer tela de celular entra no lugar do celular, e as outras, no do
   ];
   // A tela só é desenhada no build.
   vi.stubEnv('SSR', true);
-  document.body.innerHTML = renderToStaticMarkup(naPrevia(pt, lista));
+  document.body.innerHTML = renderToStaticMarkup(comLista(pt, lista));
   const com = (seletor: string) =>
     telas.filter((_, i) => document.querySelectorAll('.trabalho')[i]?.querySelector(seletor));
   expect(com('.quadro-celular')).not.toEqual([]);
@@ -217,26 +209,8 @@ it('R-17: todo trabalho leva o selo, nas duas línguas', async () => {
     );
   await montar();
   expect(selos()).toEqual(Array(6).fill('Projeto demonstrativo'));
-  await act(async () => raiz.render(naPrevia(en)));
+  await act(async () => raiz.render(comLista(en)));
   expect(selos()).toEqual(Array(6).fill('Demo project'));
-});
-
-it('R-17: na produção, só aparecem os trabalhos com endereço e as categorias deles', async () => {
-  const lista = COM_ENDERECO.map((categoria) => ({
-    ...categoria,
-    trabalhos: categoria.trabalhos.map((cada) =>
-      cada.tela === 'site' ? cada : { ...cada, endereco: '' },
-    ),
-  }));
-  await act(async () => raiz.render(naProducao(lista)));
-  expect(abas().map((aba) => aba.textContent)).toEqual(['Sites']);
-  expect([...document.querySelectorAll('h4')].map((h4) => h4.textContent)).toEqual(['Loja']);
-  expect(aviso()).toBeNull();
-});
-
-it('R-17: na produção sem nenhum endereço, ficam só o título e o botão', async () => {
-  await act(async () => raiz.render(naProducao(EXEMPLOS)));
-  expect(document.querySelector('.secao')?.textContent).toBe('TrabalhosVamos começar');
 });
 
 it('R-14: a fileira de abas não é uma parada do Tab: o Firefox para no que rola', async () => {

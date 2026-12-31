@@ -68,7 +68,7 @@ async function encenar(pagina) {
 /** @returns O quadro parado, para o PDF e para quem não vê a animação, é o último. */
 export async function gravarDemonstracao(navegador, endereco, destino) {
   const pasta = mkdtempSync(join(tmpdir(), 'demonstracao-'));
-  const pagina = await navegador.newPage({ viewport: JANELA, colorScheme: 'light' });
+  const pagina = await navegador.newPage({ viewport: JANELA });
   const quadros = [];
   let gravando = true;
   const capturar = async () => {

@@ -39,7 +39,7 @@ function Dupla({ notebook, celular, idioma }: Aparelhos) {
 }
 
 export function SobMedida({ textos }: { textos: Textos }) {
-  const { apoio, pronto, sobMedida, motivos, repetir, marca } = textos.medida;
+  const { apoio, pronto, sobMedida, motivos, repetir } = textos.medida;
   const cena = useRef<HTMLDivElement>(null);
   const cartao = useRef<HTMLDivElement>(null);
   const desenho = useRef<HTMLDivElement>(null);
@@ -94,7 +94,6 @@ export function SobMedida({ textos }: { textos: Textos }) {
             </svg>
             {repetir}
           </button>
-          <p className="medida-marca">{marca}</p>
         </div>
       </div>
     </Secao>
