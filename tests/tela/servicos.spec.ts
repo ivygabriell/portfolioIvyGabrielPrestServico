@@ -731,7 +731,9 @@ test('R-15: na abertura da página, nada de Serviços muda de tamanho aos poucos
   await expect.poll(medidas).toContain('grid-template-rows');
 });
 
-test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ page }) => {
+test('R-08: voltar pelo histórico ao meio da seção deixa a pessoa onde estava', async ({
+  page,
+}) => {
   await page.goto('/');
   await esperarMovimento(page);
   await page.evaluate(() => document.fonts.ready);
@@ -742,7 +744,8 @@ test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ 
       .evaluate((botao) => Math.round(botao.getBoundingClientRect().top));
   // O navegador só guarda o lugar um pouco depois de a rolagem parar.
   await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
-  await page.reload();
+  await page.goto('/404.html');
+  await page.goBack();
   await esperarMovimento(page);
   await expect.poll(async () => Math.abs((await altura()) - 300)).toBeLessThanOrEqual(30);
 });

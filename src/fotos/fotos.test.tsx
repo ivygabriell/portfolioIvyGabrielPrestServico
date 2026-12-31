@@ -20,7 +20,7 @@ it('R-07: a foto do topo sai em três larguras, e quem escolhe é o navegador', 
   );
   expect(topo.imagem.getAttribute('src')).toBe('/foto-topo-839.webp');
   expect(topo.imagem.getAttribute('sizes')).toBe(
-    '(max-width: 899px) min(71vw, 422px), min(36vw, 538px, calc(96vh - 221px))',
+    '(max-width: 559px) calc(68vw - 27px), (max-width: 899px) min(71vw, 422px), min(36vw, 538px, calc(96vh - 221px))',
   );
 });
 
