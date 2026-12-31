@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DURACAO_DO_AVISO } from '../../conversa';
 
-/** O aviso do trabalho sem endereço, só na prévia. O do src/layout/ diz sempre o texto do WhatsApp. */
+/** O aviso do trabalho sem endereço. O do src/layout/ diz sempre o texto do WhatsApp. */
 export function useAviso() {
   const [{ vez, texto, aVista }, mudar] = useState({ vez: 0, texto: '', aVista: false });
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);

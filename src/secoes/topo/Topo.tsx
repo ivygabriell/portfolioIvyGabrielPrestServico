@@ -164,10 +164,6 @@ export function Topo({ textos }: { textos: Textos }) {
         {/* A cor dele é a do serviço, no topo.css. */}
         <Bot cor="cobalto" />
         <p className="topo-etiqueta">{topo.etiqueta}</p>
-        {/* Só fala das telas, que o leitor de tela não lê. */}
-        <p className="topo-marca" aria-hidden="true">
-          {topo.marca}
-        </p>
       </div>
       <div className="topo-escolha" role="group" aria-label={topo.escolha}>
         {SERVICOS.map((qual) => (

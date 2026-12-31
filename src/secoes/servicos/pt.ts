@@ -60,5 +60,4 @@ export const servicos = {
   ],
   // O botão da cena da automação. Só o leitor de tela o lê.
   pausar: 'Pausar os fluxos',
-  marca: 'Cenas de exemplo',
 } as const;

@@ -7,6 +7,7 @@ import { FOLGA } from './apoio/folga';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const frases = (page: Page) => page.locator('#servicos h3 button');
 
@@ -321,16 +322,16 @@ for (const { caminho, textos } of [
       });
     }
 
-    for (const { i, cor, colorScheme } of [
-      { i: 1, cor: 'verde', colorScheme: 'light' },
-      { i: 2, cor: 'mostarda', colorScheme: 'dark' },
-      { i: 3, cor: 'lilás', colorScheme: 'light' },
-      { i: 4, cor: 'cobalto', colorScheme: 'dark' },
-      { i: 10, cor: 'laranja', colorScheme: 'light' },
+    for (const { i, cor, tema } of [
+      { i: 1, cor: 'verde', tema: 'claro' },
+      { i: 2, cor: 'mostarda', tema: 'escuro' },
+      { i: 3, cor: 'lilás', tema: 'claro' },
+      { i: 4, cor: 'cobalto', tema: 'escuro' },
+      { i: 10, cor: 'laranja', tema: 'claro' },
     ] as const) {
       test(`R-14: o axe não acusa nada com a frase ${cor} aberta`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme });
         await page.goto(caminho);
+        await escolherTema(page, tema);
         await esperarMovimento(page);
         await frases(page).nth(i).click();
         await expect(frases(page).nth(i)).toHaveAttribute('aria-expanded', 'true');

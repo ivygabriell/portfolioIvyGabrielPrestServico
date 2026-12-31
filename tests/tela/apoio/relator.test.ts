@@ -1,7 +1,7 @@
 import type { FullConfig, TestCase, TestResult } from '@playwright/test/reporter';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { escolherMotores, foraDoMotor, SAIDA_DE_AUDIO } from './motores';
+import { ESCURECE_SOZINHO, escolherMotores, foraDoMotor, SAIDA_DE_AUDIO } from './motores';
 import Relator from './relator';
 
 const CONFIG = { projects: [{ name: 'um' }, { name: 'dois' }] } as FullConfig;
@@ -48,18 +48,32 @@ it('um TELA_MOTOR que não existe é erro', () => {
   expect(() => escolherMotores('opera')).toThrow('opera');
 });
 
+const deixaDeFora = (motor: 'chromium' | 'firefox' | 'webkit', marca: string) =>
+  foraDoMotor(motor).some((cada) => cada.test(marca));
+
 it('só o Firefox deixa de fora o que espera um som sair', () => {
-  expect(foraDoMotor('chromium')).toEqual([]);
-  expect(foraDoMotor('webkit')).toEqual([]);
-  expect(foraDoMotor('firefox').map((marca) => marca.test(SAIDA_DE_AUDIO))).toEqual([true]);
+  expect(deixaDeFora('chromium', SAIDA_DE_AUDIO)).toBe(false);
+  expect(deixaDeFora('webkit', SAIDA_DE_AUDIO)).toBe(false);
+  expect(deixaDeFora('firefox', SAIDA_DE_AUDIO)).toBe(true);
 });
+
+it('só o Chromium roda o que liga o escurecimento automático dos sites', () => {
+  expect(deixaDeFora('chromium', ESCURECE_SOZINHO)).toBe(false);
+  expect(deixaDeFora('webkit', ESCURECE_SOZINHO)).toBe(true);
+  expect(deixaDeFora('firefox', ESCURECE_SOZINHO)).toBe(true);
+});
+
+const marcadosCom = (marca: RegExp) =>
+  readdirSync('tests/tela', { encoding: 'utf8', recursive: true })
+    .filter((arquivo) => arquivo.endsWith('.spec.ts'))
+    .filter((arquivo) => marca.test(readFileSync(`tests/tela/${arquivo}`, 'utf8')));
 
 // Fora do som, a marca só serviria para esconder do Firefox um teste que falha nele.
 it('só o teste do som usa a marca da saída de áudio', () => {
-  const marcados = readdirSync('tests/tela', { encoding: 'utf8', recursive: true })
-    .filter((arquivo) => arquivo.endsWith('.spec.ts'))
-    .filter((arquivo) =>
-      /saida-de-audio|SAIDA_DE_AUDIO/.test(readFileSync(`tests/tela/${arquivo}`, 'utf8')),
-    );
-  expect(marcados).toEqual(['som.spec.ts']);
+  expect(marcadosCom(/saida-de-audio|SAIDA_DE_AUDIO/)).toEqual(['som.spec.ts']);
+});
+
+// Pelo mesmo motivo, só o do tema usa a outra.
+it('só o teste do tema usa a marca do escurecimento automático', () => {
+  expect(marcadosCom(/escurece-sozinho|ESCURECE_SOZINHO/)).toEqual(['tema.spec.ts']);
 });

@@ -14,5 +14,4 @@ export const medida = {
     },
   ],
   repetir: 'Ver de novo',
-  marca: 'Telas de exemplo',
 } as const;

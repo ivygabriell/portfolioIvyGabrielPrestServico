@@ -17,5 +17,4 @@ export const medida: Forma<typeof pt> = {
     },
   ],
   repetir: 'Play again',
-  marca: 'Sample screens',
 };

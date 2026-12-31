@@ -3,7 +3,7 @@ import './botao-de-ajuste.css';
 import './botao-de-tema.css';
 import { acompanharTema, temaEscuro, trocarTema } from './tema';
 
-/** O build não sabe o tema do aparelho: o HTML pronto diz "claro", e o navegador corrige. */
+/** A página abre sempre no claro. */
 const NO_BUILD = () => false;
 
 export function BotaoDeTema({ nome }: { nome: string }) {
@@ -17,7 +17,7 @@ export function BotaoDeTema({ nome }: { nome: string }) {
       aria-pressed={escuro}
       onClick={({ currentTarget }) => trocarTema(currentTarget)}
     >
-      {/* Quem escolhe o desenho é o estilo: antes de o script chegar, ele já é o certo. */}
+      {/* Quem escolhe o desenho é o estilo. */}
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path className="botao-de-tema-lua" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
         <path

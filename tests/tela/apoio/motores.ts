@@ -7,9 +7,18 @@ const MOTORES = ['chromium', 'firefox', 'webkit'] as const;
  */
 export const SAIDA_DE_AUDIO = '@saida-de-audio';
 
+/**
+ * A marca do teste que liga o escurecimento automático dos sites. Só o Chromium tem essa opção, e quem
+ * a liga é o protocolo dele.
+ */
+export const ESCURECE_SOZINHO = '@escurece-sozinho';
+
 /** O que um motor não tem como rodar. */
 export const foraDoMotor = (motor: (typeof MOTORES)[number]) =>
-  motor === 'firefox' ? [new RegExp(SAIDA_DE_AUDIO)] : [];
+  [
+    ...(motor === 'firefox' ? [SAIDA_DE_AUDIO] : []),
+    ...(motor === 'chromium' ? [] : [ESCURECE_SOZINHO]),
+  ].map((marca) => new RegExp(marca));
 
 /** Todos os motores ou só o pedido. Um nome errado é erro, e não uma execução vazia. */
 export function escolherMotores(pedido: string | undefined) {

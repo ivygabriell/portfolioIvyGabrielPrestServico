@@ -30,30 +30,31 @@
         "public/icone.svg": "fbe635ee08e4",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/estilos/fonte.css": "6aa22cffa61c",
-        "src/estilos/tokens.css": "f6708c9a8a68"
+        "src/estilos/tokens.css": "9e496c5fd1d1"
       },
-      "text": "b1e5be9255bc"
+      "text": "b1e5be9255bc",
+      "note": "as cores são as mesmas; mudou só quando o tema escuro entra"
     },
     {
       "doc": "README.md#a-página-em-movimento",
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
-        "src/secoes/servicos/en.ts": "d8e1f352633e",
+        "src/secoes/servicos/Servicos.tsx": "a2abd8fca754",
+        "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
-        "src/secoes/servicos/pt.ts": "733c3873949e",
+        "src/secoes/servicos/pt.ts": "c696a3b4d94f",
         "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
-        "src/secoes/topo/Topo.tsx": "234f90426c94",
-        "src/secoes/topo/en.ts": "690a63924036",
+        "src/secoes/servicos/servicos.css": "86db6dfc9bb6",
+        "src/secoes/topo/Topo.tsx": "100b6132152a",
+        "src/secoes/topo/en.ts": "4c5472de2e92",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
-        "src/secoes/topo/pt.ts": "9658194ac559",
-        "src/secoes/topo/topo.css": "76c95e2d1b3a",
+        "src/secoes/topo/pt.ts": "92c191538c0a",
+        "src/secoes/topo/topo.css": "d9008cb36c2e",
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
-      "text": "e5a47f61e964"
+      "text": "84bdc7e5bfba"
     },
     {
       "doc": "README.md#as-peças",
@@ -61,14 +62,15 @@
       "media": ["docs/assets/src/pecas.html"],
       "seen": {
         "scripts/servir.mjs": "91711a8a0334",
-        "src/paginas/Documento.tsx": "97cd7d5ee1fc",
+        "src/paginas/Documento.tsx": "d8cb42b9cdb7",
         "src/paginas/Inicio.tsx": "78134053d0ad",
         "src/paginas/NaoEncontrada.tsx": "6a6ed5efcb1a",
-        "src/paginas/nao-encontrada.css": "0e37e3382494",
+        "src/paginas/nao-encontrada.css": "31cd5cfc7f55",
         "src/secoes/Secao.tsx": "dee418aceced",
         "wrangler.json": "568f77152aae"
       },
-      "text": "8d4814bfa215"
+      "text": "8d4814bfa215",
+      "note": "o documento deixou de seguir o tema do aparelho; as peças e a ligação entre elas são as mesmas"
     },
     {
       "doc": "README.md#do-código-às-quatro-páginas",
@@ -84,11 +86,12 @@
         "scripts/ambiente.mjs": "7fb3127ad9b9",
         "scripts/build.mjs": "3e72215d546c",
         "scripts/fotos.mjs": "f28dcf048d9f",
-        "src/gerar.tsx": "4e0891d3edc9",
+        "src/gerar.tsx": "9569f13e43e5",
         "src/textos/tipos.ts": "bc87bc1c1af9",
         "vite.config.ts": "2baf3937b842"
       },
-      "text": "75fe0db4d5ff"
+      "text": "75fe0db4d5ff",
+      "note": "o gerador deixou de separar a lista de trabalhos entre prévia e produção, o que a seção não dizia"
     },
     {
       "doc": "README.md#da-chegada-à-primeira-interação",
@@ -107,7 +110,7 @@
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
         "src/navegador.pt.tsx": "7ca0d260d8eb",
-        "src/navegador.tsx": "e26266221782",
+        "src/navegador.tsx": "fc4d94fc7b7f",
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/som/LEIA.md": "fd7cefb4274b",
         "src/som/fita.ts": "3bc0577bd2f0",
@@ -117,7 +120,8 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "76f972f6753c"
+      "text": "76f972f6753c",
+      "note": "saiu a marca da prévia; o React assume a página do mesmo jeito"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -131,9 +135,10 @@
         "public/_headers": "71f0afd51364",
         "src/conversa.ts": "12290821c217",
         "src/estilos/fonte.css": "6aa22cffa61c",
-        "src/layout/tema.ts": "734e1699c148"
+        "src/layout/tema.ts": "e415c8a0336c"
       },
-      "text": "3f7b336ae281"
+      "text": "3f7b336ae281",
+      "note": "a seção diz que o tema volta ao começo e que nada é guardado, e isso continua"
     },
     {
       "doc": "README.md#comece-aqui",
@@ -154,18 +159,20 @@
       "seen": {
         "package.json": "1c1c584735d6",
         "scripts/conferir-envio.mjs": "e4df3fc4a8d3",
-        "src/secoes/trabalhos/lista.textos.ts": "6a857445656f"
+        "src/secoes/trabalhos/lista.textos.ts": "fe8dfe91d4c1"
       },
-      "text": "13c98136d40e"
+      "text": "13c98136d40e",
+      "note": "mudou só o comentário do endereço vazio; acrescentar um trabalho continua igual"
     },
     {
       "doc": "README.md#testes",
       "covers": ["playwright.config.ts", ".github/workflows/ci.yml"],
       "seen": {
-        ".github/workflows/ci.yml": "cd36d6217d20",
+        ".github/workflows/ci.yml": "fa61757fcf32",
         "playwright.config.ts": "bbd3f37d5000"
       },
-      "text": "ec9063450e2c"
+      "text": "ec9063450e2c",
+      "note": "o CI só divide os testes de tela em mais partes; os sete checks e os comandos são os mesmos"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/visao-geral.md",
@@ -186,14 +193,14 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "1dfe526f7bd9",
+        "processo/requisitos.md": "a634ad155570",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
         "src/componentes/botao.css": "3315b7021534",
         "src/layout/Aviso.tsx": "2a18a38d897b",
         "src/layout/BotaoDeSom.tsx": "ac6a5f0a0761",
-        "src/layout/BotaoDeTema.tsx": "eed19a1d76ce",
+        "src/layout/BotaoDeTema.tsx": "6340b6803829",
         "src/layout/Cabecalho.tsx": "d639cbd18894",
         "src/layout/Rodape.tsx": "fce43e30d041",
         "src/layout/aviso.css": "113679e9ab7b",
@@ -204,7 +211,7 @@
         "src/layout/inicio-de.ts": "58be3e572968",
         "src/layout/rodape.css": "530ca17a3bfe",
         "src/layout/secao-atual.ts": "887754368bf7",
-        "src/layout/tema.ts": "734e1699c148",
+        "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
         "src/secoes/chamada-final/chamada-final.css": "1111c0c800eb",
@@ -236,19 +243,19 @@
         "src/secoes/ia/pt.ts": "958209a03d5e",
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
-        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
-        "src/secoes/servicos/en.ts": "d8e1f352633e",
+        "src/secoes/servicos/Servicos.tsx": "a2abd8fca754",
+        "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
-        "src/secoes/servicos/pt.ts": "733c3873949e",
+        "src/secoes/servicos/pt.ts": "c696a3b4d94f",
         "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
+        "src/secoes/servicos/servicos.css": "86db6dfc9bb6",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
-        "src/secoes/sob-medida/SobMedida.tsx": "2e9e4f35c01d",
+        "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
-        "src/secoes/sob-medida/en.ts": "03143940acfa",
-        "src/secoes/sob-medida/pt.ts": "b8962e98953b",
-        "src/secoes/sob-medida/sob-medida.css": "d42ff8066469",
+        "src/secoes/sob-medida/en.ts": "0cb40632775c",
+        "src/secoes/sob-medida/pt.ts": "f89ce6c2d159",
+        "src/secoes/sob-medida/sob-medida.css": "0edc6997e816",
         "src/secoes/sobre-mim/SobreMim.tsx": "b2104c279c04",
         "src/secoes/sobre-mim/en.ts": "2817aa83fd77",
         "src/secoes/sobre-mim/foto-que-sobe.ts": "603ffe5a423b",
@@ -257,37 +264,29 @@
         "src/secoes/sobre-mim/passagem.ts": "076dbb0025bd",
         "src/secoes/sobre-mim/pt.ts": "90242a0989a7",
         "src/secoes/sobre-mim/sobre-mim.css": "2f97fb2cf25d",
-        "src/secoes/topo/Topo.tsx": "234f90426c94",
-        "src/secoes/topo/en.ts": "690a63924036",
+        "src/secoes/topo/Topo.tsx": "100b6132152a",
+        "src/secoes/topo/en.ts": "4c5472de2e92",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
-        "src/secoes/topo/pt.ts": "9658194ac559",
-        "src/secoes/topo/topo.css": "76c95e2d1b3a",
+        "src/secoes/topo/pt.ts": "92c191538c0a",
+        "src/secoes/topo/topo.css": "d9008cb36c2e",
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb",
-        "src/secoes/trabalhos/Aviso.tsx": "a27c61af0126",
-        "src/secoes/trabalhos/Trabalhos.tsx": "9b70e70f1585",
-        "src/secoes/trabalhos/da-pagina.ts": "37a2073c556c",
+        "src/secoes/trabalhos/Aviso.tsx": "6af2b982b813",
+        "src/secoes/trabalhos/Trabalhos.tsx": "372dafd6c4df",
+        "src/secoes/trabalhos/da-pagina.ts": "1e2f02ae058d",
         "src/secoes/trabalhos/en.ts": "43afdb8f6c5d",
-        "src/secoes/trabalhos/lista.textos.ts": "6a857445656f",
+        "src/secoes/trabalhos/lista.textos.ts": "fe8dfe91d4c1",
         "src/secoes/trabalhos/movimento.ts": "1cb78f8434b3",
-        "src/secoes/trabalhos/pt.ts": "37c4afb8644f",
+        "src/secoes/trabalhos/pt.ts": "b94de35c6a90",
         "src/secoes/trabalhos/trabalhos.css": "3a8cc87ea560",
-        "src/secoes/trabalhos/visiveis.ts": "ce7a7877d7af",
         "src/textos/en.ts": "04b6f37203d2",
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "b8f728cd2801",
-      "note": "só uma faixa de largura do CSS encurtou, sem mudar o que aparece"
+      "text": "2041dac31b73"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
-      "covers": [
-        "src/aparelhos/**",
-        "src/fotos/**",
-        "src/movimento/**",
-        "src/previa.ts",
-        "src/estilos/base.css"
-      ],
+      "covers": ["src/aparelhos/**", "src/fotos/**", "src/movimento/**", "src/estilos/base.css"],
       "seen": {
         "src/aparelhos/Aparelho.tsx": "5267eaa73317",
         "src/aparelhos/Ilha.tsx": "15f48389c040",
@@ -379,11 +378,9 @@
         "src/movimento/letras.ts": "f4337c32a63b",
         "src/movimento/movimento.css": "74e98d4e5493",
         "src/movimento/quando-parar.ts": "5dea428215c0",
-        "src/movimento/refs.ts": "da24cc0e45a0",
-        "src/previa.ts": "5b8c0e844cd8"
+        "src/movimento/refs.ts": "da24cc0e45a0"
       },
-      "text": "ca63d6454dbf",
-      "note": "o aperto.ts é um detalhe do contrato do movimento, que o capítulo cita; o laço, o estado parado e o arquivo depois da abertura continuam iguais"
+      "text": "941066e00e94"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",
@@ -406,11 +403,12 @@
       ],
       "seen": {
         ".githooks/pre-push": "34f97b5d8e9a",
-        ".github/workflows/ci.yml": "cd36d6217d20",
+        ".github/workflows/ci.yml": "fa61757fcf32",
         "scripts/ambiente.mjs": "7fb3127ad9b9",
         "scripts/conferir-envio.mjs": "e4df3fc4a8d3"
       },
-      "text": "aab3a844a559"
+      "text": "aab3a844a559",
+      "note": "o CI só divide os testes de tela em mais partes; os sete checks e os comandos são os mesmos"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/referencia.md",
