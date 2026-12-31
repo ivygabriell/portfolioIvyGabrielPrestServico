@@ -1,6 +1,7 @@
 // O tocador (R-22): um som por vez, tirado da fita. Ele só abre o áudio num gesto de quem visita,
 // porque antes disso o navegador não deixa sair som.
 // https://developer.mozilla.org/docs/Web/Media/Guides/Autoplay
+import { pedirSessao, temSessao } from './sessao';
 import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from './trechos';
 
 /** O que não sair em até este tempo depois de pedido, em milissegundos, não sai mais. */
@@ -10,6 +11,11 @@ const PRAZO = 300;
  * celular pode levar mais de 300 ms.
  */
 const PRAZO_PARA_LIGAR = 1_000;
+/**
+ * Quanto esperar para pausar o áudio de quem desliga o som. Cobre o som de desligar inteiro, mesmo se o
+ * aparelho ainda estiver ligando o áudio, com folga para o atraso de um fone sem fio.
+ */
+const ESPERA_PARA_PAUSAR = 2_000;
 const VOLUME = 0.42;
 /** Quanto o som anterior leva para sumir, em segundos: cortado de uma vez, ele estala. */
 const SUMICO = 0.025;
@@ -43,6 +49,7 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
    * só é lento para ligar, trocar de novo recomeçaria a espera.
    */
   let paciencia = PRAZO_PARA_LIGAR;
+  let pausa: ReturnType<typeof setTimeout> | undefined;
   const interessados = new Set<() => void>();
 
   /** Grava a fita, se ainda não gravou. Se falhar, a página segue muda: o som é só um extra. */
@@ -101,8 +108,22 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     if (comeco === 'encosta' || !ligado || document.hidden) return;
     preparar();
     if (contexto && olharRelogio(contexto) > paciencia) descartar(contexto);
+    // Antes de abrir: o áudio já nasce no volume de mídia. Só num gesto, porque a música para.
+    pedirSessao('playback');
     const aberto = abrir();
     if (aberto && aberto.state !== 'running') void retomar(aberto);
+  }
+
+  /**
+   * Para o áudio e o devolve ao aparelho. O tipo vem antes: com um escolhido, o WebKit segura a sessão
+   * mesmo com o áudio pausado, e a música não volta.
+   * https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/MediaSessionManagerInterface.cpp
+   */
+  function pausar() {
+    relogio = undefined;
+    pedirSessao('auto');
+    // Quem sai da página também esconde a aba, e o Firefox recusa o que ficou pela metade.
+    contexto?.suspend().catch(() => {});
   }
 
   function apagarAnterior(agora: number) {
@@ -177,9 +198,11 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     ligado: () => ligado,
     /** Liga ou desliga tudo. Desligar ainda faz o som de desligar, o último. */
     alternar() {
+      clearTimeout(pausa);
       if (ligado) tocar('desliga');
       ligado = !ligado;
       if (ligado) tocar('liga');
+      else if (temSessao()) pausa = setTimeout(pausar, ESPERA_PARA_PAUSAR);
       interessados.forEach((avisar) => avisar());
     },
     /** Chama o avisar quando o botão liga ou desliga, e devolve como parar. */
@@ -200,11 +223,9 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
         return;
       }
       espera = undefined;
-      relogio = undefined;
       voz?.volume.disconnect();
       voz = undefined;
-      // Quem sai da página também esconde a aba, e o Firefox recusa o que ficou pela metade.
-      contexto.suspend().catch(() => {});
+      pausar();
     },
   };
 }
