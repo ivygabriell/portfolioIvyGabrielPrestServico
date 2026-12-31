@@ -33,7 +33,7 @@
         "src/estilos/tokens.css": "9e496c5fd1d1"
       },
       "text": "b1e5be9255bc",
-      "note": "as cores são as mesmas; mudou só quando o tema escuro entra"
+      "note": "só mudou o color-scheme, para o navegador não escurecer a página sozinho; as cores são as mesmas (#151)"
     },
     {
       "doc": "README.md#a-página-em-movimento",
@@ -47,14 +47,15 @@
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
         "src/secoes/servicos/segurar.ts": "bc86ef1af373",
         "src/secoes/servicos/servicos.css": "86db6dfc9bb6",
-        "src/secoes/topo/Topo.tsx": "100b6132152a",
-        "src/secoes/topo/en.ts": "4c5472de2e92",
+        "src/secoes/topo/Topo.tsx": "2ef813696b21",
+        "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
-        "src/secoes/topo/pt.ts": "92c191538c0a",
-        "src/secoes/topo/topo.css": "d9008cb36c2e",
+        "src/secoes/topo/pt.ts": "ca3df03b6c60",
+        "src/secoes/topo/topo.css": "e3afc613963c",
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
-      "text": "84bdc7e5bfba"
+      "text": "84bdc7e5bfba",
+      "note": "o texto continua certo; as imagens do topo, com a etiqueta nova e sem a linha do botão, são geradas antes de o PR sair do rascunho (#154)"
     },
     {
       "doc": "README.md#as-peças",
@@ -70,7 +71,7 @@
         "wrangler.json": "568f77152aae"
       },
       "text": "8d4814bfa215",
-      "note": "o documento deixou de seguir o tema do aparelho; as peças e a ligação entre elas são as mesmas"
+      "note": "mudou só a meta do color-scheme, que a seção não cita (#151)"
     },
     {
       "doc": "README.md#do-código-às-quatro-páginas",
@@ -91,7 +92,7 @@
         "vite.config.ts": "2baf3937b842"
       },
       "text": "75fe0db4d5ff",
-      "note": "o gerador deixou de separar a lista de trabalhos entre prévia e produção, o que a seção não dizia"
+      "note": "saiu a marca de prévia da árvore do React; o gerar.tsx faz o mesmo (#151)"
     },
     {
       "doc": "README.md#da-chegada-à-primeira-interação",
@@ -104,8 +105,8 @@
       ],
       "seen": {
         "src/abertura/Abertura.tsx": "db04bf02440d",
-        "src/abertura/abertura.css": "b322cd468489",
-        "src/abertura/navegador.ts": "8985baf5540f",
+        "src/abertura/abertura.css": "4694a9ade676",
+        "src/abertura/navegador.ts": "e5113ca4fbb1",
         "src/abertura/prazo.ts": "cf07ab13171b",
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
@@ -120,8 +121,8 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "76f972f6753c",
-      "note": "saiu a marca da prévia; o React assume a página do mesmo jeito"
+      "text": "2f2ef4875fda",
+      "note": "um arquivo que trava depois da abertura não prende mais a página no topo; o que a seção diz é igual (#153)"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -138,7 +139,7 @@
         "src/layout/tema.ts": "e415c8a0336c"
       },
       "text": "3f7b336ae281",
-      "note": "a seção diz que o tema volta ao começo e que nada é guardado, e isso continua"
+      "note": "o tema deixou de seguir o aparelho; continua sem ser guardado, como a seção diz (#151)"
     },
     {
       "doc": "README.md#comece-aqui",
@@ -162,7 +163,7 @@
         "src/secoes/trabalhos/lista.textos.ts": "fe8dfe91d4c1"
       },
       "text": "13c98136d40e",
-      "note": "mudou só o comentário do endereço vazio; acrescentar um trabalho continua igual"
+      "note": "mudou só o comentário do campo do endereço; a lista se edita do mesmo jeito (#151)"
     },
     {
       "doc": "README.md#testes",
@@ -193,11 +194,11 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "a634ad155570",
+        "processo/requisitos.md": "9fa93364377c",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
-        "src/componentes/botao.css": "3315b7021534",
+        "src/componentes/botao.css": "faa5f28eac27",
         "src/layout/Aviso.tsx": "2a18a38d897b",
         "src/layout/BotaoDeSom.tsx": "ac6a5f0a0761",
         "src/layout/BotaoDeTema.tsx": "6340b6803829",
@@ -213,11 +214,11 @@
         "src/layout/secao-atual.ts": "887754368bf7",
         "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
-        "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
-        "src/secoes/chamada-final/chamada-final.css": "1111c0c800eb",
-        "src/secoes/chamada-final/en.ts": "1cb9dc1e1633",
+        "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
+        "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
+        "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
-        "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
+        "src/secoes/chamada-final/pt.ts": "712df0b97c06",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
         "src/secoes/como-funciona/como-funciona.css": "f5d1441f4d02",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
@@ -264,11 +265,11 @@
         "src/secoes/sobre-mim/passagem.ts": "076dbb0025bd",
         "src/secoes/sobre-mim/pt.ts": "90242a0989a7",
         "src/secoes/sobre-mim/sobre-mim.css": "2f97fb2cf25d",
-        "src/secoes/topo/Topo.tsx": "100b6132152a",
-        "src/secoes/topo/en.ts": "4c5472de2e92",
+        "src/secoes/topo/Topo.tsx": "2ef813696b21",
+        "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
-        "src/secoes/topo/pt.ts": "92c191538c0a",
-        "src/secoes/topo/topo.css": "d9008cb36c2e",
+        "src/secoes/topo/pt.ts": "ca3df03b6c60",
+        "src/secoes/topo/topo.css": "e3afc613963c",
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb",
         "src/secoes/trabalhos/Aviso.tsx": "6af2b982b813",
         "src/secoes/trabalhos/Trabalhos.tsx": "372dafd6c4df",
@@ -278,11 +279,11 @@
         "src/secoes/trabalhos/movimento.ts": "1cb78f8434b3",
         "src/secoes/trabalhos/pt.ts": "b94de35c6a90",
         "src/secoes/trabalhos/trabalhos.css": "3a8cc87ea560",
-        "src/textos/en.ts": "04b6f37203d2",
-        "src/textos/pt.ts": "be1a7ea4c757",
+        "src/textos/en.ts": "2cb9dd466fcd",
+        "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "2041dac31b73"
+      "text": "69d64f90169d"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -363,9 +364,9 @@
         "src/aparelhos/telas/suporte.css": "88d61b34a509",
         "src/aparelhos/telas/suporte.textos.ts": "a9beb5b4d9e2",
         "src/estilos/base.css": "3577b97409a3",
-        "src/fotos/LEIA.md": "c5a1dc959d29",
+        "src/fotos/LEIA.md": "cf2e03921ef4",
         "src/fotos/fotos.css": "6e9f44705d34",
-        "src/fotos/fotos.tsx": "69d6d2415538",
+        "src/fotos/fotos.tsx": "8fc83831a260",
         "src/fotos/medidas.mjs": "40211d6dc24d",
         "src/movimento/LEIA.md": "e68727846f3b",
         "src/movimento/aperto.ts": "c717c61624b2",
@@ -389,9 +390,10 @@
         "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
         "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
         "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
-        "processo/decisoes/004-movimento-depois-da-abertura.md": "e4e6df56dcfe"
+        "processo/decisoes/004-movimento-depois-da-abertura.md": "e57c13d83ed6"
       },
-      "text": "61c3b64dd6b0"
+      "text": "61c3b64dd6b0",
+      "note": "a decisão 004 só trocou o exemplo da página que abre rolada; a escolha é a mesma (#153)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",

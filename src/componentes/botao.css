@@ -44,17 +44,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.botao-linha {
-  margin-top: 12px;
-  color: var(--cinza);
-  font-size: 15px;
-  line-height: 1.35;
-}
 
 @media (min-width: 900px) {
-  .botao-linha {
-    font-size: 16px;
-  }
   .botao {
     height: 56px;
     font-size: 18px;

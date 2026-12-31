@@ -8,6 +8,8 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 
 **Ajustes de 2026-12-30, depois de ver o site no ar:** a pessoa pediu que a página abra sempre no tema claro, que as marcas "Telas de exemplo" e "Cenas de exemplo" saiam, e que Trabalhos apareça inteira também na produção, com ou sem endereço. Mudaram R-07, R-08, R-10, R-17 e R-18.
 
+**Topo no celular, em 2026-12-31:** a pessoa viu oito versões no navegador e escolheu a "Cartão": até 559 px, a tela de exemplo e a foto ficam lado a lado, num cartão. No mesmo dia, tirou a linha embaixo do botão do topo e o nome da etiqueta da foto. Mudaram R-05, R-07 e R-19.
+
 ## Entendimento
 
 - **Resultado:** uma landing page em nome de Ivy Gabriel que leva quem visita a clicar em "Vamos começar", que abre o WhatsApp.
@@ -40,7 +42,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 |---|---|
 | Desenho | O protótipo `viva/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
-| Botão | "Vamos começar", igual em toda a página. Embaixo dele, no topo: "Uma conversa de 30 minutos pelo WhatsApp."; na chamada final: "Pelo WhatsApp." |
+| Botão | "Vamos começar", igual em toda a página. Embaixo dele, nada, nem no topo nem na chamada final (pedidos da pessoa em 2026-12-31) |
 | Topo | Os serviços são IA, automação, sistema, atendimento e site, nesta ordem |
 | Telas | Telas vivas, com conteúdo e fotos de exemplo, no topo, em Serviços, em Sob medida e em Trabalhos. Os ícones e "Como funciona" ficam como estavam. |
 | Som | Só em resposta a um clique ou a uma tecla, um por vez e mais baixo. Rolar e as cenas que andam sozinhas não fazem som. |
@@ -166,7 +168,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero marcar uma conversa de qualquer parte da página, para agir na hora em que decido.
 - **Regras de negócio:**
   - É a única ação principal. Aparece no cabeçalho, no topo, em cada serviço, no fim de cada seção e na chamada final. O "WhatsApp" do rodapé faz o mesmo.
-  - O texto é o mesmo em todo lugar: "Vamos começar". Só no topo e na chamada final há uma linha embaixo: no topo, a duração e o canal da conversa; na chamada final, só o canal.
+  - O texto é o mesmo em todo lugar: "Vamos começar", sem linha embaixo.
   - Abre o WhatsApp com a mensagem pronta, na língua da página e igual em todos os botões. Nada é enviado sem a pessoa tocar em enviar.
   - O número não fica no repositório. Sem ele, na prévia, o botão só mostra um aviso.
   - Todos os botões usam o mesmo ponto do código.
@@ -206,8 +208,9 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e um toque em qualquer ponto do topo também, na frase que está na tela. Rolar com o dedo não conta. Escolha da pessoa em 2026-12-30.
   - As telas de exemplo não levam marca. Escolha da pessoa em 2026-12-30.
   - A foto da pessoa, de perfil e colorida, fica no círculo e olha para a frase. A cor do círculo troca com o serviço; a foto não troca. Escolha dela em 2026-12-28.
-  - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz o nome e a profissão, como em Sobre mim.
-  - Em telas de até 899 px, a foto vem logo depois do botão, antes das opções.
+  - Até 559 px, no lugar do círculo há um cartão da largura do texto, com a mesma cor: a tela de exemplo à esquerda e a foto à direita. Escolha dela em 2026-12-31.
+  - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz só a profissão, "Engenheiro de Software" (pedido da pessoa em 2026-12-31).
+  - Até 559 px, o cartão vem logo depois do texto de apoio, antes do botão. De 560 a 899 px, a foto vem logo depois do botão, antes das opções.
   - A foto não fica no repositório. No lugar dela vai uma silhueta de perfil do mesmo tamanho.
 - **Casos de erro:** sem JavaScript, aparece a frase do começo, completa, com a foto e a tela da IA. Sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).
 - **Critérios de sucesso:**
@@ -215,6 +218,8 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` A passagem termina na frase do começo e não recomeça; clique ou foco de teclado a interrompe.
   - [ ] `[auto]` O leitor de tela lê a frase do começo uma vez só, e os cinco serviços nos botões.
   - [ ] `[auto]` A troca de palavra não empurra o resto da página.
+  - [ ] `[auto]` A 390 × 780 px, do título ao "Vamos começar" cabe tudo na primeira tela.
+  - [ ] `[auto]` Até 559 px, os botões de serviço têm pelo menos 44 × 44 px, e nenhum fica sozinho numa fila.
   - [ ] `[auto]` De 320 a 1920 px, nem a tela, nem a etiqueta, nem o bot cobrem o rosto, e nada passa da borda da página.
   - [ ] `[auto]` A foto tem descrição, em português também na página em inglês (decisão da pessoa, 2026-12-28), e não desloca o resto ao carregar.
   - [ ] `[manual]` Com a foto real, no computador da pessoa, o LCP medido fica dentro do `CONSTRAINTS.md`. O CI mede só com a silhueta.
@@ -317,13 +322,15 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** quem leu tudo precisa do convite ali, sem voltar ao topo. Hipótese.
 - **História:** como gestor convencido, quero agir no fim da página, para não procurar o botão.
 - **Regras de negócio:**
-  - Cinco bots trazem a placa com "Traga o problema." e o botão, uma vez.
+  - Cinco bots trazem a placa com "Traga o problema.", a frase da reunião e o botão, uma vez.
+  - A frase diz que a reunião é diretamente com a pessoa e que a consultoria é gratuita. Embaixo do botão não fica nada. Pedido da pessoa em 2026-12-31.
   - O rodapé tem o logo, as sete seções, o WhatsApp, a cidade e "© 2026 Ivy Gabriel". Nenhuma rede social.
 - **Casos de erro:** com movimento reduzido ou sem JavaScript, a placa já está no lugar.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A placa chega uma vez, em até 3 s, e o botão funciona ao chegar.
   - [ ] `[auto]` O teclado alcança o botão mesmo antes de a placa chegar, e ele fica visível.
   - [ ] `[auto]` A entrada não cria barra de rolagem lateral.
+  - [ ] `[auto]` De 320 a 1920 px, nas duas línguas, a frase cabe na placa, longe dos bots, dos cantos e do botão, e a chegada da fonte não muda o número de linhas.
 - **Dependências:** R-04, R-05, R-06. **Telas:** chamada final e rodapé.
 - **Peso:** valor médio, esforço M, risco médio.
 
@@ -372,16 +379,18 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** a pessoa quer que o nome dela seja a primeira coisa vista. Pedido e escolha dela em 2026-12-28.
 - **História:** como visitante, quero saber de quem é a página já na entrada, sem esperar para ler.
 - **Regras de negócio:**
-  - "IVY GABRIEL" sobe letra por letra em tela cheia, na cor do disco do topo. A cor fecha num círculo até virar o disco. Dura cerca de 2 segundos.
+  - "IVY GABRIEL" sobe letra por letra em tela cheia, na cor do disco do topo. A cor fecha até virar o disco; até 559 px, até virar o cartão (R-07). Dura cerca de 2 segundos.
   - Toque, tecla ou rolagem encerra a abertura na hora.
-  - Não aparece em link direto para uma seção, com movimento reduzido nem sem JavaScript.
+  - Não aparece em link direto para uma seção, ao voltar ou avançar no histórico, ao trocar de idioma, com movimento reduzido nem sem JavaScript.
   - Repete a cada visita, porque o site não guarda nada no aparelho.
+  - Recarregar mostra a abertura sempre, em qualquer ponto da página e com a rede lenta. A página recomeça do topo, e a seção sai do endereço. Com movimento reduzido, não há abertura, e quem recarrega fica onde estava. Pedido da pessoa em 2026-12-31.
   - A troca de frases do topo só começa depois dela.
-- **Casos de erro:** se a fonte ou o script falhar, a página aparece sem a abertura.
+- **Casos de erro:** se a fonte ou o script falhar, a página aparece sem a abertura. Ao recarregar, se a fonte falhar ou passar de meio segundo, o nome sobe na fonte de reserva da página, dentro dos mesmos 2,5 segundos.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A abertura termina em até 2,5 segundos e a página fica livre para clique e leitura.
   - [ ] `[auto]` Toque, tecla e rolagem encerram; o foco vai para o lugar normal.
-  - [ ] `[auto]` Não aparece nos três casos acima; o leitor de tela não a anuncia.
+  - [ ] `[auto]` Não aparece nos casos acima; o leitor de tela não a anuncia.
+  - [ ] `[auto]` Quem recarrega a vê antes de a página acabar de carregar, sem lampejo de cor, e recomeça do topo.
   - [ ] `[auto]` As metas de carregamento do `CONSTRAINTS.md` continuam valendo com ela.
 - **Dependências:** R-07. **Telas:** abertura.
 - **Peso:** valor médio, esforço P, risco médio, por causa do carregamento.

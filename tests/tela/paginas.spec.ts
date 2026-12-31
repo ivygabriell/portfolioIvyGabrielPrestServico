@@ -146,7 +146,7 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
       document.styleSheets[0]?.insertRule('.placa h2 + p { color: #7f97e8 !important; }');
     });
     expect(await violacoesDoAxe(page, { pelaImagem: true })).toEqual([
-      expect.stringMatching(/^color-contrast: p "São 30 minutos.* tem 2\.[34]\d:1/),
+      expect.stringMatching(/^color-contrast: p "Você vai ter uma reunião.* tem 2\.[34]\d:1/),
     ]);
   });
 

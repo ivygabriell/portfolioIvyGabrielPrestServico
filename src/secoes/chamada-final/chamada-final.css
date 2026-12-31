@@ -45,7 +45,10 @@
   line-height: 0.9;
   letter-spacing: -0.065em;
 }
+/* As larguras máximas deixam a frase com as mesmas linhas nas duas línguas e nas três fontes, a 5% de
+   perder uma e a 2,5% de ganhar outra: quatro linhas, depois três e, a partir de 590 px, duas. */
 .placa h2 + p {
+  max-width: 30em;
   margin: 18px 0 32px;
   font-weight: 600;
   font-size: clamp(21px, 2.3vw, 34px);
@@ -67,12 +70,6 @@
     background: var(--tinta-fixa);
     color: #fff;
   }
-}
-.placa .botao-linha {
-  margin-top: 14px;
-  color: #fff;
-  font-weight: 500;
-  font-size: 16px;
 }
 
 .chamada .bot {
@@ -99,11 +96,22 @@
   --lugar: 4;
 }
 
-/* Aqui, o apoio ocupa três linhas na Figtree e, em inglês, só duas na reserva: sem a altura das três,
-   a chegada da fonte empurraria a página. */
-@media (max-width: 362px) {
+@media (max-width: 589px) {
   .placa h2 + p {
-    min-height: 3.6em;
+    max-width: 17.6em;
+  }
+}
+/* O pretty do WebKit criaria a quinta linha. O balance mantém as quatro, sem uma palavra só na última. */
+@media (max-width: 449px) {
+  .placa h2 + p {
+    max-width: 12.5em;
+    text-wrap: balance;
+  }
+}
+/* Com a letra de 21 px, as quatro linhas não caberiam com folga. */
+@media (max-width: 342px) {
+  .placa h2 + p {
+    font-size: 19px;
   }
 }
 
@@ -126,8 +134,5 @@
     height: 66px;
     padding: 0 38px;
     font-size: 21px;
-  }
-  .placa .botao-linha {
-    font-size: 17px;
   }
 }

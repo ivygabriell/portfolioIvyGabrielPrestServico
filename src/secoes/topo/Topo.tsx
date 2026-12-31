@@ -55,7 +55,7 @@ interface Estado {
 }
 
 export function Topo({ textos }: { textos: Textos }) {
-  const { topo, comecar, linhaDoTopo } = textos;
+  const { topo, comecar } = textos;
   const [{ servico, anterior }, setEstado] = useState<Estado>({});
   const secao = useRef<HTMLElement>(null);
   const pilula = useRef<HTMLSpanElement>(null);
@@ -71,8 +71,8 @@ export function Topo({ textos }: { textos: Textos }) {
     if (!palco.current || !rosto) return;
     // Sem o ponteiro por perto, o bot olha para o rosto.
     const olha = () => {
-      const { left, top, width } = rosto.getBoundingClientRect();
-      return { x: left + width * 0.6, y: top + width * 0.4 };
+      const { left, top, width, height } = rosto.getBoundingClientRect();
+      return { x: left + width * 0.6, y: top + height * 0.4 };
     };
     const animados = animarBots(palco.current, { olha, salto });
     bots.current = animados.bots;
@@ -141,7 +141,6 @@ export function Topo({ textos }: { textos: Textos }) {
       <p className="topo-apoio">{topo.apoio}</p>
       <div className="topo-acao">
         <BotaoConversa texto={comecar} />
-        <p className="botao-linha">{linhaDoTopo}</p>
       </div>
       {/* Antes dos botões, como se vê no celular. */}
       <div className="topo-palco" ref={palco}>

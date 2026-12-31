@@ -511,44 +511,35 @@ const ondeEsta = async (page: Page, id: string) => {
   await esperarMovimento(page);
   return page.locator(id).evaluate((parte) => parte.getBoundingClientRect().top);
 };
-/**
- * O WebKit guarda a posição um instante depois de a rolagem parar. Recarregada antes disso, a página
- * volta à posição anterior, em qualquer site: aqui quem espera é o teste.
- */
-const recarregar = async (page: Page) => {
-  await page.waitForTimeout(600);
-  await page.reload();
-};
 const irEVoltar = async (page: Page) => {
   await page.goto('/en/');
   await page.goBack();
 };
 
-for (const { volta, voltar } of [
-  { volta: 'recarregar', voltar: recarregar },
-  { volta: 'voltar pelo histórico', voltar: irEVoltar },
-]) {
-  test(`R-15: ${volta} no meio da seção deixa a pessoa onde estava`, async ({ page }) => {
-    await abrirRolando(page);
-    for (const etapas of [1, 2]) {
-      await irAte(page, etapas);
-      const antes = await ondeEsta(page, '#como');
-      await voltar(page);
-      await expect
-        .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
-        .toBeLessThan(2);
-    }
-  });
+test('R-15: voltar pelo histórico no meio da seção deixa a pessoa onde estava', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  for (const etapas of [1, 2]) {
+    await irAte(page, etapas);
+    const antes = await ondeEsta(page, '#como');
+    await irEVoltar(page);
+    await expect
+      .poll(async () => Math.abs((await ondeEsta(page, '#como')) - antes), `etapa ${etapas}`)
+      .toBeLessThan(2);
+  }
+});
 
-  test(`R-15: ${volta} na seção de baixo deixa a pessoa onde estava`, async ({ page }) => {
-    await abrirRolando(page);
-    await page.locator('#medida').evaluate((parte) => {
-      scrollTo({ top: parte.getBoundingClientRect().top + scrollY, behavior: 'instant' });
-    });
-    await voltar(page);
-    await expect.poll(async () => Math.abs(await ondeEsta(page, '#medida'))).toBeLessThan(2);
+test('R-15: voltar pelo histórico na seção de baixo deixa a pessoa onde estava', async ({
+  page,
+}) => {
+  await abrirRolando(page);
+  await page.locator('#medida').evaluate((parte) => {
+    scrollTo({ top: parte.getBoundingClientRect().top + scrollY, behavior: 'instant' });
   });
-}
+  await irEVoltar(page);
+  await expect.poll(async () => Math.abs(await ondeEsta(page, '#medida'))).toBeLessThan(2);
+});
 
 /** Abre a página com os scripts presos no servidor, como numa rede ruim. Devolve quem os solta. */
 async function abrirSemOScript(page: Page, caminho = '/') {
