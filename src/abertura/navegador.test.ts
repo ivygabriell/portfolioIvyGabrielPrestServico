@@ -195,6 +195,13 @@ describe('R-19: quem recarrega', () => {
     expect(history.scrollRestoration).toBe('auto');
   });
 
+  it('e sai antes de a página carregar deixa o lugar guardado para quando voltar', async () => {
+    await abrirPronta();
+    expect(history.scrollRestoration).toBe('manual');
+    dispatchEvent(new Event('pagehide'));
+    expect(history.scrollRestoration).toBe('auto');
+  });
+
   it('com movimento reduzido, não vê a abertura e fica onde estava', async () => {
     reduzido = true;
     location.hash = '#duvidas';
@@ -210,13 +217,6 @@ it('R-19: a abertura não aparece para quem volta ou avança no histórico', asy
   await abrirPronta();
   expect(aberta()).toBe(false);
   expect(pedidas).toEqual([]);
-});
-
-it('R-19: quem recarregou e saiu antes de a página carregar fica no lugar ao voltar', async () => {
-  chegar('back_forward');
-  history.scrollRestoration = 'manual';
-  await abrirPronta();
-  expect(history.scrollRestoration).toBe('auto');
 });
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {

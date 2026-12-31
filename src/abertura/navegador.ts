@@ -29,10 +29,13 @@ const irAoTopo = () => scrollTo({ top: 0, behavior: 'instant' });
  */
 function recomecarDoTopo(aoAcabar: () => void) {
   history.scrollRestoration = 'manual';
+  const guardarOLugar = () => (history.scrollRestoration = 'auto');
+  // Quem sai antes de a página carregar também volta ao lugar: o Firefox o guarda logo depois deste aviso.
+  addEventListener('pagehide', guardarOLugar);
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   addEventListener('load', () =>
     requestAnimationFrame(() => {
-      history.scrollRestoration = 'auto';
+      guardarOLugar();
       aoAcabar();
     }),
   );
@@ -108,9 +111,6 @@ function abrir() {
 }
 
 const voltou = navegacao?.type === 'back_forward';
-// Quem recarregou e saiu antes de a página carregar a deixou sem guardar o lugar.
-if (voltou) history.scrollRestoration = 'auto';
-
 // Quem volta ou vem de outra página do site, como na troca de idioma, já viu a abertura. Recarregar a
 // mostra sempre: o endereço e a origem ainda são os de quando a pessoa chegou.
 const jaViu = voltou || document.referrer.startsWith(`${location.origin}/`);
