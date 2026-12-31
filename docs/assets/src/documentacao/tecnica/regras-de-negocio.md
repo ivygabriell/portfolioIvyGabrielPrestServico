@@ -91,7 +91,7 @@ Provada em [nao-encontrada.spec.ts](../../../../../tests/tela/nao-encontrada.spe
 
 ### R-18 · Tema claro e escuro
 
-A página abre sempre no claro, também com o aparelho no escuro, e um botão troca. A escolha vale até a página fechar, porque nada é guardado. As telas de exemplo ficam claras nos dois temas.
+A página abre sempre no claro, também com o aparelho no escuro ou com o escurecimento automático do navegador ligado, e um botão troca. A escolha vale até a página fechar, porque nada é guardado. As telas de exemplo ficam claras nos dois temas.
 
 Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 

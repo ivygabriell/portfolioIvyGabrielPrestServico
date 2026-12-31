@@ -144,7 +144,7 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
       await abrirBancada();
       await expect(fundo).toHaveCSS('background-color', claro);
       const noClaro = await cores(page);
-      expect(noClaro.join()).toContain(' light: rgb(247, 242, 234)');
+      expect(noClaro.join()).toMatch(/ light( only)?: rgb\(247, 242, 234\)/);
       await page.getByRole('button', { name: pt.temaEscuro }).click();
       await expect(fundo).toHaveCSS('background-color', escuro);
       expect(await cores(page)).toEqual(noClaro);
