@@ -221,15 +221,15 @@
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
-        "src/secoes/como-funciona/como-funciona.css": "f5d1441f4d02",
+        "src/secoes/como-funciona/como-funciona.css": "7da5269068e3",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
         "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
         "src/secoes/como-funciona/figuras.tsx": "93685aa6ebf7",
-        "src/secoes/como-funciona/linha.ts": "231aa82fae48",
+        "src/secoes/como-funciona/linha.ts": "b51c256a986a",
         "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
-        "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
+        "src/secoes/como-funciona/rolar.ts": "561127257513",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
         "src/secoes/duvidas/Duvidas.tsx": "d7b04712604d",
         "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
@@ -283,8 +283,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "42b447c23e95",
-      "note": "o R-22 passou a citar também o iPad; a regra é a mesma"
+      "text": "d736eaa1cd16"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
