@@ -67,6 +67,12 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => alturaDaTela);
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(40);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(56);
+  // A linha de quem já tem algo pronto fica perto do pé da tela; o título, no alto.
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.matches('.como-pronto') ? alturaDaTela - 116 : 0;
+  });
   // Parada, a seção tem 700 px; rolando, uma tela e mais 3.000 px.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     () => new DOMRect(0, topo, 1280, alta() ? alturaDaTela + 3000 : 700),

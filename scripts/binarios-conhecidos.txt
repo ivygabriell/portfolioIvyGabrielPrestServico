@@ -23,7 +23,9 @@ e51ad0a7572e28607951922de92d608b2426a747044a1e6dbcebdca8641ff011  processo/telas
 faf7dfd502998d234f12f1b02a6ab1b0baaa067bbc9f7c906dd9b2b9549c299b  processo/telas/capturas/R-08-servicos-abertas-360.png
 007226d83c70cd2e12e6231d1a4d0f180a9d4339d47574af4e44bb7ffacc2562  processo/telas/capturas/R-09-como-funciona-rolando-1280.png
 75d62e1ff706cb29c27118544bea4e5b45f1a37294e61502f3ea3d18b7c3ee54  processo/telas/capturas/R-09-como-funciona-rolando-1280.png
+ac1b6e3f61e00970b9325027e919074b6d86915937443ed035f155bec2f9137d  processo/telas/capturas/R-09-como-funciona-rolando-1280.png
 20b6e53ad1496eeb86baffc17633ef8c6bbb02a9362844cc35ccfd65f7379ba6  processo/telas/capturas/R-09-como-funciona-rolando-360.png
+5891c2edbe5b7571664b20ef3e86e9086d14dbca17ee095291033c78dbcfad95  processo/telas/capturas/R-09-como-funciona-rolando-360.png
 ee9c3ca5fad5922e400b87fe90834d4d9e7779728e1b6b9515d0555d08cf862b  processo/telas/capturas/R-09-como-funciona-rolando-360.png
 0c846914e4ef04d467d6f91b4117aee3cbb70c4342bb2f243802c5f3a13eb31e  processo/telas/capturas/R-10-sob-medida-construindo-1280.png
 35bc667c062930354c52bba0cde82b03300a905d6845977123ea5c0c45d44566  processo/telas/capturas/R-10-sob-medida-construindo-1280.png

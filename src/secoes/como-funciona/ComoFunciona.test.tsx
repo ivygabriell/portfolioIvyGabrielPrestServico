@@ -37,7 +37,14 @@ it('R-09: cada etapa é um item de uma lista só, na ordem', () => {
 it('R-09: embaixo das etapas, a linha de quem já tem algo pronto', () => {
   abrir(pt);
   expect(textosDe('ol ~ p, div:has(> ol) ~ p')).toEqual([
-    'Já tem algo pronto ou pela metade? Começo analisando o que dá para aproveitar.',
+    'Já tem algo pronto ou pela metade? Começo analisando o que dá para aproveitar. Posso te ajudar a melhorar ou finalizar isso.',
+  ]);
+});
+
+it('R-03: em inglês, a linha de quem já tem algo pronto traz a mesma oferta', () => {
+  abrir(en);
+  expect(textosDe('ol ~ p, div:has(> ol) ~ p')).toEqual([
+    'Already have something finished or half done? I start by looking at what can be reused. I can help you improve or finish it.',
   ]);
 });
 

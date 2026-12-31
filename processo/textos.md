@@ -69,7 +69,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | **Proposta** · Monto uma solução para o seu caso, com escopo, prazo e preço fechado. | **Proposal** · I put together a solution for your case, with scope, timeline and a fixed price. |
 | **Construção** · Você vê o andamento e dá a sua opinião. | **Build** · You see the progress and give your opinion. |
 | **Entrega** · Implanto, treino sua equipe e entrego o código. | **Delivery** · I deploy it, train your team and hand over the code. |
-| **Já tem algo pronto ou pela metade?** Começo analisando o que dá para aproveitar. | **Already have something finished or half done?** I start by looking at what can be reused. |
+| **Já tem algo pronto ou pela metade?** Começo analisando o que dá para aproveitar. Posso te ajudar a melhorar ou finalizar isso. | **Already have something finished or half done?** I start by looking at what can be reused. I can help you improve or finish it. |
 
 Nas figuras, em ordem. O nome é fictício, e a frase do balão ocupa duas linhas.
 
