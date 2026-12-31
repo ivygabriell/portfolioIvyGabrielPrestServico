@@ -30,10 +30,10 @@
         "public/icone.svg": "fbe635ee08e4",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/estilos/fonte.css": "6aa22cffa61c",
-        "src/estilos/tokens.css": "390b9d59d7e9"
+        "src/estilos/tokens.css": "9e496c5fd1d1"
       },
       "text": "b1e5be9255bc",
-      "note": "saiu só o bloco do tema escuro do aparelho; as cores, a letra e o logo são os mesmos (#151)"
+      "note": "só mudou o color-scheme, para o navegador não escurecer a página sozinho; as cores são as mesmas (#151)"
     },
     {
       "doc": "README.md#a-página-em-movimento",
@@ -63,7 +63,7 @@
       "media": ["docs/assets/src/pecas.html"],
       "seen": {
         "scripts/servir.mjs": "91711a8a0334",
-        "src/paginas/Documento.tsx": "194bc32c8352",
+        "src/paginas/Documento.tsx": "d8cb42b9cdb7",
         "src/paginas/Inicio.tsx": "78134053d0ad",
         "src/paginas/NaoEncontrada.tsx": "6a6ed5efcb1a",
         "src/paginas/nao-encontrada.css": "31cd5cfc7f55",
@@ -71,7 +71,7 @@
         "wrangler.json": "568f77152aae"
       },
       "text": "8d4814bfa215",
-      "note": "mudaram as metas de cor da barra e a cor do 404 no escuro, que a seção não cita (#151)"
+      "note": "mudou só a meta do color-scheme, que a seção não cita (#151)"
     },
     {
       "doc": "README.md#do-código-às-quatro-páginas",
@@ -106,7 +106,7 @@
       "seen": {
         "src/abertura/Abertura.tsx": "db04bf02440d",
         "src/abertura/abertura.css": "4694a9ade676",
-        "src/abertura/navegador.ts": "7bafa2537fba",
+        "src/abertura/navegador.ts": "6094e1a9d202",
         "src/abertura/prazo.ts": "cf07ab13171b",
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
@@ -121,8 +121,7 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "eaf86b0aa7b0",
-      "note": "o conserto do Firefox ao sair antes de a página carregar não muda o que a seção diz (#153)"
+      "text": "2f2ef4875fda"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -193,7 +192,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "db3c8da8fdaa",
+        "processo/requisitos.md": "a50021cc69cd",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -282,7 +281,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "7579efc1c04f"
+      "text": "cef7d03c771b"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -389,9 +388,10 @@
         "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
         "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
         "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
-        "processo/decisoes/004-movimento-depois-da-abertura.md": "e4e6df56dcfe"
+        "processo/decisoes/004-movimento-depois-da-abertura.md": "e57c13d83ed6"
       },
-      "text": "61c3b64dd6b0"
+      "text": "61c3b64dd6b0",
+      "note": "a decisão 004 só trocou o exemplo da página que abre rolada; a escolha é a mesma (#153)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
