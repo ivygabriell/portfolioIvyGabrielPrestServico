@@ -338,12 +338,14 @@ test('R-14, R-15: sem movimento, o bot acompanha o bloco que cresce depois', asy
     .toBeLessThan(1);
 });
 
-/** Passa pela seção, como quem chega rolando, e espera os blocos entrarem. */
+/** Passa por cada fileira, como quem chega rolando, e espera os blocos dela entrarem. */
 async function chegarNaSecao(page: Page) {
-  await page
-    .locator('#duvidas h2')
-    .evaluate((titulo) => titulo.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect(page.locator('#duvidas [data-espera]')).toHaveCount(0);
+  for (const fileira of await page.locator('.duvidas-quadro ul').all()) {
+    await fileira.evaluate((lista) =>
+      lista.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await expect(fileira.locator('[data-espera]')).toHaveCount(0);
+  }
 }
 
 for (const { width, height } of [

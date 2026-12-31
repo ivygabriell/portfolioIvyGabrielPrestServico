@@ -27,6 +27,10 @@ export const tocarEMedir = (titulo: Locator, demora = 0) =>
         /grid|padding|height/.test(animacao.transitionProperty);
 
       scrollBy({ top: botao.getBoundingClientRect().top - NO_MEIO, behavior: 'instant' });
+      // Enquanto entra, o bloco ainda está abaixo do lugar dele.
+      const entrando = () =>
+        [...secao.querySelectorAll('li')].some((bloco) => bloco.getAnimations().length > 0);
+      while (entrando()) await quadro();
       // O navegador ainda pode ajustar a rolagem no quadro seguinte.
       await quadro();
       await quadro();
