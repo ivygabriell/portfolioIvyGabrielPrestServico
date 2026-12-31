@@ -10,6 +10,8 @@ Situação: **aprovado pela pessoa em 2026-12-24**. As tarefas vivem nas issues 
 
 **Situação em 2026-12-30:** as nove seções e a abertura estão na `main`. Restam só os PRs do fim, da conferência (#23) e da documentação (#24), e a publicação, que espera o ok da pessoa. No caminho, a #134 mudou a ordem: o movimento das seções passou a chegar depois da abertura (decisão 004), e as últimas seções entraram empilhadas, uma sobre a outra.
 
+**Situação em 2026-12-31:** o plano terminou, e o site está no ar em endereço provisório desde 2026-12-30. O que veio depois, das issues #151 a #169, está só nas issues.
+
 ## Overview
 
 Reconstruir em React a página aprovada, em português e inglês, com as proteções e os testes antes das seções. Nada é publicado neste plano.
@@ -115,4 +117,4 @@ Correm juntas todas as tarefas prontas: as dependências já estão na `main`, e
 
 ## Open Questions
 
-Só para publicar, e só da pessoa: a conta na Cloudflare, o domínio `.com`, os sons e o "Vamos começar" num celular, e o ok final. Os endereços dos trabalhos podem vir depois. As fotos e o número do WhatsApp já estão no computador dela, em `privado/`.
+Só da pessoa: o domínio `.com`, o "Vamos começar" num celular e os endereços dos trabalhos. Cada publicação nova pede outro ok.

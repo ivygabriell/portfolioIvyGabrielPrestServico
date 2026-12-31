@@ -2,7 +2,7 @@
 
 Situação: **aprovada pela pessoa em 2026-12-28**, com a página inteira, os textos nas duas línguas e os trabalhos de exemplo. No mesmo dia, ela aprovou a segunda revisão: a copy completa, IA e Automação no topo, as telas vivas e o som só de clique. As escolhas técnicas são da Lead. Muda a [`SPEC.md`](SPEC.md). Onde as duas divergem, vale esta. O resto da `SPEC.md` continua valendo, inclusive as metas.
 
-Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua seção para o `processo/textos.md` junto com o código.
+Os textos estão em `processo/textos.md`.
 
 ## O que muda
 

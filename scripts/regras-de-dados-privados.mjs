@@ -70,12 +70,12 @@ const EMAILS_ACEITOS = [
   /@\dx\.(?:png|jpe?g|webp|avif|gif)$/i,
 ];
 
-const TEXTOS_APROVADOS = ['processo/textos.md', 'processo/textos-desenho-novo.md'];
+const TEXTOS_APROVADOS = 'processo/textos.md';
 
 /** Onde os dados de uma tela valem. Este arquivo entra porque também os traz, nas listas abaixo. */
 const arquivosDaTela = (/** @type {string} */ tela) => [
   `src/aparelhos/telas/${tela}.textos.ts`,
-  ...TEXTOS_APROVADOS,
+  TEXTOS_APROVADOS,
   'scripts/regras-de-dados-privados.mjs',
 ];
 

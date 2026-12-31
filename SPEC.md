@@ -190,7 +190,7 @@ Copiado e adaptado, sem ligação entre os dois: a geração das páginas (`gera
 
 ## Open Questions
 
-Nenhuma trava a construção. Para antes de publicar: a compra do domínio e a conta na Cloudflare.
+Nenhuma trava a construção. O site está no ar em endereço provisório desde 2026-12-30; falta a compra do domínio (decisão 003).
 
 ## Fontes
 

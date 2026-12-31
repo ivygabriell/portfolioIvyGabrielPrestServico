@@ -14,7 +14,7 @@ const EXEMPLO = ['ivy.techh', 'gmail.com'].join('@');
 const emReais = (numero: string) => ['R', ` ${numero}`].join('$');
 const PRECO = emReais('999');
 const TELA = 'src/aparelhos/telas/entrar.textos.ts';
-const ARQUIVOS = [TELA, 'processo/textos.md', 'processo/textos-desenho-novo.md'];
+const ARQUIVOS = [TELA, 'processo/textos.md'];
 
 const tiposEm = (caminho: string | undefined, texto: string, termos: RegExp[] = []) =>
   acharNoTexto(texto, termos, [], caminho).map(({ tipo }) => tipo);
@@ -82,7 +82,6 @@ it.each(casos)('aceita $valor na tela $tela e nos textos aprovados', ({ tela, va
   const preco = emReais(valor);
   expect(tiposEm(textosDe(tela), `preco: '${preco}',`)).toEqual([]);
   expect(tiposEm('processo/textos.md', `| Tela | A · ${preco} · B | C · ${preco} |`)).toEqual([]);
-  expect(tiposEm('processo/textos-desenho-novo.md', `| ${preco} |`)).toEqual([]);
 });
 
 it.each(casos)('R-01: $valor, da tela $tela, continua acusado fora dela', ({ valor }) => {
@@ -108,11 +107,7 @@ it.each(casos)(
 );
 
 it('R-01: a lista da trava é só a que a pessoa aprovou, com os arquivos de cada dado', () => {
-  const comuns = [
-    'processo/textos.md',
-    'processo/textos-desenho-novo.md',
-    'scripts/regras-de-dados-privados.mjs',
-  ];
+  const comuns = ['processo/textos.md', 'scripts/regras-de-dados-privados.mjs'];
   expect(EXEMPLOS_ACEITOS).toEqual([
     { tipo: 'e-mail', texto: EXEMPLO, arquivos: [TELA, ...comuns] },
     ...casos.map(({ tela, valor }) => ({
