@@ -6,6 +6,7 @@ fea8007b28bcd7dc05c191ecec5108b66a9d84ffa9cf60a234e71e93f2dde2e0  processo/telas
 e071896f7b1926e6decd3f6219be050549db4d4ff8e0d3b2e2df280515f468fa  processo/telas/capturas/R-07-topo-atendimento-360.png
 aaee458da990065806f44dda397f2943de019262ae6872d0f9901d773ed55777  processo/telas/capturas/R-07-topo-automacao-1280.png
 85935b77a3f47e0d1a76895c400cb3ad300bbffead5dffca61b64766c98bacbe  processo/telas/capturas/R-07-topo-automacao-360.png
+a68cdf209f06de4f71edbd33f5d273c85505df16de9a57719f19ed21d88b9ea0  processo/telas/capturas/R-07-topo-cartao.png
 6e1165654cae5334e41c147ad3811831cdc4752d3c96bf8e56be2213f733eeba  processo/telas/capturas/R-07-topo-painel-1280.png
 7d52d01b82d949c1b8718112e00664ce15fdd4dfc23f3ec87fe89d80cbc44ca0  processo/telas/capturas/R-07-topo-painel-360.png
 cf196b615bff43f4f3ba41a2ffb786d887041377e817ccbb16fa8662cfcb3a7c  processo/telas/capturas/R-07-topo-sistema-1280.png
