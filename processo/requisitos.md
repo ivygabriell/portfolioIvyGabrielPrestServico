@@ -6,7 +6,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 
 **Segunda revisão de 2026-12-28:** a pessoa mandou a copy completa, pôs IA e Automação no topo, escolheu telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e aprovou a página com os sons refeitos. Mudaram R-04, R-05, R-07, R-08, R-10, R-12, R-13, R-17, R-21 e R-22. O protótipo passou a ser o `viva/`.
 
-**Ajustes de 2026-12-30, depois de ver o site no ar:** a pessoa pediu que a página abra sempre no tema claro, que as marcas "Telas de exemplo" e "Cenas de exemplo" saiam, e que Trabalhos apareça inteira também na produção, com ou sem endereço. Mudaram R-07, R-08, R-17 e R-18.
+**Ajustes de 2026-12-30, depois de ver o site no ar:** a pessoa pediu que a página abra sempre no tema claro, que as marcas "Telas de exemplo" e "Cenas de exemplo" saiam, e que Trabalhos apareça inteira também na produção, com ou sem endereço. Mudaram R-07, R-08, R-10, R-17 e R-18.
 
 ## Entendimento
 
@@ -265,6 +265,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Dois cartões lado a lado. "Pronto" fica parado, cinza, com palavras de modelo. "Sob medida" aparece como planta, e cada parte entra no lugar até virar o site e o atendimento de uma cafeteria.
   - Os três motivos ficam embaixo e ganham cor enquanto a cena avança.
   - A cena toca uma vez, quando aparece, e dura menos de 5 segundos. "Ver de novo" repete.
+  - Os cartões não levam marca de exemplo. Escolha da pessoa em 2026-12-30.
 - **Casos de erro:** com movimento reduzido ou sem JavaScript, os dois cartões aparecem prontos, e "Ver de novo" não aparece.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A cena toca uma vez ao aparecer, termina em até 5 segundos e repete pelo botão, com clique e teclado.
