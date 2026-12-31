@@ -38,6 +38,6 @@ Clicados na ordem, eles fazem a primeira nota de `etapa`, o toque curto, a terce
 - O som sai em até 0,3 segundo ou não sai. Só o toque com o dedo, enquanto o aparelho liga o áudio, tem até 1 segundo, e um gesto novo o cancela.
 - O estado do áudio não prova que ele toca: no iPhone, ele pode dizer `running` [com o relógio parado](https://bugs.webkit.org/show_bug.cgi?id=276687). O tocador olha o relógio, o `currentTime`. Se ele não anda em 0,3 segundo depois de um som, o som é desligado, para não sair atrasado. O gesto seguinte fecha esse áudio e abre outro.
 - O áudio que não volta de uma pausa ou interrupção é trocado depois de 1 segundo parado. Se a troca não adianta, a espera dobra, para o aparelho que só é lento ter tempo de ligar.
-- O que o tocador não percebe: o relógio anda e nada sai, o outro caso do mesmo defeito do iPhone. Só recarregar ou abrir a página de novo resolve.
+- O que o tocador não percebe: o relógio anda e nada sai, o outro caso do mesmo defeito do iPhone. [Quem relatou](https://bugs.webkit.org/show_bug.cgi?id=276687#c0) só resolveu fechando a aba e abrindo outra.
 - Não escolha um tipo em `navigator.audioSession` nem ponha `<audio>` ou `<video>` na página. Só com Web Audio, o iPhone mistura o site com a música da pessoa. Em troca, o silencioso cala o site.
 - O áudio de mentira que imita o iPhone está em `iphone.test.ts`. Ele não substitui ouvir num aparelho de verdade.
