@@ -1027,21 +1027,24 @@ test('R-06: de 560 px em diante, o bot fica parado no ombro do disco, à esquerd
   expect(Math.abs(bot.y + bot.height - disco.y - disco.height * 0.124 - 2)).toBeLessThan(1);
 });
 
-test('R-06: sem o ponteiro por perto, o bot olha para o rosto', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
-  const bot = await page.locator('.topo .bot').boundingBox();
-  const disco = await page.locator('.topo-disco').boundingBox();
-  if (!bot || !disco) throw new Error('falta o bot ou o disco');
-  const x = disco.x + disco.width * 0.6 - bot.x - bot.width / 2;
-  const y = disco.y + disco.height * 0.4 - bot.y - bot.height / 2;
-  // O começo do desenho muda com o olhar, e não com o piscar.
-  const ponto = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number) ?? [];
-  const esperado = ponto(olho(-1, mirar(x, y)));
-  await expect(async () => {
-    await page.keyboard.press('Shift');
-    const agora = ponto(await page.locator('.topo .bot path').first().getAttribute('d'));
-    expect(agora[0]).toBeCloseTo(esperado[0] ?? NaN, 0);
-    expect(agora[1]).toBeCloseTo(esperado[1] ?? NaN, 0);
-  }).toPass({ timeout: 10_000 });
-});
+for (const width of [390, 1280])
+  test(`R-06: a ${width} px, sem o ponteiro por perto, o bot olha para o rosto`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const bot = await page.locator('.topo .bot').boundingBox();
+    const disco = await page.locator('.topo-disco').boundingBox();
+    if (!bot || !disco) throw new Error('falta o bot ou o disco');
+    const x = disco.x + disco.width * 0.6 - bot.x - bot.width / 2;
+    const y = disco.y + disco.height * 0.4 - bot.y - bot.height / 2;
+    // O começo do desenho muda com o olhar, e não com o piscar.
+    const ponto = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number) ?? [];
+    const esperado = ponto(olho(-1, mirar(x, y)));
+    await expect(async () => {
+      await page.keyboard.press('Shift');
+      const agora = ponto(await page.locator('.topo .bot path').first().getAttribute('d'));
+      expect(agora[0]).toBeCloseTo(esperado[0] ?? NaN, 0);
+      expect(agora[1]).toBeCloseTo(esperado[1] ?? NaN, 0);
+    }).toPass({ timeout: 10_000 });
+  });
