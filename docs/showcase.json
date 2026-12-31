@@ -102,7 +102,7 @@
       "seen": {
         "src/abertura/Abertura.tsx": "db04bf02440d",
         "src/abertura/abertura.css": "4694a9ade676",
-        "src/abertura/navegador.ts": "795b5bb0c616",
+        "src/abertura/navegador.ts": "366d30008fc2",
         "src/abertura/prazo.ts": "cf07ab13171b",
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
@@ -117,7 +117,7 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "24cae811e597"
+      "text": "b84ce502dda4"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -186,7 +186,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "4b0a82e112a2",
+        "processo/requisitos.md": "f85094321fea",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -276,7 +276,7 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "d6c8b9486196"
+      "text": "1ad35e7a80b5"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -391,9 +391,10 @@
         "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
         "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
         "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
-        "processo/decisoes/004-movimento-depois-da-abertura.md": "e4e6df56dcfe"
+        "processo/decisoes/004-movimento-depois-da-abertura.md": "e57c13d83ed6"
       },
-      "text": "61c3b64dd6b0"
+      "text": "61c3b64dd6b0",
+      "note": "a decisão 004 só trocou o exemplo de página que abre rolada: voltar pelo histórico, e não recarregar"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
