@@ -3,9 +3,10 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { acharNaPagina } from './apoio/busca';
 import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
-import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
+import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -429,6 +430,37 @@ test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai 
     });
   expect(y).toBe(0);
 });
+
+test('R-12: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta da altura', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarReact(page);
+  await chegarNaSecao(page);
+  // O primeiro toque liga as transições de Serviços.
+  await tocarEMedir(perguntas(page).nth(3));
+  expect(await alturaAoFechar(perguntas(page).nth(3))).toBeGreaterThan(0.95);
+});
+
+for (const { onde, width } of [
+  { onde: 'na lista', width: 390 },
+  { onde: 'no computador', width: 1280 },
+])
+  test(`R-12: ${onde}, a busca do navegador acha a resposta fechada, e ela abre à vista`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await esperarReact(page);
+    const { pergunta, resposta } = pt.duvidas.itens[7];
+    await expect.poll(() => acharNaPagina(page, resposta)).toBe(true);
+    // O teste não abre a busca do navegador. O endereço com # abre o texto pelo mesmo caminho.
+    await page.evaluate(() => (location.hash = 'duvida-8'));
+    await expect(page.getByRole('button', { name: pergunta, expanded: true })).toBeVisible();
+    await expect(page.getByText(resposta)).toBeInViewport();
+    await expect(respostas(page)).toHaveCount(width < 900 ? 2 : 1);
+  });
 
 test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {
   await page.goto('/');

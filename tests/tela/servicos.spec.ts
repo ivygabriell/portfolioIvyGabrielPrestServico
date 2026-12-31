@@ -3,8 +3,9 @@ import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { acharNaPagina } from './apoio/busca';
 import { FOLGA } from './apoio/folga';
-import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
+import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -696,6 +697,53 @@ test('R-14: reduzir o movimento com os fluxos andando os deixa completos', async
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => tempos(page)).toEqual([]);
   await expect(page.locator('.servicos-pausa')).toBeHidden();
+});
+
+test('R-08: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta da altura', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarReact(page);
+  await chegarNaSecao(page);
+  // O primeiro toque liga as transições de Serviços.
+  await tocarEMedir(frases(page).nth(3));
+  expect(await alturaAoFechar(frases(page).nth(3))).toBeGreaterThan(0.95);
+});
+
+for (const { onde, width } of [
+  { onde: 'na lista', width: 390 },
+  { onde: 'no computador', width: 1280 },
+])
+  test(`R-08: ${onde}, a busca do navegador acha o serviço fechado, e ele abre à vista`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await esperarReact(page);
+    const { frase, resumo } = pt.servicos.itens[7];
+    await expect.poll(() => acharNaPagina(page, resumo)).toBe(true);
+    // O teste não abre a busca do navegador. O endereço com # abre o texto pelo mesmo caminho, e pede
+    // um id dentro dele.
+    await page.getByText(resumo).evaluate((texto) => {
+      texto.id = 'achado';
+      location.hash = 'achado';
+    });
+    await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
+    await expect(page.getByText(resumo)).toBeInViewport();
+    await expect(page.locator('.servicos-aberto')).toHaveCount(width < 900 ? 2 : 1);
+  });
+
+test('R-14: o serviço que fecha solta o Tab na hora, com o texto ainda ao alcance da busca', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await esperarReact(page);
+  await frases(page).first().click();
+  await expect(frases(page).first()).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.servicos-acoes').first()).toBeHidden();
+  await expect.poll(() => acharNaPagina(page, pt.servicos.itens[0].resumo)).toBe(true);
 });
 
 test('R-08: no papel, os onze serviços aparecem, com letra escura e sem fundo', async ({

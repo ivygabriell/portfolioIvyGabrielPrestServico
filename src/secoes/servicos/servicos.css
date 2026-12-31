@@ -512,6 +512,9 @@
     grid-row: 2;
     /* Embaixo, o lugar do bot, que pode estar na frase seguinte. */
     padding-bottom: 36px;
+    /* Fechado, sobra 1 px além do espaço de baixo: a busca do Safari pula o que está numa caixa cortada
+       sem altura nenhuma. A linha continua em zero. */
+    min-height: 37px;
     transition:
       opacity 0.15s,
       visibility 0s 0.15s;
