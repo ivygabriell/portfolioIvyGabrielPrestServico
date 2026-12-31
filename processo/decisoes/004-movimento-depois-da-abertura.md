@@ -17,7 +17,7 @@ Com Dúvidas, a abertura estava em 86.743 bytes no build e 89.332 na rede. Topo,
 ## Decisão
 
 - **Um arquivo só.** `src/secoes/movimentos.ts` reúne o movimento de todas as seções e o movimento comum delas. O React continua dono do conteúdo, que já está no HTML.
-- **Pedido na primeira interação:** rolar, mover o ponteiro, tocar ou usar uma tecla. Todo caminho até uma seção de baixo passa por uma delas. A página que já abre rolada, por um link direto, ao recarregar ou ao voltar, o pede na hora.
+- **Pedido na primeira interação:** rolar, mover o ponteiro, tocar ou usar uma tecla. Todo caminho até uma seção de baixo passa por uma delas. A página que já abre rolada, por um link direto ou ao voltar pelo histórico, o pede na hora.
 - **Nada é escondido antes de ele chegar.** Com o arquivo atrasado, o que já está à vista aparece pronto, em vez de tocar: é a mesma regra que valia para o que estava à vista quando o script chegava. Sem o arquivo, a página fica inteira e parada, e tudo o que responde ao toque continua respondendo.
 - **O que segura a página fica na abertura:** o que evita que ela ande num toque ou que muda a altura de uma seção.
 - **A lista de trabalhos sai do JavaScript.** O build põe os trabalhos no HTML, na língua da página, e o navegador os lê de lá (`src/secoes/trabalhos/da-pagina.ts`). Acrescentar um trabalho continua sendo mexer só na `LISTA`, e ele não pesa mais na abertura.
@@ -37,7 +37,7 @@ Bytes comprimidos na abertura de `/`, com Dúvidas. A rede é a conta do Lightho
 | As cenas e o movimento comum depois (ensaio) | 82.220 | não medida |
 | As seções de baixo inteiras depois (ensaio) | 78.503 | 81.093 |
 
-A página que já abre rolada, como `/#duvidas` ou ao recarregar no meio, baixa o arquivo na hora: 90.139 bytes na rede, contra 89.480 antes, os dois já com a correção da #116. São cerca de 660 bytes a mais, o custo de vir em dois arquivos. A meta e o `npm run lhci` medem a página sem âncora, e isso não muda.
+A página que já abre rolada, como `/#duvidas` ou ao voltar pelo histórico, baixa o arquivo na hora: 90.139 bytes na rede, contra 89.480 antes, os dois já com a correção da #116. São cerca de 660 bytes a mais, o custo de vir em dois arquivos. A meta e o `npm run lhci` medem a página sem âncora, e isso não muda.
 
 ## Alternativas consideradas
 

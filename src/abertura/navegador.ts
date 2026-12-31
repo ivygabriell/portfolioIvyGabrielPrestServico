@@ -24,21 +24,28 @@ const irAoTopo = () => scrollTo({ top: 0, behavior: 'instant' });
 
 /**
  * Quem recarrega recomeça do topo, em qualquer ponto da página e com qualquer endereço. Pede ao navegador
- * que não devolva a pessoa ao lugar e avisa quando ele já não pode fazer isso: o Chromium devolve mesmo
- * assim, no primeiro quadro.
+ * que não devolva a pessoa ao lugar e, até a página carregar ou a pessoa interagir, desfaz a volta: o
+ * Chromium a devolve mesmo assim, no primeiro quadro. O sinal avisa quando isso acaba.
  */
-function recomecarDoTopo(aoAcabar: () => void) {
-  history.scrollRestoration = 'manual';
+function recomecarDoTopo(): AbortSignal {
+  const fim = new AbortController();
+  const { signal } = fim;
+  const acabar = () => fim.abort();
   const guardarOLugar = () => (history.scrollRestoration = 'auto');
-  // Quem sai antes de a página carregar também volta ao lugar: o Firefox o guarda logo depois deste aviso.
-  addEventListener('pagehide', guardarOLugar);
+  history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  addEventListener('scroll', irAoTopo, { signal, capture: true, passive: true });
+  for (const nome of ENCERRAM)
+    addEventListener(nome, acabar, { signal, capture: true, passive: true });
   addEventListener('load', () =>
     requestAnimationFrame(() => {
       guardarOLugar();
-      aoAcabar();
+      acabar();
     }),
   );
+  // Quem sai antes de a página carregar também volta ao lugar: o Firefox o guarda logo depois deste aviso.
+  addEventListener('pagehide', guardarOLugar);
+  return signal;
 }
 
 /** A cor, da tela inteira até a forma do disco do topo: um círculo ou, no celular, um cartão. */
@@ -90,7 +97,7 @@ function abrir() {
   const { signal } = fim;
   const ouvir = { signal, capture: true, passive: true };
   let animacoes: Animation[] = [];
-  let recomecando = recarregou;
+  const recomeco = recarregou ? recomecarDoTopo() : AbortSignal.abort();
 
   function terminar() {
     if (signal.aborted) return;
@@ -101,26 +108,31 @@ function abrir() {
   }
 
   async function correr() {
-    const prazo = setTimeout(terminar, PRAZO_DA_FONTE);
-    await Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
-    clearTimeout(prazo);
-    if (signal.aborted) return;
+    const pronta = Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
+    const chegou = await Promise.race([
+      pronta.then(() => true),
+      new Promise<boolean>((passou) => setTimeout(passou, PRAZO_DA_FONTE, false)),
+    ]).catch(() => false);
+    // Quem recarrega vê o nome sempre: sem a Figtree, ele sobe na fonte de reserva, como o resto da página.
+    if (signal.aborted || !(chegou || recarregou)) return;
     // O disco é medido no lugar em que a pessoa vai vê-lo.
-    if (recomecando) irAoTopo();
+    if (!recomeco.aborted) irAoTopo();
     animacoes = mover();
     await Promise.all(animacoes.map(({ finished }) => finished));
   }
 
-  if (recarregou) recomecarDoTopo(() => (recomecando = false));
   raiz.dataset.abertura = '';
   for (const nome of ENCERRAM) addEventListener(nome, terminar, ouvir);
   // Até a página recarregada acabar de carregar, quem rola é o navegador, e não a pessoa.
-  addEventListener('scroll', () => (recomecando ? irAoTopo() : terminar()), ouvir);
+  addEventListener('scroll', () => recomeco.aborted && terminar(), ouvir);
   // O primeiro quadro só vem com o estilo pronto e a aba à vista: é aí que a pessoa começa a ver.
   requestAnimationFrame(() => void correr().then(terminar, terminar));
 }
 
 const voltou = navegacao?.type === 'back_forward';
+// Idem para o WebKit, que só olha isto na volta, e não na saída.
+if (voltou) history.scrollRestoration = 'auto';
+
 // Quem volta ou vem de outra página do site, como na troca de idioma, já viu a abertura. Recarregar a
 // mostra sempre: o endereço e a origem ainda são os de quando a pessoa chegou.
 const jaViu = voltou || document.referrer.startsWith(`${location.origin}/`);

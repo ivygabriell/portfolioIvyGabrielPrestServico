@@ -383,9 +383,9 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Toque, tecla ou rolagem encerra a abertura na hora.
   - Não aparece em link direto para uma seção, ao voltar ou avançar no histórico, ao trocar de idioma, com movimento reduzido nem sem JavaScript.
   - Repete a cada visita, porque o site não guarda nada no aparelho.
-  - Recarregar mostra a abertura sempre, em qualquer ponto da página e com a rede lenta. A página recomeça do topo, e a seção sai do endereço. Pedido da pessoa em 2026-12-31.
+  - Recarregar mostra a abertura sempre, em qualquer ponto da página e com a rede lenta. A página recomeça do topo, e a seção sai do endereço. Com movimento reduzido, não há abertura, e quem recarrega fica onde estava. Pedido da pessoa em 2026-12-31.
   - A troca de frases do topo só começa depois dela.
-- **Casos de erro:** se a fonte ou o script falhar, a página aparece sem a abertura.
+- **Casos de erro:** se a fonte ou o script falhar, a página aparece sem a abertura. Ao recarregar, se a fonte falhar ou passar de meio segundo, o nome sobe na fonte de reserva da página, dentro dos mesmos 2,5 segundos.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A abertura termina em até 2,5 segundos e a página fica livre para clique e leitura.
   - [ ] `[auto]` Toque, tecla e rolagem encerram; o foco vai para o lugar normal.

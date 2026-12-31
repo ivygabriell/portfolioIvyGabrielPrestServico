@@ -108,7 +108,7 @@ Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 | Trocando de idioma                       | Não           |
 | Com movimento reduzido ou sem JavaScript | Não           |
 
-Quem recarrega recomeça do topo, e a seção sai do endereço, também com a rede lenta. Quem volta ou avança no histórico fica no lugar em que estava.
+Quem recarrega recomeça do topo, e a seção sai do endereço, também com a rede lenta. Se a fonte do site demorar mais de meio segundo, o nome aparece na fonte de reserva. Com movimento reduzido, quem recarrega fica onde estava. Quem volta ou avança no histórico fica no lugar em que estava.
 
 Provada em [abertura.spec.ts](../../../../../tests/tela/abertura.spec.ts).
 

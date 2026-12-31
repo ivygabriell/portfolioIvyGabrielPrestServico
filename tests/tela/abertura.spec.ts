@@ -356,6 +356,23 @@ for (const { onde, caminho, y } of [
   });
 }
 
+test('R-19: quem recarrega e fica sem a fonte vê o nome mesmo assim, em até 2,5 s', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Recarregada, a fonte costuma vir da memória do navegador: quem a segura é o teste, com o prazo ligado.
+  await page.addInitScript(() =>
+    Object.assign(document.fonts, { load: () => new Promise(() => undefined) }),
+  );
+  await anotarAbertura(page);
+  await anotarQuadros(page);
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-abertura');
+  // O círculo só fecha depois de o nome subir: a cor não saiu sozinha.
+  expect((await quadrosAnotados(page)).some(({ fechando }) => fechando)).toBe(true);
+  expect((await anotado(page)).tempo).toBeLessThanOrEqual(2500);
+});
+
 test('R-03, R-19: quem troca de idioma e recarrega vê a abertura', async ({ page }) => {
   await page.goto('/');
   await esperarReact(page);
