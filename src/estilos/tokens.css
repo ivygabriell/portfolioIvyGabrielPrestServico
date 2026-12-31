@@ -14,10 +14,11 @@
   --mola: cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 
-/* O tema claro. A classe é para as telas de exemplo, que ficam claras também no escuro. */
+/* O tema claro. A classe é para as telas de exemplo, que ficam claras também no escuro. O only impede o
+   navegador que escurece os sites sozinho de mudar as cores. */
 :root,
 .sempre-claro {
-  color-scheme: light;
+  color-scheme: only light;
   --papel: #fbf7f0;
   --areia: #efe6da;
   --tinta: #1b1613;

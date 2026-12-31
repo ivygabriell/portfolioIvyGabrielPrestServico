@@ -1,5 +1,6 @@
 // O tema claro e o escuro (R-18), nas duas línguas e na página não encontrada.
 import type { Locator, Page } from '@playwright/test';
+import sharp from 'sharp';
 import { DURACAO_DO_AVISO } from '../../src/conversa';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
@@ -7,6 +8,7 @@ import { semAbertura } from './apoio/abertura';
 import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
 import { abrirMenu, botaoDoMenu, tab } from './apoio/menu';
+import { ESCURECE_SOZINHO } from './apoio/motores';
 import { expect, test } from './apoio/tela';
 import { escolherTema } from './apoio/tema';
 
@@ -27,6 +29,14 @@ function contraste(uma: string, outra: string): number {
   return maior / menor;
 }
 
+/** A maior mudança num canal de cor, de 0 a 255, entre duas capturas do mesmo tamanho. */
+async function maiorMudanca(antes: Buffer, depois: Buffer): Promise<number> {
+  const canais = (captura: Buffer) => sharp(captura).removeAlpha().raw().toBuffer();
+  const [uns, outros] = await Promise.all([canais(antes), canais(depois)]);
+  expect(outros).toHaveLength(uns.length);
+  return uns.reduce((maior, canal, i) => Math.max(maior, Math.abs(canal - (outros[i] ?? 0))), 0);
+}
+
 const coresDe = (parte: Locator) =>
   parte.evaluate((elemento) => {
     const { color, backgroundColor, outlineColor } = getComputedStyle(elemento);
@@ -45,7 +55,7 @@ for (const [aparelho, colorScheme] of [['claro', 'light'] as const, ['escuro', '
     const conferirClaro = async (page: Page) => {
       await expect(page.getByRole('main')).toBeVisible();
       await expect(fundo(page)).toHaveCSS('background-color', PAPEL.claro);
-      await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+      await expect(page.locator('html')).toHaveCSS('color-scheme', /light/);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     };
 
@@ -139,6 +149,41 @@ test('R-18: o aparelho que muda de tema com a página aberta não muda a página
 
 for (const tema of ['claro', 'escuro'] as const) {
   test.describe(`no tema ${tema}`, () => {
+    test(
+      'R-18: o navegador que escurece os sites sozinho não muda a página nem as telas de exemplo',
+      { tag: ESCURECE_SOZINHO },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+        await page.goto('/');
+        await escolherTema(page, tema);
+        const navegador = await page.context().newCDPSession(page);
+        const escurecer = (enabled: boolean) =>
+          navegador.send('Emulation.setAutoDarkModeOverride', { enabled });
+        // Uma foto que chegasse entre as duas capturas pareceria uma mudança de cor.
+        await page.locator(':is(.topo, #medida) img').evaluateAll((fotos) =>
+          Promise.all(
+            (fotos as HTMLImageElement[]).map((foto) => {
+              foto.loading = 'eager';
+              return foto.decode();
+            }),
+          ),
+        );
+        // O topo e Sob medida têm aparelhos com telas, que ficam claras nos dois temas.
+        for (const secao of ['.topo', '#medida .medida-desenho']) {
+          await page
+            .locator(secao)
+            .first()
+            .evaluate((parte) => parte.scrollIntoView());
+          // Nesta ordem: a primeira troca redesenha a foto e a letra em cima dela, e as mudaria um pouco.
+          await escurecer(true);
+          const escurecendo = await page.screenshot();
+          await escurecer(false);
+          // Escurecer muda mais de 200.
+          expect(await maiorMudanca(escurecendo, await page.screenshot()), secao).toBeLessThan(64);
+        }
+      },
+    );
+
     test('R-14, R-18: o botão laranja tem contraste parado, com o mouse e com o foco', async ({
       page,
       browserName,
@@ -211,7 +256,7 @@ for (const tema of ['claro', 'escuro'] as const) {
       expect(cores).toEqual({
         color: PAPEL.escuro,
         backgroundColor: PAPEL.claro,
-        colorScheme: 'light',
+        colorScheme: expect.stringContaining('light'),
       });
     });
   });
