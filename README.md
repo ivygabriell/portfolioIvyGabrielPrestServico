@@ -7,7 +7,7 @@
 
 É o site em que Ivy Gabriel, Engenheiro de Software, vende serviços de tecnologia para empresas: IA, automação, sistemas, atendimento e sites. Cada parte da página leva ao mesmo passo, "Vamos começar", que abre o WhatsApp com uma mensagem pronta. A página existe em português e em inglês, nos temas claro e escuro.
 
-O site ainda não está no ar. Os trabalhos que ele mostra são **projetos demonstrativos**, criados como exemplo: as empresas, as pessoas e os valores dentro das telas são inventados.
+O site está no ar, em endereço provisório. Os trabalhos que ele mostra são **projetos demonstrativos**, criados como exemplo: as empresas, as pessoas e os valores dentro das telas são inventados.
 
 [Comece aqui](#comece-aqui) para rodar no seu computador.
 
@@ -22,7 +22,7 @@ O início da frase passa uma vez pelos cinco serviços, junto com a cor e com a 
 
 O perfil claro no círculo é uma silhueta. Ela ocupa o lugar da foto de Ivy em tudo o que é público.
 
-No tema escuro, a página muda de cor e as telas de exemplo continuam claras. Esta é a seção Sob medida, que põe um modelo pronto ao lado de um projeto feito para uma cafeteria:
+A página abre no tema claro, e o botão da lua troca para o escuro. No escuro, a página muda de cor e as telas de exemplo continuam claras. Esta é a seção Sob medida, que põe um modelo pronto ao lado de um projeto feito para uma cafeteria:
 
 <img src="docs/assets/tela-escuro.png" alt="Sob medida no tema escuro: à esquerda, um site de modelo em cinza; à direita, o site e o atendimento de uma cafeteria, feitos para ela">
 
@@ -160,7 +160,7 @@ O primeiro comando baixa os três navegadores. A suíte inteira é longa; `npm r
 
 ## Limites
 
-- O site não está publicado. Faltam a conta de hospedagem, o domínio e os endereços dos trabalhos.
+- O site está em endereço provisório: falta o domínio próprio. Os trabalhos ainda não têm site, e o clique em cada um mostra um aviso.
 - O CI mede o carregamento com a silhueta. Com as fotos, a medição é feita no computador de Ivy.
 - Com o zoom do navegador em 200%, o título do topo cresce até 1,75 vez, e não 2. É a exceção aceita ao critério 1.4.4 da WCAG.
 - As telas de exemplo encolhem com regras de CSS que pedem Chrome 111, Firefox 110 ou Safari 16, ou mais novos.
