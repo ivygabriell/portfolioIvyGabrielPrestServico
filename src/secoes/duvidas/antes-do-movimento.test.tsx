@@ -56,3 +56,13 @@ it('R-12, R-21: o toque que vem antes do movimento já abre, e a resposta não p
   await act(async () => perguntas[2]?.click());
   expect(document.querySelectorAll('.duvida-palavra')).toHaveLength(0);
 });
+
+it('R-12, R-21: a resposta que a busca abriu fica inteira, para o navegador marcar o que achou', async () => {
+  await act(interagir);
+  const fechada = document.querySelectorAll('.duvida')[3];
+  await act(async () =>
+    fechada?.querySelector('p')?.dispatchEvent(new Event('beforematch', { bubbles: true })),
+  );
+  expect(fechada?.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+  expect(document.querySelectorAll('.duvida-palavra')).toHaveLength(0);
+});

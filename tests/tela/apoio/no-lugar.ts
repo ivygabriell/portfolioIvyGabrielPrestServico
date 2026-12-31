@@ -75,3 +75,24 @@ export const tocarEMedir = (titulo: Locator, demora = 0, distancia = NO_MEIO) =>
     },
     { distancia, demora },
   );
+
+/**
+ * Fecha o título aberto e para as animações do item no primeiro milissegundo. Devolve quanto da altura
+ * do que abriu ainda está ali, de 0 a 1: ele fecha aos poucos, e não de uma vez.
+ */
+export const alturaAoFechar = (titulo: Locator) =>
+  titulo.evaluate(async (botao: HTMLButtonElement) => {
+    const item = botao.closest('li');
+    if (!item) throw new Error('o título não está num item');
+    const conteudo = () =>
+      item.getBoundingClientRect().height - botao.getBoundingClientRect().height;
+    const aberto = conteudo();
+    botao.click();
+    // O React responde ao toque aqui.
+    await Promise.resolve();
+    for (const animacao of item.getAnimations({ subtree: true })) {
+      animacao.pause();
+      animacao.currentTime = 1;
+    }
+    return conteudo() / aberto;
+  });

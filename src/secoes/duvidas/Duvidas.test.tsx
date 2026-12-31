@@ -146,6 +146,45 @@ it('R-06: na lista, o bot fica com as cores da pergunta que fechou', async () =>
   expect(document.querySelector('.duvidas-bot')?.className).toBe('duvidas-bot duvida-tinta');
 });
 
+/** As respostas que a busca do navegador acha fechadas, e que ela mesma abre. */
+const achaveis = () =>
+  [...document.querySelectorAll('.duvida')]
+    .filter((bloco) => bloco.querySelector('[hidden="until-found"] p'))
+    .map((bloco) => bloco.querySelector('h3')?.textContent);
+/** O aviso que o navegador dá antes de mostrar o que a busca achou. */
+const achar = (texto: string) =>
+  act(async () =>
+    [...document.querySelectorAll('.duvida p')]
+      .find((resposta) => resposta.textContent === texto)
+      ?.dispatchEvent(new Event('beforematch', { bubbles: true })),
+  );
+
+it('R-12: a busca do navegador alcança as respostas fechadas, e só elas', async () => {
+  await abrir('De quem fica o código?');
+  expect(achaveis()).toEqual(
+    pt.duvidas.itens
+      .map(({ pergunta }) => pergunta)
+      .filter((pergunta) => pergunta !== 'De quem fica o código?'),
+  );
+});
+
+it('R-12: no computador, a busca abre a resposta achada e fecha a anterior', async () => {
+  await achar(pt.duvidas.itens[2].resposta);
+  expect(abertas()).toEqual([pt.duvidas.itens[2].pergunta]);
+});
+
+it('R-12: na lista, a busca abre a resposta achada sem fechar as outras', async () => {
+  await irParaALista();
+  await achar(pt.duvidas.itens[2].resposta);
+  expect(abertas()).toEqual(['Quanto custa?', pt.duvidas.itens[2].pergunta]);
+});
+
+it('R-12: no navegador sem a busca em texto fechado, nada muda', async () => {
+  vi.stubGlobal('CSS', { supports: () => false });
+  await irParaALista();
+  expect(achaveis()).toEqual([]);
+});
+
 it('R-22: cada pergunta toca a nota dela, e a que já está aberta, o toque curto', async () => {
   const sons: string[] = [];
   const parar = ouvirPagina({

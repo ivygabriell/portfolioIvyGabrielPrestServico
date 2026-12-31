@@ -208,7 +208,7 @@ Provada em [sobre-mim.spec.ts](../../../../../tests/tela/sobre-mim.spec.ts) e [f
 
 ### R-12 · Dúvidas
 
-Dez perguntas, a começar por "Quanto custa?". Elas abrem e fecham como as frases de Serviços: cada uma por si até 899 px, e uma por vez a partir de 900 px. Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
+Dez perguntas, a começar por "Quanto custa?". Elas abrem e fecham como as frases de Serviços: cada uma por si até 899 px, e uma por vez a partir de 900 px. Nas duas seções, a busca do navegador acha também o texto fechado e o abre, nos navegadores que têm esse recurso. Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
 
 | Pergunta                 | Resposta                                                  |
 | ------------------------ | --------------------------------------------------------- |

@@ -10,6 +10,8 @@ import { expect, it } from 'vitest';
 const FICAM = [
   // O que abre e fecha em Serviços e em Dúvidas.
   'src/secoes/abertas.ts',
+  // Abre em Serviços e em Dúvidas o que a busca do navegador achou fechado.
+  'src/secoes/busca.ts',
   // Os traços parados da linha, que o componente põe na página com a cor do tema.
   'src/secoes/como-funciona/desenhos.ts',
   // Seguram a página quando o celular gira.

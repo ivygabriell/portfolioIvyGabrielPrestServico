@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
@@ -7,6 +7,7 @@ import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { emLista, useAbertas } from '../abertas';
+import { achavel } from '../busca';
 import { Secao } from '../Secao';
 import { useSegurar } from '../segurar';
 import type { ligarServicos } from './movimento';
@@ -33,10 +34,38 @@ const AUTOMACAO = ASPECTOS.findIndex(({ tela }) => tela === 'auto');
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;
 
+/**
+ * A soma das partes: escondido, o texto não diz a altura que teria, e na subida as partes estão fora do
+ * lugar. Por isso, no estilo, o espaço entre elas é de dentro de uma delas.
+ */
+const alturaDoTexto = ({ children }: Element) =>
+  [...children].reduce((soma, parte) => soma + parte.getBoundingClientRect().height, 0);
+
+/**
+ * Guarda a altura do maior texto. O que a busca do navegador acha fechado não conta na altura, e no
+ * computador a seção mudaria de tamanho a cada troca. As larguras só dependem da janela. Na lista, cada
+ * serviço tem a altura dele, e não há o que medir.
+ */
+function useAlturaDosTextos(lista: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const { current } = lista;
+    if (!current) return;
+    const medir = () => {
+      if (emLista()) return;
+      const alturas = [...current.querySelectorAll('.servicos-texto')].map(alturaDoTexto);
+      current.style.setProperty('--maior-texto', `${Math.max(...alturas)}px`);
+    };
+    medir();
+    addEventListener('resize', medir);
+    return () => removeEventListener('resize', medir);
+  }, [lista]);
+}
+
 /** Leva o bot e o texto à frase que a pessoa acabou de tocar. No computador, a página também. */
 function useMovimento({ escolha, umPorVez }: ReturnType<typeof useAbertas>) {
   const lista = useRef<HTMLDivElement>(null);
   const pagina = useSegurar(lista, umPorVez);
+  useAlturaDosTextos(lista);
   const movimento = useRef<ReturnType<typeof ligarServicos>>(undefined);
   const anterior = useRef(escolha);
 
@@ -135,6 +164,10 @@ export function Servicos({ textos }: { textos: Textos }) {
             const { cor, tela } = ASPECTOS[i] ?? { cor: 'laranja' };
             const comFluxos = i === AUTOMACAO;
             const aberta = estaAberta(i);
+            const abrirOuFechar = () => {
+              sair();
+              tocar(i);
+            };
             return (
               <li
                 key={frase}
@@ -149,16 +182,13 @@ export function Servicos({ textos }: { textos: Textos }) {
                     aria-disabled={(umPorVez && aberta) || undefined}
                     aria-controls={idDoPainel(i)}
                     data-som="frase"
-                    onClick={() => {
-                      sair();
-                      tocar(i);
-                    }}
+                    onClick={abrirOuFechar}
                   >
                     {frase}
                   </button>
                 </h3>
                 <div className="servicos-painel" id={idDoPainel(i)}>
-                  <div className="servicos-texto">
+                  <div className="servicos-texto" ref={achavel(aberta, abrirOuFechar)}>
                     <p className="servicos-nome">{servico}</p>
                     <p className="servicos-resumo">{resumo}</p>
                     <div className="servicos-acoes">

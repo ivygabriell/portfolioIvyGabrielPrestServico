@@ -3,8 +3,9 @@ import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { TELAS_DA_BUSCA, acharNaPagina, enderecoDoTexto } from './apoio/busca';
 import { FOLGA } from './apoio/folga';
-import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
+import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -696,6 +697,113 @@ test('R-14: reduzir o movimento com os fluxos andando os deixa completos', async
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => tempos(page)).toEqual([]);
   await expect(page.locator('.servicos-pausa')).toBeHidden();
+});
+
+test('R-08: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta da altura', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarReact(page);
+  await chegarNaSecao(page);
+  // O primeiro toque liga as transições de Serviços.
+  await tocarEMedir(frases(page).nth(3));
+  expect(await alturaAoFechar(frases(page).nth(3))).toBeGreaterThan(0.95);
+});
+
+for (const tela of TELAS_DA_BUSCA)
+  for (const { quando, antes } of [
+    { quando: 'na chegada', antes: 'about:blank' },
+    { quando: 'com a página aberta', antes: '/' },
+  ])
+    test(`R-08: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre o serviço e fica à vista`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(tela);
+      await page.goto(antes);
+      if (antes === '/') await esperarReact(page);
+      const { frase, resumo } = pt.servicos.itens[7];
+      await page.goto(enderecoDoTexto(resumo));
+      await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
+      // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
+      // no WebKit, que arredonda.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('.servicos-lista, .servicos-item')].every(
+          (parte) => parte.getAnimations().length === 0,
+        ),
+      );
+      await expect(page.getByText(resumo)).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator('.servicos-aberto')).toHaveCount(tela.width < 900 ? 2 : 1);
+    });
+
+test('R-08: a busca do navegador acha o serviço fechado, sem ninguém tocar na página', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await esperarReact(page);
+  await expect.poll(() => acharNaPagina(page, pt.servicos.itens[7].resumo)).toBe(true);
+});
+
+test('R-08: a lista que vira computador já tem a altura da maior frase', async ({ page }) => {
+  // Em inglês, a 920 px, o texto mais alto passa da cena, e é ele quem dá a altura da seção.
+  const altura = () =>
+    page.locator('.servicos-lista').evaluate((lista) => lista.getBoundingClientRect().height);
+  await page.setViewportSize({ width: 920, height: 800 });
+  await page.goto('/en/');
+  await esperarReact(page);
+  const noComputador = await altura();
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/en/');
+  await esperarReact(page);
+  await page.setViewportSize({ width: 920, height: 800 });
+  await expect.poll(altura).toBeCloseTo(noComputador, 1);
+});
+
+test('R-08: a janela que muda no meio da subida do texto não deixa a seção mais alta', async ({
+  page,
+}) => {
+  // Em inglês, a 920 px, o texto mais alto passa da cena, e é ele quem dá a altura da seção.
+  await page.setViewportSize({ width: 920, height: 800 });
+  await page.goto('/en/');
+  await esperarMovimento(page);
+  await chegarNaSecao(page);
+  const altura = () =>
+    page.locator('.servicos-lista').evaluate((lista) => lista.getBoundingClientRect().height);
+  const antes = await altura();
+  const maisAlto = await page.locator('.servicos-texto').evaluateAll((textos) => {
+    const alturas = textos.map((texto) =>
+      [...texto.children].reduce((soma, { clientHeight }) => soma + clientHeight, 0),
+    );
+    return alturas.indexOf(Math.max(...alturas));
+  });
+  await frases(page)
+    .nth(maisAlto)
+    .evaluate(async (botao: HTMLButtonElement) => {
+      botao.click();
+      await Promise.resolve();
+      // A primeira parte já chegou, e a última ainda espera embaixo.
+      const nome = botao.closest('li')?.querySelector('.servicos-nome');
+      const [subida] = nome?.getAnimations() ?? [];
+      if (!subida) throw new Error('o texto não está subindo');
+      subida.finish();
+      dispatchEvent(new Event('resize'));
+    });
+  await page.waitForFunction(
+    () => document.querySelector('.servicos-lista')?.getAnimations().length === 0,
+  );
+  expect(await altura()).toBeCloseTo(antes, 1);
+});
+
+test('R-14: o serviço que fecha solta o Tab na hora, com o texto ainda ao alcance da busca', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await esperarReact(page);
+  await frases(page).first().click();
+  await expect(frases(page).first()).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.servicos-acoes').first()).toBeHidden();
+  await expect.poll(() => acharNaPagina(page, pt.servicos.itens[0].resumo)).toBe(true);
 });
 
 test('R-08: no papel, os onze serviços aparecem, com letra escura e sem fundo', async ({
