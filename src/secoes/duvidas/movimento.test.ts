@@ -8,12 +8,15 @@ let naTela: (visivel: boolean) => void;
 let mudarTamanho: () => void;
 let observados: Element[];
 let preferencia: EventTarget & { matches: boolean };
+let naLista: boolean;
 
 beforeEach(() => {
   vi.useFakeTimers();
   preferencia = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal('matchMedia', () => preferencia);
-  vi.stubGlobal('innerWidth', 1280);
+  vi.stubGlobal('matchMedia', (pergunta: string) =>
+    pergunta.includes('width') ? { matches: naLista } : preferencia,
+  );
+  naLista = false;
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -48,7 +51,7 @@ beforeEach(() => {
   );
   document.body.innerHTML = `
     <div>
-      <p class="duvida" data-aberta></p>
+      <p class="duvida" data-aberta data-atual></p>
       <p class="duvida"></p>
       <span class="bot"><svg><path /><path /></svg></span>
     </div>`;
@@ -70,7 +73,9 @@ const ligar = () => ligarBot(document.querySelector('div') ?? document.body);
 function abrirSegunda() {
   const [primeira, segunda] = document.querySelectorAll('.duvida');
   primeira?.removeAttribute('data-aberta');
+  primeira?.removeAttribute('data-atual');
   segunda?.setAttribute('data-aberta', '');
+  segunda?.setAttribute('data-atual', '');
 }
 function lugar() {
   const estilo = document.querySelector<HTMLElement>('.bot')?.style;
@@ -83,16 +88,24 @@ it('R-06: o bot começa no canto da pergunta aberta', () => {
 });
 
 it('R-06: no celular, o bot fica mais perto do canto', () => {
-  vi.stubGlobal('innerWidth', 360);
+  naLista = true;
   ligar();
   expect(lugar()).toEqual(['462.0px', '190.0px']);
+});
+
+it('R-06: na pergunta que fechou, o bot fica no meio da altura, no lugar do desenho', () => {
+  naLista = true;
+  document.querySelector('.duvida')?.removeAttribute('data-aberta');
+  ligar();
+  // Os pés, meio bot abaixo do meio do bloco de 200 px.
+  expect(lugar()).toEqual(['467.0px', '123.0px']);
 });
 
 it('R-21: ao abrir outra, o bot sai do lugar e chega ao canto dela', () => {
   const bot = ligar();
   naTela(true);
   abrirSegunda();
-  bot.irParaAberta();
+  bot.irParaAtual();
   vi.advanceTimersByTime(280);
   expect(lugar()).not.toEqual(['452.0px', '184.0px']);
   expect(lugar()).not.toEqual(['952.0px', '484.0px']);
@@ -105,7 +118,7 @@ it('R-14: com movimento reduzido, o bot já aparece na outra', () => {
   const bot = ligar();
   naTela(true);
   abrirSegunda();
-  bot.irParaAberta();
+  bot.irParaAtual();
   expect(lugar()).toEqual(['952.0px', '484.0px']);
 });
 
@@ -122,7 +135,7 @@ it('R-21: os blocos que mudam de tamanho no meio do pulo não o interrompem', ()
   const bot = ligar();
   naTela(true);
   abrirSegunda();
-  bot.irParaAberta();
+  bot.irParaAtual();
   vi.advanceTimersByTime(280);
   const noMeio = lugar();
   mudarTamanho();

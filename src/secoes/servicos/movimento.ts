@@ -1,5 +1,5 @@
-// O que se move em Serviços (R-21, R-08): o bot, que pula até a frase aberta, e o texto dela, que sobe
-// parte por parte. Os tempos e as distâncias são os do protótipo. Chega depois da abertura.
+// O que se move em Serviços (R-21, R-08): o bot, que pula até a frase tocada, e o texto dela, que sobe
+// parte por parte quando ela abre. Os tempos e as distâncias são os do protótipo. Chega depois da abertura.
 import { animarBots } from '../../movimento/bots';
 import { suaviza } from '../../movimento/contas';
 import { CHEGAR, ateOFim, semMovimento } from '../../movimento/entrada';
@@ -12,7 +12,7 @@ const TROCA = 560;
 function subirPartes(lista: HTMLElement): () => void {
   if (semMovimento()) return () => {};
   const partes = lista.querySelectorAll(
-    '.servicos-aberto :is(.servicos-texto, .servicos-cena) > *',
+    '.servicos-aberto[data-atual] :is(.servicos-texto, .servicos-cena) > *',
   );
   return ateOFim(
     [...partes].map((parte, i) =>
@@ -27,7 +27,7 @@ function subirPartes(lista: HTMLElement): () => void {
 }
 
 /**
- * O bot que vai até a frase aberta. O estilo já o põe no lugar dela: o --y é só a distância que
+ * O bot que vai até a frase tocada, e fica nela também se ela fechar. O estilo já o põe no lugar dela: o --y é só a distância que
  * falta. Chame o sair antes de trocar a frase, e o chegar depois de a tela mudar: a volta dele
  * termina a subida do texto.
  */
@@ -35,7 +35,7 @@ export function ligarServicos(lista: HTMLElement) {
   let distancia = 0;
   let saida: { y: number; quando: number } | undefined;
 
-  const frase = () => lista.querySelector<HTMLElement>('.servicos-aberto h3') ?? lista;
+  const frase = () => lista.querySelector<HTMLElement>('.servicos-item[data-atual] h3') ?? lista;
   function por(y: number) {
     distancia = y;
     lista.querySelector<HTMLElement>('.bot')?.style.setProperty('--y', `${y.toFixed(1)}px`);

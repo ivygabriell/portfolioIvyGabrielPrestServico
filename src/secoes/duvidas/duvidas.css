@@ -166,6 +166,10 @@ ul[data-aberta] .duvida[data-aberta] {
 .duvidas-bot .bot[style*='--x'] {
   visibility: visible;
 }
+/* Fechada, a última pergunta tocada tem o bot no lugar do desenho. Só na lista ela fecha. */
+.duvidas-quadro:has(.bot[style*='--x']) .duvida[data-atual]:not([data-aberta]) svg {
+  visibility: hidden;
+}
 /* A cor troca no meio do pulo. */
 .duvidas-bot .bot :is(circle, path) {
   transition-delay: 0.24s;

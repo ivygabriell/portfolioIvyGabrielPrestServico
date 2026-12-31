@@ -45,13 +45,17 @@ beforeAll(async () => {
 
 let raiz: Root;
 let reduzido: boolean;
+let naLista: boolean;
 let rolagens: number[];
 beforeEach(async () => {
   reduzido = true;
+  naLista = false;
   rolagens = [];
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('matchMedia', () =>
-    Object.defineProperty(new EventTarget(), 'matches', { get: () => reduzido }),
+  vi.stubGlobal('matchMedia', (pergunta: string) =>
+    Object.defineProperty(new EventTarget(), 'matches', {
+      get: () => (pergunta.includes('width') ? naLista : reduzido),
+    }),
   );
   vi.stubGlobal('IntersectionObserver', Observador);
   vi.stubGlobal('scrollBy', ({ top }: { top: number }) => rolagens.push(top));
@@ -73,6 +77,12 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
+/** A mesma seção no celular ou no tablet. */
+async function irParaALista() {
+  await act(async () => raiz.render(null));
+  naLista = true;
+  await act(async () => raiz.render(<Servicos textos={pt} />));
+}
 const frases = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
 const abertas = () =>
   frases()
@@ -161,12 +171,12 @@ it('R-08: cada frase mostra a tela do serviço dela', () => {
   ]);
 });
 
-it('R-08: abrir uma frase fecha a anterior', async () => {
+it('R-08: no computador, abrir uma frase fecha a anterior', async () => {
   await abrir(6);
   expect(abertas()).toEqual(['“Meu cliente vive no celular.”']);
 });
 
-it('R-08: tocar na frase aberta a deixa aberta, e só ela avisa que não fecha', async () => {
+it('R-08: no computador, tocar na frase aberta a deixa aberta, e só ela avisa que não fecha', async () => {
   await abrir(6);
   await abrir(6);
   expect(abertas()).toEqual(['“Meu cliente vive no celular.”']);
@@ -174,6 +184,40 @@ it('R-08: tocar na frase aberta a deixa aberta, e só ela avisa que não fecha',
   expect(avisam.map((botao) => [botao.textContent, botao.disabled])).toEqual([
     ['“Meu cliente vive no celular.”', false],
   ]);
+});
+
+it('R-08: na lista, abrir uma frase não fecha a anterior', async () => {
+  await irParaALista();
+  await abrir(6);
+  expect(abertas()).toEqual(['“Todo dia o mesmo copia e cola.”', '“Meu cliente vive no celular.”']);
+});
+
+it('R-08, R-14: na lista, tocar na frase aberta a fecha, e nenhuma avisa que não fecha', async () => {
+  await irParaALista();
+  await abrir(0);
+  expect(abertas()).toEqual([]);
+  expect(document.querySelectorAll('[aria-disabled]')).toHaveLength(0);
+});
+
+it('R-08: na lista, a página não rola, nem com a frase no alto da tela', async () => {
+  await irParaALista();
+  levarParaCima();
+  await abrir(10);
+  expect(rolagens).toEqual([]);
+});
+
+it('R-22: na lista, a frase que fecha toca o toque curto', async () => {
+  await irParaALista();
+  const pedidos: string[] = [];
+  const parar = ouvirPagina({
+    acordar() {},
+    conferirAba() {},
+    tocar: (som, posicao = 0) => pedidos.push(`${som} ${posicao}`),
+  });
+  await abrir(3);
+  await abrir(3);
+  parar();
+  expect(pedidos).toEqual(['frase 3', 'passo 0']);
 });
 
 it('R-22: cada frase que abre toca a nota dela; a aberta e a pausa, o toque curto', async () => {
@@ -294,6 +338,19 @@ it('R-21: na abertura da página, o serviço já aberto não se anima', async ()
   // Só as partes da frase aberta: as outras dez entrariam na conta do atraso.
   const daAberta = document.querySelector('#servico-4');
   expect(animar.mock.contexts.filter((parte) => !daAberta?.contains(parte as Element))).toEqual([]);
+});
+
+it('R-21: na lista, só a frase que abre se anima, e não a que fecha nem as outras abertas', async () => {
+  await irParaALista();
+  reduzido = false;
+  const animar = vi.spyOn(Element.prototype, 'animate');
+  await abrir(3);
+  const daQuarta = document.querySelector('#servico-4');
+  expect(animar.mock.contexts.length).toBeGreaterThan(0);
+  expect(animar.mock.contexts.filter((parte) => !daQuarta?.contains(parte as Element))).toEqual([]);
+  animar.mockClear();
+  await abrir(3);
+  expect(animar).not.toHaveBeenCalled();
 });
 
 /** O relógio é o do teste, e cada frase fica 100 px abaixo da anterior. */
@@ -487,7 +544,18 @@ it('R-08: fora da tela, os fluxos param, e voltam com ela', async () => {
   expect(fluxos()).toEqual(['fluxos-andando']);
 });
 
-it('R-08: com outra frase aberta, os fluxos param', async () => {
+it('R-08: na lista, os fluxos seguem com outra frase aberta e param quando a deles fecha', async () => {
+  await irParaALista();
+  await mostrarFluxos();
+  await abrir(1);
+  expect(fluxos()).toEqual(['fluxos-andando']);
+  await abrir(0);
+  expect(fluxos()).toContain('fluxos-pausados');
+  await abrir(0);
+  expect(fluxos()).toEqual(['fluxos-andando']);
+});
+
+it('R-08: no computador, com outra frase aberta, os fluxos param', async () => {
   await mostrarFluxos();
   await abrir(1);
   expect(fluxos()).toContain('fluxos-pausados');

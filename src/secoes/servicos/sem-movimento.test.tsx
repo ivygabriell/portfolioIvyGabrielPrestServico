@@ -13,6 +13,7 @@ const animar = vi.fn(() => ({ finished: Promise.resolve(), cancel() {} }) as unk
 beforeEach(async () => {
   animar.mockClear();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // Um computador, com movimento.
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
   vi.stubGlobal(
     'IntersectionObserver',

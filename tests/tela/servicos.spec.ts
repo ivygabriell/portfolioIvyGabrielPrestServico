@@ -4,6 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { FOLGA } from './apoio/folga';
+import { PARADO, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -76,7 +77,9 @@ const semAncora = (page: Page) =>
 
 /**
  * Abre as onze, uma por uma, e diz o que ficou fora do lugar: a altura que mudou, o texto cortado, o
- * que o bot cobre e a frase fora da tela. Sem movimento, a tela já está no fim quando o clique volta.
+ * que o bot cobre e a frase fora da tela. Na lista, elas ficam abertas, e depois fecham de baixo para
+ * cima: o bot passa por cada uma, aberta e fechada, com a de cima aberta. Sem movimento, a tela já está
+ * no fim quando o clique volta.
  */
 const defeitos = (page: Page) =>
   page.locator('#servicos').evaluate(async (secao) => {
@@ -84,25 +87,35 @@ const defeitos = (page: Page) =>
     const alturas = new Set<number>();
     const bot = secao.querySelector('.bot svg');
     if (!bot) throw new Error('não há bot em Serviços');
-    for (const botao of secao.querySelectorAll<HTMLButtonElement>('h3 button')) {
-      botao.scrollIntoView({ block: 'nearest' });
+    const botoes = [...secao.querySelectorAll<HTMLButtonElement>('h3 button')];
+    const estaAberta = (botao: Element) => botao.getAttribute('aria-expanded') === 'true';
+    // O React só mostra a mudança depois do clique.
+    const tocar = async (botao: HTMLButtonElement) => {
       botao.click();
-      // O React só mostra a mudança depois do clique.
       await new Promise((pronto) => setTimeout(pronto));
-      const onde = `${innerWidth} px, aberta ${botao.textContent}`;
-      alturas.add(Math.round(secao.getBoundingClientRect().height));
+    };
+    const naLista = innerWidth < 900;
+    if (naLista) for (const botao of botoes.filter(estaAberta)) await tocar(botao);
+    for (const botao of naLista ? [...botoes, ...botoes.toReversed()] : botoes) {
+      botao.scrollIntoView({ block: 'nearest' });
+      await tocar(botao);
+      const onde = `${innerWidth} px, ${estaAberta(botao) ? 'aberta' : 'fechada'} ${botao.textContent}`;
+      if (!naLista) alturas.add(Math.round(secao.getBoundingClientRect().height));
       const { top: alto, bottom: baixo } = botao.getBoundingClientRect();
       if (alto < -1 || baixo > innerHeight + 1)
         achados.push(`${onde}: a frase saiu da tela, de ${alto} a ${baixo} em ${innerHeight}`);
       const painel = botao.closest('li')?.querySelector('.servicos-painel');
       if (!painel) throw new Error('a frase não tem painel');
       // O cartão mais alto tem 502,45 px: o Firefox arredonda o conteúdo para 503, e a caixa, para 502.
-      if (painel.scrollHeight > painel.clientHeight + 1 || painel.scrollWidth > painel.clientWidth)
+      if (
+        estaAberta(botao) &&
+        (painel.scrollHeight > painel.clientHeight + 1 || painel.scrollWidth > painel.clientWidth)
+      )
         achados.push(
           `${onde}: o serviço não cabe, ${painel.scrollWidth} em ${painel.clientWidth}, ${painel.scrollHeight} em ${painel.clientHeight} (${painel.getBoundingClientRect().height})`,
         );
       const doBot = bot.getBoundingClientRect();
-      const pes = secao.querySelector('.servicos-aberto h3')?.getBoundingClientRect().top ?? 0;
+      const pes = botao.closest('h3')?.getBoundingClientRect().top ?? 0;
       if (Math.abs(doBot.bottom - pes) > 4) achados.push(`${onde}: o bot não pisa na frase`);
       for (const parte of secao.querySelectorAll('h2, p, h3 button, .servicos-acoes button')) {
         if (!parte.checkVisibility({ visibilityProperty: true })) continue;
@@ -236,12 +249,13 @@ for (const { caminho, textos } of [
   { caminho: '/en/', textos: en },
 ]) {
   test.describe(`Serviços, em ${caminho}`, () => {
-    test('R-08: pelo teclado, Enter e espaço abrem uma frase e fecham a anterior', async ({
+    test('R-08: no computador, pelo teclado, Enter e espaço abrem uma frase e fecham a anterior', async ({
       page,
     }) => {
       const { itens } = textos.servicos;
       const aberta = page.locator('#servicos [aria-expanded="true"]');
       const resumo = page.locator('.servicos-resumo').filter({ visible: true });
+      await page.setViewportSize({ width: 900, height: 800 });
       await page.goto(caminho);
       await esperarMovimento(page);
       await frases(page).nth(1).press('Enter');
@@ -253,7 +267,25 @@ for (const { caminho, textos } of [
       await expect(frases(page).nth(2)).toBeFocused();
     });
 
-    test('R-08, R-06, R-15: de 320 a 1920 px, a altura não muda, e nada é cortado nem coberto', async ({
+    test('R-08: até 899 px, pelo teclado, Enter abre uma frase sem fechar a outra, e espaço a fecha', async ({
+      page,
+    }) => {
+      const { itens } = textos.servicos;
+      const aberta = page.locator('#servicos [aria-expanded="true"]');
+      const resumo = page.locator('.servicos-resumo').filter({ visible: true });
+      await page.setViewportSize({ width: 899, height: 800 });
+      await page.goto(caminho);
+      await esperarMovimento(page);
+      await frases(page).nth(1).press('Enter');
+      await expect(aberta).toHaveText([itens[0].frase, itens[1].frase]);
+      await expect(resumo).toHaveText([itens[0].resumo, itens[1].resumo]);
+      await frases(page).nth(1).press('Space');
+      await expect(aberta).toHaveText([itens[0].frase]);
+      await expect(resumo).toHaveText([itens[0].resumo]);
+      await expect(frases(page).nth(1)).toBeFocused();
+    });
+
+    test('R-08, R-06, R-15: de 320 a 1920 px, nada é cortado nem coberto, e no computador a altura não muda', async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -344,7 +376,10 @@ for (const { onde, demora } of [
   { onde: 'num aparelho rápido', demora: 0 },
   { onde: 'num aparelho lento', demora: 700 },
 ]) {
-  test(`R-08: ${onde}, a frase escolhida fica na tela quando a de cima fecha`, async ({ page }) => {
+  test(`R-08: no computador, ${onde}, a frase escolhida fica na tela quando a de cima fecha`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/');
     await esperarMovimento(page);
     await semAncora(page);
@@ -359,8 +394,74 @@ for (const { onde, demora } of [
   });
 }
 
-test('R-08: abrir uma frase que continua à vista não rola a página', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 899, height: 1100 },
+])
+  test.describe(`na lista, a ${width} px`, () => {
+    test.use({ viewport: { width, height } });
+
+    for (const { onde, demora } of [
+      { onde: 'num aparelho rápido', demora: 0 },
+      { onde: 'num aparelho lento', demora: 700 },
+    ])
+      test(`R-08: ${onde}, abrir uma frase não move a página, nem o título, nem o que está acima`, async ({
+        page,
+      }) => {
+        await page.goto('/');
+        await esperarMovimento(page);
+        await chegarNaSecao(page);
+        expect(await tocarEMedir(frases(page).nth(3), demora)).toEqual(PARADO);
+        await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+        await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
+      });
+
+    test('R-08: tocar na frase aberta a fecha, sem mover a página, nem o título, nem o que está acima', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await esperarMovimento(page);
+      await chegarNaSecao(page);
+      await tocarEMedir(frases(page).nth(3));
+      expect(await tocarEMedir(frases(page).nth(3))).toEqual(PARADO);
+      await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveCount(1);
+    });
+  });
+
+test('R-08: na lista, com duas frases abertas, os fluxos só andam à vista', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarMovimento(page);
+  await frases(page).nth(1).click();
+  await fluxos(page).scrollIntoViewIfNeeded();
+  await expect(fluxos(page)).toHaveClass(/fluxos-andando/);
+  await expect(fluxos(page)).not.toHaveClass(/fluxos-pausados/);
+  await frases(page).last().scrollIntoViewIfNeeded();
+  await expect(fluxos(page)).toHaveClass(/fluxos-pausados/);
+  await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('R-08: o tablet que gira com várias frases abertas fica com a última tocada', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 899, height: 1100 });
+  await page.goto('/');
+  await esperarMovimento(page);
+  await frases(page).nth(4).click();
+  await frases(page).nth(2).click();
+  await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveCount(3);
+  await page.setViewportSize({ width: 1100, height: 899 });
+  await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveText([
+    pt.servicos.itens[2].resumo,
+  ]);
+  await expect(frases(page).nth(2)).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('R-08: no computador, abrir uma frase que continua à vista não rola a página', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await esperarMovimento(page);
@@ -571,10 +672,30 @@ test('R-08: recarregar no meio da seção deixa a pessoa onde estava', async ({ 
 test.describe('se o arquivo do movimento não chega', () => {
   test.use({ interage: false });
 
-  test('R-08, R-14: a seção fica inteira, a frase abre e continua na tela, e a pausa não aparece', async ({
+  test('R-08, R-14: na lista, a frase abre no lugar, e a página não anda', async ({
     page,
     guarda,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route(/\/movimentos-[^/]+\.js$/, (rota) => rota.abort());
+    await page.goto('/');
+    await esperarReact(page);
+    const falhou = page.waitForEvent('requestfailed');
+    await chegarNaSecao(page);
+    await falhou;
+    expect(await tocarEMedir(frases(page).nth(3))).toEqual(PARADO);
+    await expect(page.locator('#servico-4 .servicos-resumo')).toBeVisible();
+    // O navegador escreve no console o arquivo que faltou, e só isso.
+    expect(
+      (await guarda.recolher()).filter((aviso) => !/^console: .*(load|fetch)/i.test(aviso)),
+    ).toEqual([]);
+  });
+
+  test('R-08, R-14: no computador, a seção fica inteira, a frase abre e continua na tela, e a pausa não aparece', async ({
+    page,
+    guarda,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.route(/\/movimentos-[^/]+\.js$/, (rota) => rota.abort());
     await page.goto('/');
     await esperarReact(page);

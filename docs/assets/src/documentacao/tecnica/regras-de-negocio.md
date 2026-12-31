@@ -65,10 +65,11 @@ A página segue a WCAG 2.2, nível AA. Tudo o que se faz com o mouse se faz com 
 
 Há uma exceção aceita. Com o zoom do navegador em 200%, o título do topo cresce até 1,75 vez, e não as 2 que o critério 1.4.4 pede. O motivo está em [processo/telas](../../../../../processo/telas/README.md).
 
-| Situação       | Serviços                 | Dúvidas                     |
-| -------------- | ------------------------ | --------------------------- |
-| Com JavaScript | Uma frase aberta por vez | Uma resposta aberta por vez |
-| Sem JavaScript | As onze abertas          | As dez abertas              |
+| Situação                            | Serviços                     | Dúvidas                      |
+| ----------------------------------- | ---------------------------- | ---------------------------- |
+| Com JavaScript, até 899 px          | Cada uma abre e fecha só ela | Cada uma abre e fecha só ela |
+| Com JavaScript, a partir de 900 px  | Uma frase aberta por vez     | Uma resposta aberta por vez  |
+| Sem JavaScript, em qualquer tamanho | As onze abertas              | As dez abertas               |
 
 Provada em [paginas.spec.ts](../../../../../tests/tela/paginas.spec.ts), [movimento-reduzido.spec.ts](../../../../../tests/tela/movimento-reduzido.spec.ts), [sem-javascript.spec.ts](../../../../../tests/tela/sem-javascript.spec.ts), [impressao.spec.ts](../../../../../tests/tela/impressao.spec.ts) e [espacamento.spec.ts](../../../../../tests/tela/espacamento.spec.ts).
 
@@ -143,7 +144,7 @@ Provada em [topo.spec.ts](../../../../../tests/tela/topo.spec.ts).
 
 ### R-08 · Serviços
 
-Onze frases que se ouvem numa empresa, uma aberta por vez. Abrir outra não muda a altura da seção nem tira a frase escolhida da tela. A cena da automação anda sem parar enquanto está à vista, e por isso tem um botão de pausa.
+Onze frases que se ouvem numa empresa. Até 899 px, cada uma abre para baixo, no lugar: a página não anda, as outras continuam abertas, e tocar na aberta a fecha. A partir de 900 px, fica uma aberta por vez, e abrir outra não muda a altura da seção nem tira a frase escolhida da tela. A cena da automação anda sem parar enquanto está à vista, e por isso tem um botão de pausa.
 
 ![Serviços com a primeira frase aberta: "Todo dia o mesmo copia e cola.", o serviço Automação de processos e um notebook com quatro fluxos](../../../tela-servicos.png)
 
@@ -194,7 +195,7 @@ Provada em [sobre-mim.spec.ts](../../../../../tests/tela/sobre-mim.spec.ts) e [f
 
 ### R-12 · Dúvidas
 
-Dez perguntas, uma aberta por vez, a começar por "Quanto custa?". Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
+Dez perguntas, a começar por "Quanto custa?". Elas abrem e fecham como as frases de Serviços: cada uma por si até 899 px, e uma por vez a partir de 900 px. Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
 
 | Pergunta                 | Resposta                                                  |
 | ------------------------ | --------------------------------------------------------- |

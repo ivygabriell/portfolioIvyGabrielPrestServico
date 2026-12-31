@@ -5,6 +5,7 @@ import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
+import { PARADO, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -27,7 +28,8 @@ const esperarBot = (page: Page) =>
   );
 
 /**
- * Abre as dez, uma por uma, em cada largura, e diz o que ficou cortado ou coberto. Sem movimento, a
+ * Abre as dez, uma por uma, em cada largura, e diz o que ficou cortado ou coberto. Na lista, elas ficam
+ * abertas, e depois fecham uma por uma: o bot passa por cada uma, aberta e fechada. Sem movimento, a
  * tela já está no fim quando o clique volta.
  */
 const defeitos = (page: Page) =>
@@ -47,23 +49,32 @@ const defeitos = (page: Page) =>
       b.top < a.bottom - 0.5;
     const achados: string[] = [];
     const bot = secao.querySelector('.bot');
-    for (const botao of secao.querySelectorAll<HTMLButtonElement>('h3 button')) {
+    const botoes = [...secao.querySelectorAll<HTMLButtonElement>('h3 button')];
+    // O React só mostra a mudança depois do clique, e o bot segue o tamanho dos blocos no quadro seguinte.
+    const tocar = async (botao: HTMLButtonElement) => {
       botao.click();
-      // O React só mostra a mudança depois do clique.
       await new Promise((pronto) => setTimeout(pronto));
-      // Cada bloco, aberto ou fechado, com esta pergunta aberta.
+    };
+    const naLista = innerWidth < 900;
+    if (naLista)
+      for (const botao of secao.querySelectorAll<HTMLButtonElement>('[aria-expanded="true"]'))
+        await tocar(botao);
+    for (const botao of naLista ? [...botoes, ...botoes] : botoes) {
+      await tocar(botao);
+      // Cada bloco, aberto ou fechado, depois deste toque.
       for (const bloco of secao.querySelectorAll('.duvida')) {
-        const aberto = bloco.contains(botao);
+        const aberto = bloco.querySelector('[aria-expanded="true"]') !== null;
         const [fora, pergunta] = [caixa(bloco), caixa(bloco.querySelector('h3 span'))];
         const partes = { pergunta, ...(aberto && { resposta: caixa(bloco.querySelector('p')) }) };
         const icone = caixa(bloco.querySelector('svg'));
-        const onde = `${innerWidth} px, aberta "${botao.textContent}", bloco "${bloco.querySelector('h3')?.textContent}"`;
+        const onde = `${innerWidth} px, tocada "${botao.textContent}", bloco "${bloco.querySelector('h3')?.textContent}"`;
         for (const [nome, { left, right, top, bottom }] of Object.entries(partes))
           if (left < fora.left || right > fora.right || top < fora.top || bottom > fora.bottom)
             achados.push(`${onde}: ${nome} cortada`);
         // O anel de foco segue o botão: se ele passa do bloco, o anel sai cortado.
         if (caixa(bloco.querySelector('button')).right > fora.right + 0.5)
           achados.push(`${onde}: botão mais largo que o bloco`);
+        if (cobre(pergunta, caixa(bot))) achados.push(`${onde}: pergunta sob o bot`);
         if (cobre(pergunta, icone)) achados.push(`${onde}: pergunta sobre o desenho`);
         if (partes.resposta && cobre(partes.resposta, pergunta))
           achados.push(`${onde}: resposta sobre a pergunta`);
@@ -80,7 +91,8 @@ for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]
   const [primeira, segunda] = duvidas.itens;
 
   test.describe(`Dúvidas, em ${caminho}`, () => {
-    test('R-12: o clique abre uma pergunta e fecha a anterior', async ({ page }) => {
+    test('R-12: no computador, o clique abre uma pergunta e fecha a anterior', async ({ page }) => {
+      await page.setViewportSize({ width: 900, height: 800 });
       await page.goto(caminho);
       await expect(respostas(page)).toHaveText([primeira.resposta]);
       await page.getByRole('button', { name: segunda.pergunta, expanded: false }).click();
@@ -91,6 +103,20 @@ for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]
         page.getByRole('button', { name: primeira.pergunta, expanded: false }),
       ).toBeVisible();
       await expect(respostas(page)).toHaveText([segunda.resposta]);
+    });
+
+    test('R-12: até 899 px, o toque abre uma pergunta sem fechar a outra, e outro toque a fecha', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 899, height: 800 });
+      await page.goto(caminho);
+      await page.getByRole('button', { name: segunda.pergunta, expanded: false }).click();
+      await expect(respostas(page)).toHaveText([primeira.resposta, segunda.resposta]);
+      await page.getByRole('button', { name: segunda.pergunta, expanded: true }).click();
+      await expect(
+        page.getByRole('button', { name: segunda.pergunta, expanded: false }),
+      ).toBeVisible();
+      await expect(respostas(page)).toHaveText([primeira.resposta]);
     });
 
     test('R-12: o teclado chega à pergunta seguinte e a abre, sem perder o foco', async ({
@@ -105,7 +131,7 @@ for (const [caminho, { duvidas }] of [['/', pt] as const, ['/en/', en] as const]
       await page.keyboard.press('Enter');
       await expect(seguinte).toHaveAttribute('aria-expanded', 'true');
       await expect(seguinte).toBeFocused();
-      await expect(respostas(page)).toHaveText([segunda.resposta]);
+      await expect(page.getByText(segunda.resposta)).toBeVisible();
     });
 
     test('R-12, R-15: nenhum texto é cortado nem coberto, de 320 a 1920 px', async ({ page }) => {
@@ -312,61 +338,52 @@ test('R-14, R-15: sem movimento, o bot acompanha o bloco que cresce depois', asy
     .toBeLessThan(1);
 });
 
-for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-  test(`R-12: no celular, a pergunta tocada não sai do lugar, com movimento "${reducedMotion}"`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 360, height: 640 });
-    await page.emulateMedia({ reducedMotion });
-    await page.goto('/');
-    await esperarReact(page);
-    const nona = perguntas(page).nth(8);
-    const decima = perguntas(page).nth(9);
-    await nona.click();
-    await expect(page.locator('.duvida-palavra')).toHaveCount(0);
-    // A resposta da nona, que vai fechar, fica quase toda acima do alto da tela.
-    const alturas = await decima.evaluate(async (botao: HTMLElement) => {
-      const alto = () => Math.round(botao.getBoundingClientRect().top);
-      scrollBy({ top: alto() - 90, behavior: 'instant' });
-      await new Promise(requestAnimationFrame);
-      const antes = alto();
-      botao.click();
-      await new Promise((pronto) => setTimeout(pronto, 900));
-      return { antes, depois: alto() };
-    });
-    expect(alturas.antes).toBe(90);
-    expect(Math.abs(alturas.depois - alturas.antes)).toBeLessThanOrEqual(2);
-  });
+/** Passa pela seção, como quem chega rolando, e espera os blocos entrarem. */
+async function chegarNaSecao(page: Page) {
+  await page
+    .locator('#duvidas h2')
+    .evaluate((titulo) => titulo.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(page.locator('#duvidas [data-espera]')).toHaveCount(0);
 }
 
-test('R-12: no celular, com o aparelho ocupado depois do toque, a pergunta tocada não sai do lugar', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/');
-  await esperarReact(page);
-  await perguntas(page).nth(8).click();
-  await expect(page.locator('.duvida-palavra')).toHaveCount(0);
-  const { abriu, andou } = await perguntas(page)
-    .nth(9)
-    .evaluate(async (botao: HTMLElement) => {
-      const alto = () => botao.getBoundingClientRect().top;
-      scrollBy({ top: alto() - 90, behavior: 'instant' });
-      await new Promise(requestAnimationFrame);
-      const antes = alto();
-      botao.click();
-      // O React já abriu a pergunta. No Chromium, a altura só começa a mudar no primeiro quadro, e ele
-      // atrasa: esperar uma tarefa aqui deixaria um quadro passar antes.
-      await Promise.resolve();
-      const abriu = botao.getAttribute('aria-expanded');
-      const ocupado = performance.now();
-      while (performance.now() - ocupado < 600);
-      await new Promise((pronto) => setTimeout(pronto, 900));
-      return { abriu, andou: Math.abs(alto() - antes) };
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 899, height: 1100 },
+])
+  test.describe(`na lista, a ${width} px`, () => {
+    test.use({ viewport: { width, height } });
+
+    for (const { onde, demora, reducedMotion } of [
+      { onde: 'num aparelho rápido', demora: 0, reducedMotion: 'no-preference' },
+      { onde: 'num aparelho lento', demora: 700, reducedMotion: 'no-preference' },
+      { onde: 'com movimento reduzido', demora: 0, reducedMotion: 'reduce' },
+    ] as const)
+      test(`R-12: ${onde}, abrir uma pergunta não move a página, nem o título, nem o que está acima`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion });
+        await page.goto('/');
+        await esperarReact(page);
+        await esperarBot(page);
+        await chegarNaSecao(page);
+        expect(await tocarEMedir(perguntas(page).nth(3), demora)).toEqual(PARADO);
+        await expect(perguntas(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+        await expect(perguntas(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
+      });
+
+    test('R-12: tocar na pergunta aberta a fecha, sem mover a página, nem o título, nem o que está acima', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await esperarReact(page);
+      await esperarBot(page);
+      await chegarNaSecao(page);
+      await tocarEMedir(perguntas(page).nth(3));
+      expect(await tocarEMedir(perguntas(page).nth(3))).toEqual(PARADO);
+      await expect(perguntas(page).nth(3)).toHaveAttribute('aria-expanded', 'false');
+      await expect(respostas(page)).toHaveCount(1);
     });
-  expect(abriu).toBe('true');
-  expect(andou).toBeLessThanOrEqual(2);
-});
+  });
 
 test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai a outro lugar', async ({
   page,

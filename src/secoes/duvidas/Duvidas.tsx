@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
 import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
+import { useAbertas } from '../abertas';
 import { Secao } from '../Secao';
 import type { ligarBot, subirPalavras } from './movimento';
-import { segurarNaTela } from './segurar';
 import './duvidas.css';
 
 type Cor = 'cobalto' | 'verde' | 'mostarda' | 'laranja' | 'lilas' | 'tinta';
@@ -40,47 +40,42 @@ const FILEIRAS = [
 
 const idDaResposta = (i: number) => `duvida-${i + 1}`;
 
-/** Leva o bot e a resposta à pergunta que acabou de abrir. */
-function useMovimento(aberta: number) {
+/** Leva o bot à pergunta que a pessoa acabou de tocar e, se ela abriu, faz a resposta subir. */
+function useMovimento({ escolha, atual, estaAberta }: ReturnType<typeof useAbertas>) {
   const quadro = useRef<HTMLDivElement>(null);
-  const pagina = useRef<ReturnType<typeof segurarNaTela>>(undefined);
   /** Só existe depois que o arquivo do movimento chega. */
   const movimento = useRef<{
     bot: ReturnType<typeof ligarBot>;
     subirPalavras: typeof subirPalavras;
   }>(undefined);
-  const anterior = useRef(aberta);
+  const anterior = useRef(escolha);
+  const abriu = estaAberta(atual);
 
   useEffect(() => {
     const { current } = quadro;
     if (!current) return;
-    pagina.current = segurarNaTela(current);
-    const { desligar } = pagina.current;
-    const desligarMovimento = quandoChegar(({ ligarDuvidas, subirPalavras }) => {
+    return quandoChegar(({ ligarDuvidas, subirPalavras }) => {
       const bot = ligarDuvidas(current);
       movimento.current = { bot, subirPalavras };
       return bot.desligar;
     });
-    return () => {
-      desligar();
-      desligarMovimento();
-    };
   }, []);
 
   useEffect(() => {
-    if (anterior.current === aberta) return;
-    anterior.current = aberta;
-    movimento.current?.bot.irParaAberta();
-    const resposta = document.getElementById(idDaResposta(aberta));
-    if (resposta) return movimento.current?.subirPalavras(resposta);
-  }, [aberta]);
+    if (anterior.current === escolha) return;
+    anterior.current = escolha;
+    movimento.current?.bot.irParaAtual();
+    const resposta = document.getElementById(idDaResposta(atual));
+    if (resposta && abriu) return movimento.current?.subirPalavras(resposta);
+  }, [escolha, atual, abriu]);
 
-  return { quadro, segurar: (bloco: HTMLElement) => pagina.current?.segurar(bloco) };
+  return quadro;
 }
 
 export function Duvidas({ textos }: { textos: Textos }) {
-  const [aberta, setAberta] = useState(0);
-  const { quadro, segurar } = useMovimento(aberta);
+  const abertas = useAbertas();
+  const { atual, umPorVez, estaAberta, tocar } = abertas;
+  const quadro = useMovimento(abertas);
   const perguntas = textos.duvidas.itens.map((item, i) => ({ ...item, ...ASPECTOS[i], i }));
 
   return (
@@ -90,27 +85,24 @@ export function Duvidas({ textos }: { textos: Textos }) {
           <ul
             key={comeco}
             ref={blocosEmSequencia}
-            data-aberta={(aberta >= comeco && aberta < fim) || undefined}
+            data-aberta={(atual >= comeco && atual < fim) || undefined}
           >
             {perguntas.slice(comeco, fim).map(({ pergunta, resposta, cor, desenho, i }) => (
               <li
                 key={i}
                 className={`duvida duvida-${cor}`}
-                data-aberta={aberta === i || undefined}
+                data-aberta={estaAberta(i) || undefined}
+                data-atual={i === atual || undefined}
               >
                 <h3>
                   <button
                     type="button"
-                    aria-expanded={aberta === i}
-                    // Uma fica sempre aberta: a aberta não fecha, mas continua recebendo o foco.
-                    aria-disabled={aberta === i || undefined}
+                    aria-expanded={estaAberta(i)}
+                    // No computador, a aberta não fecha, mas continua recebendo o foco.
+                    aria-disabled={(umPorVez && estaAberta(i)) || undefined}
                     aria-controls={idDaResposta(i)}
                     data-som="duvida"
-                    onClick={({ currentTarget }) => {
-                      const bloco = currentTarget.closest('li');
-                      if (bloco) segurar(bloco);
-                      setAberta(i);
-                    }}
+                    onClick={() => tocar(i)}
                   >
                     <span>{pergunta}</span>
                   </button>
@@ -127,8 +119,8 @@ export function Duvidas({ textos }: { textos: Textos }) {
             ))}
           </ul>
         ))}
-        {/* Na cor da pergunta aberta, invertida. */}
-        <div className={`duvidas-bot duvida-${ASPECTOS[aberta]?.cor}`}>
+        {/* Na cor da última pergunta tocada, invertida. */}
+        <div className={`duvidas-bot duvida-${ASPECTOS[atual]?.cor}`}>
           <Bot cor="tinta" />
         </div>
       </div>

@@ -166,6 +166,8 @@ test.describe('onde o axe não decide, a conta pela imagem', () => {
   test('R-14: acusa um contraste ruim na pergunta aberta de Dúvidas, que o axe pula', async ({
     page,
   }) => {
+    // Só no computador ela não fecha, e o axe a pula.
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/');
     await page.evaluate(() => {
       document.styleSheets[0]?.insertRule(

@@ -11,10 +11,15 @@ import { pt } from '../../textos/pt';
 import { Duvidas } from './Duvidas';
 
 let raiz: Root;
+let naLista: boolean;
+const montar = () => act(async () => raiz.render(<Duvidas textos={pt} />));
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   // O jsdom não tem os três. Com movimento reduzido, nada se move.
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  naLista = false;
+  vi.stubGlobal('matchMedia', (pergunta: string) =>
+    Object.assign(new EventTarget(), { matches: pergunta.includes('width') ? naLista : true }),
+  );
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -34,13 +39,19 @@ beforeEach(async () => {
   );
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
-  await act(async () => raiz.render(<Duvidas textos={pt} />));
+  await montar();
 });
 afterEach(async () => {
   await act(async () => raiz.unmount());
   vi.unstubAllGlobals();
 });
 
+/** A mesma seção no celular ou no tablet. */
+async function irParaALista() {
+  await act(async () => raiz.render(null));
+  naLista = true;
+  await montar();
+}
 const botoes = () => [...document.querySelectorAll<HTMLButtonElement>('h3 button')];
 const abertas = () =>
   botoes()
@@ -84,7 +95,7 @@ it('R-12: começa com "Quanto custa?" aberta', () => {
   expect(abertas()).toEqual(['Quanto custa?']);
 });
 
-it('R-12: abrir uma pergunta fecha a anterior', async () => {
+it('R-12: no computador, abrir uma pergunta fecha a anterior', async () => {
   await abrir('De quem fica o código?');
   expect(abertas()).toEqual(['De quem fica o código?']);
 });
@@ -101,17 +112,37 @@ it('R-06: o bot fica com as cores da pergunta aberta', async () => {
   expect(cores()).toEqual(['duvida-tinta', 'duvida-tinta']);
 });
 
-it('R-12: tocar na pergunta aberta a deixa aberta', async () => {
+it('R-12: no computador, tocar na pergunta aberta a deixa aberta', async () => {
   await abrir('Quanto custa?');
   expect(abertas()).toEqual(['Quanto custa?']);
 });
 
-it('R-12: só a pergunta aberta avisa que não fecha, e continua recebendo o foco', async () => {
+it('R-12: no computador, só a pergunta aberta avisa que não fecha, e continua recebendo o foco', async () => {
   await abrir('De quem fica o código?');
   const avisam = botoes().filter((botao) => botao.hasAttribute('aria-disabled'));
   expect(
     avisam.map((botao) => [botao.textContent, botao.getAttribute('aria-disabled'), botao.disabled]),
   ).toEqual([['De quem fica o código?', 'true', false]]);
+});
+
+it('R-12: na lista, abrir uma pergunta não fecha a anterior', async () => {
+  await irParaALista();
+  await abrir('De quem fica o código?');
+  expect(abertas()).toEqual(['Quanto custa?', 'De quem fica o código?']);
+});
+
+it('R-12, R-14: na lista, tocar na pergunta aberta a fecha, e nenhuma avisa que não fecha', async () => {
+  await irParaALista();
+  await abrir('Quanto custa?');
+  expect(abertas()).toEqual([]);
+  expect(document.querySelectorAll('[aria-disabled]')).toHaveLength(0);
+});
+
+it('R-06: na lista, o bot fica com as cores da pergunta que fechou', async () => {
+  await irParaALista();
+  await abrir('De quem fica o código?');
+  await abrir('De quem fica o código?');
+  expect(document.querySelector('.duvidas-bot')?.className).toBe('duvidas-bot duvida-tinta');
 });
 
 it('R-22: cada pergunta toca a nota dela, e a que já está aberta, o toque curto', async () => {
