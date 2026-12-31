@@ -220,7 +220,7 @@
         "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
-        "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
+        "src/secoes/como-funciona/ComoFunciona.tsx": "4e066ec3cce8",
         "src/secoes/como-funciona/como-funciona.css": "0f7562608f2d",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
@@ -284,7 +284,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "4828e1609dd5",
-      "note": "a altura mínima passou a ser a mesma no script e no CSS; o texto já diz que a seção fica parada quando não cabe"
+      "note": "Como funciona aplica na hora a troca entre rolar e ficar parada; nenhuma regra descrita mudou"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
