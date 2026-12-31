@@ -2,7 +2,8 @@
 // O lugar e o foco da pessoa quando o tablet gira com vários itens abertos (R-08, R-12, R-14). A medida no
 // navegador está em tests/tela/girar.spec.ts.
 import { act, useRef } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useAbertas } from './abertas';
 import { useSegurar } from './segurar';
@@ -121,6 +122,23 @@ it('R-08, R-12: a rolagem que vem com a tela já deitada não apaga onde a pesso
   rolar();
   await girar(false);
   expect(rolagens).toEqual([-370]);
+});
+
+it('R-08, R-12: na volta, quem continua na seção também vai para o item que ficou aberto', async () => {
+  await girar(false);
+  rolagens = [];
+  await girar(true);
+  expect(rolagens).toEqual([-370]);
+});
+
+it('R-08, R-12: a página que abre já rolada, no computador, fica onde está', async () => {
+  await act(async () => raiz.unmount());
+  tela.matches = false;
+  const lugar = document.body.appendChild(document.createElement('div'));
+  lugar.innerHTML = renderToString(<Lista />);
+  await act(async () => (raiz = hydrateRoot(lugar, <Lista />)));
+  expect(titulo(0)?.getAttribute('aria-expanded')).toBe('true');
+  expect(rolagens).toEqual([]);
 });
 
 it('R-08, R-12: quem gira de novo, já fora da seção, fica onde está', async () => {

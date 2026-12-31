@@ -18,7 +18,8 @@ function segurarItem(lista: HTMLElement) {
   const raiz = document.documentElement;
   let pedido = 0;
   let espera = 0;
-  /** Se a pessoa estava dentro da seção na última vez em que os itens estavam em lista. */
+  let naLista = emLista();
+  /** Se a pessoa estava dentro da seção antes de o aparelho girar. */
   let dentro = false;
 
   const mexendo = () => lista.getAnimations({ subtree: true }).some(mudaOLugar);
@@ -45,10 +46,11 @@ function segurarItem(lista: HTMLElement) {
   for (const gesto of ['wheel', 'touchmove', 'pointerdown', 'keydown'])
     addEventListener(gesto, agir, { signal, passive: true });
 
-  // Depois do giro, a rolagem já é a da tela nova: o que vale é a última da lista.
+  // Depois do giro, a rolagem já é a da tela nova: o que vale é a última da tela de antes.
   function anotar() {
-    if (emLista()) dentro = estaDentro(lista.closest('section') ?? lista);
+    if (emLista() === naLista) dentro = estaDentro(lista.closest('section') ?? lista);
   }
+  anotar();
   addEventListener('scroll', anotar, { signal, passive: true });
 
   /** O foco que estava num item que fechou vai para o título dele: sumido, ele voltaria ao começo. */
@@ -60,7 +62,6 @@ function segurarItem(lista: HTMLElement) {
   }
 
   return {
-    anotar,
     /** O item que acabou de abrir não sai pelo alto da tela. */
     segurar() {
       soltar();
@@ -81,13 +82,17 @@ function segurarItem(lista: HTMLElement) {
       };
       espera = requestAnimationFrame(esperar);
     },
-    /** Só um item ficou aberto: quem estava na seção vai para ele. */
-    ficarComUm() {
+    /**
+     * A tela passou de uma largura à outra, e a página inteira muda de altura: quem estava na seção vai
+     * para o item que ficou aberto. A página que abre já rolada também passa por aqui, sem girar.
+     */
+    girar() {
+      if (emLista() === naLista) return;
+      naLista = !naLista;
       salvarFoco();
-      if (!dentro) return;
-      dentro = false;
       soltar();
-      acompanhar((alto) => Math.abs(alto - FOLGA) >= 1);
+      if (dentro) acompanhar((alto) => Math.abs(alto - FOLGA) >= 1);
+      anotar();
     },
     desligar() {
       soltar();
@@ -97,7 +102,7 @@ function segurarItem(lista: HTMLElement) {
   };
 }
 
-/** Segura a página quando o tablet gira. O que devolve serve para segurar também no toque. */
+/** Segura a página quando o tablet gira, nos dois sentidos. O que devolve serve para segurar também no toque. */
 export function useSegurar(lista: RefObject<HTMLElement | null>, umPorVez: boolean) {
   const item = useRef<ReturnType<typeof segurarItem>>(undefined);
 
@@ -108,10 +113,7 @@ export function useSegurar(lista: RefObject<HTMLElement | null>, umPorVez: boole
     return item.current.desligar;
   }, [lista]);
 
-  useEffect(() => {
-    if (umPorVez) item.current?.ficarComUm();
-    else item.current?.anotar();
-  }, [umPorVez]);
+  useEffect(() => item.current?.girar(), [umPorVez]);
 
   return item;
 }
