@@ -115,6 +115,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
   Reflect.deleteProperty(Element.prototype, 'animate');
+  Reflect.deleteProperty(document, 'timeline');
 });
 
 function montar(html: string) {
@@ -324,6 +325,14 @@ it('R-14: o aperto num bloco que espera mostra todos na hora, e nenhum sai do lu
   expect(pedidas).toEqual([]);
 });
 
+it('R-14: o botão direito num bloco que espera não tira a entrada', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  apertar(lista, 2);
+  expect(esperando()).toBe(3);
+});
+
 it.each(['pointerup', 'pointercancel'])(
   'R-14: a entrada para enquanto a pessoa aperta um bloco e segue no %s, sem recomeçar o que acabou',
   (soltar) => {
@@ -353,9 +362,11 @@ it('R-14: a pausa vale no mesmo instante, sem andar mais um quadro', () => {
 });
 
 it.each([
-  ['para onde a pessoa o vê, 12 ms adiante do último quadro', 138, 150],
-  ['no fim da entrada, para antes de acabar: do fim, o play recomeçaria', 475, 479],
-])('R-14: no WebKit, que desenha entre os quadros, o bloco %s', (_, tempo, parado) => {
+  ['no WebKit, que desenha entre os quadros, o bloco para onde a pessoa o vê', 138, 3, 150],
+  ['no fim da entrada, ele para antes de acabar: do fim, o play recomeçaria', 475, 3, 479],
+  ['no Firefox, que arredonda o currentTime, o bloco não anda', 138, 0.2, 138],
+])('R-14: %s', (_, tempo, volta, parado) => {
+  // O último quadro foi há 12 ms.
   vi.stubGlobal('performance', { now: () => 1012 });
   Object.assign(document, { timeline: { currentTime: 1000 } });
   const lista = montar('<ul><li><a href="#a">a</a></li></ul>');
@@ -365,13 +376,11 @@ it.each([
   const [pedida] = pedidas;
   if (!pedida) throw new Error('sem animação');
   pedida.tempo = tempo;
-  // Andando, o WebKit mostra o bloco adiante do currentTime; parado, no currentTime.
-  vi.stubGlobal('getComputedStyle', () => ({
-    transform: `${pedida.tempo + (pedida.estado === 'running' ? 12 : 0)}`,
-  }));
+  // Ao pausar, o bloco volta estes pixels.
+  pedida.alvo.getBoundingClientRect = () =>
+    new DOMRect(0, pedida.estado === 'running' ? 0 : volta, 300, 44);
   apertar(lista);
   expect(pedida.tempo).toBe(parado);
-  Reflect.deleteProperty(document, 'timeline');
 });
 
 it('R-14: sem o aviso de que a pessoa soltou, a entrada segue sozinha em 600 ms', () => {

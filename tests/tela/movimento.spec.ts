@@ -411,7 +411,8 @@ test('R-14: o link apertado entre dois quadros da entrada não sai do lugar', as
     return { movendo: lista.getAnimations({ subtree: true }).length, salto: topo() - antes };
   });
   expect(movendo).toBeGreaterThan(0);
-  expect(Math.abs(salto)).toBeLessThanOrEqual(0.5);
+  // Menos de meio pixel, para cima ou para baixo.
+  expect(salto).toBeCloseTo(0, 0);
 });
 
 for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)

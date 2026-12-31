@@ -108,13 +108,14 @@ const PRAZO_DA_PAUSA = 600;
 
 /** Para a entrada da parte onde a pessoa a vê, sem que ela ande nem volte. */
 function pausarNoLugar(parte: HTMLElement, animacao: Animation) {
-  const lugar = () => getComputedStyle(parte).transform;
-  const visto = lugar();
+  const altura = () => parte.getBoundingClientRect().top;
+  const vista = altura();
   const { currentTime } = animacao;
   // Só a pausa ainda andaria um quadro, e o link sairia de baixo do ponteiro.
   animacao.pause();
   animacao.currentTime = currentTime;
-  if (lugar() === visto) return;
+  // O Firefox arredonda o currentTime, e a parte muda menos de meio pixel: ali não há o que corrigir.
+  if (Math.abs(altura() - vista) < 0.5) return;
   // O WebKit desenha também entre os quadros, e o currentTime dele é o do último: a parte voltaria até
   // 14 px. O que falta é o tempo desde esse quadro. No fim exato, o play recomeçaria a entrada.
   const desdeOQuadro = performance.now() - Number(document.timeline.currentTime);
@@ -163,8 +164,8 @@ export const blocosEmSequencia = comoRef((grupo) => {
   // Quem aperta um bloco que ainda espera já está em cima dele: se a entrada começasse antes de a pessoa
   // soltar, ela o tiraria de baixo do ponteiro.
   const fim = new AbortController();
-  const apertar = () => {
-    if (partes.some(({ dataset }) => dataset.espera !== undefined)) terminar();
+  const apertar = ({ button }: PointerEvent) => {
+    if (button === 0 && partes.some(({ dataset }) => dataset.espera !== undefined)) terminar();
   };
   grupo.addEventListener('pointerdown', apertar, { signal: fim.signal });
   return () => {
