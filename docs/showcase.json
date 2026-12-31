@@ -102,7 +102,7 @@
       "seen": {
         "src/abertura/Abertura.tsx": "db04bf02440d",
         "src/abertura/abertura.css": "4694a9ade676",
-        "src/abertura/navegador.ts": "366d30008fc2",
+        "src/abertura/navegador.ts": "57c1f08336c8",
         "src/abertura/prazo.ts": "cf07ab13171b",
         "src/movimento/depois.ts": "35071ee56b74",
         "src/navegador.en.tsx": "09276fa892f5",
@@ -117,7 +117,8 @@
         "src/som/tocador.ts": "0413a85f9e7d",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "b84ce502dda4"
+      "text": "b84ce502dda4",
+      "note": "só mudou quando a página para de desfazer a rolagem do navegador, se um arquivo trava depois da abertura"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",

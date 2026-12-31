@@ -240,6 +240,18 @@ describe('R-19: quem recarrega', () => {
     expect(scrollY).toBe(0);
   });
 
+  it('não fica presa no topo depois da abertura, se um arquivo trava e a página nunca carrega', async () => {
+    await abrirPronta();
+    pedidas.forEach(({ acabar }) => acabar());
+    await passar(0);
+    // A primeira rolagem é a do navegador. A barra e o VoiceOver rolam sem roda, toque nem tecla.
+    vi.stubGlobal('scrollY', 1500);
+    dispatchEvent(new Event('scroll'));
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(300);
+  });
+
   it('rola à vontade depois da abertura, mesmo antes de a página carregar', async () => {
     await abrirPronta();
     pedidas.forEach(({ acabar }) => acabar());
