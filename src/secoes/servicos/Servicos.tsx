@@ -34,9 +34,12 @@ const AUTOMACAO = ASPECTOS.findIndex(({ tela }) => tela === 'auto');
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;
 
-/** Do alto da primeira parte do texto ao pé da última: escondido, ele mesmo não diz a altura que teria. */
-const alturaDoTexto = ({ firstElementChild: primeira, lastElementChild: ultima }: Element) =>
-  (ultima?.getBoundingClientRect().bottom ?? 0) - (primeira?.getBoundingClientRect().top ?? 0);
+/**
+ * A soma das partes: escondido, o texto não diz a altura que teria, e na subida as partes estão fora do
+ * lugar. Por isso, no estilo, o espaço entre elas é de dentro de uma delas.
+ */
+const alturaDoTexto = ({ children }: Element) =>
+  [...children].reduce((soma, parte) => soma + parte.getBoundingClientRect().height, 0);
 
 /**
  * Guarda a altura do maior texto. O que a busca do navegador acha fechado não conta na altura, e no

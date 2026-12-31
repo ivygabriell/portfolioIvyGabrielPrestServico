@@ -734,6 +734,42 @@ for (const { onde, width } of [
     await expect(page.locator('.servicos-aberto')).toHaveCount(width < 900 ? 2 : 1);
   });
 
+test('R-08: a janela que muda no meio da subida do texto não deixa a seção mais alta', async ({
+  page,
+}) => {
+  // Em inglês, a 920 px, o texto mais alto passa da cena, e é ele quem dá a altura da seção.
+  await page.setViewportSize({ width: 920, height: 800 });
+  await page.goto('/en/');
+  await esperarMovimento(page);
+  await chegarNaSecao(page);
+  const altura = () =>
+    page.locator('.servicos-lista').evaluate((lista) => lista.getBoundingClientRect().height);
+  const antes = await altura();
+  const maisAlto = await page.locator('.servicos-texto').evaluateAll((textos) => {
+    const alturas = textos.map((texto) =>
+      [...texto.children].reduce((soma, { clientHeight }) => soma + clientHeight, 0),
+    );
+    return alturas.indexOf(Math.max(...alturas));
+  });
+  await frases(page)
+    .nth(maisAlto)
+    .evaluate(async (botao: HTMLButtonElement) => {
+      botao.click();
+      await Promise.resolve();
+      // A primeira parte já chegou, e a última ainda espera embaixo.
+      const nome = botao.closest('li')?.querySelector('.servicos-nome');
+      const [subida] = nome?.getAnimations() ?? [];
+      if (!subida) throw new Error('o texto não está subindo');
+      subida.finish();
+      dispatchEvent(new Event('resize'));
+    });
+  await page.waitForFunction(() => {
+    const animacoes = document.querySelector('#servicos')?.getAnimations({ subtree: true }) ?? [];
+    return !animacoes.some((animacao) => animacao instanceof CSSTransition);
+  });
+  expect(await altura()).toBeCloseTo(antes, 1);
+});
+
 test('R-14: o serviço que fecha solta o Tab na hora, com o texto ainda ao alcance da busca', async ({
   page,
 }) => {
