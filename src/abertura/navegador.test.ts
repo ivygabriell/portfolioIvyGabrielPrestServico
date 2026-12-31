@@ -42,8 +42,9 @@ beforeEach(() => {
   if (disco) disco.getBoundingClientRect = () => new DOMRect(600, 200, 400, 400);
 });
 afterEach(() => {
-  // Solta os ouvintes de uma abertura que o teste deixou no meio.
-  dispatchEvent(new Event('scroll'));
+  // Solta os ouvintes de uma abertura que o teste deixou no meio. A rolagem não serve: ao recarregar, ela
+  // não encerra.
+  dispatchEvent(new Event('keydown'));
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -202,6 +203,53 @@ describe('R-19: quem recarrega', () => {
     expect(history.scrollRestoration).toBe('auto');
   });
 
+  it('vê o nome na fonte de reserva se a Figtree passa de meio segundo', async () => {
+    await abrir();
+    await passar(PRAZO_DA_FONTE - 1);
+    expect(pedidas).toEqual([]);
+    await passar(20);
+    expect(aberta()).toBe(true);
+    expect(pedidas.length).toBeGreaterThan(0);
+  });
+
+  it('vê o nome na fonte de reserva se a Figtree falha', async () => {
+    await abrir();
+    await passar(20);
+    fonte.reject(new Error('sem rede'));
+    await passar(20);
+    expect(aberta()).toBe(true);
+    expect(pedidas.length).toBeGreaterThan(0);
+  });
+
+  it('vê o nome se o HTML passa de meio segundo, com o disco já na página', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+    fonte.resolve([]);
+    await abrir();
+    await passar(PRAZO_DA_FONTE + 20);
+    expect(aberta()).toBe(true);
+    expect(pedidas.length).toBeGreaterThan(0);
+  });
+
+  it('continua no topo se a abertura acaba antes de a página carregar', async () => {
+    await abrirPronta();
+    pedidas.forEach(({ acabar }) => acabar());
+    await passar(0);
+    expect(aberta()).toBe(false);
+    vi.stubGlobal('scrollY', 1500);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(0);
+  });
+
+  it('rola à vontade depois da abertura, mesmo antes de a página carregar', async () => {
+    await abrirPronta();
+    pedidas.forEach(({ acabar }) => acabar());
+    await passar(0);
+    dispatchEvent(new Event('wheel'));
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(300);
+  });
+
   it('com movimento reduzido, não vê a abertura e fica onde estava', async () => {
     reduzido = true;
     location.hash = '#duvidas';
@@ -217,6 +265,13 @@ it('R-19: a abertura não aparece para quem volta ou avança no histórico', asy
   await abrirPronta();
   expect(aberta()).toBe(false);
   expect(pedidas).toEqual([]);
+});
+
+it('R-19: quem recarregou e saiu antes de a página carregar fica no lugar ao voltar, como no WebKit', async () => {
+  chegar('back_forward');
+  history.scrollRestoration = 'manual';
+  await abrirPronta();
+  expect(history.scrollRestoration).toBe('auto');
 });
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {
