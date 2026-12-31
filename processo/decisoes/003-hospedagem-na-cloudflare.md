@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita. A pessoa escolheu a Cloudflare em 2026-12-29 ("tudo na Cloudflare": domínio `.com` e hospedagem), na issue #126. A escolha não cobre publicar, criar conta nem comprar domínio.
+Aceita. A pessoa escolheu a Cloudflare em 2026-12-29 ("tudo na Cloudflare": domínio `.com` e hospedagem), na issue #126. A escolha não cobre publicar, criar conta nem comprar domínio. O que mudou depois está em "Atualização de 2026-12-31", no fim.
 
 ## Data
 
@@ -62,3 +62,11 @@ A documentação não diz se o `_headers` vale nas 404 e nos redirecionamentos. 
 - A conta da Cloudflare pode mudar o HTML no caminho: a [análise de visitas](https://developers.cloudflare.com/web-analytics/get-started/) e a [troca de e-mails](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) põem um script na página. A CSP barra o primeiro, que vem de outro domínio, mas não o segundo. As duas opções se conferem na publicação.
 - O endereço `workers.dev` é para projetos pessoais, segundo a [documentação](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/). O site usa o domínio próprio.
 - O `scripts/servir.mjs` não imita o `ETag`, o `Cache-Control` nem a recusa de métodos que não sejam de leitura.
+
+## Atualização de 2026-12-31
+
+A conta existe, no plano gratuito. Com o ok da pessoa para cada envio, o site foi publicado em 2026-12-30 e de novo em 2026-12-31, num endereço `workers.dev`, provisório até ela comprar o `.com`.
+
+- **O `wrangler.json` do repositório não mudou:** continua sem endereço. A configuração que publica fica fora dele, no computador da pessoa, e é a única com o `workers_dev` ligado.
+- **O que foi conferido no ar** está na issue #23: os cabeçalhos em todas as respostas, as 404 nas duas línguas, os arquivos iguais aos gerados e a página inicial sem `noindex`.
+- **O que espera o `.com`:** desligar o `workers_dev`, ligar o Always Use HTTPS e conferir de novo a lista da #23. No endereço provisório, o `http://` não vai sozinho para o `https://`.
