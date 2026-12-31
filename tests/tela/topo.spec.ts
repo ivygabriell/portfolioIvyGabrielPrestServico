@@ -183,6 +183,8 @@ const mudamDeLinha = (page: Page) =>
     const TEXTOS =
       '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo-etiqueta, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
+    const topo = document.querySelector<HTMLElement>('.topo');
+    if (!topo) throw new Error('falta o topo');
     const contar = (caixas: Iterable<DOMRect>) => {
       const altos: number[] = [];
       for (const { top } of caixas)
@@ -204,7 +206,8 @@ const mudamDeLinha = (page: Page) =>
     const certas = medir();
     const mudadas = new Set<string>();
     for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial']) {
-      document.body.style.fontFamily = fonte;
+      // Só no topo: no body, cada troca remontaria a página inteira.
+      topo.style.fontFamily = fonte;
       await Promise.all(
         [400, 600, 700, 800].map((peso) => document.fonts.load(`${peso} 16px ${fonte}`)),
       );
@@ -224,7 +227,7 @@ const mudamDeLinha = (page: Page) =>
         });
       }
     }
-    document.body.style.fontFamily = '';
+    topo.style.fontFamily = '';
     for (const parte of partes) parte.style.letterSpacing = '';
     return [...mudadas];
   }, FOLGA);
