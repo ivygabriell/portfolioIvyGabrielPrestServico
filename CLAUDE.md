@@ -12,9 +12,9 @@ O conhecimento do projeto (memória, requisitos, telas, textos e decisões) fica
 
 O que vale só aqui. A Lead preenche e mantém esta seção; as regras do método ficam no núcleo e nos harnesses, sem cópia neste arquivo.
 
-- **Publicação:** o merge na `main` não publica: nada envia o site, e o `wrangler.json` não lhe dá endereço público (decisão 003). Não ligue o repositório à Cloudflare. Publicar é outra entrega e sempre espera um ok próprio da pessoa, mesmo que esteja no plano.
+- **Publicação:** o site está no ar na Cloudflare, em endereço provisório, até o `.com`. O merge na `main` não o atualiza: nenhum comando do repositório o envia, e o `wrangler.json` daqui continua sem endereço público. A configuração que publica fica fora do repositório, no computador da pessoa (decisão 003). Não ligue o repositório à Cloudflare. Publicar é outra entrega e sempre espera um ok próprio da pessoa, mesmo que esteja no plano.
 - **Jira:** não usa.
-- **Stack:** React 19 com TypeScript, Vite e Node 24; sem banco; hospedagem na Cloudflare, ainda sem conta (decisão 003).
+- **Stack:** React 19 com TypeScript, Vite e Node 24; sem banco; hospedagem na Cloudflare, no plano gratuito (decisão 003).
 - **Telas:** protótipo em HTML aprovado pela pessoa, sem Penpot nem FigCraft; o registro em `processo/telas/` é a fonte. Onde o harness do Designer pedir o FigCraft, vale o protótipo em HTML.
 - **Comandos:**
   - Testes: `npm test`; telas nos três navegadores, `npm run test:tela` (o Firefox roda no CI)

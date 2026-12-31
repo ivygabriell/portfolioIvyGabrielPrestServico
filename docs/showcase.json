@@ -40,12 +40,12 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "3aed9034358d",
+        "src/secoes/servicos/Servicos.tsx": "a44ea553e8ed",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "820196e0ea0e",
+        "src/secoes/servicos/servicos.css": "8cc106ed130d",
         "src/secoes/topo/Topo.tsx": "2ef813696b21",
         "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "538e83cba4bf",
+        "processo/requisitos.md": "773cf423104f",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -246,12 +246,12 @@
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "3aed9034358d",
+        "src/secoes/servicos/Servicos.tsx": "a44ea553e8ed",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "820196e0ea0e",
+        "src/secoes/servicos/servicos.css": "8cc106ed130d",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -284,8 +284,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "471c9b7e5691",
-      "note": "a altura da seção continua igual em qualquer troca, como o texto já diz"
+      "text": "471c9b7e5691"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -392,11 +391,11 @@
       "seen": {
         "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
         "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
-        "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
+        "processo/decisoes/003-hospedagem-na-cloudflare.md": "b5448899c091",
         "processo/decisoes/004-movimento-depois-da-abertura.md": "e57c13d83ed6"
       },
       "text": "61c3b64dd6b0",
-      "note": "a decisão 004 só trocou o exemplo da página que abre rolada; a escolha é a mesma (#153)"
+      "note": "a decisão 003 ganhou a situação de 2026-12-31; a escolha é a mesma (#169)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
@@ -429,7 +428,7 @@
         "scripts/fotos.mjs": "f28dcf048d9f",
         "scripts/gitleaks.mjs": "fd46f2a56685",
         "scripts/ligar-ganchos.mjs": "0fd1c6ebd143",
-        "scripts/regras-de-dados-privados.mjs": "9c0a9e163e59",
+        "scripts/regras-de-dados-privados.mjs": "2eb8026b861b",
         "scripts/servir.mjs": "91711a8a0334",
         "scripts/silenciados.mjs": "96999f4f92e4",
         "scripts/silhuetas.mjs": "4a3b3c124d7d",
@@ -437,7 +436,8 @@
         "scripts/vulnerabilidades.mjs": "d01b4184fa1a",
         "wrangler.json": "568f77152aae"
       },
-      "text": "901badb680ef"
+      "text": "901badb680ef",
+      "note": "a trava só deixou de aceitar um arquivo de textos que não existe mais (#169)"
     }
   ]
 }

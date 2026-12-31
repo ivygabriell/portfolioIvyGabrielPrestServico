@@ -2,7 +2,7 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em inglês e as telas novas. Redigido pela Lead no mesmo dia, com o guia do Product. Os textos das duas línguas estão em `processo/textos.md`.
 
-**Revisão de 2026-12-28** (textos em `processo/textos-desenho-novo.md`)**:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Ainda no mesmo dia, pôs a própria foto no topo, de perfil e colorida, no R-07, e trocou o som do tema pelo clique de um interruptor, no R-22. Depois pediu a revisão dos sons, que às vezes não saíam, e o R-22 ganhou a regra de quando cada um toca. Só para publicar faltam: o número do WhatsApp, as duas fotos, o domínio e o plano da hospedagem.
+**Revisão de 2026-12-28:** a pessoa aprovou na conversa um desenho novo, com outra estrutura e outros textos. No mesmo dia, com todas as seções mapeadas, aprovou a página inteira, o inglês proposto e os trabalhos de exemplo. Mudaram R-02, R-04, R-05 e R-07 a R-13; entraram R-17 (Trabalhos), R-18 (tema claro e escuro), R-19 (abertura) e R-20 (IA na sua operação). Depois, ainda no mesmo dia, ela escolheu o movimento das letras e do menu, que virou o R-21, e trocou a seção Sob medida, no R-10. Por fim, pediu e aprovou os efeitos sonoros, no R-22, e o inglês de Sob medida. Ainda no mesmo dia, pôs a própria foto no topo, de perfil e colorida, no R-07, e trocou o som do tema pelo clique de um interruptor, no R-22. Depois pediu a revisão dos sons, que às vezes não saíam, e o R-22 ganhou a regra de quando cada um toca. Para publicar, faltavam naquele dia: o número do WhatsApp, as duas fotos, o domínio e o plano da hospedagem.
 
 **Segunda revisão de 2026-12-28:** a pessoa mandou a copy completa, pôs IA e Automação no topo, escolheu telas vivas no topo, em Serviços, em Sob medida e em Trabalhos, e aprovou a página com os sons refeitos. Mudaram R-04, R-05, R-07, R-08, R-10, R-12, R-13, R-17, R-21 e R-22. O protótipo passou a ser o `viva/`.
 
@@ -31,7 +31,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 | Público | Qualquer empresa, sem setor nem serviço principal. A oficina fica como exemplo. |
 | Contato | Nenhum no rodapé. O site só vai ao ar com o chat pronto. |
 | Trabalhos de cliente | Nenhum por enquanto, e sem essa seção |
-| Hospedagem | Cloudflare, com o domínio `.com` também lá (2026-12-29; decisão 003). A compra e a conta ficam para a publicação. |
+| Hospedagem | Cloudflare, com o domínio `.com` também lá (2026-12-29; decisão 003). A conta existe; falta comprar o domínio. |
 | Repositório | Público |
 
 ## Decisões da pessoa (2026-12-28)
