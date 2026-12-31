@@ -54,13 +54,21 @@ test('R-04: cada link do menu leva à seção certa, em inglês', async ({ page 
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
 
+/**
+ * No rodapé, os links entram em sequência quando ele aparece, e o clique mediria um link que ainda se
+ * move. O clique no meio da entrada tem os testes dele, em movimento.spec.ts.
+ */
+const semEntrada = (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' });
+
 test('R-04: cada link do rodapé leva à seção certa, em português', async ({ page }) => {
+  await semEntrada(page);
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Seções do site' });
   expect(await seguirLinks(page, menu)).toEqual(EM_PORTUGUES);
 });
 
 test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ page }) => {
+  await semEntrada(page);
   await page.goto('/en/');
   const menu = page.getByRole('navigation', { name: 'Site sections' });
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
