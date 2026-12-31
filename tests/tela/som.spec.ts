@@ -217,6 +217,20 @@ test('R-22: sem suporte a áudio, a página responde igual e sem erro', async ({
   await expect(botaoDeSom(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
+const tipoDaSessao = (page: Page) => page.evaluate(() => navigator.audioSession?.type);
+
+test(
+  'R-22: sem tela de toque, como no Safari do computador, o clique não muda a sessão de áudio',
+  { tag: SAIDA_DE_AUDIO },
+  async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    const antes = await tipoDaSessao(page);
+    await ouvirPrimeiroSom(page, () => logo(page).click());
+    expect(await tipoDaSessao(page)).toBe(antes);
+  },
+);
+
 test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
   test.use({ hasTouch: true });
 
@@ -233,7 +247,11 @@ test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
 
   // Decisão da pessoa em 2026-12-31. Destes navegadores, só o WebKit tem a sessão de áudio.
   test('R-22: o toque pede o volume de mídia, e desligar o som o devolve', async ({ page }) => {
-    const tipo = () => page.evaluate(() => navigator.audioSession?.type);
+    // O WebKit do Playwright recebe o toque, mas diz que a tela não o tem.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }),
+    );
+    const tipo = () => tipoDaSessao(page);
     await page.goto('/');
     await esperarFita(page);
     const antes = await tipo();

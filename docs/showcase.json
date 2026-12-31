@@ -112,17 +112,17 @@
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "fc4d94fc7b7f",
         "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/som/LEIA.md": "ad196a7722f8",
+        "src/som/LEIA.md": "928380d958bd",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
         "src/som/instrumentos.ts": "8dde8a706e9c",
         "src/som/ouvinte.ts": "0d871b98bb31",
-        "src/som/sessao.ts": "39a012c91157",
-        "src/som/tocador.ts": "fa1edfd8d1f4",
+        "src/som/sessao.ts": "5128622eebb6",
+        "src/som/tocador.ts": "bf0190326b3b",
         "src/som/trechos.ts": "a30e346249f6"
       },
       "text": "cef5e3eab708",
-      "note": "saiu do contrato do som uma linha sobre um cabeçalho que não muda nada; o texto não a citava"
+      "note": "o som no silencioso ficou só onde há toque, e o README já diz que é no iPhone"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "c761e946a84c",
+        "processo/requisitos.md": "28025d213eeb",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -284,7 +284,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "42b447c23e95",
-      "note": "a junção soma as regras já descritas aqui: abrir e fechar em Serviços e Dúvidas, da #152, e o som no silencioso, da #157"
+      "note": "o R-22 passou a citar também o iPad; a regra é a mesma"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
