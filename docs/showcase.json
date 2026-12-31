@@ -207,7 +207,7 @@
         "src/layout/tema.ts": "734e1699c148",
         "src/secoes/Secao.tsx": "dee418aceced",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
-        "src/secoes/chamada-final/chamada-final.css": "5536d7e4e490",
+        "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
         "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
@@ -276,7 +276,8 @@
         "src/textos/pt.ts": "3468771ee70e",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "e229d8c61951"
+      "text": "e229d8c61951",
+      "note": "só mudou como as quatro linhas da frase se dividem no celular"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

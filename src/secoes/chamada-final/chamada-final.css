@@ -101,11 +101,11 @@
     max-width: 17.6em;
   }
 }
-/* O pretty do WebKit quebra antes para não deixar a última linha curta, e aqui criaria a quinta. */
+/* O pretty do WebKit criaria a quinta linha. O balance mantém as quatro, sem uma palavra só na última. */
 @media (max-width: 449px) {
   .placa h2 + p {
     max-width: 12.5em;
-    text-wrap: wrap;
+    text-wrap: balance;
   }
 }
 /* Com a letra de 21 px, as quatro linhas não caberiam com folga. */
