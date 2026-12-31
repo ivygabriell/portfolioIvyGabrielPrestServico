@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Ilha } from '../../aparelhos/Ilha';
 import { Bot } from '../../componentes/Bot';
 import { BotaoConversa } from '../../componentes/BotaoConversa';
@@ -25,8 +26,11 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
   useEffect(() => {
     const secao = palco.current?.closest('section');
     if (!secao) return;
-    return quandoChegar(({ acompanharComo, prenderComo }) =>
-      acompanharComo(secao, (pode) => setPrender(() => (pode ? prenderComo : undefined))),
+    // Na hora, e não quando o React puder: a janela que mudasse nesse meio-tempo deixaria a seção
+    // parada, porque a medida seria de um tamanho, e a decisão, de outro.
+    // https://react.dev/reference/react-dom/flushSync#flushing-updates-for-third-party-integrations
+    return quandoChegar(({ acompanharComo }) =>
+      acompanharComo(secao, (oQuePrende) => flushSync(() => setPrender(() => oQuePrende))),
     );
   }, []);
   useEffect(() => {
@@ -38,7 +42,8 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
     const secao = palco.current?.closest('section');
     if (!prender || !secao) return;
     const ficarParada = () => setPrender(undefined);
-    const soltar = prender(secao, ficarParada);
+    // Também na hora: o aviso da janela que volta a crescer precisa achar a seção já parada.
+    const soltar = prender(secao, () => flushSync(ficarParada));
     if (!soltar) ficarParada();
     return soltar;
   }, [prender]);

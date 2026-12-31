@@ -40,12 +40,12 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "59b2dc18563f",
+        "src/secoes/servicos/Servicos.tsx": "3852942c6c0c",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "e573676f2b08",
+        "src/secoes/servicos/servicos.css": "623a69c4dff8",
         "src/secoes/topo/Topo.tsx": "2ef813696b21",
         "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -54,7 +54,7 @@
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
       "text": "84bdc7e5bfba",
-      "note": "o texto e o GIF mostram Serviços a 1280 px, onde a seção continua igual; o que muda é até 899 px e quando o tablet gira"
+      "note": "a busca do navegador abre o serviço fechado; o texto e o GIF mostram a troca pelo toque, que não mudou"
     },
     {
       "doc": "README.md#as-peças",
@@ -88,10 +88,10 @@
         "scripts/fotos.mjs": "f28dcf048d9f",
         "src/gerar.tsx": "9569f13e43e5",
         "src/textos/tipos.ts": "bc87bc1c1af9",
-        "vite.config.ts": "2baf3937b842"
+        "vite.config.ts": "dcf6fd67fbc2"
       },
       "text": "75fe0db4d5ff",
-      "note": "saiu a marca de prévia da árvore do React; o gerar.tsx faz o mesmo (#151)"
+      "note": "o build deixou de pôr o código do Vite em volta dos import(); os passos e as páginas são os mesmos"
     },
     {
       "doc": "README.md#da-chegada-à-primeira-interação",
@@ -111,7 +111,7 @@
         "src/navegador.en.tsx": "09276fa892f5",
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "fc4d94fc7b7f",
-        "src/secoes/movimentos.ts": "a51b61929fa9",
+        "src/secoes/movimentos.ts": "bee9a22584f9",
         "src/som/LEIA.md": "928380d958bd",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
@@ -122,7 +122,7 @@
         "src/som/trechos.ts": "a30e346249f6"
       },
       "text": "cef5e3eab708",
-      "note": "o som no silencioso ficou só onde há toque, e o README já diz que é no iPhone"
+      "note": "o movimentos.ts só deixou de exportar um nome; a ordem dos passos é a mesma"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "1e240befc0bd",
+        "processo/requisitos.md": "b05cd0e7f68d",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -215,24 +215,25 @@
         "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
         "src/secoes/abertas.ts": "0fad2fc0e0c3",
+        "src/secoes/busca.ts": "03c7f0fdd130",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
         "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
         "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
-        "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
-        "src/secoes/como-funciona/como-funciona.css": "f5d1441f4d02",
+        "src/secoes/como-funciona/ComoFunciona.tsx": "d61143c98a14",
+        "src/secoes/como-funciona/como-funciona.css": "0f7562608f2d",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
         "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
         "src/secoes/como-funciona/figuras.tsx": "93685aa6ebf7",
-        "src/secoes/como-funciona/linha.ts": "231aa82fae48",
+        "src/secoes/como-funciona/linha.ts": "12f4afbc4a17",
         "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
-        "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
+        "src/secoes/como-funciona/rolar.ts": "2d7a7f4d591f",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
-        "src/secoes/duvidas/Duvidas.tsx": "d7b04712604d",
-        "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
+        "src/secoes/duvidas/Duvidas.tsx": "e111544f4e8d",
+        "src/secoes/duvidas/duvidas.css": "bfca6f2c3d52",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
         "src/secoes/duvidas/movimento.ts": "0d64e7b51349",
         "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
@@ -242,15 +243,15 @@
         "src/secoes/ia/ia.css": "6f65acb79e2d",
         "src/secoes/ia/percurso.ts": "9eecfe138983",
         "src/secoes/ia/pt.ts": "958209a03d5e",
-        "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/secoes/secao.css": "ff806761f90b",
+        "src/secoes/movimentos.ts": "bee9a22584f9",
+        "src/secoes/secao.css": "114d72c76ebc",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "59b2dc18563f",
+        "src/secoes/servicos/Servicos.tsx": "3852942c6c0c",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "e573676f2b08",
+        "src/secoes/servicos/servicos.css": "623a69c4dff8",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -283,8 +284,8 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "42b447c23e95",
-      "note": "nos requisitos mudou só a situação da conta e do arquivo de textos; nenhuma regra mudou (#169)"
+      "text": "c7288528b6e9",
+      "note": "o limite do Firefox é só do link que procura um texto na chegada, e a altura da seção continua igual em qualquer troca, como o texto já diz"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -369,21 +370,21 @@
         "src/fotos/fotos.css": "6e9f44705d34",
         "src/fotos/fotos.tsx": "8fc83831a260",
         "src/fotos/medidas.mjs": "40211d6dc24d",
-        "src/movimento/LEIA.md": "0fa3238534ce",
+        "src/movimento/LEIA.md": "95219729f34b",
         "src/movimento/aperto.ts": "c717c61624b2",
         "src/movimento/bots.ts": "42eb4d44f190",
         "src/movimento/calma.ts": "34e1e430aa61",
         "src/movimento/contas.ts": "3d88c42246f1",
         "src/movimento/depois.ts": "35071ee56b74",
-        "src/movimento/entrada.ts": "18ae20f59883",
+        "src/movimento/entrada.ts": "308fb080de66",
         "src/movimento/laco.ts": "d8d0f0a6e995",
         "src/movimento/letras.ts": "f4337c32a63b",
         "src/movimento/movimento.css": "74e98d4e5493",
         "src/movimento/quando-parar.ts": "5dea428215c0",
         "src/movimento/refs.ts": "da24cc0e45a0"
       },
-      "text": "941066e00e94",
-      "note": "no contrato do movimento, só mudou a frase sobre o segurar.ts, que a arquitetura não cita"
+      "text": "aa39a28c89d8",
+      "note": "correção do aperto durante a entrada dos blocos; a seção não descreve esse detalhe"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",

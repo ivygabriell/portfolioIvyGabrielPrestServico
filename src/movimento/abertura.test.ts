@@ -10,6 +10,8 @@ import { expect, it } from 'vitest';
 const FICAM = [
   // O que abre e fecha em Serviços e em Dúvidas.
   'src/secoes/abertas.ts',
+  // Abre em Serviços e em Dúvidas o que a busca do navegador achou fechado.
+  'src/secoes/busca.ts',
   // Os traços parados da linha, que o componente põe na página com a cor do tema.
   'src/secoes/como-funciona/desenhos.ts',
   // Seguram a página quando o celular gira.
@@ -51,6 +53,11 @@ it('R-21: a abertura não leva o movimento que chega depois', async () => {
   const depois = scripts.find(({ modulos }) => modulos.includes('src/secoes/movimentos.ts'));
   expect(modulos.filter((nome) => entregues.includes(nome))).toEqual([]);
   expect(depois?.modulos).toEqual(expect.arrayContaining(entregues));
+
+  // O que o Vite põe em volta de cada import() e aqui não serve (vite.config.ts).
+  const codigoDaAbertura = [...abertura].map(({ code }) => code).join('');
+  expect(codigoDaAbertura).toContain('import(');
+  expect(codigoDaAbertura).not.toContain('vite:preloadError');
 
   // Uma cena importada direto, que ninguém pôs no movimentos.ts. O topo é a primeira tela.
   const codigo = /^src\/secoes\/(?!topo\/).+(?<!\/(pt|en)|\.textos)\.ts$/;

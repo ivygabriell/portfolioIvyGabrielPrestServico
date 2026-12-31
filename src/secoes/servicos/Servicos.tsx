@@ -7,6 +7,7 @@ import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { emLista, useAbertas } from '../abertas';
+import { achavel } from '../busca';
 import { Secao } from '../Secao';
 import { useSegurar } from '../segurar';
 import type { ligarServicos } from './movimento';
@@ -32,6 +33,31 @@ const ASPECTOS: { cor: Cor; tela: NomeDaTela }[] = [
 const AUTOMACAO = ASPECTOS.findIndex(({ tela }) => tela === 'auto');
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;
+
+/**
+ * O ref do texto do serviço. O que a busca do navegador acha fechado não conta na altura, e no computador
+ * a seção mudaria de tamanho a cada troca: uma cópia invisível guarda o lugar dele (servicos.css). Assim
+ * quem mede é o navegador, também quando a janela muda ou quem lê espaça o texto.
+ */
+const comLugar = (aberta: boolean, abrir: () => void) => (texto: HTMLElement | null) => {
+  const soltar = achavel(aberta, abrir)(texto);
+  if (!soltar) return;
+  const lugar = texto?.cloneNode(true) as HTMLElement;
+  lugar.className = 'servicos-lugar';
+  lugar.removeAttribute('hidden');
+  // Só o tamanho dos botões: na página, cada ação existe uma vez.
+  for (const botao of lugar.querySelectorAll('a, button')) {
+    const caixa = document.createElement('span');
+    caixa.className = botao.className;
+    caixa.append(...botao.childNodes);
+    botao.replaceWith(caixa);
+  }
+  texto?.after(lugar);
+  return () => {
+    soltar();
+    lugar.remove();
+  };
+};
 
 /** Leva o bot e o texto à frase que a pessoa acabou de tocar. No computador, a página também. */
 function useMovimento({ escolha, umPorVez }: ReturnType<typeof useAbertas>) {
@@ -135,6 +161,10 @@ export function Servicos({ textos }: { textos: Textos }) {
             const { cor, tela } = ASPECTOS[i] ?? { cor: 'laranja' };
             const comFluxos = i === AUTOMACAO;
             const aberta = estaAberta(i);
+            const abrirOuFechar = () => {
+              sair();
+              tocar(i);
+            };
             return (
               <li
                 key={frase}
@@ -149,16 +179,13 @@ export function Servicos({ textos }: { textos: Textos }) {
                     aria-disabled={(umPorVez && aberta) || undefined}
                     aria-controls={idDoPainel(i)}
                     data-som="frase"
-                    onClick={() => {
-                      sair();
-                      tocar(i);
-                    }}
+                    onClick={abrirOuFechar}
                   >
                     {frase}
                   </button>
                 </h3>
                 <div className="servicos-painel" id={idDoPainel(i)}>
-                  <div className="servicos-texto">
+                  <div className="servicos-texto" ref={comLugar(aberta, abrirOuFechar)}>
                     <p className="servicos-nome">{servico}</p>
                     <p className="servicos-resumo">{resumo}</p>
                     <div className="servicos-acoes">

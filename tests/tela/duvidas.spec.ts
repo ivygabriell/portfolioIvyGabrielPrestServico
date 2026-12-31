@@ -3,9 +3,11 @@ import type { Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
+import { TELAS_DA_BUSCA, acharNaPagina, enderecoDoTexto } from './apoio/busca';
 import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
-import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
+import { ABRE_NA_CHEGADA } from './apoio/motores';
+import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -428,6 +430,68 @@ test('R-12: no celular, abrir uma pergunta não puxa de volta a página que vai 
       return scrollY;
     });
   expect(y).toBe(0);
+});
+
+test('R-12: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta da altura', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarReact(page);
+  await chegarNaSecao(page);
+  // O primeiro toque liga as transições de Serviços.
+  await tocarEMedir(perguntas(page).nth(3));
+  expect(await alturaAoFechar(perguntas(page).nth(3))).toBeGreaterThan(0.95);
+});
+
+test('R-12: na chegada, nenhuma resposta espera para se esconder da página', async ({ page }) => {
+  await page.addInitScript(() => {
+    const esperas: string[] = [];
+    Object.assign(window, { esperas });
+    addEventListener('transitionrun', ({ propertyName }) => esperas.push(propertyName));
+  });
+  await page.goto('/');
+  await esperarReact(page);
+  const fechada = page.locator('.duvida-resposta > div').nth(7);
+  await expect(fechada).toHaveAttribute('hidden', 'until-found');
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  const esperas = await page.evaluate(() => (window as unknown as { esperas: string[] }).esperas);
+  expect(esperas.filter((propriedade) => propriedade === 'content-visibility')).toEqual([]);
+});
+
+for (const tela of TELAS_DA_BUSCA)
+  for (const { quando, antes, tag } of [
+    { quando: 'na chegada', antes: 'about:blank', tag: ABRE_NA_CHEGADA },
+    { quando: 'com a página aberta', antes: '/', tag: [] },
+  ])
+    test(
+      `R-12: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre a resposta e fica à vista`,
+      { tag },
+      async ({ page }) => {
+        await page.setViewportSize(tela);
+        await page.goto(antes);
+        if (antes === '/') await esperarReact(page);
+        const { pergunta, resposta } = pt.duvidas.itens[7];
+        await page.goto(enderecoDoTexto(resposta));
+        await expect(page.getByRole('button', { name: pergunta, expanded: true })).toBeVisible();
+        // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
+        // no WebKit, que arredonda.
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.duvida, .duvida-resposta')].every(
+            (parte) => parte.getAnimations().length === 0,
+          ),
+        );
+        await expect(page.getByText(resposta)).toBeInViewport({ ratio: 0.99 });
+        await expect(respostas(page)).toHaveCount(tela.width < 900 ? 2 : 1);
+      },
+    );
+
+test('R-12: a busca do navegador acha a resposta fechada, sem ninguém tocar na página', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await esperarReact(page);
+  await expect.poll(() => acharNaPagina(page, pt.duvidas.itens[7].resposta)).toBe(true);
 });
 
 test('R-12: no papel, as dez respostas aparecem inteiras', async ({ page }) => {

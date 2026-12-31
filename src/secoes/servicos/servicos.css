@@ -280,6 +280,17 @@
   opacity: 1;
   transition: opacity 0.3s 0.15s;
 }
+/* Fechado, a busca do navegador acha o texto e o abre (busca.ts). Ela não acha o que tem visibility:
+   hidden. Quem o deixa fora do leitor de tela é o content-visibility que vem com o hidden. Os botões
+   continuam escondidos: ninguém busca por eles, e o Tab não pode passar por eles enquanto o serviço
+   fecha. */
+.servicos-texto[hidden] {
+  visibility: visible;
+  pointer-events: none;
+}
+.servicos-texto[hidden] .servicos-acoes {
+  visibility: hidden;
+}
 .servicos-nome {
   --lado: 14px;
   width: fit-content;
@@ -360,6 +371,11 @@
 .servicos-pausa[aria-pressed='true'] svg {
   fill: currentColor;
   stroke-width: 2;
+}
+
+/* Na lista, o serviço fechado não ocupa lugar nenhum. */
+.servicos-lugar {
+  display: none;
 }
 
 /* A cena, medida em em. */
@@ -466,6 +482,21 @@
   }
 }
 
+/* O texto e a cópia que guarda o lugar dele, um sobre o outro (Servicos.tsx). */
+@media screen and (min-width: 900px) {
+  .servicos-texto,
+  .servicos-lugar {
+    grid-area: 1 / 1;
+  }
+  .servicos-lugar {
+    display: block;
+    visibility: hidden;
+  }
+  .servicos-cena {
+    grid-area: 1 / 2;
+  }
+}
+
 /* No celular e no tablet, cada serviço abre embaixo da frase dele, e fica aberto: a lista cresce para
    baixo, e nada do que está acima do toque sai do lugar. */
 @media screen and (max-width: 899px) {
@@ -501,9 +532,19 @@
     grid-row: 2;
     /* Embaixo, o lugar do bot, que pode estar na frase seguinte. */
     padding-bottom: 36px;
+    /* Fechado, sobra 1 px além do espaço de baixo: a busca do Safari pula o que está numa caixa cortada
+       sem altura nenhuma. A linha continua em zero. */
+    min-height: 37px;
     transition:
       opacity 0.15s,
       visibility 0s 0.15s;
+  }
+  /* O texto só sai da conta da altura depois de ela chegar a zero. */
+  .servicos-texto[hidden] {
+    transition: content-visibility var(--troca) allow-discrete;
+  }
+  .servicos-texto[hidden] .servicos-acoes {
+    transition: visibility 0s 0.15s;
   }
   .servicos-lista > .bot {
     grid-row: var(--atual);
@@ -625,6 +666,9 @@
     color: var(--frente);
     visibility: visible;
     opacity: 1;
+  }
+  .servicos-texto[hidden] {
+    content-visibility: visible;
   }
 }
 /* No papel, o nome não tem fundo, e a margem dele sobraria. */

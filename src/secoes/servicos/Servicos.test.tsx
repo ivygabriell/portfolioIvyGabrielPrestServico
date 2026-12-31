@@ -123,6 +123,40 @@ it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
   ]);
 });
 
+/** Os textos que a busca do navegador acha fechados, e que ela mesma abre. */
+const achaveis = () => [...document.querySelectorAll('.servicos-texto[hidden="until-found"]')];
+/** O aviso que o navegador dá antes de mostrar o que a busca achou. */
+const achar = (resumo: string) =>
+  act(async () =>
+    [...document.querySelectorAll('.servicos-resumo')]
+      .find((texto) => texto.textContent === resumo)
+      ?.dispatchEvent(new Event('beforematch', { bubbles: true })),
+  );
+
+it('R-08: a busca do navegador alcança os serviços fechados, e só eles', async () => {
+  await abrir(4);
+  expect(achaveis().map((texto) => texto.querySelector('.servicos-resumo')?.textContent)).toEqual(
+    pt.servicos.itens.map(({ resumo }) => resumo).filter((_, i) => i !== 4),
+  );
+});
+
+it('R-08: no computador, a busca abre o serviço achado e fecha o anterior', async () => {
+  await achar(pt.servicos.itens[2].resumo);
+  expect(abertas()).toEqual([pt.servicos.itens[2].frase]);
+});
+
+it('R-08: na lista, a busca abre o serviço achado sem fechar os outros', async () => {
+  await irParaALista();
+  await achar(pt.servicos.itens[2].resumo);
+  expect(abertas()).toEqual([pt.servicos.itens[0].frase, pt.servicos.itens[2].frase]);
+});
+
+it('R-08: no navegador sem a busca em texto fechado, nada muda', async () => {
+  vi.stubGlobal('CSS', { supports: () => false });
+  await irParaALista();
+  expect(achaveis()).toEqual([]);
+});
+
 it('R-08: são onze frases, e começa com a primeira aberta', () => {
   expect(frases()).toHaveLength(11);
   expect(abertas()).toEqual(['“Todo dia o mesmo copia e cola.”']);
@@ -133,7 +167,9 @@ it('R-08: cada frase aponta para o serviço, a explicação e a ação dela', ()
     const painel = document.getElementById(botao.getAttribute('aria-controls') ?? '');
     return [
       botao.textContent,
-      ...[...(painel?.querySelectorAll('p') ?? [])].map((parte) => parte.textContent),
+      ...[...(painel?.querySelectorAll('.servicos-texto p') ?? [])].map(
+        (parte) => parte.textContent,
+      ),
       painel?.querySelector('.botao')?.textContent,
     ];
   });

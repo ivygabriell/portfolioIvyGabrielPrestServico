@@ -173,6 +173,8 @@ Provada em [ia.spec.ts](../../../../../tests/tela/ia.spec.ts).
 
 Conversa, proposta, construção e entrega, desenhadas por uma linha que segue a rolagem. Rolar de volta desfaz o desenho. Para o leitor de tela, é sempre uma lista ordenada de quatro itens.
 
+Numa janela baixa e larga, como a de muitos notebooks, a letra dos textos das etapas diminui com o desenho, até 15 px, para um texto não entrar no outro. Se mesmo assim não couberem, a seção não acompanha a rolagem: as quatro aparecem prontas, lado a lado ou em coluna.
+
 Embaixo delas, uma linha fala com quem já tem algo pronto ou pela metade: o trabalho começa pela análise do que dá para aproveitar e segue até melhorar ou finalizar. Ela fica à vista durante toda a rolagem, também numa janela baixa.
 
 Provada em [como-funciona.spec.ts](../../../../../tests/tela/como-funciona.spec.ts) e [linha.test.ts](../../../../../src/secoes/como-funciona/linha.test.ts).
@@ -206,7 +208,7 @@ Provada em [sobre-mim.spec.ts](../../../../../tests/tela/sobre-mim.spec.ts) e [f
 
 ### R-12 · Dúvidas
 
-Dez perguntas, a começar por "Quanto custa?". Elas abrem e fecham como as frases de Serviços: cada uma por si até 899 px, e uma por vez a partir de 900 px. Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
+Dez perguntas, a começar por "Quanto custa?". Elas abrem e fecham como as frases de Serviços: cada uma por si até 899 px, e uma por vez a partir de 900 px. Nas duas seções, a busca do navegador acha também o texto fechado e o abre, nos navegadores que têm esse recurso. Prazo e garantia são só os que Ivy escreveu, e nenhuma resposta traz valor em dinheiro.
 
 | Pergunta                 | Resposta                                                  |
 | ------------------------ | --------------------------------------------------------- |

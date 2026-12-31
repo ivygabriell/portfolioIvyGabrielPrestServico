@@ -13,10 +13,18 @@ export const SAIDA_DE_AUDIO = '@saida-de-audio';
  */
 export const ESCURECE_SOZINHO = '@escurece-sozinho';
 
+/**
+ * A marca do teste em que a pessoa chega por um link que procura um texto fechado. O Firefox não o abre
+ * na chegada: medido no CI em 2026-12-31. O provável é que ele procure antes de o React ligar a página,
+ * quando o texto ainda não tem o until-found, e a página não tem como saber o que ele procurou: o
+ * navegador tira o texto do endereço. Com a página já aberta, ele abre, e esse teste roda nos três.
+ */
+export const ABRE_NA_CHEGADA = '@abre-na-chegada';
+
 /** O que um motor não tem como rodar. */
 export const foraDoMotor = (motor: (typeof MOTORES)[number]) =>
   [
-    ...(motor === 'firefox' ? [SAIDA_DE_AUDIO] : []),
+    ...(motor === 'firefox' ? [SAIDA_DE_AUDIO, ABRE_NA_CHEGADA] : []),
     ...(motor === 'chromium' ? [] : [ESCURECE_SOZINHO]),
   ].map((marca) => new RegExp(marca));
 

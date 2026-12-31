@@ -106,18 +106,33 @@ export const comoRef =
 /** Quanto a entrada fica parada, no máximo, por um aperto. */
 const PRAZO_DA_PAUSA = 600;
 
-/** Para as animações enquanto a pessoa aperta o grupo. A volta desliga. */
-function pararNoAperto(grupo: HTMLElement, animacoes: Animation[]): () => void {
+/** Para a entrada da parte onde a pessoa a vê, sem que ela ande nem volte. */
+function pausarNoLugar(parte: HTMLElement, animacao: Animation) {
+  const altura = () => parte.getBoundingClientRect().top;
+  const vista = altura();
+  const { currentTime } = animacao;
+  // Só a pausa ainda andaria um quadro, e o link sairia de baixo do ponteiro.
+  animacao.pause();
+  animacao.currentTime = currentTime;
+  // O Firefox arredonda o currentTime, e a parte muda menos de meio pixel: ali não há o que corrigir.
+  if (Math.abs(altura() - vista) < 0.5) return;
+  // O WebKit desenha também entre os quadros, e o currentTime dele é o do último: a parte voltaria até
+  // 14 px. O que falta é o tempo desde esse quadro. No fim exato, o play recomeçaria a entrada.
+  const desdeOQuadro = performance.now() - Number(document.timeline.currentTime);
+  const fim = Number(animacao.effect?.getComputedTiming().endTime);
+  animacao.currentTime = Math.min(Number(currentTime) + desdeOQuadro, fim - 1);
+}
+
+/** Para a entrada das partes enquanto a pessoa aperta o grupo. A volta desliga. */
+function pararNoAperto(
+  grupo: HTMLElement,
+  entradas: { parte: HTMLElement; animacao: Animation }[],
+): () => void {
   const paradas: Animation[] = [];
   const apertar = () => {
-    const andando = animacoes.filter(({ playState }) => playState === 'running');
-    andando.forEach((animacao) => {
-      // Só a pausa ainda andaria um quadro, e o link sairia de baixo do ponteiro.
-      const { currentTime } = animacao;
-      animacao.pause();
-      animacao.currentTime = currentTime;
-    });
-    paradas.push(...andando);
+    const andando = entradas.filter(({ animacao }) => animacao.playState === 'running');
+    andando.forEach(({ parte, animacao }) => pausarNoLugar(parte, animacao));
+    paradas.push(...andando.map(({ animacao }) => animacao));
   };
   const soltar = () => paradas.splice(0).forEach((animacao) => animacao.play());
   return acompanharAperto(grupo, { apertar, soltar, prazo: PRAZO_DA_PAUSA });
@@ -136,13 +151,25 @@ export const blocosEmSequencia = comoRef((grupo) => {
   const mover = () => {
     // O CSS tira o grupo das referências da rolagem: os blocos saem do lugar, e a página iria junto.
     grupo.dataset.entrando = '';
-    const animacoes = partes.map(subir);
-    const soltarAperto = pararNoAperto(grupo, animacoes);
+    const entradas = partes.map((parte, i) => ({ parte, animacao: subir(parte, i) }));
+    const soltarAperto = pararNoAperto(grupo, entradas);
+    const animacoes = entradas.map(({ animacao }) => animacao);
     return ateOFim(animacoes, () => {
       soltarAperto();
       delete grupo.dataset.entrando;
     });
   };
   // No primeiro pixel: uma lista mais alta que a tela nunca mostraria uma parte grande dela.
-  return entrarUmaVez(grupo, { partes, visivel: 0, mover });
+  const terminar = entrarUmaVez(grupo, { partes, visivel: 0, mover });
+  // Quem aperta um bloco que ainda espera já está em cima dele: se a entrada começasse antes de a pessoa
+  // soltar, ela o tiraria de baixo do ponteiro.
+  const fim = new AbortController();
+  const apertar = ({ button }: PointerEvent) => {
+    if (button === 0 && partes.some(({ dataset }) => dataset.espera !== undefined)) terminar();
+  };
+  grupo.addEventListener('pointerdown', apertar, { signal: fim.signal });
+  return () => {
+    fim.abort();
+    terminar();
+  };
 });

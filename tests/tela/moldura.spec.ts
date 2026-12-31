@@ -23,16 +23,6 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   return destinos;
 }
 
-/**
- * Mostra a lista do rodapé e espera os links entrarem. Nos primeiros 30 ms da subida, o WebKit ainda move o
- * link apertado: o clique solta fora dele e se perde. O Playwright não percebe, porque só confere o apertar.
- */
-async function mostrarLista(lista: Locator) {
-  await lista.scrollIntoViewIfNeeded();
-  await expect(lista.locator('[data-espera]')).toHaveCount(0);
-  await expect(lista.locator('[data-entrando]')).toHaveCount(0);
-}
-
 const EM_PORTUGUES = [
   'Serviços → Serviços',
   'IA → Sua empresa pode usar IA. Eu te ajudo a descobrir como.',
@@ -67,14 +57,12 @@ test('R-04: cada link do menu leva à seção certa, em inglês', async ({ page 
 test('R-04: cada link do rodapé leva à seção certa, em português', async ({ page }) => {
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Seções do site' });
-  await mostrarLista(menu);
   expect(await seguirLinks(page, menu)).toEqual(EM_PORTUGUES);
 });
 
 test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ page }) => {
   await page.goto('/en/');
   const menu = page.getByRole('navigation', { name: 'Site sections' });
-  await mostrarLista(menu);
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
 
@@ -400,12 +388,19 @@ test('R-15, R-16: na 404, nada passa da borda e cada link mostra o foco', async 
   expect(await sobras(page)).toEqual([]);
 });
 
-/** Onde cada título, texto e link começa. */
-const alturas = (page: Page) =>
-  page
+/**
+ * Os títulos, textos e links que já estão na página. Quem mede de novo mede estes mesmos: quando o React
+ * liga a página, entram as cópias invisíveis de Serviços, e a lista refeita compararia um texto com outro.
+ */
+const textosDaPagina = (page: Page) =>
+  page.evaluateHandle(() => [
     // A abertura sai no meio da medida: ela cobre a página, e não a empurra.
-    .locator(':is(h1, h2, p, a):not(.abertura *)')
-    .evaluateAll((elementos) => elementos.map((elemento) => elemento.getBoundingClientRect().top));
+    ...document.querySelectorAll(':is(h1, h2, p, a):not(.abertura *)'),
+  ]);
+
+/** Onde cada um começa. */
+const alturas = (textos: Awaited<ReturnType<typeof textosDaPagina>>) =>
+  textos.evaluate((elementos) => elementos.map((texto) => texto.getBoundingClientRect().top));
 
 /**
  * Espera a fonte entrar em uso, com todos os pesos que a página pediu. A leitura da altura faz o
@@ -455,11 +450,12 @@ async function empurraoDaFonte(page: Page, caminho: string, motor: string): Prom
     ),
   );
   expect(jaChegou, 'a Figtree chegou antes da primeira medida: a rota não a prendeu').toBe(false);
-  const antes = await alturas(page);
+  const textos = await textosDaPagina(page);
+  const antes = await alturas(textos);
   soltar();
   await esperarFonte(page, 'Figtree');
-  const depois = await alturas(page);
-  return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? 0))));
+  const depois = await alturas(textos);
+  return Math.max(...depois.map((altura, i) => Math.abs(altura - (antes[i] ?? NaN))));
 }
 
 test.describe('com a página ainda parada', () => {
