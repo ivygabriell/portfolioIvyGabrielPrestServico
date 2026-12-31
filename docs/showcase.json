@@ -113,16 +113,16 @@
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "fc4d94fc7b7f",
         "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/som/LEIA.md": "ec018bb1fdb6",
+        "src/som/LEIA.md": "468b27d89d97",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
         "src/som/instrumentos.ts": "8dde8a706e9c",
         "src/som/ouvinte.ts": "0d871b98bb31",
-        "src/som/tocador.ts": "47e3bc17d486",
+        "src/som/sessao.ts": "39a012c91157",
+        "src/som/tocador.ts": "fa1edfd8d1f4",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "2f2ef4875fda",
-      "note": "um arquivo que trava depois da abertura não prende mais a página no topo; o que a seção diz é igual (#153)"
+      "text": "cef5e3eab708"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "9fa93364377c",
+        "processo/requisitos.md": "255dcc76b40c",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -283,7 +283,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "69d64f90169d"
+      "text": "5622b9dca82d"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
