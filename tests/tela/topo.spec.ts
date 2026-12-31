@@ -81,7 +81,7 @@ const cobertos = (page: Page) =>
       '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-marca, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
     );
     const textos =
-      '.topo-linha, .topo-palavra, .topo-apoio, .topo .botao-linha, .topo button, header a, header button, #servicos h2';
+      '.topo-linha, .topo-palavra, .topo-apoio, .topo button, header a, header button, #servicos h2';
     return daTela(textos)
       .filter((parte) => parte.checkVisibility({ visibilityProperty: true }))
       .filter((parte) => {
@@ -155,7 +155,7 @@ const mudamDeLinha = (page: Page) =>
     // A letra média tem 0,45 da altura.
     const porLetra = 0.45 * folga;
     const TEXTOS =
-      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo-marca, .topo button';
+      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo-etiqueta, .topo-marca, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
     const contar = (caixas: Iterable<DOMRect>) => {
       const altos: number[] = [];
@@ -223,7 +223,7 @@ const cortados = (page: Page) =>
       aparelho: caixaDe('.topo-tela[data-escolhida="true"] :is(.notebook, .celular)'),
     };
     const textos =
-      '.topo-linha, .topo-entra, .topo-apoio, .topo button, .topo .botao-linha, .topo-etiqueta';
+      '.topo-linha, .topo-entra, .topo-apoio, .topo button, .topo-etiqueta';
     const achados = [...document.querySelectorAll(textos)].flatMap((parte) => {
       const texto = document.createRange();
       texto.selectNodeContents(parte);
@@ -305,7 +305,6 @@ for (const { caminho, textos } of [
           - heading "${topo.frase.join(' ')}" [level=1]
           - paragraph: ${topo.apoio}
           - button "${textos.comecar}"
-          - paragraph: ${textos.linhaDoTopo}
           - img "${topo.foto}"
           - paragraph: ${topo.etiqueta}
           - group "${topo.escolha}":

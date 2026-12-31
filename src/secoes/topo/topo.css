@@ -115,11 +115,6 @@
     max-width: 18.1em;
   }
 }
-@media (max-width: 354px) {
-  .topo .botao-linha {
-    max-width: 17em;
-  }
-}
 
 .topo-palco {
   --bd: calc(var(--disco) * 0.1);

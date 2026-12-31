@@ -115,22 +115,12 @@ const linhas = () =>
     (lugar) => document.querySelector(`${lugar} .botao`)?.nextElementSibling?.textContent,
   );
 
-it('R-05: a linha embaixo do botão muda com o lugar, em português', async () => {
+it('R-05: só o botão da chamada final tem uma linha embaixo, em português', async () => {
   await abrir('https://example.com/', <Inicio textos={pt} />);
-  expect(linhas()).toEqual([
-    undefined,
-    undefined,
-    'Uma conversa de 30 minutos pelo WhatsApp.',
-    'Pelo WhatsApp.',
-  ]);
+  expect(linhas()).toEqual([undefined, undefined, undefined, 'Pelo WhatsApp.']);
 });
 
-it('R-05: a linha embaixo do botão muda com o lugar, em inglês', async () => {
+it('R-05: só o botão da chamada final tem uma linha embaixo, em inglês', async () => {
   await abrir('https://example.com/', <Inicio textos={en} />);
-  expect(linhas()).toEqual([
-    undefined,
-    undefined,
-    'A 30-minute conversation on WhatsApp.',
-    'On WhatsApp.',
-  ]);
+  expect(linhas()).toEqual([undefined, undefined, undefined, 'On WhatsApp.']);
 });

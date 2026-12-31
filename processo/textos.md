@@ -12,7 +12,6 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Botão do menu | Menu | Menu |
 | Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
 | Ação principal, em todo lugar | Vamos começar | Let's get started |
-| Linha embaixo do botão, no topo | Uma conversa de 30 minutos pelo WhatsApp. | A 30-minute conversation on WhatsApp. |
 | Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
@@ -34,7 +33,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Apoio | Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha. | I build AI, automation, systems and websites around the way your company works. |
 | Marca | Telas de exemplo | Sample screens |
 | Grupo de botões (leitor de tela) | Escolher o serviço | Choose the service |
-| Etiqueta da foto | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
+| Etiqueta da foto | Engenheiro de Software | Software Engineer |
 | Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
 
 ## Serviços

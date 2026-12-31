@@ -38,7 +38,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 |---|---|
 | Desenho | O protótipo `viva/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
-| Botão | "Vamos começar", igual em toda a página. Embaixo dele, no topo: "Uma conversa de 30 minutos pelo WhatsApp."; na chamada final: "Pelo WhatsApp." |
+| Botão | "Vamos começar", igual em toda a página. Embaixo dele, na chamada final: "Pelo WhatsApp."; no topo, nada (pedido da pessoa em 2026-12-31) |
 | Topo | Os serviços são IA, automação, sistema, atendimento e site, nesta ordem |
 | Telas | Telas vivas, com conteúdo e fotos de exemplo, no topo, em Serviços, em Sob medida e em Trabalhos. Os ícones e "Como funciona" ficam como estavam. |
 | Som | Só em resposta a um clique ou a uma tecla, um por vez e mais baixo. Rolar e as cenas que andam sozinhas não fazem som. |
@@ -204,7 +204,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Passa uma vez pelos cinco e volta à frase do começo. Escolher um serviço para a passagem, e um toque em qualquer ponto do topo também, na frase que está na tela. Rolar com o dedo não conta. Escolha da pessoa em 2026-12-30.
   - As telas são marcadas como exemplo.
   - A foto da pessoa, de perfil e colorida, fica no círculo e olha para a frase. A cor do círculo troca com o serviço; a foto não troca. Escolha dela em 2026-12-28.
-  - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz o nome e a profissão, como em Sobre mim.
+  - A tela de exemplo fica menor, na frente do ombro, e não cobre o rosto. A etiqueta diz só a profissão, "Engenheiro de Software" (pedido da pessoa em 2026-12-31).
   - Em telas de até 899 px, a foto vem logo depois do botão, antes das opções.
   - A foto não fica no repositório. No lugar dela vai uma silhueta de perfil do mesmo tamanho.
 - **Casos de erro:** sem JavaScript, aparece a frase do começo, completa, com a foto e a tela da IA. Sem a foto, a prévia mostra a silhueta, e a produção não se gera (R-02).

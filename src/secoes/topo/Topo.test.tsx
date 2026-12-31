@@ -67,20 +67,18 @@ const estado = () => ({
     .map((botao) => botao.textContent),
 });
 
-it('R-03: em português, a seção mostra o título, o apoio e a linha do botão aprovados', () => {
+it('R-03: em português, a seção mostra o título e o apoio aprovados, sem linha embaixo do botão', () => {
   expect(cabecaDe(<Topo textos={pt} />)).toEqual([
     // O leitor de tela lê a primeira; a outra é a que troca, e só se vê.
     'A tecnologia certa para a sua empresa começa aqui. A tecnologia certa para a sua empresa começa aqui.',
     'Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha.',
-    'Uma conversa de 30 minutos pelo WhatsApp.',
   ]);
 });
 
-it('R-03: em inglês, a seção mostra o título, o apoio e a linha do botão aprovados', () => {
+it('R-03: em inglês, a seção mostra o título e o apoio aprovados, sem linha embaixo do botão', () => {
   expect(cabecaDe(<Topo textos={en} />)).toEqual([
     'The right technology for your company starts here. The right technology for your company starts here.',
     'I build AI, automation, systems and websites around the way your company works.',
-    'A 30-minute conversation on WhatsApp.',
   ]);
 });
 
@@ -126,10 +124,10 @@ it.each([pt, en])(
 );
 
 it.each([
-  { textos: pt, lang: pt.lang, etiqueta: 'Ivy Gabriel · Engenheiro de Software' },
-  { textos: en, lang: en.lang, etiqueta: 'Ivy Gabriel · Software Engineer' },
+  { textos: pt, lang: pt.lang, etiqueta: 'Engenheiro de Software' },
+  { textos: en, lang: en.lang, etiqueta: 'Software Engineer' },
 ])(
-  'R-07: em $lang, a foto tem a descrição aprovada, em português, e a etiqueta diz o nome e a profissão',
+  'R-07: em $lang, a foto tem a descrição aprovada, em português, e a etiqueta diz só a profissão',
   ({ textos, etiqueta }) => {
     montar(textos);
     const foto = document.querySelector<HTMLImageElement>('.foto');
