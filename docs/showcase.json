@@ -212,15 +212,15 @@
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
-        "src/secoes/como-funciona/como-funciona.css": "22390b422aef",
+        "src/secoes/como-funciona/como-funciona.css": "13084e041b24",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
         "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
         "src/secoes/como-funciona/figuras.tsx": "93685aa6ebf7",
-        "src/secoes/como-funciona/linha.ts": "141d4faceb8c",
+        "src/secoes/como-funciona/linha.ts": "231aa82fae48",
         "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
-        "src/secoes/como-funciona/rolar.ts": "183c7b774253",
+        "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
         "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
         "src/secoes/duvidas/duvidas.css": "32da27e47ada",
@@ -276,7 +276,8 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "b8f728cd2801"
+      "text": "b8f728cd2801",
+      "note": "só o arranjo da linha e as larguras dela mudaram; a regra é a mesma"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

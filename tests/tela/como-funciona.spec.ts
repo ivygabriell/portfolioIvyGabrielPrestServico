@@ -37,8 +37,8 @@ const JANELAS_BAIXAS = [
   [559, 600],
   [899, 600],
   [900, 520],
-  [1053, 520],
-  [1054, 520],
+  [1059, 520],
+  [1060, 520],
   [1260, 520],
   [1261, 590],
   [1320, 590],
@@ -203,8 +203,8 @@ for (const { caminho, textos } of PAGINAS) {
     [900, 520],
     [900, 600],
     [1024, 520],
-    [1053, 520],
-    [1053, 680],
+    [1059, 520],
+    [1059, 680],
   ] as const)
     test(`R-09: em ${caminho}, a ${width}x${height}, a linha em duas linhas não junta os textos das etapas`, async ({
       page,
@@ -312,23 +312,23 @@ const linhasPorFonte = (page: Page) =>
 for (const caminho of ['/', '/en/'])
   for (const { como, reducedMotion, tamanhos } of [
     {
-      como: 'parada, até 371 de largura',
+      como: 'parada, até 373 de largura',
       reducedMotion: 'reduce',
-      tamanhos: [320, 328, 330, 340, 341, 343, 344, 351, 355, 356, 360, 371].map(
+      tamanhos: [320, 328, 330, 340, 341, 345, 346, 351, 355, 356, 360, 373].map(
         (largura) => [largura, 720] as const,
       ),
     },
     {
-      como: 'parada, de 372 de largura em diante',
+      como: 'parada, de 374 de largura em diante',
       reducedMotion: 'reduce',
       tamanhos: [
-        372, 380, 390, 412, 510, 511, 559, 768, 899, 900, 1024, 1053, 1054, 1085, 1086, 1280, 1920,
+        374, 380, 390, 412, 513, 514, 559, 768, 899, 900, 1024, 1059, 1060, 1085, 1086, 1280, 1920,
       ].map((largura) => [largura, 720] as const),
     },
     {
       como: 'rolando, a 640 de altura',
       reducedMotion: 'no-preference',
-      tamanhos: [320, 330, 340, 343, 344, 350, 351, 356, 360, 375, 480, 481, 510, 511, 559].map(
+      tamanhos: [320, 330, 340, 345, 346, 352, 353, 356, 360, 375, 483, 484, 513, 514, 559].map(
         (largura) => [largura, 640] as const,
       ),
     },
@@ -336,7 +336,7 @@ for (const caminho of ['/', '/en/'])
       como: 'rolando, a 780 de altura',
       reducedMotion: 'no-preference',
       tamanhos: [
-        320, 330, 343, 344, 360, 371, 372, 390, 412, 510, 511, 559, 768, 899, 900, 1024, 1053, 1054,
+        320, 330, 345, 346, 360, 373, 374, 390, 412, 513, 514, 559, 768, 899, 900, 1024, 1059, 1060,
         1280, 1920,
       ].map((largura) => [largura, 780] as const),
     },

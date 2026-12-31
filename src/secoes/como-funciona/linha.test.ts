@@ -158,7 +158,7 @@ const COMPUTADOR = {
   lado: 40,
   titulo: 100,
   textos: 130,
-  pronto: 28,
+  pronto: 696,
   bot: 56,
 };
 const CELULAR = {
@@ -168,13 +168,13 @@ const CELULAR = {
   lado: 20,
   titulo: 80,
   textos: 82,
-  pronto: 44,
+  pronto: 584,
   bot: 42,
 };
 
 it('R-09: no computador, o chão fica logo acima dos textos e da linha de quem já tem algo', () => {
   const { chao, escala } = enquadrar(COMPUTADOR);
-  // 800 menos os textos (22 + 130), a linha (28) e o que há embaixo dela (102).
+  // Os 696 px do alto da linha menos o vão (26) e os textos (22 + 130).
   expect(chao).toBe(518);
   // A figura mais alta e o bot em cima dela cabem até os 118 px do título.
   expect(chao - 540 * escala - 56).toBeCloseTo(118);
@@ -201,22 +201,15 @@ it('R-09: no celular, toda etapa para na margem, e a figura cabe na largura', ()
 
 it('R-09: no celular alto, a sobra fica dividida, e o texto não encosta na linha de baixo', () => {
   const { chao } = enquadrar(CELULAR);
-  expect(chao).toBeLessThan(780 - 22 - 82 - 44 - 168);
+  expect(chao).toBeLessThan(584 - 16 - 22 - 82);
   expect(chao).toBeGreaterThan(80 + 12 + 42 + 540 * (320 / 780));
 });
 
-it('R-09: no celular baixo, a linha de baixo desce 16 px, e o desenho fica com esse lugar', () => {
-  const { chao, escala } = enquadrar({ ...CELULAR, altura: 600, visivel: 600 });
-  // 600 menos os textos (22 + 82), a linha (44) e o que há embaixo dela (136 + 16).
-  expect(600 - 22 - 82 - 44 - 152 - 540 * escala - 42).toBeCloseTo(92);
-  expect(chao).toBeCloseTo(300);
-});
-
-it('R-09: entre o celular baixo e o alto, a linha de baixo sobe aos poucos, sem salto', () => {
-  const chaoCom = (altura: number) =>
-    enquadrar({ ...CELULAR, largura: 899, altura, visivel: altura }).chao;
-  expect(chaoCom(688) - chaoCom(680)).toBeCloseTo(0);
-  expect(chaoCom(704) - chaoCom(696)).toBeCloseTo(8);
+it('R-09: a linha de quem já tem algo mais para baixo deixa o lugar para o desenho', () => {
+  const antes = enquadrar(COMPUTADOR);
+  const depois = enquadrar({ ...COMPUTADOR, pronto: COMPUTADOR.pronto + 27 });
+  expect(depois.chao - antes.chao).toBeCloseTo(27);
+  expect(depois.escala - antes.escala).toBeCloseTo(27 / 540);
 });
 
 it('R-14: um título mais alto empurra o desenho para baixo', () => {
