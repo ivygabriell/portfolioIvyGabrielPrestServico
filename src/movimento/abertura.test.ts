@@ -54,6 +54,11 @@ it('R-21: a abertura não leva o movimento que chega depois', async () => {
   expect(modulos.filter((nome) => entregues.includes(nome))).toEqual([]);
   expect(depois?.modulos).toEqual(expect.arrayContaining(entregues));
 
+  // O que o Vite põe em volta de cada import() e aqui não serve (vite.config.ts).
+  const codigoDaAbertura = [...abertura].map(({ code }) => code).join('');
+  expect(codigoDaAbertura).toContain('import(');
+  expect(codigoDaAbertura).not.toContain('vite:preloadError');
+
   // Uma cena importada direto, que ninguém pôs no movimentos.ts. O topo é a primeira tela.
   const codigo = /^src\/secoes\/(?!topo\/).+(?<!\/(pt|en)|\.textos)\.ts$/;
   expect(modulos.filter((nome) => codigo.test(nome)).sort()).toEqual(FICAM);
