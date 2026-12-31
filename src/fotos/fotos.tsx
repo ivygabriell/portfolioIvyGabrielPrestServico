@@ -6,11 +6,12 @@ import './fotos.css';
 const endereco = (medidas: Medidas, largura: number) => `/${arquivoDaFoto(medidas, largura)}`;
 
 /**
- * A largura da foto no desenho: 96% do círculo, que tem até 440 px no celular e até 560 no resto,
- * menos em janela baixa. O navegador escolhe o arquivo antes de ler o CSS, e por isso ela é repetida
+ * A largura da foto no desenho: 68% do cartão, até 559 px, que tem a largura da tela menos 40 px; depois,
+ * 96% do círculo, que tem até 440 px, e até 560 de 900 px em diante, menos em janela baixa. O navegador escolhe o arquivo antes de ler o CSS, e por isso ela é repetida
  * aqui.
  */
-const LARGURA_NO_TOPO = '(max-width: 899px) min(71vw, 422px), min(36vw, 538px, calc(96vh - 221px))';
+const LARGURA_NO_TOPO =
+  '(max-width: 559px) calc(68vw - 27px), (max-width: 899px) min(71vw, 422px), min(36vw, 538px, calc(96vh - 221px))';
 
 /** De perfil, no topo. Pode ser o maior elemento da abertura: vem primeiro. */
 export function FotoDoTopo({ alt }: { alt: string }) {

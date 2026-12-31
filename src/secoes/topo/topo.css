@@ -102,20 +102,6 @@
 .topo-acao {
   margin-top: 16px;
 }
-/* Cada texto fica a pelo menos 2,5% da largura em que ganharia uma linha, e a 5% da em que perderia: a
-   chegada da Figtree e as letras do Linux não mexem na página. O apoio tem três linhas até aqui, e
-   duas depois. */
-@media (max-width: 389px) {
-  .topo-apoio {
-    max-width: 17.8em;
-  }
-}
-@media (max-width: 407px) {
-  .topo:lang(en) .topo-apoio {
-    max-width: 18.1em;
-  }
-}
-
 .topo-palco {
   --bd: calc(var(--disco) * 0.1);
   position: relative;
@@ -274,27 +260,11 @@
 .topo-escolha {
   display: flex;
   flex-wrap: wrap;
+  /* Embaixo do disco. */
+  align-self: flex-end;
   gap: 6px;
   /* A etiqueta desce 64 px do disco. */
   margin-top: 82px;
-}
-/* A mesma folga: duas filas até aqui, e uma depois. A fila única fica embaixo do disco, à direita; as
-   duas, embaixo do texto. */
-@media (max-width: 489px) {
-  .topo-escolha {
-    max-width: 400px;
-  }
-}
-@media (min-width: 490px) {
-  .topo-escolha {
-    align-self: flex-end;
-  }
-}
-@media (max-width: 559px) {
-  .topo:lang(en) .topo-escolha {
-    align-self: auto;
-    max-width: 465px;
-  }
 }
 .topo-escolha button {
   height: 44px;
@@ -361,6 +331,107 @@
   }
   .topo-escolha {
     display: none;
+  }
+}
+
+/* No celular, a tela e a foto ficam lado a lado num cartão da largura do texto, antes do botão. As
+   medidas são partes do cartão, para o desenho ser o mesmo de 320 a 559 px. */
+@media (max-width: 559px) {
+  .topo {
+    --disco: calc(100vw - 2 * var(--lado));
+    padding-bottom: 56px;
+  }
+  /* Só na vista: o teclado segue na mesma ordem, porque no cartão nada recebe foco. */
+  .topo-acao,
+  .topo-escolha {
+    order: 1;
+    width: 100%;
+  }
+  .topo-apoio {
+    margin-top: 14px;
+    font-size: 17px;
+  }
+  .topo-palco {
+    --bd: calc(var(--disco) * 0.0825);
+    width: 100%;
+    margin-top: calc(10.7% + 24px);
+  }
+  .topo-disco {
+    height: auto;
+    aspect-ratio: 350 / 236;
+    border-radius: 32px;
+  }
+  .topo-foto {
+    height: 125%;
+    border-radius: 0 0 32px 32px;
+  }
+  .topo-foto .foto {
+    right: -8.6%;
+    left: auto;
+    width: 68%;
+    transform: none;
+  }
+  .topo-tela {
+    --largura: 39%;
+    --esquerda: 22.5%;
+    --alto: 56%;
+  }
+  .topo-tela-atendimento {
+    --largura: 21%;
+    --esquerda: 21%;
+    --alto: 50%;
+  }
+  /* Na borda de cima, logo depois do canto. */
+  .topo .bot {
+    --x: 34px;
+    --y: 2px;
+  }
+  .topo-etiqueta {
+    right: auto;
+    bottom: -15px;
+    left: 16px;
+    font-size: 13px;
+  }
+  .topo-acao {
+    margin-top: 32px;
+  }
+  .topo-acao .botao {
+    width: 100%;
+  }
+  .topo-escolha {
+    gap: 5px;
+    margin-top: 20px;
+  }
+  .topo-escolha button {
+    flex: 1 0 auto;
+    min-width: 44px;
+    padding: 0 18px;
+  }
+}
+/* Cada texto fica a pelo menos 2,5% da largura em que ganharia uma linha, e a 5% da em que perderia: a
+   chegada da Figtree e as letras do Linux não mexem na página. O apoio tem três linhas até aqui, e
+   duas depois. */
+@media (max-width: 374px) {
+  .topo-apoio {
+    max-width: 17.8em;
+  }
+}
+@media (max-width: 389px) {
+  .topo:lang(en) .topo-apoio {
+    max-width: 18.1em;
+  }
+}
+/* A mesma folga: os botões ficam em duas filas, de três e de dois, até aqui, e numa só depois. */
+@media (min-width: 390px) and (max-width: 559px) {
+  .topo:lang(pt) .topo-escolha button {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 440px) and (max-width: 559px) {
+  .topo:lang(en) .topo-escolha button {
+    padding: 0 6px;
+    font-size: 13px;
   }
 }
 
