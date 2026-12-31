@@ -40,7 +40,7 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "3f39cb03436e",
+        "src/secoes/servicos/Servicos.tsx": "3852942c6c0c",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
@@ -246,7 +246,7 @@
         "src/secoes/movimentos.ts": "bee9a22584f9",
         "src/secoes/secao.css": "114d72c76ebc",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "3f39cb03436e",
+        "src/secoes/servicos/Servicos.tsx": "3852942c6c0c",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
