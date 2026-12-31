@@ -25,7 +25,9 @@ const irAoTopo = () => scrollTo({ top: 0, behavior: 'instant' });
 /**
  * Quem recarrega recomeça do topo, em qualquer ponto da página e com qualquer endereço. Pede ao navegador
  * que não devolva a pessoa ao lugar e, até a página carregar ou a pessoa interagir, desfaz a volta: o
- * Chromium a devolve mesmo assim, no primeiro quadro. O sinal avisa quando isso acaba.
+ * Chromium a devolve mesmo assim, no primeiro quadro. Depois da abertura, desfaz só a primeira rolagem: se
+ * um arquivo trava, o load não vem, e quem usa a barra ou o VoiceOver ficaria preso no topo. O sinal avisa
+ * quando isso acaba.
  */
 function recomecarDoTopo(): AbortSignal {
   const fim = new AbortController();
@@ -34,9 +36,10 @@ function recomecarDoTopo(): AbortSignal {
   const guardarOLugar = () => (history.scrollRestoration = 'auto');
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-  addEventListener('scroll', irAoTopo, { signal, capture: true, passive: true });
-  for (const nome of ENCERRAM)
-    addEventListener(nome, acabar, { signal, capture: true, passive: true });
+  const ouvir = { signal, capture: true, passive: true };
+  addEventListener('scroll', irAoTopo, ouvir);
+  addEventListener('fim-da-abertura', () => addEventListener('scroll', acabar, ouvir), ouvir);
+  for (const nome of ENCERRAM) addEventListener(nome, acabar, ouvir);
   addEventListener('load', () =>
     requestAnimationFrame(() => {
       guardarOLugar();
