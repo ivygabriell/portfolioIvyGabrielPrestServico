@@ -422,7 +422,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como visitante, quero que o site responda também com som, sem susto e sem perder o controle.
 - **Regras de negócio:**
   - Só um clique, um toque ou uma tecla faz som. Rolar a página, passar o mouse, as cenas que andam sozinhas e as trocas automáticas são mudos.
-  - Um som por ação e um por vez: o novo apaga o anterior. O que não puder sair em até 0,3 segundo não sai atrasado. Só o toque que espera o aparelho ligar o áudio tem até 1 segundo, e não sai se a pessoa tocar de novo antes, em qualquer lugar.
+  - Um som por ação e um por vez: o novo apaga o anterior. O que não puder sair em até 0,3 segundo não sai atrasado. Só o toque com o dedo, enquanto o aparelho liga o áudio, tem até 1 segundo, e não sai se a pessoa tocar de novo antes, em qualquer lugar.
   - No celular, o áudio abre quando o dedo solta, porque encostar ainda não o libera. Se ele ficar preso ou não voltar de uma interrupção, como uma ligação, o toque seguinte abre outro.
   - A música de outro aplicativo continua. Com o iPhone no silencioso, o site fica mudo.
   - Os sons são criados pelo navegador, na mesma escala musical, e ficam prontos antes do primeiro toque. Nenhum arquivo de áudio nem pedido a outro domínio.

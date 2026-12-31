@@ -6,8 +6,8 @@ import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from 
 /** O que não sair em até este tempo depois de pedido, em milissegundos, não sai mais. */
 const PRAZO = 300;
 /**
- * O prazo do toque que espera o aparelho ligar o áudio, se ninguém tocar em mais nada. Um celular
- * pode levar mais de 300 ms.
+ * O prazo do toque com o dedo que espera o aparelho ligar o áudio, se ninguém tocar em mais nada. Um
+ * celular pode levar mais de 300 ms.
  */
 const PRAZO_PARA_LIGAR = 1_000;
 const VOLUME = 0.42;
@@ -20,8 +20,8 @@ export interface Entrada {
   gravar: (trechos: Trecho[]) => Promise<AudioBuffer>;
 }
 
-/** O que o gesto pode com o áudio. O dedo que encosta e o Esc começam um gesto e não o liberam. */
-type Gesto = 'libera' | 'comeca';
+/** Como o gesto começa: o dedo que encosta, ou o mouse ou a tecla que a pessoa aperta. */
+type Comeco = 'encosta' | 'aperta';
 
 export function criarTocador({ criarContexto, gravar }: Entrada) {
   let ligado = true;
@@ -34,6 +34,8 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   let espera: symbol | undefined;
   /** Conta os gestos da página: o som que espera o áudio ligar não sai depois de outro. */
   let gestos = 0;
+  /** O gesto em curso é com o dedo. */
+  let comDedo = false;
   /** O relógio do áudio na última vez em que ele andou, e desde quando está ali. */
   let relogio: { hora: number; desde: number } | undefined;
   /**
@@ -68,15 +70,20 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   /**
    * O relógio do áudio só para com ele. No iPhone, o áudio interrompido pode não voltar, e o estado
    * pode dizer que ele toca: https://bugs.webkit.org/show_bug.cgi?id=276687
+   * Devolve há quanto tempo ele está parado, em milissegundos.
    */
-  function estaPreso({ currentTime }: AudioContext) {
+  function olharRelogio({ currentTime }: AudioContext) {
     const agora = performance.now();
-    if (relogio && relogio.hora !== currentTime) paciencia = PRAZO_PARA_LIGAR;
-    if (relogio?.hora !== currentTime) relogio = { hora: currentTime, desde: agora };
-    return agora - relogio.desde > paciencia;
+    if (relogio?.hora === currentTime) return agora - relogio.desde;
+    if (relogio) paciencia = PRAZO_PARA_LIGAR;
+    relogio = { hora: currentTime, desde: agora };
+    return 0;
   }
 
-  /** Fecha o áudio, para o próximo gesto abrir outro. */
+  /**
+   * Fecha o áudio preso. Chame antes de abrir outro: o iPhone pode dar aos dois a mesma saída, ainda
+   * parada. https://bugs.webkit.org/show_bug.cgi?id=276687
+   */
   function descartar(preso: AudioContext) {
     preso.close().catch(() => {});
     contexto = undefined;
@@ -87,11 +94,13 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   }
 
   /** Abre o áudio e a fita já no gesto, para o clique dele não esperar. O áudio preso é trocado. */
-  function acordar(gesto: Gesto = 'libera') {
+  function acordar(comeco?: Comeco) {
     gestos += 1;
-    if (gesto === 'comeca' || !ligado || document.hidden) return;
+    if (comeco) comDedo = comeco === 'encosta';
+    // Encostar o dedo ainda não libera o áudio. Soltar libera.
+    if (comeco === 'encosta' || !ligado || document.hidden) return;
     preparar();
-    if (contexto && estaPreso(contexto)) descartar(contexto);
+    if (contexto && olharRelogio(contexto) > paciencia) descartar(contexto);
     const aberto = abrir();
     if (aberto && aberto.state !== 'running') void retomar(aberto);
   }
@@ -116,8 +125,16 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
       volume.disconnect();
       if (voz === desta) voz = undefined;
     });
-    fonte.start(aberto.currentTime, inicio, DURACAO);
+    const hora = aberto.currentTime;
+    fonte.start(hora, inicio, DURACAO);
     voz = desta;
+    setTimeout(() => {
+      if (aberto.currentTime !== hora) return;
+      // O relógio não andou: este som sairia só quando ele voltasse, e o gesto seguinte troca o áudio.
+      volume.disconnect();
+      if (voz === desta) voz = undefined;
+      if (aberto === contexto) relogio = { hora, desde: -Infinity };
+    }, PRAZO);
   }
 
   function tocar(som: Som, posicao = 0) {
@@ -128,11 +145,11 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     // Só agora: abrir o áudio pela primeira vez trava a página, no Chromium, por até 0,4 s. A
     // resposta à vista atrasa junto, e o som sai com ela.
     const quando = performance.now();
-    const ligando = aberto.state !== 'running';
+    const esperaMais = comDedo && aberto.state !== 'running';
     const esteGesto = gestos;
     const noPrazo = () => {
       const demora = performance.now() - quando;
-      return demora <= PRAZO || (ligando && esteGesto === gestos && demora <= PRAZO_PARA_LIGAR);
+      return demora <= PRAZO || (esperaMais && esteGesto === gestos && demora <= PRAZO_PARA_LIGAR);
     };
     const trecho = trechoDe(som, posicao);
     const este = Symbol(som);
@@ -176,7 +193,10 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     conferirAba() {
       if (!contexto) return;
       if (!document.hidden) {
-        acordar();
+        if (!ligado) return;
+        olharRelogio(contexto);
+        // Sem olhar o estado: a pausa pode ainda não ter acontecido, e ele diria que o áudio toca.
+        void retomar(contexto);
         return;
       }
       espera = undefined;

@@ -8,7 +8,7 @@ import { ouvirPagina } from './ouvinte';
 let pedidos: string[];
 let acordadas: number;
 let conferidas: number;
-let gestos: number;
+let encostadas: number;
 let parar: () => void;
 /** A preferência de tema do aparelho. */
 let aparelho: EventTarget;
@@ -19,11 +19,11 @@ beforeEach(() => {
   pedidos = [];
   acordadas = 0;
   conferidas = 0;
-  gestos = 0;
+  encostadas = 0;
   parar = ouvirPagina({
-    acordar(gesto = 'libera') {
-      gestos += 1;
-      if (gesto === 'libera') acordadas += 1;
+    acordar(comeco) {
+      if (comeco === 'encosta') encostadas += 1;
+      else acordadas += 1;
     },
     conferirAba: () => (conferidas += 1),
     tocar: (som, posicao = 0) => pedidos.push(posicao === 0 ? som : `${som} ${posicao}`),
@@ -217,7 +217,7 @@ it('R-22: o gesto acorda o áudio antes do clique, e a troca de aba é avisada',
 it('R-22: o dedo que encosta só avisa que o gesto começou: não é ele que libera o áudio', () => {
   pagina('<a href="#x">a</a>');
   descer('a', 'touch');
-  expect(gestos).toBe(1);
+  expect(encostadas).toBe(1);
   expect(acordadas).toBe(0);
 });
 
@@ -226,7 +226,6 @@ it('R-22: uma tecla acorda o áudio, e o Esc não, porque ele não o libera', ()
   expect(acordadas).toBe(0);
   document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   expect(acordadas).toBe(1);
-  expect(gestos).toBe(2);
 });
 
 it('R-22: o fim do toque acorda o áudio: é ele que o libera no celular', () => {

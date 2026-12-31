@@ -16,7 +16,11 @@ import { criarTocador, type Tocador } from './tocador';
 let demoraParaLigar: number;
 /** O navegador está dentro de um gesto que libera o áudio. */
 let noGesto: boolean;
+/** Quanto a pausa pedida pela página leva para acontecer. Até lá, o estado ainda é "running". */
+let demoraParaPausar: number;
 let audios: AudioDoIphone[];
+/** Quantos áudios já estiveram abertos ao mesmo tempo. */
+let maisAbertos: number;
 /** Quando cada som saiu, em milissegundos do relógio da página. */
 let sons: number[];
 
@@ -25,19 +29,27 @@ class AudioDoIphone {
   destination = {};
   /** Nada mais o faz andar. */
   travado = false;
+  /** O volume de cada som pedido. */
+  volumes: { ligado: boolean }[] = [];
+  /** Os sons pedidos com o relógio parado. Eles saem quando ele volta, se ainda estiverem ligados. */
+  private agendados: { ligado: boolean }[] = [];
   private ligando: ReturnType<typeof setTimeout> | undefined;
+  private pausando: ReturnType<typeof setTimeout> | undefined;
   private andou = 0;
   private desde = 0;
   private esperando: (() => void)[] = [];
 
   constructor() {
     audios.push(this);
+    maisAbertos = Math.max(maisAbertos, audios.filter(({ state }) => state !== 'closed').length);
   }
   get currentTime() {
     const anda = this.state === 'running' && !this.travado;
     return (this.andou + (anda ? performance.now() - this.desde : 0)) / 1000;
   }
   resume() {
+    // A volta pedida durante a pausa vale por último.
+    clearTimeout(this.pausando);
     if (this.state === 'running') return Promise.resolve();
     if (noGesto && !this.travado) this.ligando ??= setTimeout(() => this.ligar(), demoraParaLigar);
     return new Promise<void>((pronto) => this.esperando.push(pronto));
@@ -55,7 +67,9 @@ class AudioDoIphone {
     return Promise.resolve();
   }
   suspend() {
-    return this.parar('suspended');
+    if (demoraParaPausar === 0) return this.parar('suspended');
+    this.pausando = setTimeout(() => this.parar('suspended'), demoraParaPausar);
+    return Promise.resolve();
   }
   close() {
     return this.parar('closed');
@@ -66,17 +80,32 @@ class AudioDoIphone {
     this.travado = true;
     clearTimeout(this.ligando);
   }
+  destravar() {
+    this.desde = performance.now();
+    this.travado = false;
+    this.agendados.filter(({ ligado }) => ligado).forEach(() => sons.push(performance.now()));
+  }
   createGain() {
-    const gain = { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} };
-    return { gain, connect: (destino: object) => destino, disconnect() {} };
+    const no = {
+      gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} },
+      ligado: true,
+      connect: (destino: object) => destino,
+      disconnect() {
+        no.ligado = false;
+      },
+    };
+    return no;
   }
   createBufferSource() {
+    let volume = { ligado: true };
     return {
-      connect: (destino: object) => destino,
+      connect: (destino: { ligado: boolean }) => (volume = destino),
       addEventListener() {},
       stop() {},
       start: () => {
-        if (this.state === 'running' && !this.travado) sons.push(performance.now());
+        if (this.travado) this.agendados.push(volume);
+        else sons.push(performance.now());
+        this.volumes.push(volume);
       },
     };
   }
@@ -88,8 +117,10 @@ let parar: () => void;
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout'] });
   demoraParaLigar = 50;
+  demoraParaPausar = 0;
   noGesto = false;
   audios = [];
+  maisAbertos = 0;
   sons = [];
   Object.defineProperty(navigator, 'userActivation', {
     value: {
@@ -135,6 +166,13 @@ async function tocarEm(seletor: string) {
   await passar(80);
   soltar(seletor);
 }
+async function clicarComOMouse(seletor: string) {
+  noGesto = true;
+  avisar(seletor, 'pointerdown', { pointerType: 'mouse' });
+  avisar(seletor, 'click');
+  noGesto = false;
+  await passar(0);
+}
 /** O fim de uma rolagem com o dedo: não vira clique nem libera o áudio. */
 async function rolarComODedo() {
   encostar('p');
@@ -166,6 +204,21 @@ it('R-22: o primeiro toque é ouvido também no aparelho que leva 0,8 segundo pa
   await tocarEm('a');
   await passar(2_000);
   expect(sons).toHaveLength(1);
+});
+
+it('R-22: com o mouse, o prazo continua em 0,3 segundo também enquanto o áudio liga', async () => {
+  demoraParaLigar = 400;
+  await clicarComOMouse('a');
+  await passar(2_000);
+  expect(sons).toHaveLength(0);
+});
+
+it('R-22: o mouse depois do dedo volta ao prazo de 0,3 segundo', async () => {
+  demoraParaLigar = 400;
+  await rolarComODedo();
+  await clicarComOMouse('a');
+  await passar(2_000);
+  expect(sons).toHaveLength(0);
 });
 
 it('R-22: o som que levaria mais de 1 segundo não sai', async () => {
@@ -226,6 +279,84 @@ it('R-22: o áudio que diz que toca com o relógio parado é trocado no toque se
   await passar(500);
   expect(sons).toHaveLength(2);
   expect(audios.map(({ state }) => state)).toEqual(['closed', 'running']);
+});
+
+it('R-22: o som pedido com o relógio parado não sai quando ele volta', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(3_000);
+  ultimoAudio()?.destravar();
+  expect(sons).toHaveLength(1);
+});
+
+it('R-22: nem o som que outro apagou com o relógio parado sai quando ele volta', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await tocarEm('a');
+  await passar(3_000);
+  ultimoAudio()?.destravar();
+  expect(sons).toHaveLength(1);
+});
+
+it('R-22: o som que está saindo não é cortado no meio', async () => {
+  await tocarEm('a');
+  await passar(500);
+  expect(ultimoAudio()?.volumes).toMatchObject([{ ligado: true }]);
+});
+
+it('R-22: a segunda interrupção que não acaba também é resolvida no toque seguinte', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  void ultimoAudio()?.parar('interrupted');
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(1_500);
+  await tocarEm('a');
+  await passar(2_000);
+  void ultimoAudio()?.parar('interrupted');
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(1_500);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(3);
+});
+
+it('R-22: o relógio parado é notado em meio segundo, e o toque seguinte já é ouvido', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(500);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(2);
+});
+
+// O iPhone pode dar a dois áudios da página a mesma saída, ainda parada.
+it('R-22: na troca, o áudio preso é fechado antes de o novo abrir', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(1_500);
+  await tocarEm('a');
+  expect(audios).toHaveLength(2);
+  expect(maisAbertos).toBe(1);
+});
+
+it('R-22: a aba que volta antes de a pausa acontecer também volta com som', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  demoraParaPausar = 30;
+  esconder(true);
+  esconder(false);
+  await passar(500);
+  expect(ultimoAudio()?.state).toBe('running');
 });
 
 it('R-22: o áudio que não volta com a aba é trocado já no primeiro toque', async () => {

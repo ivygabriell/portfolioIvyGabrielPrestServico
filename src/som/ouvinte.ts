@@ -51,9 +51,8 @@ export function ouvirPagina({
     'pointerdown',
     (evento) => {
       gestoTemSom = queResponde(evento) !== null;
-      // Encostar o dedo ainda não libera o áudio. Apertar o mouse libera:
       // https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model
-      acordar(evento.pointerType === 'mouse' ? 'libera' : 'comeca');
+      acordar(evento.pointerType === 'mouse' ? 'aperta' : 'encosta');
     },
     opcoes,
   );
@@ -61,7 +60,8 @@ export function ouvirPagina({
     'keydown',
     ({ key }) => {
       gestoTemSom = key !== 'Escape';
-      acordar(gestoTemSom ? 'libera' : 'comeca');
+      // O Esc não libera o áudio.
+      if (gestoTemSom) acordar('aperta');
     },
     opcoes,
   );
