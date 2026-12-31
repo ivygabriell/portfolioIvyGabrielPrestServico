@@ -214,12 +214,6 @@
     background: var(--areia);
   }
 }
-.medida-marca {
-  flex-basis: 100%;
-  color: var(--cinza);
-  font-size: 14px;
-  text-align: right;
-}
 
 @media (min-width: 900px) {
   #medida h2 {
@@ -257,10 +251,6 @@
   }
   .medida-motivos {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .medida-marca {
-    flex-basis: auto;
-    margin-left: auto;
   }
 }
 
@@ -399,8 +389,7 @@
 /* No papel, os aparelhos já somem. */
 @media print {
   .medida-desenho,
-  .medida-repetir,
-  .medida-marca {
+  .medida-repetir {
     display: none;
   }
 }

@@ -62,7 +62,7 @@ const filaDeBotoes = (page: Page) =>
 const lugares = (page: Page) =>
   page.evaluate(() => {
     const partes =
-      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, .topo-marca, #servicos';
+      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, #servicos';
     return [...document.querySelectorAll(partes)]
       .map((parte) => parte.getBoundingClientRect())
       .map(({ x, y }) => [Math.round(x), Math.round(y)])
@@ -70,8 +70,8 @@ const lugares = (page: Page) =>
   });
 
 /**
- * Os textos e botões à vista que o desenho do topo cobre: o disco, o bot, a tela, a etiqueta e a
- * marca. O menu fechado do celular fica por cima do disco, mas invisível, e não conta.
+ * Os textos e botões à vista que o desenho do topo cobre: o disco, o bot, a tela e a etiqueta. O
+ * menu fechado do celular fica por cima do disco, mas invisível, e não conta.
  */
 const cobertos = (page: Page) =>
   page.evaluate(() => {
@@ -79,7 +79,7 @@ const cobertos = (page: Page) =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const daTela = (seletor: string) => [...document.querySelectorAll(seletor)];
     const desenho = daTela(
-      '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-marca, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
+      '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
     );
     const textos =
       '.topo-linha, .topo-palavra, .topo-apoio, .topo .botao-linha, .topo button, header a, header button, #servicos h2';
@@ -156,7 +156,7 @@ const mudamDeLinha = (page: Page) =>
     // A letra média tem 0,45 da altura.
     const porLetra = 0.45 * folga;
     const TEXTOS =
-      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo-marca, .topo button';
+      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
     const contar = (caixas: Iterable<DOMRect>) => {
       const altos: number[] = [];
@@ -553,14 +553,30 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(Math.abs((await altura('.topo-entra i:first-child')) - meio)).toBeLessThan(10);
     });
 
-    test('R-07: cada serviço mostra só a tela dele, inteira, e a marca de exemplo', async ({
+    test('R-07: abaixo de 900 px, os botões vêm logo depois da etiqueta, sem um vão', async ({
       page,
     }) => {
       await semMovimento(page);
       await page.goto(caminho);
+      const vaos: number[] = [];
+      for (const width of [320, 360, 489, 600, 768, 899]) {
+        await page.setViewportSize({ width, height: 800 });
+        vaos.push(
+          await page.evaluate(() => {
+            const caixa = (seletor: string) =>
+              document.querySelector(seletor)?.getBoundingClientRect() ?? new DOMRect(0, NaN);
+            return Math.round(caixa('.topo-escolha').top - caixa('.topo-etiqueta').bottom);
+          }),
+        );
+      }
+      expect(vaos).toEqual(Array(6).fill(18));
+    });
+
+    test('R-07: cada serviço mostra só a tela dele, inteira', async ({ page }) => {
+      await semMovimento(page);
+      await page.goto(caminho);
       const aVista = page.locator('.topo-tela').filter({ visible: true });
       await expect(aVista).toHaveClass('topo-tela topo-tela-ia');
-      await expect(page.locator('.topo-marca')).toHaveText(topo.marca);
       const telas = ['ia', 'auto', 'sistema', 'atendimento', 'site'];
       for (const [i, nome] of nomes.entries()) {
         await botao(page, nome).click();
