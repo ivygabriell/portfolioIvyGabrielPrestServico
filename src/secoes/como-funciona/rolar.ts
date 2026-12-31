@@ -1,7 +1,7 @@
 // Prende o desenho de "Como funciona" à rolagem (R-09). Só liga onde o movimento é permitido e o
 // desenho cabe; nos outros casos, a seção fica como saiu do build, com as quatro etapas prontas.
 import { animarBots } from '../../movimento/bots';
-import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
+import { cameraEm, enquadrar, linhaNaRolagem, separados } from './linha';
 import { PERMITIDO, estaDentro, segurarPagina, voltarAoComeco } from './pagina';
 
 const achar = (dentro: Element, seletor: string) => {
@@ -9,6 +9,18 @@ const achar = (dentro: Element, seletor: string) => {
   if (!parte) throw new Error(`a seção não tem ${seletor}`);
   return parte;
 };
+
+/** Quantas vezes a escala se acerta, no máximo: a conta chega a menos de 1 px antes disso. */
+const VOLTAS = 10;
+
+/** A largura das letras, e não a da caixa, que sobra à direita. */
+function larguraDoTexto(texto: Element) {
+  const letras = document.createRange();
+  letras.selectNodeContents(texto);
+  return letras.getBoundingClientRect().width;
+}
+const maiorTexto = (etapa: Element) =>
+  Math.max(...[...etapa.querySelectorAll('h3, p')].map(larguraDoTexto));
 
 /**
  * Chama quando a seção está fora da tela. Ligada à vista, ela trocaria as etapas prontas pelo desenho
@@ -28,17 +40,27 @@ function quandoSair(secao: Element, sair: () => void) {
 }
 
 /**
- * Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. A janela é um elemento
- * da altura da tela com a barra do navegador à vista: a barra que some no meio da rolagem não conta.
- * A volta desliga.
+ * Entrega o que prende a seção à rolagem quando ela pode rolar, e nada quando deve voltar às etapas
+ * prontas. A janela é um elemento da altura da tela com a barra do navegador à vista: a barra que some
+ * no meio da rolagem não conta. A volta desliga.
  */
-export function acompanharPermissao(secao: HTMLElement, avisar: (pode: boolean) => void) {
+export function acompanharPermissao(
+  secao: HTMLElement,
+  avisar: (prender: typeof prenderNaRolagem | undefined) => void,
+) {
   const janela = achar(secao, '.como-janela');
   const fim = new AbortController();
   const { signal } = fim;
   const permitido = matchMedia(PERMITIDO);
   const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
   let ultimo: string;
+  // O tamanho em que faltou espaço pode não ter tido aviso da janela: sem anotá-lo aqui, a volta ao
+  // tamanho de antes não pareceria mudança.
+  const prender: typeof prenderNaRolagem = (parte, naoCabeMais) =>
+    prenderNaRolagem(parte, () => {
+      ultimo = tamanho();
+      naoCabeMais();
+    });
   function conferir() {
     ultimo = tamanho();
     // O WebKit às vezes roda o script antes de o CSS chegar, e a janela ainda não tem altura. Decidir
@@ -49,7 +71,7 @@ export function acompanharPermissao(secao: HTMLElement, avisar: (pode: boolean) 
     if (pode && secao.hasAttribute('data-rolando')) return;
     // Parada, ela não guarda a altura de quando rola, nem se o movimento for liberado depois.
     if (!pode) secao.toggleAttribute('data-decidida', true);
-    avisar(pode);
+    avisar(pode ? prender : undefined);
   }
   // A janela que cresceu pode voltar a ter espaço.
   const mudou = () => {
@@ -79,6 +101,7 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const pronto = achar(secao, '.como-pronto');
   const bot = achar(secao, '.bot');
   const itens = [...secao.querySelectorAll('li')];
+  const ultima = achar(secao, 'li:last-child');
   const linhas = [...secao.querySelectorAll<SVGPathElement>('.como-linha')];
   const titulo = achar(cabeca, 'h2');
 
@@ -93,16 +116,22 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
       pronto: pronto.offsetTop,
       bot: bot.offsetWidth,
     };
-    // A largura dos textos segue a escala, e a altura deles muda a escala: acerta em três voltas.
-    let novo = enquadrar({ ...medidas, textos: 0 });
-    for (let volta = 0; volta < 3; volta += 1) {
-      palco.style.setProperty('--k', novo.escala.toFixed(4));
-      const textos = Math.max(...itens.map((item) => item.offsetHeight));
-      novo = enquadrar({ ...medidas, textos });
+    const desenharEm = (escala: number) => palco.style.setProperty('--k', escala.toFixed(4));
+    // A letra e a largura dos textos seguem a escala, e a altura deles muda a escala: acerta em voltas.
+    let { escala } = enquadrar({ ...medidas, textos: 0, ultimo: 0 });
+    let textos = 0;
+    for (let volta = 0; volta < VOLTAS; volta += 1) {
+      desenharEm(escala);
+      textos = Math.max(...itens.map((item) => item.offsetHeight));
+      const seguinte = enquadrar({ ...medidas, textos, ultimo: 0 }).escala;
+      if (seguinte === escala) break;
+      escala = seguinte;
     }
-    palco.style.setProperty('--k', novo.escala.toFixed(4));
+    desenharEm(escala);
+    const novo = enquadrar({ ...medidas, textos, ultimo: maiorTexto(ultima) });
     palco.style.setProperty('--chao', `${novo.chao.toFixed(1)}px`);
-    return { ...novo, largura: medidas.largura, altura: medidas.altura };
+    const cabe = novo.cabe && separados(itens.map(maiorTexto), novo.escala);
+    return { ...novo, cabe, largura: medidas.largura, altura: medidas.altura };
   }
 
   const repor = segurarPagina(secao);
@@ -174,8 +203,14 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const observador = new ResizeObserver(refazer);
   observador.observe(palco);
   observador.observe(pronto);
+  // A fonte que chega depois muda a largura dos textos sem mudar a caixa deles.
+  let ligada = true;
+  void document.fonts.ready.then(() => {
+    if (ligada) refazer();
+  });
 
   return () => {
+    ligada = false;
     observador.disconnect();
     animacao.desligar();
     // Ao girar o celular, a seção encolhe antes deste aviso: vale onde a pessoa estava até ali.

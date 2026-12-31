@@ -350,6 +350,71 @@ test('R-14: o clique na borda de um link que ainda entra vale, mesmo segurado', 
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });
 
+/** O aviso de que a lista do rodapé chegou à tela só vem quando o teste chama o avisarLista. */
+const segurarAviso = (page: Page) =>
+  page.addInitScript(() => {
+    const Original = IntersectionObserver;
+    window.IntersectionObserver = class extends Original {
+      constructor(aoMudar: IntersectionObserverCallback, opcoes?: IntersectionObserverInit) {
+        super((entradas, observador) => {
+          const daLista = entradas.at(-1)?.target.matches('.rodape ul');
+          const avisar = () => aoMudar(entradas, observador);
+          if (daLista && entradas.at(-1)?.isIntersecting)
+            Object.assign(window, { avisarLista: avisar });
+          else avisar();
+        }, opcoes);
+      }
+    };
+  });
+type ComAviso = { avisarLista?: () => void };
+
+test('R-14: o clique que começa antes de a lista entrar vale', async ({ page }) => {
+  await segurarAviso(page);
+  await page.goto('/');
+  await esperarEspera(page);
+  const link = page.locator('.rodape li a').first();
+  await expect(page.locator('.rodape li').first()).toHaveAttribute('data-espera');
+  await link.evaluate((elemento) =>
+    elemento.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  await page.waitForFunction(() => 'avisarLista' in window);
+  // Perto do topo do link: a entrada começa 26 px abaixo, e o ponteiro ficaria fora dele.
+  await link.hover({ position: { x: 10, y: 4 } });
+  await page.mouse.down();
+  await page.evaluate(() => (window as unknown as ComAviso).avisarLista?.());
+  await page.mouse.up();
+  await expect(page.locator('#servicos:target')).toHaveCount(1);
+});
+
+test('R-14: o link apertado entre dois quadros da entrada não sai do lugar', async ({ page }) => {
+  // Dez vezes mais devagar: numa máquina lenta, a entrada ainda não acabou na hora do aperto.
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (quadros, opcoes) {
+      return original.call(this, quadros, { ...Object(opcoes), duration: 4800 });
+    };
+  });
+  await page.goto('/');
+  await esperarEspera(page);
+  const { movendo, salto } = await page.locator('.rodape ul').evaluate(async (lista) => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    const link = lista.querySelector('a');
+    const topo = () => link?.getBoundingClientRect().top ?? NaN;
+    lista.scrollIntoView({ block: 'center', behavior: 'instant' });
+    while (lista.querySelector('[data-espera]')) await quadro();
+    await quadro();
+    // A página ocupada não desenha, e o WebKit leva o link adiante assim mesmo.
+    const livre = performance.now() + 200;
+    while (performance.now() < livre);
+    const antes = topo();
+    link?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    return { movendo: lista.getAnimations({ subtree: true }).length, salto: topo() - antes };
+  });
+  expect(movendo).toBeGreaterThan(0);
+  // Menos de meio pixel, para cima ou para baixo.
+  expect(salto).toBeCloseTo(0, 0);
+});
+
 for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)
   test(`R-14: ${gesto} num link que ainda entra não deixa nenhum escondido`, async ({ page }) => {
     const { x, y } = await linkEntrando(page);

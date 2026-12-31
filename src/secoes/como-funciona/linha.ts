@@ -77,10 +77,15 @@ export function linhaNaRolagem({ topo, altura, percurso }: Rolagem) {
 
 /** Onde fica a borda esquerda da figura e do texto de cada etapa. O CSS usa as mesmas medidas. */
 const ESQUERDAS = [180, 1250, 2180, 3240];
-/** Abaixo disso, a figura não se lê e o texto de uma etapa alcança o da outra. */
+/** Abaixo disso, a figura não se lê. */
 const MENOR_ESCALA = 0.26;
 /** Numa janela mais baixa que isso, o pé do desenho ficaria fora da tela. */
-const MENOR_JANELA = 520;
+const MENOR_JANELA_NO_CELULAR = 520;
+/** O mesmo limite em que o como-funciona.css reserva a altura da seção. */
+const MENOR_JANELA_NO_COMPUTADOR = 590;
+
+/** O menor vão, em pixels, de um texto até o da etapa seguinte ou até a borda da tela. */
+const MENOR_VAO = 12;
 
 interface Palco {
   largura: number;
@@ -93,6 +98,8 @@ interface Palco {
   titulo: number;
   /** A altura do maior texto de etapa. */
   textos: number;
+  /** A largura do maior texto da última etapa. */
+  ultimo: number;
   /** Do alto da tela ao alto da linha de quem já tem algo pronto. */
   pronto: number;
   /** O tamanho do bot. */
@@ -100,7 +107,8 @@ interface Palco {
 }
 
 /** Onde o desenho fica e de que tamanho, para nada cobrir o título, os textos nem o botão. */
-export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pronto, bot }: Palco) {
+export function enquadrar(palco: Palco) {
+  const { largura, altura, visivel, lado, titulo, textos, ultimo, pronto, bot } = palco;
   const celular = largura < 900;
   // Entre os textos e a linha de quem já tem algo há um vão.
   const chaoMaisBaixo = pronto - (celular ? 16 : 26) - textos - 22;
@@ -110,16 +118,25 @@ export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pron
   const escala = Math.min(util / (celular ? 780 : 1250), (chaoMaisBaixo - alto - bot) / 540, 0.95);
   // No celular alto sobra espaço: 60% dele fica em cima do desenho.
   const folga = chaoMaisBaixo - alto - 540 * escala - bot;
-  const passo = celular ? 0 : Math.max(0, util - 680 * escala) / 3;
+  // Numa janela baixa, a última figura fica mais estreita que o texto dela, que pode usar a margem.
+  const ultimaEtapa = Math.max(680 * escala, ultimo - lado + MENOR_VAO);
+  const passo = celular ? 0 : Math.max(0, util - ultimaEtapa) / 3;
+  const menorJanela = celular ? MENOR_JANELA_NO_CELULAR : MENOR_JANELA_NO_COMPUTADOR;
   return {
     escala,
     /** Do alto da tela ao chão da linha. */
     chao: celular ? chaoMaisBaixo - 0.4 * folga : chaoMaisBaixo,
     /** Quanto o desenho anda para o lado, em pixels, com cada etapa pronta. */
     camera: ESQUERDAS.map((x, i) => lado + passo * i - x * escala),
-    cabe: escala >= MENOR_ESCALA && visivel >= MENOR_JANELA,
+    cabe: escala >= MENOR_ESCALA && visivel >= menorJanela,
   };
 }
+
+/** Se há um vão entre o maior texto de cada etapa e o da seguinte. */
+export const separados = (larguras: readonly number[], escala: number) =>
+  ESQUERDAS.slice(1).every(
+    (seguinte, i) => (larguras[i] ?? 0) + MENOR_VAO <= (seguinte - (ESQUERDAS[i] ?? 0)) * escala,
+  );
 
 /** Onde a câmera está com esse avanço, de 0 a 3. */
 export function cameraEm(camera: readonly number[], avanco: number) {

@@ -39,14 +39,11 @@ const JANELAS_BAIXAS = {
     [899, 600],
   ],
   'no computador': [
-    [900, 520],
-    [1059, 520],
-    [1060, 520],
-    [1260, 520],
-    [1261, 590],
-    [1320, 590],
-    [1321, 600],
-    [1920, 600],
+    [900, 590],
+    [1059, 590],
+    [1060, 590],
+    [1280, 590],
+    [1920, 590],
   ],
 } as const;
 const secao = (page: Page) => page.locator('#como');
@@ -146,6 +143,41 @@ const vaoDaLinha = (page: Page) =>
     );
   });
 
+/** O menor vão, em pixels, entre os textos de duas etapas vizinhas. Negativo, eles se cobrem. */
+const vaoEntreEtapas = (page: Page) =>
+  secao(page).evaluate(async (parte) => {
+    // O desenho se refaz no quadro depois de a janela mudar.
+    for (let i = 0; i < 3; i += 1) await new Promise(requestAnimationFrame);
+    const etapas = [...parte.querySelectorAll('li')].map((etapa) =>
+      [...etapa.querySelectorAll('h3, p')].map((texto) => {
+        const alvo = document.createRange();
+        alvo.selectNodeContents(texto);
+        return alvo.getBoundingClientRect();
+      }),
+    );
+    const vaos = etapas
+      .slice(1)
+      .flatMap((etapa, i) =>
+        (etapas[i] ?? []).flatMap((antes) =>
+          etapa
+            .filter(({ top, bottom }) => top < antes.bottom && bottom > antes.top)
+            .map(({ left }) => left - antes.right),
+        ),
+      );
+    return Math.min(...vaos);
+  });
+
+/** Quanto falta, em pixels, do texto da última etapa até a borda da tela. Negativo, ele sai cortado. */
+const vaoDoUltimoTexto = (page: Page) =>
+  secao(page)
+    .locator('li p')
+    .last()
+    .evaluate((texto) => {
+      const letras = document.createRange();
+      letras.selectNodeContents(texto);
+      return innerWidth - letras.getBoundingClientRect().right;
+    });
+
 test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
   page,
 }) => {
@@ -228,10 +260,10 @@ for (const { caminho, textos } of PAGINAS) {
     await abrirRolando(page, caminho);
     // Nestas larguras, o desenho divide a tela baixa com a linha.
     for (const [width, height] of [
-      [900, 520],
+      [900, 590],
       [900, 600],
-      [1024, 520],
-      [1059, 520],
+      [1024, 590],
+      [1059, 590],
       [1059, 680],
     ] as const) {
       await page.setViewportSize({ width, height });
@@ -239,6 +271,38 @@ for (const { caminho, textos } of PAGINAS) {
         await irAte(page, etapa);
         expect.soft(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
       }
+    }
+  });
+
+  test(`R-09: em ${caminho}, em janela baixa e larga, a seção rola com os textos inteiros e separados`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    for (const [width, height] of [
+      [900, 600],
+      [1059, 600],
+      [1060, 600],
+      [1180, 600],
+      [1280, 600],
+      [1280, 633],
+      [1366, 607],
+      [1366, 625],
+      [1366, 657],
+      [1440, 660],
+      [1536, 650],
+      [1536, 680],
+      [1920, 600],
+      [1920, 640],
+      [1920, 700],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const janela = `${width}x${height}`;
+      await expect.soft
+        .poll(() => vaoEntreEtapas(page), { message: janela, timeout: 1_000 })
+        .toBeGreaterThanOrEqual(12);
+      await expect.soft(secao(page), janela).toHaveAttribute('data-rolando', { timeout: 1_000 });
+      await irAte(page, 3);
+      expect.soft(await vaoDoUltimoTexto(page), `${janela}, última etapa`).toBeGreaterThan(11);
     }
   });
 
@@ -351,6 +415,17 @@ for (const caminho of ['/', '/en/'])
         320, 330, 345, 346, 360, 373, 374, 390, 412, 513, 514, 559, 768, 899, 900, 1024, 1059, 1060,
         1280, 1920,
       ].map((largura) => [largura, 780] as const),
+    },
+    {
+      como: 'rolando, em janela baixa e larga',
+      reducedMotion: 'no-preference',
+      tamanhos: [
+        [1060, 600],
+        [1280, 600],
+        [1366, 625],
+        [1536, 650],
+        [1920, 600],
+      ] as const,
     },
   ] as const)
     test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({
@@ -472,6 +547,54 @@ test('R-14: girar o celular no meio da rolagem mostra as quatro prontas, e pô-l
   expect(await cobertos(page)).toEqual([]);
 });
 
+/**
+ * Segura o que o React agenda, como num aparelho lento, sem depender da máquina: ele agenda por
+ * MessageChannel. O soltarReact entrega tudo na ordem e espera a página desenhar.
+ */
+async function segurarReact(page: Page) {
+  await page.evaluate(() => {
+    const entregar = MessagePort.prototype.postMessage;
+    const presas: (() => void)[] = [];
+    MessagePort.prototype.postMessage = function (this: MessagePort, mensagem: unknown) {
+      presas.push(() => entregar.call(this, mensagem));
+    };
+    Object.assign(window, {
+      soltarReact: () => {
+        MessagePort.prototype.postMessage = entregar;
+        presas.forEach((soltar) => soltar());
+      },
+    });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { soltarReact: () => void }).soltarReact());
+}
+
+/** Muda a janela e espera a página receber os avisos do tamanho novo: o da janela e o da medida. */
+async function mudarJanela(page: Page, tamanho: { width: number; height: number }) {
+  await page.setViewportSize(tamanho);
+  await page.evaluate(async ({ width, height }) => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    while (innerWidth !== width || innerHeight !== height) await quadro();
+    for (let i = 0; i < 3; i += 1) await quadro();
+  }, tamanho);
+}
+
+test('R-14: num aparelho lento, a janela que encolhe e logo volta deixa a seção rolando', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await abrirRolando(page);
+  const soltarReact = await segurarReact(page);
+  await mudarJanela(page, { width: 1280, height: 400 });
+  await mudarJanela(page, { width: 1280, height: 720 });
+  await soltarReact();
+  // Mais três quadros: antes de o React desenhar, a marca antiga ainda estaria lá.
+  await mudarJanela(page, { width: 1280, height: 720 });
+  await expect(secao(page)).toHaveAttribute('data-rolando');
+  await irAte(page, 2);
+  expect(await desenho(page)).toMatchObject({ acesos: 3, cheias: 3 });
+});
+
 /** Os espaços que uma pessoa pode impor ao texto (WCAG 1.4.12). */
 async function espacarTexto(page: Page) {
   await page.evaluate(() =>
@@ -562,7 +685,8 @@ for (const [width, height] of [
   [360, 640],
   [360, 780],
   [768, 1024],
-  [1000, 540],
+  [1000, 600],
+  [1280, 600],
   [1280, 780],
   [1920, 1080],
 ] as const) {
@@ -601,6 +725,19 @@ for (const [width, height] of [
     soltar();
   });
 }
+
+test('R-15: numa janela de computador baixa demais, a seção já sai do build com a altura de parada', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1059, height: 540 });
+  const soltar = await abrirSemOScript(page, '/en/');
+  const antes = await alturaDaSecao(page);
+  soltar();
+  await expect(secao(page)).toHaveAttribute('data-decidida');
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+  expect(Math.abs((await alturaDaSecao(page)) - antes)).toBeLessThan(1);
+});
 
 test.describe('o movimento que chega depois da abertura', () => {
   // Aqui, quem interage é cada teste.
