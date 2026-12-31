@@ -121,7 +121,7 @@ it('R-05: a linha embaixo do botão muda com o lugar, em português', async () =
     undefined,
     undefined,
     'Uma conversa de 30 minutos pelo WhatsApp.',
-    'Pelo WhatsApp.',
+    undefined,
   ]);
 });
 
@@ -131,6 +131,6 @@ it('R-05: a linha embaixo do botão muda com o lugar, em inglês', async () => {
     undefined,
     undefined,
     'A 30-minute conversation on WhatsApp.',
-    'On WhatsApp.',
+    undefined,
   ]);
 });

@@ -5,6 +5,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { segurarAviso } from './apoio/aviso';
 import { violacoesDoAxe } from './apoio/axe';
+import { FOLGA } from './apoio/folga';
 import { esperarMarca } from './apoio/marca';
 import { expect, test } from './apoio/tela';
 
@@ -71,7 +72,106 @@ const verChegar = (page: Page) =>
     return { ms: performance.now() - inicio, quadros };
   });
 
+/** Cada degrau da largura da frase em chamada-final.css, dos dois lados, e as telas mais comuns. */
+const LARGURAS = [
+  320, 330, 345, 360, 375, 390, 414, 430, 480, 540, 600, 680, 768, 820, 899, 900, 1024, 1280, 1440,
+  1920,
+];
+/** https://www.w3.org/WAI/WCAG22/Understanding/text-spacing */
+const ESPACADO =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+
+/**
+ * As linhas da frase com a Figtree, a reserva e a Arial, que o Firefox mostra enquanto espera a fonte,
+ * e com o lugar menor e maior na medida da FOLGA.
+ */
+const linhasDaFrase = (page: Page) =>
+  page.locator('.placa h2 + p').evaluate(async (frase: HTMLElement, folga) => {
+    await Promise.all(
+      ['Figtree', 'Figtree reserva'].map((fonte) => document.fonts.load(`600 21px "${fonte}"`)),
+    );
+    const { maxWidth, lineHeight } = getComputedStyle(frase);
+    // A largura que a frase pode ocupar, e não a que ela ocupa.
+    frase.style.width = '100%';
+    const lugar = Math.min(frase.offsetWidth, parseFloat(maxWidth) || Infinity);
+    frase.style.maxWidth = 'none';
+    const linhas = ['Figtree', '"Figtree reserva"', 'Arial'].flatMap((fonte) =>
+      [1 - folga, 1, 1 + folga].map((parte) => {
+        frase.style.fontFamily = fonte;
+        frase.style.width = `${lugar * parte}px`;
+        return Math.round(frase.clientHeight / parseFloat(lineHeight));
+      }),
+    );
+    frase.removeAttribute('style');
+    return linhas;
+  }, FOLGA);
+
+/** O que há de errado com o lugar da frase: fora da placa, num parafuso, num bot ou em cima do botão. */
+const defeitosDaFrase = (page: Page) =>
+  page.locator('.placa').evaluate((placa) => {
+    const [frase, acao] = [placa.querySelector('h2 + p'), placa.querySelector('.botao')];
+    const bots = [...(placa.parentElement?.querySelectorAll('.bot') ?? [])];
+    if (!frase || !acao || bots.length === 0) throw new Error('falta parte da cena');
+    // As letras, e não a caixa: uma palavra comprida poderia passar dela.
+    const trecho = document.createRange();
+    trecho.selectNodeContents(frase);
+    const letras = trecho.getBoundingClientRect();
+    const caixa = placa.getBoundingClientRect();
+    // Os parafusos vão de 20 a 34 px de cada borda.
+    const parafusos = [caixa.left + 20, caixa.right - 34].flatMap((x) =>
+      [caixa.top + 20, caixa.bottom - 34].map((y) => new DOMRect(x, y, 14, 14)),
+    );
+    const encosta = (outra: DOMRect) =>
+      letras.left < outra.right &&
+      letras.right > outra.left &&
+      letras.top < outra.bottom &&
+      letras.bottom > outra.top;
+    const { paddingLeft } = getComputedStyle(placa);
+    const margem = parseFloat(paddingLeft) - 0.5;
+    const erros = {
+      'passa da margem da placa':
+        letras.left < caixa.left + margem || letras.right > caixa.right - margem,
+      'encosta num parafuso': parafusos.some(encosta),
+      'encosta num bot': bots.some((bot) => encosta(bot.getBoundingClientRect())),
+      'encosta no botão': letras.bottom > acao.getBoundingClientRect().top - 16,
+      'não aparece': !frase.checkVisibility({ opacityProperty: true }) || letras.height === 0,
+    };
+    return Object.entries(erros).flatMap(([erro, tem]) => (tem ? [`${innerWidth} px: ${erro}`] : []));
+  });
+
 for (const { caminho, textos } of PAGINAS) {
+  test(`R-15: em ${caminho}, a frase da placa tem as mesmas linhas nas três fontes, com folga`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(caminho);
+    const achados: string[] = [];
+    for (const width of LARGURAS) {
+      await page.setViewportSize({ width, height: 800 });
+      const linhas = await linhasDaFrase(page);
+      if (new Set(linhas).size > 1) achados.push(`${width} px: ${linhas.join(', ')} linhas`);
+    }
+    expect(achados).toEqual([]);
+  });
+
+  for (const { como, regra } of [
+    { como: 'com o texto de sempre', regra: '* {}' },
+    { como: 'com o texto mais espaçado', regra: ESPACADO },
+  ])
+    test(`R-13, R-14: em ${caminho}, ${como}, a frase cabe na placa de 320 a 1920 px, longe dos bots e dos cantos`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(caminho);
+      await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), regra);
+      const achados: string[] = [];
+      for (const width of LARGURAS) {
+        await page.setViewportSize({ width, height: 800 });
+        achados.push(...(await defeitosDaFrase(page)));
+      }
+      expect(achados).toEqual([]);
+    });
+
   test(`R-13: em ${caminho}, a placa chega de fora em até 3 s, sem rolagem lateral, e o botão funciona`, async ({
     page,
   }) => {
