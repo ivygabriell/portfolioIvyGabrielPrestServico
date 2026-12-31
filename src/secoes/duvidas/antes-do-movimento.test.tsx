@@ -33,6 +33,7 @@ beforeEach(async () => {
     },
   );
   Element.prototype.animate = animar as unknown as Element['animate'];
+  Element.prototype.getAnimations = () => [];
   document.body.innerHTML = '<div></div>';
   const raiz = createRoot(document.querySelector('div') ?? document.body);
   await act(async () => raiz.render(<Duvidas textos={pt} />));

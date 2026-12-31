@@ -15,7 +15,7 @@ let naLista: boolean;
 const montar = () => act(async () => raiz.render(<Duvidas textos={pt} />));
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  // O jsdom não tem os três. Com movimento reduzido, nada se move.
+  // O jsdom não tem os quatro. Com movimento reduzido, nada se move.
   naLista = false;
   vi.stubGlobal('matchMedia', (pergunta: string) =>
     Object.assign(new EventTarget(), { matches: pergunta.includes('width') ? naLista : true }),
@@ -37,6 +37,7 @@ beforeEach(async () => {
       disconnect() {}
     },
   );
+  Element.prototype.getAnimations = () => [];
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
   await montar();
