@@ -1,14 +1,18 @@
 // @vitest-environment node
+import { act } from 'react';
 import { expect, it } from 'vitest';
 import { abrirNoNavegador } from './abrir-no-navegador';
 
-// O navegador não sabe a versão: ele a lê da marca do HTML pronto. Lida errada, o React refaria a
-// página e mostraria na produção o trabalho sem endereço.
-it('R-17: o React assume a página de produção sem trazer de volta o que ela esconde', async () => {
+it('R-17: o React assume a página de produção sem mudá-la, e o trabalho sem endereço avisa ao clique', async () => {
   const resultado = await abrirNoNavegador('index.html', () => import('./navegador.pt'), {
     producao: true,
     site: 'https://example.com',
   });
   expect(resultado).toEqual({ avisos: [], htmlMantido: true, assumida: true });
-  expect(document.querySelectorAll('#trabalhos button.trabalho-acao')).toHaveLength(0);
+  const semEndereco = document.querySelectorAll<HTMLElement>('#trabalhos button.trabalho-acao');
+  expect(semEndereco).toHaveLength(12);
+  await act(async () => semEndereco[0]?.click());
+  expect(document.querySelector('#trabalhos [aria-live]')?.textContent).toBe(
+    'Aqui abre o site deste trabalho: Sistema da oficina. Ele ainda vai ser criado.',
+  );
 });

@@ -135,30 +135,41 @@ it('R-02, R-16: na produção, só as duas de endereço errado pedem para não a
   ]);
 });
 
-const COM_SITE = LISTA.flatMap(({ trabalhos }) =>
-  trabalhos.filter(({ endereco }) => endereco !== ''),
-);
-
-it.each(['index.html', 'en/index.html'])(
-  'R-17: na produção, %s só traz o trabalho que tem endereço',
-  async (arquivo) => {
+it.each([
+  { arquivo: 'index.html', lang: 'pt-BR' },
+  { arquivo: 'en/index.html', lang: 'en' },
+] as const)(
+  'R-17: na produção, $arquivo traz os doze trabalhos, também o que não tem endereço',
+  async ({ arquivo, lang }) => {
     const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get(arquivo) ?? '';
     const pagina = new DOMParser().parseFromString(html, 'text/html');
-    const links = [...pagina.querySelectorAll('#trabalhos .trabalho-acao')].map((acao) =>
-      acao.getAttribute('href'),
+    const nomes = [...pagina.querySelectorAll('#trabalhos h4')].map((nome) => nome.textContent);
+    expect(nomes).toHaveLength(12);
+    expect(nomes).toEqual(
+      LISTA.flatMap(({ trabalhos }) => trabalhos.map(({ textos }) => textos[lang].nome)),
     );
-    expect(links).toEqual(COM_SITE.map(({ endereco }) => endereco));
-    expect(pagina.querySelector('#trabalhos h2')).not.toBeNull();
+    expect(pagina.querySelectorAll('.trabalhos-abas button')).toHaveLength(5);
   },
 );
 
-it('R-17: a prévia traz os trabalhos todos, também o que não tem endereço', async () => {
-  const pagina = await lerPagina('index.html');
-  const nomes = [...pagina.querySelectorAll('#trabalhos h4')].map((nome) => nome.textContent);
-  expect(nomes).toEqual(
-    LISTA.flatMap(({ trabalhos }) => trabalhos.map(({ textos }) => textos['pt-BR'].nome)),
-  );
+it('R-17: a prévia e a produção mostram a mesma seção Trabalhos', async () => {
+  const secao = (html = '') =>
+    new DOMParser().parseFromString(html, 'text/html').querySelector('#trabalhos')?.outerHTML;
+  const [previa, producao] = await Promise.all([
+    gerarPaginas(ARQUIVOS, { producao: false }),
+    gerarPaginas(ARQUIVOS, PRODUCAO),
+  ]);
+  expect(secao(producao.get('index.html'))).toBe(secao(previa.get('index.html')));
 });
+
+it.each(['index.html', 'en/index.html'])(
+  'R-07, R-08, R-10: %s não marca as telas nem as cenas como exemplo',
+  async (arquivo) => {
+    expect((await lerPagina(arquivo)).body.textContent).not.toMatch(
+      /(telas|cenas) de exemplo|(sample|example) (screens|scenes)/i,
+    );
+  },
+);
 
 it('R-03: com o endereço do site, a página em português aponta para as versões com ele', async () => {
   const html = (await gerarPaginas(ARQUIVOS, PRODUCAO)).get('index.html') ?? '';

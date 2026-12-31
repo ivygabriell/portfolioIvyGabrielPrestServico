@@ -3,7 +3,6 @@
 import { createContext } from 'react';
 import type { Idioma } from '../../textos/tipos';
 import type { Categoria, Trabalho } from './lista.textos';
-import { soOsVisiveis } from './visiveis';
 
 export interface TrabalhoDaPagina extends Pick<Trabalho, 'tela' | 'endereco'> {
   nome: string;
@@ -13,13 +12,9 @@ export interface CategoriaDaPagina extends Pick<Categoria, 'id' | 'cor'> {
   trabalhos: TrabalhoDaPagina[];
 }
 
-/** A lista que o build põe no HTML. A produção esconde o trabalho sem endereço. */
-export const montarLista = (
-  lista: Categoria[],
-  idioma: Idioma,
-  previa: boolean,
-): CategoriaDaPagina[] =>
-  soOsVisiveis(lista, previa).map((categoria) => ({
+/** A lista que o build põe no HTML. */
+export const montarLista = (lista: Categoria[], idioma: Idioma): CategoriaDaPagina[] =>
+  lista.map((categoria) => ({
     ...categoria,
     trabalhos: categoria.trabalhos.map(({ textos, ...trabalho }) => ({
       ...trabalho,

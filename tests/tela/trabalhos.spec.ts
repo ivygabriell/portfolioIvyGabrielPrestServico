@@ -479,7 +479,7 @@ bancada.describe('na bancada', () => {
   );
 
   bancada(
-    'R-17: na prévia, o clique em qualquer parte do cartão sem endereço avisa',
+    'R-17: o clique em qualquer parte do cartão sem endereço avisa',
     async ({ page, abrirBancada }) => {
       await abrirBancada();
       await esperarReact(page);
