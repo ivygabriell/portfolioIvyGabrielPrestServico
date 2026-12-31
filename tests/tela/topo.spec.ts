@@ -350,24 +350,20 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       await expect(botao(page, sistema.nome)).toHaveAttribute('aria-pressed', 'true');
     });
 
-    test('R-07: nenhuma escolha empurra o resto da página, em nenhuma largura', async ({
-      page,
-    }) => {
-      await semMovimento(page);
-      await page.goto(caminho);
-      await page.evaluate(() => document.fonts.ready);
-      // Antes da primeira escolha, a palavra ainda não está em letras soltas.
-      for (const width of [...LARGURAS]) {
-        await page.reload();
+    // Uma largura por teste: juntas, no WebKit do CI, passavam do limite de tempo.
+    for (const width of LARGURAS)
+      test(`R-07: a ${width} px, nenhuma escolha empurra o resto da página`, async ({ page }) => {
+        await semMovimento(page);
         await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
         await page.evaluate(() => document.fonts.ready);
+        // Antes da primeira escolha, a palavra ainda não está em letras soltas.
         const antes = await lugares(page);
         for (const nome of nomes) {
           await escolher(page, nome);
-          expect(await lugares(page), `${nome}, a ${width} px`).toEqual(antes);
+          expect(await lugares(page), nome).toEqual(antes);
         }
-      }
-    });
+      });
 
     for (const { width, ordem } of [
       { width: 360, ordem: ['h1', '.topo-apoio', '.topo-palco', '.topo-acao', '.topo-escolha'] },
@@ -1018,8 +1014,11 @@ for (const { width, menor, maior } of [
   });
 }
 
-test('R-06: o bot fica parado no ombro do disco, à esquerda da foto', async ({ page }) => {
+test('R-06: de 560 px em diante, o bot fica parado no ombro do disco, à esquerda da foto', async ({
+  page,
+}) => {
   await semMovimento(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto('/');
   const bot = await page.locator('.topo .bot svg').boundingBox();
   const disco = await page.locator('.topo-disco').boundingBox();
