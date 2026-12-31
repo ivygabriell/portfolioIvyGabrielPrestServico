@@ -40,7 +40,7 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "a44ea553e8ed",
+        "src/secoes/servicos/Servicos.tsx": "1ff28eb5d04f",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
@@ -215,7 +215,7 @@
         "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
         "src/secoes/abertas.ts": "0fad2fc0e0c3",
-        "src/secoes/busca.ts": "6cd1e5824fdf",
+        "src/secoes/busca.ts": "03c7f0fdd130",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
         "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
         "src/secoes/chamada-final/en.ts": "4910672af95c",
@@ -232,8 +232,8 @@
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
         "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
-        "src/secoes/duvidas/Duvidas.tsx": "12d5d3779ce8",
-        "src/secoes/duvidas/duvidas.css": "4782d25a8e0d",
+        "src/secoes/duvidas/Duvidas.tsx": "e111544f4e8d",
+        "src/secoes/duvidas/duvidas.css": "bfca6f2c3d52",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
         "src/secoes/duvidas/movimento.ts": "0d64e7b51349",
         "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
@@ -244,9 +244,9 @@
         "src/secoes/ia/percurso.ts": "9eecfe138983",
         "src/secoes/ia/pt.ts": "958209a03d5e",
         "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/secoes/secao.css": "ff806761f90b",
+        "src/secoes/secao.css": "114d72c76ebc",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "a44ea553e8ed",
+        "src/secoes/servicos/Servicos.tsx": "1ff28eb5d04f",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
@@ -284,7 +284,8 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "471c9b7e5691"
+      "text": "471c9b7e5691",
+      "note": "o texto achado abre sem animar e fica à vista; a regra escrita é a mesma"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
