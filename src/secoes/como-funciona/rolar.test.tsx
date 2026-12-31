@@ -12,6 +12,8 @@ let permitido: EventTarget & { matches: boolean };
 let raiz: Root;
 let alturaDaTela: number;
 let topo: number;
+/** A largura das letras de cada texto de etapa. */
+let larguraDosTextos: number;
 let quadros: FrameRequestCallback[];
 let avisarTela: ((entradas: object[]) => void)[];
 let avisarMedida: () => void;
@@ -29,6 +31,7 @@ const acesas = () => document.querySelectorAll('li[data-acesa]').length;
 beforeEach(() => {
   alturaDaTela = 800;
   topo = 0;
+  larguraDosTextos = 300;
   quadros = [];
   avisarTela = [];
   rolarPor.mockClear();
@@ -77,6 +80,8 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     () => new DOMRect(0, topo, 1280, alta() ? alturaDaTela + 3000 : 700),
   );
+  // O jsdom não tem esta medida.
+  Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, larguraDosTextos, 40);
   document.body.innerHTML = '<div></div>';
   raiz = createRoot(document.querySelector('div') ?? document.body);
 });
@@ -145,6 +150,13 @@ it('R-14: sem espaço para o desenho, a seção fica parada até a janela cresce
   alturaDaTela = 800;
   await act(async () => dispatchEvent(new Event('resize')));
   expect(rolando()).toBe(true);
+});
+
+it('R-09: com um texto que entraria na etapa seguinte, a seção fica parada', async () => {
+  larguraDosTextos = 900;
+  await montar();
+  expect(rolando()).toBe(false);
+  expect(document.querySelector('.bot')).toBeNull();
 });
 
 it('R-14: a janela que encolhe no meio da rolagem deixa a seção parada', async () => {

@@ -77,7 +77,7 @@ export function linhaNaRolagem({ topo, altura, percurso }: Rolagem) {
 
 /** Onde fica a borda esquerda da figura e do texto de cada etapa. O CSS usa as mesmas medidas. */
 const ESQUERDAS = [180, 1250, 2180, 3240];
-/** Abaixo disso, a figura não se lê e o texto de uma etapa alcança o da outra. */
+/** Abaixo disso, a figura não se lê. */
 const MENOR_ESCALA = 0.26;
 /** Numa janela mais baixa que isso, o pé do desenho ficaria fora da tela. */
 const MENOR_JANELA = 520;
@@ -93,14 +93,23 @@ interface Palco {
   titulo: number;
   /** A altura do maior texto de etapa. */
   textos: number;
+  /** A largura do maior texto de cada etapa. */
+  larguras: readonly number[];
   /** Do alto da tela ao alto da linha de quem já tem algo pronto. */
   pronto: number;
   /** O tamanho do bot. */
   bot: number;
 }
 
+/** Se o texto de cada etapa acaba antes de o da seguinte começar. */
+const separados = (larguras: readonly number[], escala: number) =>
+  ESQUERDAS.slice(1).every(
+    (seguinte, i) => (larguras[i] ?? 0) <= (seguinte - (ESQUERDAS[i] ?? 0)) * escala,
+  );
+
 /** Onde o desenho fica e de que tamanho, para nada cobrir o título, os textos nem o botão. */
-export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pronto, bot }: Palco) {
+export function enquadrar(palco: Palco) {
+  const { largura, altura, visivel, lado, titulo, textos, larguras, pronto, bot } = palco;
   const celular = largura < 900;
   // Entre os textos e a linha de quem já tem algo há um vão.
   const chaoMaisBaixo = pronto - (celular ? 16 : 26) - textos - 22;
@@ -117,7 +126,7 @@ export function enquadrar({ largura, altura, visivel, lado, titulo, textos, pron
     chao: celular ? chaoMaisBaixo - 0.4 * folga : chaoMaisBaixo,
     /** Quanto o desenho anda para o lado, em pixels, com cada etapa pronta. */
     camera: ESQUERDAS.map((x, i) => lado + passo * i - x * escala),
-    cabe: escala >= MENOR_ESCALA && visivel >= MENOR_JANELA,
+    cabe: escala >= MENOR_ESCALA && visivel >= MENOR_JANELA && separados(larguras, escala),
   };
 }
 

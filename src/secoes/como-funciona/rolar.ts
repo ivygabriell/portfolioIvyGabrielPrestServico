@@ -10,6 +10,15 @@ const achar = (dentro: Element, seletor: string) => {
   return parte;
 };
 
+/** A largura das letras, e não a da caixa, que sobra à direita. */
+function larguraDoTexto(texto: Element) {
+  const letras = document.createRange();
+  letras.selectNodeContents(texto);
+  return letras.getBoundingClientRect().width;
+}
+const maiorTexto = (etapa: Element) =>
+  Math.max(...[...etapa.querySelectorAll('h3, p')].map(larguraDoTexto));
+
 /**
  * Chama quando a seção está fora da tela. Ligada à vista, ela trocaria as etapas prontas pelo desenho
  * na frente da pessoa. Os 2 px deixam de fora quem parou na seção de baixo, encostada nesta.
@@ -90,6 +99,7 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
       visivel: janela.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
       titulo: titulo.offsetTop + titulo.offsetHeight,
+      larguras: itens.map(maiorTexto),
       pronto: pronto.offsetTop,
       bot: bot.offsetWidth,
     };

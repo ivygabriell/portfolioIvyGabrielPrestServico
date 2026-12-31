@@ -204,12 +204,18 @@
 /* Onde o desenho cabe, a seção já sai do build com a altura de quando rola: o Safari repõe a rolagem
    antes de o script ligar, e com a página ainda baixa a pessoa voltaria a outro lugar. Até lá, as
    etapas prontas descem com a tela, presas pelo pé, e não sobra vazio. O script põe o data-decidida
-   quando assume. As telas são as do "cabe" de linha.ts, medidas. */
+   quando assume. As telas são as do "cabe" de linha.ts, medidas na língua de textos mais largos e com a
+   folga das letras do Linux: a partir de 1060 px, quanto mais larga a janela, mais alta ela precisa ser
+   para os textos das etapas não se cobrirem. */
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  @media (min-height: 620px),
-    (min-width: 356px) and (min-height: 600px),
-    (min-width: 900px) and (max-width: 1320px) and (min-height: 590px),
-    (min-width: 900px) and (max-width: 1260px) and (min-height: 520px) {
+  @media (max-width: 899px) and (min-height: 620px),
+    (min-width: 356px) and (max-width: 899px) and (min-height: 600px),
+    (min-width: 900px) and (max-width: 1059px) and (min-height: 520px),
+    (min-width: 900px) and (max-width: 1100px) and (min-height: 610px),
+    (min-width: 900px) and (max-width: 1180px) and (min-height: 625px),
+    (min-width: 900px) and (max-width: 1280px) and (min-height: 650px),
+    (min-width: 900px) and (max-width: 1366px) and (min-height: 675px),
+    (min-width: 900px) and (min-height: 682px) {
     #como:not([data-decidida]) {
       display: grid;
       grid-template-rows: auto 1fr;

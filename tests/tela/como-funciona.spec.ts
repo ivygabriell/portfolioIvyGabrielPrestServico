@@ -41,12 +41,12 @@ const JANELAS_BAIXAS = {
   'no computador': [
     [900, 520],
     [1059, 520],
-    [1060, 520],
-    [1260, 520],
-    [1261, 590],
-    [1320, 590],
-    [1321, 600],
-    [1920, 600],
+    [1060, 610],
+    [1100, 610],
+    [1180, 625],
+    [1280, 650],
+    [1366, 675],
+    [1920, 682],
   ],
 } as const;
 const secao = (page: Page) => page.locator('#como');
@@ -146,6 +146,30 @@ const vaoDaLinha = (page: Page) =>
     );
   });
 
+/** O menor vão, em pixels, entre os textos de duas etapas vizinhas. Negativo, eles se cobrem. */
+const vaoEntreEtapas = (page: Page) =>
+  secao(page).evaluate(async (parte) => {
+    // O desenho se refaz no quadro depois de a janela mudar.
+    for (let i = 0; i < 3; i += 1) await new Promise(requestAnimationFrame);
+    const etapas = [...parte.querySelectorAll('li')].map((etapa) =>
+      [...etapa.querySelectorAll('h3, p')].map((texto) => {
+        const alvo = document.createRange();
+        alvo.selectNodeContents(texto);
+        return alvo.getBoundingClientRect();
+      }),
+    );
+    const vaos = etapas
+      .slice(1)
+      .flatMap((etapa, i) =>
+        (etapas[i] ?? []).flatMap((antes) =>
+          etapa
+            .filter(({ top, bottom }) => top < antes.bottom && bottom > antes.top)
+            .map(({ left }) => left - antes.right),
+        ),
+      );
+    return Math.min(...vaos);
+  });
+
 test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
   page,
 }) => {
@@ -240,6 +264,19 @@ for (const { caminho, textos } of PAGINAS) {
         expect.soft(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
       }
     }
+  });
+
+  test(`R-09: em ${caminho}, em janela baixa e larga, os textos das etapas não se cobrem`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    for (const width of [900, 1059, 1060, 1180, 1280, 1366, 1440, 1536, 1920])
+      for (const height of [600, 620, 640, 660, 680, 700]) {
+        await page.setViewportSize({ width, height });
+        await expect.soft
+          .poll(() => vaoEntreEtapas(page), { message: `${width}x${height}`, timeout: 1_000 })
+          .toBeGreaterThan(-0.5);
+      }
   });
 
   test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
@@ -563,6 +600,7 @@ for (const [width, height] of [
   [360, 780],
   [768, 1024],
   [1000, 540],
+  [1280, 650],
   [1280, 780],
   [1920, 1080],
 ] as const) {
@@ -601,6 +639,19 @@ for (const [width, height] of [
     soltar();
   });
 }
+
+test('R-15: onde os textos das etapas se cobririam, a seção já sai do build com a altura de parada', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 620 });
+  const soltar = await abrirSemOScript(page);
+  const antes = await alturaDaSecao(page);
+  soltar();
+  await expect(secao(page)).toHaveAttribute('data-decidida');
+  await expect(secao(page)).not.toHaveAttribute('data-rolando');
+  expect(await paradas(page)).toEqual(PRONTAS);
+  expect(Math.abs((await alturaDaSecao(page)) - antes)).toBeLessThan(1);
+});
 
 test.describe('o movimento que chega depois da abertura', () => {
   // Aqui, quem interage é cada teste.
