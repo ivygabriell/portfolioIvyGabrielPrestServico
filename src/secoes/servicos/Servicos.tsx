@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import { Aparelho } from '../../aparelhos/Aparelho';
 import type { NomeDaTela } from '../../aparelhos/telas';
 import { Bot } from '../../componentes/Bot';
@@ -34,10 +34,33 @@ const AUTOMACAO = ASPECTOS.findIndex(({ tela }) => tela === 'auto');
 
 const idDoPainel = (i: number) => `servico-${i + 1}`;
 
+/** Do alto da primeira parte do texto ao pé da última: escondido, ele mesmo não diz a altura que teria. */
+const alturaDoTexto = ({ firstElementChild: primeira, lastElementChild: ultima }: Element) =>
+  (ultima?.getBoundingClientRect().bottom ?? 0) - (primeira?.getBoundingClientRect().top ?? 0);
+
+/**
+ * Guarda a altura do maior texto. O que a busca do navegador acha fechado não conta na altura, e no
+ * computador a seção mudaria de tamanho a cada troca. As larguras só dependem da janela.
+ */
+function useAlturaDosTextos(lista: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const { current } = lista;
+    if (!current) return;
+    const medir = () => {
+      const alturas = [...current.querySelectorAll('.servicos-texto')].map(alturaDoTexto);
+      current.style.setProperty('--maior-texto', `${Math.max(...alturas)}px`);
+    };
+    medir();
+    addEventListener('resize', medir);
+    return () => removeEventListener('resize', medir);
+  }, [lista]);
+}
+
 /** Leva o bot e o texto à frase que a pessoa acabou de tocar. No computador, a página também. */
 function useMovimento({ escolha, umPorVez }: ReturnType<typeof useAbertas>) {
   const lista = useRef<HTMLDivElement>(null);
   const pagina = useSegurar(lista, umPorVez);
+  useAlturaDosTextos(lista);
   const movimento = useRef<ReturnType<typeof ligarServicos>>(undefined);
   const anterior = useRef(escolha);
 

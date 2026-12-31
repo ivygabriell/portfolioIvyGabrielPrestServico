@@ -285,6 +285,7 @@
    continuam escondidos: ninguém busca por eles, e o Tab não pode passar por eles enquanto o serviço
    fecha. */
 .servicos-texto[hidden] {
+  contain-intrinsic-height: var(--maior-texto);
   visibility: visible;
   pointer-events: none;
 }
