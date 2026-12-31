@@ -28,23 +28,27 @@ const TAMANHOS = [
   [1920, 1080],
 ] as const;
 /** As janelas mais baixas em que a seção ainda rola: os cantos da lista do como-funciona.css. */
-const JANELAS_BAIXAS = [
-  [320, 620],
-  [355, 620],
-  [356, 600],
-  [383, 600],
-  [384, 600],
-  [559, 600],
-  [899, 600],
-  [900, 520],
-  [1059, 520],
-  [1060, 520],
-  [1260, 520],
-  [1261, 590],
-  [1320, 590],
-  [1321, 600],
-  [1920, 600],
-] as const;
+const JANELAS_BAIXAS = {
+  'no celular': [
+    [320, 620],
+    [355, 620],
+    [356, 600],
+    [383, 600],
+    [384, 600],
+    [559, 600],
+    [899, 600],
+  ],
+  'no computador': [
+    [900, 520],
+    [1059, 520],
+    [1060, 520],
+    [1260, 520],
+    [1261, 590],
+    [1320, 590],
+    [1321, 600],
+    [1920, 600],
+  ],
+} as const;
 const secao = (page: Page) => page.locator('#como');
 
 async function abrirRolando(page: Page, caminho = '/') {
@@ -198,37 +202,45 @@ for (const { caminho, textos } of PAGINAS) {
       }
     });
 
-  // Nestas larguras a linha ocupa duas linhas, e o desenho divide a tela com ela.
-  for (const [width, height] of [
-    [900, 520],
-    [900, 600],
-    [1024, 520],
-    [1059, 520],
-    [1059, 680],
-  ] as const)
-    test(`R-09: em ${caminho}, a ${width}x${height}, a linha em duas linhas não junta os textos das etapas`, async ({
+  // As janelas vão juntas: abrir a página em cada uma custaria minutos no CI.
+  for (const [onde, janelas] of Object.entries(JANELAS_BAIXAS))
+    test(`R-09: em ${caminho}, nas janelas baixas ${onde}, a linha de baixo fica à vista e não encosta em nada`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height });
       await abrirRolando(page, caminho);
-      for (const etapa of [0, 1, 2, 3]) {
-        await irAte(page, etapa);
-        expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
+      for (const [width, height] of janelas) {
+        const janela = `${width}x${height}`;
+        await page.setViewportSize({ width, height });
+        for (const etapas of [0, 0.5, 1, 1.5, 2, 2.5, 3]) {
+          await irAte(page, etapas);
+          expect.soft(await vaoDaLinha(page), `${janela}, em ${etapas}`).toBeGreaterThanOrEqual(8);
+        }
+        await expect.soft(secao(page), janela).toHaveAttribute('data-rolando');
+        await expect
+          .soft(secao(page).locator('.como-pronto'), janela)
+          .toBeInViewport({ ratio: 0.99 });
       }
     });
 
-  for (const [width, height] of JANELAS_BAIXAS)
-    test(`R-09: em ${caminho}, a ${width}x${height}, a linha de baixo fica à vista e não encosta em nada`, async ({
-      page,
-    }) => {
+  test(`R-09: em ${caminho}, a linha em duas linhas não junta os textos das etapas`, async ({
+    page,
+  }) => {
+    await abrirRolando(page, caminho);
+    // Nestas larguras, o desenho divide a tela baixa com a linha.
+    for (const [width, height] of [
+      [900, 520],
+      [900, 600],
+      [1024, 520],
+      [1059, 520],
+      [1059, 680],
+    ] as const) {
       await page.setViewportSize({ width, height });
-      await abrirRolando(page, caminho);
-      for (const etapas of [0, 0.5, 1, 1.5, 2, 2.5, 3]) {
-        await irAte(page, etapas);
-        expect(await vaoDaLinha(page), `em ${etapas}`).toBeGreaterThanOrEqual(8);
-        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
+      for (const etapa of [0, 1, 2, 3]) {
+        await irAte(page, etapa);
+        expect.soft(await cobertos(page), `${width}x${height}, etapa ${etapa}`).toEqual([]);
       }
-    });
+    }
+  });
 
   test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
     page,
