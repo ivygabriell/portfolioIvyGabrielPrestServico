@@ -2,6 +2,8 @@
 
 Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O português é o do protótipo aprovado, com a resposta de prazo dada em 2026-12-24. Depois da aprovação, os textos passam para os arquivos de conteúdo do site.
 
+**Desenho novo, em 2026-12-28:** o português é a copy completa que a pessoa mandou, e o inglês, uma proposta da Lead que ela aprovou no mesmo dia. A página não encontrada continua com os textos de 2026-12-24. A descrição da foto do topo fica em português nas duas línguas, por escolha da pessoa; na página em inglês, a imagem leva `lang="pt-BR"`.
+
 ## Geral
 
 | Onde | Português | Inglês |

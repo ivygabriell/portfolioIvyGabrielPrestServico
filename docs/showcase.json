@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "28025d213eeb",
+        "processo/requisitos.md": "1e240befc0bd",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -284,7 +284,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "42b447c23e95",
-      "note": "o R-22 passou a citar também o iPad; a regra é a mesma"
+      "note": "nos requisitos mudou só a situação da conta e do arquivo de textos; nenhuma regra mudou (#169)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -391,11 +391,11 @@
       "seen": {
         "processo/decisoes/001-telas-vivas.md": "f9430de60f83",
         "processo/decisoes/002-fotos-locais.md": "48ff6fdfa0a8",
-        "processo/decisoes/003-hospedagem-na-cloudflare.md": "922bef16ca90",
+        "processo/decisoes/003-hospedagem-na-cloudflare.md": "b5448899c091",
         "processo/decisoes/004-movimento-depois-da-abertura.md": "e57c13d83ed6"
       },
       "text": "61c3b64dd6b0",
-      "note": "a decisão 004 só trocou o exemplo da página que abre rolada; a escolha é a mesma (#153)"
+      "note": "a decisão 003 ganhou a situação de 2026-12-31; a escolha é a mesma (#169)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/operacao.md",
@@ -428,7 +428,7 @@
         "scripts/fotos.mjs": "f28dcf048d9f",
         "scripts/gitleaks.mjs": "fd46f2a56685",
         "scripts/ligar-ganchos.mjs": "0fd1c6ebd143",
-        "scripts/regras-de-dados-privados.mjs": "9c0a9e163e59",
+        "scripts/regras-de-dados-privados.mjs": "2eb8026b861b",
         "scripts/servir.mjs": "91711a8a0334",
         "scripts/silenciados.mjs": "96999f4f92e4",
         "scripts/silhuetas.mjs": "4a3b3c124d7d",
@@ -436,7 +436,8 @@
         "scripts/vulnerabilidades.mjs": "d01b4184fa1a",
         "wrangler.json": "568f77152aae"
       },
-      "text": "901badb680ef"
+      "text": "901badb680ef",
+      "note": "a trava só deixou de aceitar um arquivo de textos que não existe mais (#169)"
     }
   ]
 }

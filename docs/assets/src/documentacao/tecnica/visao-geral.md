@@ -1,6 +1,6 @@
 # Visão geral
 
-O site recebe quem visita e o leva a uma conversa no WhatsApp. Ele não guarda nem envia dado nenhum: a mensagem só sai quando a pessoa toca em enviar, já dentro do WhatsApp. Ivy monta a produção no próprio computador e a enviará pronta à Cloudflare, a hospedagem escolhida, que ainda não tem conta nem domínio.
+O site recebe quem visita e o leva a uma conversa no WhatsApp. Ele não guarda nem envia dado nenhum: a mensagem só sai quando a pessoa toca em enviar, já dentro do WhatsApp. Ivy monta a produção no próprio computador e a envia pronta à Cloudflare. O site está no ar em endereço provisório, até a compra do domínio `.com`.
 
 ## Metas de qualidade
 
