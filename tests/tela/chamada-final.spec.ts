@@ -74,8 +74,8 @@ const verChegar = (page: Page) =>
 
 /** Cada degrau da largura da frase em chamada-final.css, dos dois lados, e as telas mais comuns. */
 const LARGURAS = [
-  320, 330, 345, 360, 375, 390, 414, 430, 480, 540, 600, 680, 768, 820, 899, 900, 1024, 1280, 1440,
-  1920,
+  320, 342, 343, 360, 375, 390, 414, 430, 449, 450, 540, 589, 590, 680, 768, 820, 899, 900, 1024,
+  1280, 1440, 1920,
 ];
 /** https://www.w3.org/WAI/WCAG22/Understanding/text-spacing */
 const ESPACADO =
@@ -136,7 +136,9 @@ const defeitosDaFrase = (page: Page) =>
       'encosta no botão': letras.bottom > acao.getBoundingClientRect().top - 16,
       'não aparece': !frase.checkVisibility({ opacityProperty: true }) || letras.height === 0,
     };
-    return Object.entries(erros).flatMap(([erro, tem]) => (tem ? [`${innerWidth} px: ${erro}`] : []));
+    return Object.entries(erros).flatMap(([erro, tem]) =>
+      tem ? [`${innerWidth} px: ${erro}`] : [],
+    );
   });
 
 for (const { caminho, textos } of PAGINAS) {

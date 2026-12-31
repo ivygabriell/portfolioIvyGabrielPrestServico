@@ -3,5 +3,6 @@ import type { orcamento as pt } from './pt';
 
 export const orcamento: Forma<typeof pt> = {
   titulo: 'Bring the problem.',
-  apoio: 'A free 30-minute consultation, focused on your operation.',
+  apoio:
+    'You’ll have a meeting directly with me, where I offer a free consultation on your operation.',
 };
