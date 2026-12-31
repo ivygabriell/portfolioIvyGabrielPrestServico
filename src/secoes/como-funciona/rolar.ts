@@ -1,7 +1,7 @@
 // Prende o desenho de "Como funciona" à rolagem (R-09). Só liga onde o movimento é permitido e o
 // desenho cabe; nos outros casos, a seção fica como saiu do build, com as quatro etapas prontas.
 import { animarBots } from '../../movimento/bots';
-import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
+import { cameraEm, enquadrar, linhaNaRolagem, separados } from './linha';
 import { PERMITIDO, estaDentro, segurarPagina, voltarAoComeco } from './pagina';
 
 const achar = (dentro: Element, seletor: string) => {
@@ -9,6 +9,9 @@ const achar = (dentro: Element, seletor: string) => {
   if (!parte) throw new Error(`a seção não tem ${seletor}`);
   return parte;
 };
+
+/** Quantas vezes a escala se acerta, no máximo: a conta chega a menos de 1 px antes disso. */
+const VOLTAS = 10;
 
 /** A largura das letras, e não a da caixa, que sobra à direita. */
 function larguraDoTexto(texto: Element) {
@@ -88,6 +91,7 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const pronto = achar(secao, '.como-pronto');
   const bot = achar(secao, '.bot');
   const itens = [...secao.querySelectorAll('li')];
+  const ultima = achar(secao, 'li:last-child');
   const linhas = [...secao.querySelectorAll<SVGPathElement>('.como-linha')];
   const titulo = achar(cabeca, 'h2');
 
@@ -99,20 +103,22 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
       visivel: janela.clientHeight,
       lado: parseFloat(getComputedStyle(cabeca).paddingLeft),
       titulo: titulo.offsetTop + titulo.offsetHeight,
-      larguras: itens.map(maiorTexto),
       pronto: pronto.offsetTop,
       bot: bot.offsetWidth,
     };
-    // A largura dos textos segue a escala, e a altura deles muda a escala: acerta em três voltas.
-    let novo = enquadrar({ ...medidas, textos: 0 });
-    for (let volta = 0; volta < 3; volta += 1) {
-      palco.style.setProperty('--k', novo.escala.toFixed(4));
+    // A letra e a largura dos textos seguem a escala, e a altura deles muda a escala: acerta em voltas.
+    let novo = enquadrar({ ...medidas, textos: 0, ultimo: 0 });
+    let desenhada = '';
+    for (let volta = 0; volta < VOLTAS && novo.escala.toFixed(4) !== desenhada; volta += 1) {
+      desenhada = novo.escala.toFixed(4);
+      palco.style.setProperty('--k', desenhada);
       const textos = Math.max(...itens.map((item) => item.offsetHeight));
-      novo = enquadrar({ ...medidas, textos });
+      novo = enquadrar({ ...medidas, textos, ultimo: maiorTexto(ultima) });
     }
     palco.style.setProperty('--k', novo.escala.toFixed(4));
     palco.style.setProperty('--chao', `${novo.chao.toFixed(1)}px`);
-    return { ...novo, largura: medidas.largura, altura: medidas.altura };
+    const cabe = novo.cabe && separados(itens.map(maiorTexto), novo.escala);
+    return { ...novo, cabe, largura: medidas.largura, altura: medidas.altura };
   }
 
   const repor = segurarPagina(secao);
@@ -184,8 +190,14 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
   const observador = new ResizeObserver(refazer);
   observador.observe(palco);
   observador.observe(pronto);
+  // A fonte que chega depois muda a largura dos textos sem mudar a caixa deles.
+  let ligada = true;
+  void document.fonts.ready.then(() => {
+    if (ligada) refazer();
+  });
 
   return () => {
+    ligada = false;
     observador.disconnect();
     animacao.desligar();
     // Ao girar o celular, a seção encolhe antes deste aviso: vale onde a pessoa estava até ali.

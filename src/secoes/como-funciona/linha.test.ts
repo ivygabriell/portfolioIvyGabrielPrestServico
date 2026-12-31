@@ -2,7 +2,7 @@
 // tela de 1000 px. Os pontos são os do protótipo aprovado: o chão fica em y = 600.
 import { expect, it } from 'vitest';
 import { DESENHOS } from './desenhos';
-import { cameraEm, enquadrar, linhaNaRolagem } from './linha';
+import { cameraEm, enquadrar, linhaNaRolagem, separados } from './linha';
 
 const em = (rolado: number) => linhaNaRolagem({ topo: -rolado, altura: 1000, percurso: 3000 });
 
@@ -158,7 +158,7 @@ const COMPUTADOR = {
   lado: 40,
   titulo: 100,
   textos: 130,
-  larguras: [320, 330, 310, 320],
+  ultimo: 300,
   pronto: 696,
   bot: 56,
 };
@@ -169,13 +169,10 @@ const CELULAR = {
   lado: 20,
   titulo: 80,
   textos: 82,
-  larguras: [280, 290, 280, 280],
+  ultimo: 280,
   pronto: 584,
   bot: 42,
 };
-
-/** Com estes textos, só a escala decide se o desenho cabe. */
-const ESTREITOS = { ...COMPUTADOR, larguras: [200, 200, 200, 200] };
 
 it('R-09: no computador, o chão fica logo acima dos textos e da linha de quem já tem algo', () => {
   const { chao, escala } = enquadrar(COMPUTADOR);
@@ -195,6 +192,14 @@ it('R-09: no computador, a câmera leva cada etapa mais para a direita', () => {
     expect.closeTo(40 + (2 * sobra) / 3),
     expect.closeTo(40 + sobra),
   ]);
+});
+
+it('R-09: o último texto mais largo que a figura para a 12 px da borda da tela', () => {
+  const { camera, escala } = enquadrar({ ...COMPUTADOR, ultimo: 600 });
+  const esquerda = (camera[3] ?? 0) + 3240 * escala;
+  expect(esquerda + 600).toBeCloseTo(1280 - 12);
+  // A primeira etapa continua na margem.
+  expect((camera[0] ?? 0) + 180 * escala).toBeCloseTo(40);
 });
 
 it('R-09: no celular, toda etapa para na margem, e a figura cabe na largura', () => {
@@ -233,25 +238,22 @@ it.each([
   { nome: 'com 520 px à vista', medidas: { ...COMPUTADOR, visivel: 520 }, cabe: true },
   { nome: 'com 519 px à vista', medidas: { ...COMPUTADOR, visivel: 519 }, cabe: false },
   // A escala é (474 - textos) / 540: 0,2611 e 0,2593, dos dois lados de 0,26.
-  { nome: 'na menor escala', medidas: { ...ESTREITOS, textos: 333 }, cabe: true },
-  { nome: 'logo abaixo da menor escala', medidas: { ...ESTREITOS, textos: 334 }, cabe: false },
+  { nome: 'na menor escala', medidas: { ...COMPUTADOR, textos: 333 }, cabe: true },
+  { nome: 'logo abaixo da menor escala', medidas: { ...COMPUTADOR, textos: 334 }, cabe: false },
   { nome: 'com o texto grande demais', medidas: { ...CELULAR, textos: 330 }, cabe: false },
 ])('R-14: $nome, o desenho que rola cabe: $cabe', ({ medidas, cabe }) => {
   expect(enquadrar(medidas).cabe).toBe(cabe);
 });
 
-// Com 233 px de textos, a escala é (474 - 233) / 540, e a segunda etapa fica 415,06 px antes da terceira.
+// A 0,5, as etapas ficam a 535, 465 e 530 px uma da outra.
 it.each([
-  { nome: 'o texto que chega à etapa seguinte', largura: 415, cabe: true },
-  { nome: 'o texto que entra na etapa seguinte', largura: 416, cabe: false },
-])('R-09: numa janela baixa e larga, $nome cabe: $cabe', ({ largura, cabe }) => {
-  const medidas = { ...COMPUTADOR, textos: 233, larguras: [320, largura, 310, 320] };
-  expect(enquadrar(medidas).cabe).toBe(cabe);
-});
-
-it('R-09: o texto da última etapa não tem vizinho em que entrar', () => {
-  const medidas = { ...COMPUTADOR, textos: 233, larguras: [320, 330, 310, 900] };
-  expect(enquadrar(medidas).cabe).toBe(true);
+  { nome: 'com 12 px até a etapa seguinte', larguras: [523, 453, 518, 400], cabem: true },
+  { nome: 'com a primeira a 11 px da segunda', larguras: [524, 453, 518, 400], cabem: false },
+  { nome: 'com a segunda a 11 px da terceira', larguras: [523, 454, 518, 400], cabem: false },
+  { nome: 'com a terceira a 11 px da última', larguras: [523, 453, 519, 400], cabem: false },
+  { nome: 'com a última larga, sem vizinha', larguras: [523, 453, 518, 900], cabem: true },
+])('R-09: $nome, os textos ficam separados: $cabem', ({ larguras, cabem }) => {
+  expect(separados(larguras, 0.5)).toBe(cabem);
 });
 
 it('R-09: entre duas etapas, a câmera anda junto com a linha', () => {

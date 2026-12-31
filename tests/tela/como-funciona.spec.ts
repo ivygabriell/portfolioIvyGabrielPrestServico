@@ -39,14 +39,11 @@ const JANELAS_BAIXAS = {
     [899, 600],
   ],
   'no computador': [
-    [900, 520],
-    [1059, 520],
-    [1060, 610],
-    [1100, 610],
-    [1180, 625],
-    [1280, 650],
-    [1366, 675],
-    [1920, 682],
+    [900, 590],
+    [1059, 590],
+    [1060, 590],
+    [1280, 590],
+    [1920, 590],
   ],
 } as const;
 const secao = (page: Page) => page.locator('#como');
@@ -170,6 +167,17 @@ const vaoEntreEtapas = (page: Page) =>
     return Math.min(...vaos);
   });
 
+/** Quanto falta, em pixels, do texto da última etapa até a borda da tela. Negativo, ele sai cortado. */
+const vaoDoUltimoTexto = (page: Page) =>
+  secao(page)
+    .locator('li p')
+    .last()
+    .evaluate((texto) => {
+      const letras = document.createRange();
+      letras.selectNodeContents(texto);
+      return innerWidth - letras.getBoundingClientRect().right;
+    });
+
 test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
   page,
 }) => {
@@ -266,17 +274,36 @@ for (const { caminho, textos } of PAGINAS) {
     }
   });
 
-  test(`R-09: em ${caminho}, em janela baixa e larga, os textos das etapas não se cobrem`, async ({
+  test(`R-09: em ${caminho}, em janela baixa e larga, a seção rola com os textos inteiros e separados`, async ({
     page,
   }) => {
     await abrirRolando(page, caminho);
-    for (const width of [900, 1059, 1060, 1180, 1280, 1366, 1440, 1536, 1920])
-      for (const height of [600, 620, 640, 660, 680, 700]) {
-        await page.setViewportSize({ width, height });
-        await expect.soft
-          .poll(() => vaoEntreEtapas(page), { message: `${width}x${height}`, timeout: 1_000 })
-          .toBeGreaterThan(-0.5);
-      }
+    for (const [width, height] of [
+      [900, 600],
+      [1059, 600],
+      [1060, 600],
+      [1180, 600],
+      [1280, 600],
+      [1280, 633],
+      [1366, 607],
+      [1366, 625],
+      [1366, 657],
+      [1440, 660],
+      [1536, 650],
+      [1536, 680],
+      [1920, 600],
+      [1920, 640],
+      [1920, 700],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const janela = `${width}x${height}`;
+      await expect.soft
+        .poll(() => vaoEntreEtapas(page), { message: janela, timeout: 1_000 })
+        .toBeGreaterThanOrEqual(12);
+      await expect.soft(secao(page), janela).toHaveAttribute('data-rolando', { timeout: 1_000 });
+      await irAte(page, 3);
+      expect.soft(await vaoDoUltimoTexto(page), `${janela}, última etapa`).toBeGreaterThan(11);
+    }
   });
 
   test(`R-09, R-14: em ${caminho}, a lista de quatro etapas é a mesma em qualquer ponto`, async ({
@@ -388,6 +415,17 @@ for (const caminho of ['/', '/en/'])
         320, 330, 345, 346, 360, 373, 374, 390, 412, 513, 514, 559, 768, 899, 900, 1024, 1059, 1060,
         1280, 1920,
       ].map((largura) => [largura, 780] as const),
+    },
+    {
+      como: 'rolando, em janela baixa e larga',
+      reducedMotion: 'no-preference',
+      tamanhos: [
+        [1060, 600],
+        [1280, 600],
+        [1366, 625],
+        [1536, 650],
+        [1920, 600],
+      ] as const,
     },
   ] as const)
     test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({
@@ -599,8 +637,8 @@ for (const [width, height] of [
   [360, 640],
   [360, 780],
   [768, 1024],
-  [1000, 540],
-  [1280, 650],
+  [1000, 600],
+  [1280, 600],
   [1280, 780],
   [1920, 1080],
 ] as const) {
@@ -640,11 +678,11 @@ for (const [width, height] of [
   });
 }
 
-test('R-15: onde os textos das etapas se cobririam, a seção já sai do build com a altura de parada', async ({
+test('R-15: onde os textos das etapas ficariam juntos, a seção já sai do build com a altura de parada', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 620 });
-  const soltar = await abrirSemOScript(page);
+  await page.setViewportSize({ width: 1059, height: 540 });
+  const soltar = await abrirSemOScript(page, '/en/');
   const antes = await alturaDaSecao(page);
   soltar();
   await expect(secao(page)).toHaveAttribute('data-decidida');
