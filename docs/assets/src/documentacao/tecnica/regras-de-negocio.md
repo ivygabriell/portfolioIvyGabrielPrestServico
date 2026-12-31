@@ -144,7 +144,7 @@ Provada em [topo.spec.ts](../../../../../tests/tela/topo.spec.ts).
 
 ### R-08 · Serviços
 
-Onze frases que se ouvem numa empresa. Até 899 px, cada uma abre para baixo, no lugar: a página não anda, as outras continuam abertas, e tocar na aberta a fecha. A partir de 900 px, fica uma aberta por vez, e abrir outra não muda a altura da seção nem tira a frase escolhida da tela. A cena da automação anda sem parar enquanto está à vista, e por isso tem um botão de pausa.
+Onze frases que se ouvem numa empresa. Até 899 px, cada uma abre para baixo, no lugar: a página não anda, as outras continuam abertas, e tocar na aberta a fecha. A partir de 900 px, fica uma aberta por vez, e abrir outra não muda a altura da seção nem tira a frase escolhida da tela. Quando o tablet gira e passa dessa largura, fica aberta a última tocada, e a página leva até ela quem estava na seção. A cena da automação anda sem parar enquanto está à vista, e por isso tem um botão de pausa.
 
 ![Serviços com a primeira frase aberta: "Todo dia o mesmo copia e cola.", o serviço Automação de processos e um notebook com quatro fluxos](../../../tela-servicos.png)
 

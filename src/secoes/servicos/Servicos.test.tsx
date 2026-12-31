@@ -46,6 +46,8 @@ beforeAll(async () => {
 let raiz: Root;
 let reduzido: boolean;
 let naLista: boolean;
+/** A lista no meio da troca. */
+const TROCA = { transitionProperty: 'grid-template-rows' } as CSSTransition;
 let rolagens: number[];
 beforeEach(async () => {
   reduzido = true;
@@ -273,7 +275,7 @@ async function comecarTroca() {
   vi.useFakeTimers();
   await mostrarFluxos();
   let andando = true;
-  Element.prototype.getAnimations = () => (andando ? [{} as Animation] : []);
+  Element.prototype.getAnimations = () => (andando ? [TROCA] : []);
   await abrir(10);
   expect(rolagens).toEqual([]);
   return () => (andando = false);
@@ -432,7 +434,7 @@ it('R-21: trocar de frase não acumula ouvintes, e desmontar no meio não deixa 
   const ouvintes = contarOuvintes();
   await act(async () => raiz.render(<Servicos textos={pt} />));
   // A lista também não para de se mover.
-  Element.prototype.getAnimations = () => [{} as Animation];
+  Element.prototype.getAnimations = () => [TROCA];
   // Só um pedaço da cena à vista: a espera de um segundo começa.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, innerHeight - 20, 100, 100),

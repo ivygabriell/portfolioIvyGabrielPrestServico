@@ -8,8 +8,8 @@ import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { emLista, useAbertas } from '../abertas';
 import { Secao } from '../Secao';
+import { useSegurar } from '../segurar';
 import type { ligarServicos } from './movimento';
-import { segurarFrase } from './segurar';
 import './servicos.css';
 
 type Cor = 'laranja' | 'verde' | 'mostarda' | 'lilas' | 'cobalto';
@@ -34,24 +34,19 @@ const AUTOMACAO = ASPECTOS.findIndex(({ tela }) => tela === 'auto');
 const idDoPainel = (i: number) => `servico-${i + 1}`;
 
 /** Leva o bot e o texto à frase que a pessoa acabou de tocar. No computador, a página também. */
-function useMovimento(escolha: ReturnType<typeof useAbertas>['escolha']) {
+function useMovimento({ escolha, umPorVez }: ReturnType<typeof useAbertas>) {
   const lista = useRef<HTMLDivElement>(null);
-  const pagina = useRef<ReturnType<typeof segurarFrase>>(undefined);
+  const pagina = useSegurar(lista, umPorVez);
   const movimento = useRef<ReturnType<typeof ligarServicos>>(undefined);
   const anterior = useRef(escolha);
 
   useEffect(() => {
     const { current } = lista;
     if (!current) return;
-    pagina.current = segurarFrase(current);
-    const desligar = quandoChegar(({ ligarServicos }) => {
+    return quandoChegar(({ ligarServicos }) => {
       movimento.current = ligarServicos(current);
       return movimento.current.desligar;
     });
-    return () => {
-      desligar();
-      pagina.current?.desligar();
-    };
   }, []);
 
   useEffect(() => {
@@ -60,7 +55,7 @@ function useMovimento(escolha: ReturnType<typeof useAbertas>['escolha']) {
     // Na lista, nada fecha acima da frase, e ela não sai do lugar.
     if (!emLista()) pagina.current?.segurar();
     return movimento.current?.chegar();
-  }, [escolha]);
+  }, [escolha, pagina]);
 
   return { lista, sair: () => movimento.current?.sair() };
 }
@@ -122,8 +117,9 @@ interface BotaoDePausaProps {
 /** As frases que se ouvem na empresa: cada uma, aberta, mostra o serviço que resolve. */
 export function Servicos({ textos }: { textos: Textos }) {
   const { apoio, itens, pausar, marca } = textos.servicos;
-  const { escolha, atual, jaTocou, umPorVez, estaAberta, tocar } = useAbertas();
-  const { lista, sair } = useMovimento(escolha);
+  const abertas = useAbertas();
+  const { atual, jaTocou, umPorVez, estaAberta, tocar } = abertas;
+  const { lista, sair } = useMovimento(abertas);
   const fluxos = useFluxos(estaAberta(AUTOMACAO));
 
   return (

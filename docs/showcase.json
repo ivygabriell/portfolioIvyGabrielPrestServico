@@ -39,12 +39,11 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "4218542e8ed2",
+        "src/secoes/servicos/Servicos.tsx": "7d9311847af5",
         "src/secoes/servicos/en.ts": "d8e1f352633e",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "59e81652473e",
+        "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "733c3873949e",
-        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
         "src/secoes/servicos/servicos.css": "56893b2aa66b",
         "src/secoes/topo/Topo.tsx": "234f90426c94",
         "src/secoes/topo/en.ts": "690a63924036",
@@ -54,7 +53,7 @@
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
       "text": "e5a47f61e964",
-      "note": "o texto e o GIF mostram Serviços a 1280 px, onde a seção continua igual; a mudança é só até 899 px"
+      "note": "o texto e o GIF mostram Serviços a 1280 px, onde a seção continua igual; o que muda é até 899 px e quando o tablet gira"
     },
     {
       "doc": "README.md#as-peças",
@@ -187,7 +186,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "9e1ab61fe65f",
+        "processo/requisitos.md": "58e79577e53d",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -224,7 +223,7 @@
         "src/secoes/como-funciona/pt.ts": "b2527cfe7b17",
         "src/secoes/como-funciona/rolar.ts": "183c7b774253",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
-        "src/secoes/duvidas/Duvidas.tsx": "075d38bea1d3",
+        "src/secoes/duvidas/Duvidas.tsx": "8d0a11e996b0",
         "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
         "src/secoes/duvidas/movimento.ts": "0d64e7b51349",
@@ -237,12 +236,12 @@
         "src/secoes/ia/pt.ts": "958209a03d5e",
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
-        "src/secoes/servicos/Servicos.tsx": "4218542e8ed2",
+        "src/secoes/segurar.ts": "2c1252399035",
+        "src/secoes/servicos/Servicos.tsx": "7d9311847af5",
         "src/secoes/servicos/en.ts": "d8e1f352633e",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "59e81652473e",
+        "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "733c3873949e",
-        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
         "src/secoes/servicos/servicos.css": "56893b2aa66b",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "2e9e4f35c01d",
@@ -277,7 +276,7 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "6ec834ccd580"
+      "text": "1929ce28924e"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -368,7 +367,7 @@
         "src/fotos/fotos.css": "6e9f44705d34",
         "src/fotos/fotos.tsx": "69d6d2415538",
         "src/fotos/medidas.mjs": "40211d6dc24d",
-        "src/movimento/LEIA.md": "30cc402ff328",
+        "src/movimento/LEIA.md": "f5f635d5b7ee",
         "src/movimento/aperto.ts": "c717c61624b2",
         "src/movimento/bots.ts": "42eb4d44f190",
         "src/movimento/calma.ts": "34e1e430aa61",
@@ -383,7 +382,7 @@
         "src/previa.ts": "5b8c0e844cd8"
       },
       "text": "ca63d6454dbf",
-      "note": "o contrato do movimento só perdeu a exceção do segurar.ts de Dúvidas, que a arquitetura não cita"
+      "note": "no contrato do movimento, só mudou o lugar e o alcance do segurar.ts, que a arquitetura não cita"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",

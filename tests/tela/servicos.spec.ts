@@ -11,6 +11,9 @@ import { expect, test } from './apoio/tela';
 
 const frases = (page: Page) => page.locator('#servicos h3 button');
 
+/** A frase anda 20 px para o lado, para dentro do cartão ou para fora: é do desenho aprovado. */
+const NO_LUGAR = { ...PARADO, lado: 20 };
+
 /** Espera o React e o arquivo do movimento, que traz o botão de pausa. */
 async function esperarMovimento(page: Page) {
   await esperarReact(page);
@@ -411,7 +414,7 @@ for (const { width, height } of [
         await page.goto('/');
         await esperarMovimento(page);
         await chegarNaSecao(page);
-        expect(await tocarEMedir(frases(page).nth(3), demora)).toEqual(PARADO);
+        expect(await tocarEMedir(frases(page).nth(3), demora)).toEqual(NO_LUGAR);
         await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
         await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
       });
@@ -423,7 +426,7 @@ for (const { width, height } of [
       await esperarMovimento(page);
       await chegarNaSecao(page);
       await tocarEMedir(frases(page).nth(3));
-      expect(await tocarEMedir(frases(page).nth(3))).toEqual(PARADO);
+      expect(await tocarEMedir(frases(page).nth(3))).toEqual(NO_LUGAR);
       await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'false');
       await expect(page.locator('.servicos-resumo').filter({ visible: true })).toHaveCount(1);
     });
@@ -456,6 +459,37 @@ test('R-08: o tablet que gira com várias frases abertas fica com a última toca
     pt.servicos.itens[2].resumo,
   ]);
   await expect(frases(page).nth(2)).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('R-21: na lista, a frase tocada enquanto os blocos entram não faz o bot voltar no caminho', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await esperarMovimento(page);
+  await expect(page.locator('.servicos-item[data-espera]')).toHaveCount(11);
+  const { entrando, caminho } = await page.locator('.servicos-lista').evaluate(async (lista) => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    const bot = lista.querySelector<HTMLElement>('.bot');
+    const quarta = lista.querySelectorAll('li')[3];
+    const botao = quarta?.querySelector('button');
+    if (!bot || !quarta || !botao) throw new Error('faltam partes de Serviços');
+    lista.scrollIntoView({ block: 'start', behavior: 'instant' });
+    while (quarta.getAnimations().length === 0) await quadro();
+    const entrando = quarta.getAnimations().length > 0;
+    botao.click();
+    const caminho: number[] = [];
+    for (let parados = 0; parados < 40; parados += 1) {
+      await quadro();
+      const y = Math.round(bot.offsetTop + parseFloat(bot.style.getPropertyValue('--y') || '0'));
+      if (y !== caminho.at(-1)) parados = 0;
+      caminho.push(y);
+    }
+    return { entrando, caminho };
+  });
+  expect(entrando).toBe(true);
+  expect(caminho).toEqual(caminho.toSorted((a, b) => a - b));
+  expect(caminho.at(-1)).toBeGreaterThan(caminho[0] ?? NaN);
 });
 
 test('R-08: no computador, abrir uma frase que continua à vista não rola a página', async ({
@@ -683,7 +717,7 @@ test.describe('se o arquivo do movimento não chega', () => {
     const falhou = page.waitForEvent('requestfailed');
     await chegarNaSecao(page);
     await falhou;
-    expect(await tocarEMedir(frases(page).nth(3))).toEqual(PARADO);
+    expect(await tocarEMedir(frases(page).nth(3))).toEqual(NO_LUGAR);
     await expect(page.locator('#servico-4 .servicos-resumo')).toBeVisible();
     // O navegador escreve no console o arquivo que faltou, e só isso.
     expect(

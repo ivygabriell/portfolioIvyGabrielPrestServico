@@ -6,6 +6,7 @@ import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { useAbertas } from '../abertas';
 import { Secao } from '../Secao';
+import { useSegurar } from '../segurar';
 import type { ligarBot, subirPalavras } from './movimento';
 import './duvidas.css';
 
@@ -41,8 +42,9 @@ const FILEIRAS = [
 const idDaResposta = (i: number) => `duvida-${i + 1}`;
 
 /** Leva o bot à pergunta que a pessoa acabou de tocar e, se ela abriu, faz a resposta subir. */
-function useMovimento({ escolha, atual, estaAberta }: ReturnType<typeof useAbertas>) {
+function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeof useAbertas>) {
   const quadro = useRef<HTMLDivElement>(null);
+  useSegurar(quadro, umPorVez);
   /** Só existe depois que o arquivo do movimento chega. */
   const movimento = useRef<{
     bot: ReturnType<typeof ligarBot>;

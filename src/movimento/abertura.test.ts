@@ -15,8 +15,8 @@ const FICAM = [
   // Seguram a página quando o celular gira.
   'src/secoes/como-funciona/pagina.ts',
   'src/secoes/como-funciona/segurar.ts',
-  // Segura a página no toque: a frase escolhida não sai da tela quando a de cima fecha.
-  'src/secoes/servicos/segurar.ts',
+  // Segura a página em Serviços e em Dúvidas: no toque, no computador, e quando o tablet gira.
+  'src/secoes/segurar.ts',
   // Lê os trabalhos do HTML.
   'src/secoes/trabalhos/da-pagina.ts',
 ];

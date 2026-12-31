@@ -227,6 +227,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Onze frases, começando pela primeira aberta. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
   - Até 899 px, cada frase abre e fecha por si. Tocar numa delas não move nada do que está acima, nem o título dela: o serviço abre para baixo, no lugar. Abrir uma não fecha as outras, e tocar na aberta a fecha. Pedido da pessoa em 2026-12-31.
   - A partir de 900 px, fica uma aberta por vez, e a aberta não fecha. Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
+  - Quando o tablet gira e a tela passa a ter 900 px ou mais, fica aberta só a última frase tocada. Quem estava dentro da seção vai para ela; quem lia outra parte não é levado. O foco que estava num serviço que fechou vai para o título dele.
   - As cenas são marcadas como exemplo.
   - A cena da automação mostra quatro fluxos ao mesmo tempo, em sequência e sem parar enquanto está à vista. Como passa de 5 segundos, um botão pausa e retoma (WCAG 2.2.2).
   - A cena do App mobile é um aplicativo que o cliente da empresa usa: pedido a caminho, agendar, pagar e produtos.
@@ -235,6 +236,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - [ ] `[auto]` Até 899 px, tocar numa frase abre ou fecha só ela, por clique e por teclado, com o estado anunciado. A cada quadro, o título tocado, os de cima e a rolagem ficam parados, com 1 px de arredondamento.
   - [ ] `[auto]` A partir de 900 px, abrir uma frase fecha a anterior, por clique e por teclado, com o estado anunciado.
   - [ ] `[auto]` A partir de 900 px, a altura da seção é a mesma com qualquer frase aberta, e a escolhida está visível depois da troca.
+  - [ ] `[auto]` Quando o tablet gira com cinco frases abertas, a última tocada fica no alto da tela para quem estava na seção, e a página não vai até ela para quem não estava.
   - [ ] `[auto]` O botão pausa e retoma os fluxos por clique e teclado e anuncia o estado; fora da tela, com a frase deles fechada ou com a aba escondida, eles param.
 - **Dependências:** R-05, R-06. **Telas:** Serviços.
 - **Peso:** valor alto, esforço M, risco baixo.
@@ -302,7 +304,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero respostas diretas, para marcar a conversa sem medo.
 - **Regras de negócio:**
   - Dez perguntas, começando por "Quanto custa?" aberta.
-  - Até 899 px, cada pergunta abre e fecha por si, no lugar, como as frases do R-08. A partir de 900 px, fica uma aberta por vez. Pedido da pessoa em 2026-12-31.
+  - Até 899 px, cada pergunta abre e fecha por si, no lugar, como as frases do R-08. A partir de 900 px, fica uma aberta por vez, e o tablet que gira segue a mesma regra do R-08. Pedido da pessoa em 2026-12-31.
   - Número, prazo e garantia só os que a pessoa escreveu, em `processo/textos.md`. Nenhum valor em dinheiro.
 - **Casos de erro:** sem JavaScript, as dez respostas aparecem.
 - **Critérios de sucesso:**

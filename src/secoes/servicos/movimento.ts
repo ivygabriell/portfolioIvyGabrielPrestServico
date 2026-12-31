@@ -36,6 +36,13 @@ export function ligarServicos(lista: HTMLElement) {
   let saida: { y: number; quando: number } | undefined;
 
   const frase = () => lista.querySelector<HTMLElement>('.servicos-item[data-atual] h3') ?? lista;
+  /** Enquanto entra, o item se desloca, e o navegador passa a medir a frase a partir dele. */
+  function altoDaFrase() {
+    const { offsetTop, offsetParent } = frase();
+    return offsetParent instanceof HTMLElement && offsetParent.matches('.servicos-item')
+      ? offsetParent.offsetTop + offsetTop
+      : offsetTop;
+  }
   function por(y: number) {
     distancia = y;
     lista.querySelector<HTMLElement>('.bot')?.style.setProperty('--y', `${y.toFixed(1)}px`);
@@ -51,7 +58,7 @@ export function ligarServicos(lista: HTMLElement) {
       avancar(_dt, agora) {
         if (!saida) return false;
         const passou = agora - saida.quando;
-        por((saida.y - frase().offsetTop) * (1 - suaviza(passou / VIAGEM)));
+        por((saida.y - altoDaFrase()) * (1 - suaviza(passou / VIAGEM)));
         // Num aparelho lento, a transição do estilo começa bem depois do clique.
         if (passou < TROCA || lista.getAnimations().length > 0) return true;
         saida = undefined;
@@ -66,7 +73,7 @@ export function ligarServicos(lista: HTMLElement) {
 
   return {
     sair() {
-      saida = { y: frase().offsetTop + distancia, quando: performance.now() };
+      saida = { y: altoDaFrase() + distancia, quando: performance.now() };
     },
     chegar() {
       bots[0]?.pular(560);
