@@ -35,6 +35,8 @@ beforeEach(() => {
     <div class="abertura" hidden><p><span><i>I</i><i>V</i></span><span><i>G</i></span></p></div>
     <div class="topo-disco"></div>`;
   const disco = document.querySelector('.topo-disco');
+  vi.stubGlobal('scrollY', 0);
+  vi.stubGlobal('scrollTo', ({ top }: ScrollToOptions) => vi.stubGlobal('scrollY', top));
   vi.stubGlobal('innerWidth', 1000);
   vi.stubGlobal('innerHeight', 800);
   if (disco) disco.getBoundingClientRect = () => new DOMRect(600, 200, 400, 400);
@@ -114,55 +116,107 @@ it.each(['click', 'keydown', 'wheel', 'touchmove', 'scroll'])(
   },
 );
 
-describe.each(['reload', 'back_forward'])('R-19: em %s', (type) => {
-  beforeEach(() => {
-    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
-    fonte.resolve([]);
-  });
-  const cor = () => document.documentElement.dataset.abertura;
+/** Como a pessoa chegou a esta página: o navegador diz se foi por um link, recarregando ou pelo histórico. */
+const chegar = (type: NavigationTimingType) =>
+  vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
 
-  it('no começo da página, a cor aparece depois de ela carregar', async () => {
-    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    await abrir();
-    await passar(100);
-    expect(cor()).toBe('espera');
-    estado.mockReturnValue('complete');
-    dispatchEvent(new Event('load'));
-    await passar(40);
-    expect(cor()).toBe('');
+describe('R-19: quem recarrega', () => {
+  beforeEach(() => {
+    chegar('reload');
+    history.scrollRestoration = 'auto';
+  });
+
+  it('vê a abertura sem esperar a página acabar de carregar', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrirPronta();
+    expect(aberta()).toBe(true);
     expect(pedidas.length).toBeGreaterThan(0);
   });
 
-  it('a cor não aparece se a página volta ao meio no quadro depois de carregar, como no WebKit', async () => {
-    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    await abrir();
-    await passar(100);
-    estado.mockReturnValue('complete');
-    dispatchEvent(new Event('load'));
-    await passar(0);
-    vi.stubGlobal('scrollY', 1500);
-    await passar(100);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+  it('vê a abertura também depois de trocar de idioma', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${location.origin}/en/`);
+    await abrirPronta();
+    expect(aberta()).toBe(true);
   });
 
-  it('se a página nunca acaba de carregar, ela aparece sem a abertura em meio segundo', async () => {
+  it('com uma seção no endereço, vê a abertura, e a seção sai do endereço', async () => {
+    history.replaceState(null, '', '/en/?a=1#duvidas');
+    await abrirPronta();
+    expect(aberta()).toBe(true);
+    expect(location.pathname + location.search + location.hash).toBe('/en/?a=1');
+    history.replaceState(null, '', '/');
+  });
+
+  it('recomeça do topo, e a abertura segue, se o navegador a devolve ao meio, como o Chromium', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    fonte.resolve([]);
     await abrir();
-    await passar(400);
-    expect(cor()).toBe('espera');
-    await passar(200);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+    vi.stubGlobal('scrollY', 1500);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(0);
+    await passar(20);
+    expect(aberta()).toBe(true);
+    expect(pedidas.length).toBeGreaterThan(0);
   });
 
-  it('no meio da página, a cor não aparece, mesmo antes do aviso da rolagem', async () => {
-    vi.stubGlobal('scrollY', 1500);
+  it('é medida no topo, mesmo antes do aviso da rolagem', async () => {
+    fonte.resolve([]);
     await abrir();
-    await passar(100);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+    vi.stubGlobal('scrollY', 1500);
+    await passar(20);
+    expect(pedidas.length).toBeGreaterThan(0);
+    expect(scrollY).toBe(0);
   });
+
+  it('e rola depois de a página carregar encerra a abertura e fica onde rolou', async () => {
+    await abrirPronta();
+    dispatchEvent(new Event('load'));
+    await passar(20);
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(aberta()).toBe(false);
+    expect(scrollY).toBe(300);
+  });
+
+  it('e encerra a abertura antes de a página carregar rola à vontade', async () => {
+    await abrirPronta();
+    dispatchEvent(new Event('wheel'));
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(300);
+  });
+
+  it('tem o lugar guardado de novo um quadro depois de a página carregar', async () => {
+    await abrirPronta();
+    expect(history.scrollRestoration).toBe('manual');
+    dispatchEvent(new Event('load'));
+    expect(history.scrollRestoration).toBe('manual');
+    await passar(20);
+    expect(history.scrollRestoration).toBe('auto');
+  });
+
+  it('com movimento reduzido, não vê a abertura e fica onde estava', async () => {
+    reduzido = true;
+    location.hash = '#duvidas';
+    await abrirPronta();
+    expect(aberta()).toBe(false);
+    expect(location.hash).toBe('#duvidas');
+    expect(history.scrollRestoration).toBe('auto');
+  });
+});
+
+it('R-19: a abertura não aparece para quem volta ou avança no histórico', async () => {
+  chegar('back_forward');
+  await abrirPronta();
+  expect(aberta()).toBe(false);
+  expect(pedidas).toEqual([]);
+});
+
+it('R-19: quem recarregou e saiu antes de a página carregar fica no lugar ao voltar', async () => {
+  chegar('back_forward');
+  history.scrollRestoration = 'manual';
+  await abrirPronta();
+  expect(history.scrollRestoration).toBe('auto');
 });
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {
