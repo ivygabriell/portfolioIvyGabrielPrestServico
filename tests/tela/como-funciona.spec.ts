@@ -19,11 +19,29 @@ const TAMANHOS = [
   [320, 640],
   [360, 640],
   [360, 780],
+  [390, 780],
+  [559, 780],
   [768, 1024],
   [899, 800],
   [900, 700],
   [1280, 720],
   [1920, 1080],
+] as const;
+/** As janelas mais baixas em que a seção ainda rola: os cantos da lista do como-funciona.css. */
+const JANELAS_BAIXAS = [
+  [320, 620],
+  [355, 620],
+  [356, 600],
+  [383, 600],
+  [384, 600],
+  [559, 600],
+  [899, 600],
+  [900, 520],
+  [1260, 520],
+  [1261, 590],
+  [1320, 590],
+  [1321, 600],
+  [1920, 600],
 ] as const;
 const secao = (page: Page) => page.locator('#como');
 
@@ -97,6 +115,31 @@ const cobertos = (page: Page) =>
     );
   });
 
+/** O menor vão, em pixels, da linha de quem já tem algo pronto até as bordas da tela e o que há em volta. */
+const vaoDaLinha = (page: Page) =>
+  secao(page).evaluate((parte) => {
+    const caixa = (elemento: Element) => {
+      const alvo = document.createRange();
+      alvo.selectNodeContents(elemento);
+      return (elemento.matches('.botao, .bot') ? elemento : alvo).getBoundingClientRect();
+    };
+    const linha = caixa(parte.querySelector('.como-pronto')!);
+    const vizinhos = [...parte.querySelectorAll('h2, li h3, li p, .botao, .bot')].map(caixa);
+    return Math.min(
+      linha.left,
+      innerWidth - linha.right,
+      innerHeight - linha.bottom,
+      ...vizinhos.map((outro) =>
+        Math.max(
+          outro.left - linha.right,
+          linha.left - outro.right,
+          outro.top - linha.bottom,
+          linha.top - outro.bottom,
+        ),
+      ),
+    );
+  });
+
 test('R-09: em pontos fixos da rolagem, a linha, o bot e os textos estão onde a conta diz', async ({
   page,
 }) => {
@@ -132,7 +175,7 @@ test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page
 for (const { caminho, textos } of PAGINAS) {
   const { etapas, pronto } = textos.como;
 
-  for (const [width, height] of TAMANHOS)
+  for (const [width, height] of [...TAMANHOS, ...JANELAS_BAIXAS])
     test(`R-09, R-06: em ${caminho}, a ${width}x${height}, nada se cobre em nenhuma etapa`, async ({
       page,
     }) => {
@@ -141,6 +184,7 @@ for (const { caminho, textos } of PAGINAS) {
       for (const etapa of [0, 1, 2, 3]) {
         await irAte(page, etapa);
         expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
+        expect(await vaoDaLinha(page), `etapa ${etapa}`).toBeGreaterThanOrEqual(8);
         await expect(secao(page).locator('h3').nth(etapa)).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('li p').nth(etapa)).toBeInViewport({ ratio: 0.99 });
         await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });

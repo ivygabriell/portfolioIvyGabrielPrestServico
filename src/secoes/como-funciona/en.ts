@@ -13,6 +13,6 @@ export const como: Forma<typeof pt> = {
   ],
   pronto: {
     pergunta: 'Already have something finished or half done?',
-    resposta: 'I start by looking at what can be reused.',
+    resposta: 'I start by looking at what can be reused. I can help you improve or finish it.',
   },
 };
