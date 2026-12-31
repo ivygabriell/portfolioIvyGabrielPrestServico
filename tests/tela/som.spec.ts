@@ -217,6 +217,26 @@ test('R-22: sem suporte a áudio, a página responde igual e sem erro', async ({
   await expect(botaoDeSom(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
+test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
+  test.use({ hasTouch: true });
+
+  test('R-22: rolar não abre o áudio, e o primeiro toque é ouvido', async ({ page }) => {
+    await page.goto('/');
+    await esperarFita(page);
+    // Só o começo do gesto: é o que chega quando o dedo encosta para rolar.
+    await logo(page).dispatchEvent('pointerdown', { pointerType: 'touch' });
+    expect(await audio(page)).toEqual({ abertos: 0, estado: undefined });
+    await ouvirPrimeiroSom(page, () => logo(page).tap());
+    expect(await sonsPedidos(page)).toEqual(['passo']);
+    expect((await audio(page)).abertos).toBe(1);
+  });
+
+  test('R-22: nada na página para a música do celular', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('audio, video')).toHaveCount(0);
+  });
+});
+
 test.describe('no menu do celular', { tag: SAIDA_DE_AUDIO }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });

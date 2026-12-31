@@ -1,0 +1,274 @@
+// @vitest-environment jsdom
+// O som no celular (R-22, #157): o ouvinte e o tocador de verdade, com um áudio de mentira que imita
+// o do iPhone. O que ele imita, no código do WebKit e nos defeitos abertos lá:
+// - fora do gesto certo, o resume() não dá erro: ele espera. No toque, o gesto é o fim dele;
+//   https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model
+// - o aparelho pode demorar a ligar o áudio;
+// - uma ligação o interrompe, e ele pode não voltar;
+//   https://developer.mozilla.org/docs/Web/API/BaseAudioContext/state#resuming_interrupted_play_states_in_ios_safari
+// - ele pode dizer que toca com o relógio parado, e o resume() não o conserta.
+//   https://bugs.webkit.org/show_bug.cgi?id=276687
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ouvirPagina } from './ouvinte';
+import { criarTocador, type Tocador } from './tocador';
+
+/** Quanto o aparelho leva para ligar o áudio, em milissegundos. */
+let demoraParaLigar: number;
+/** O navegador está dentro de um gesto que libera o áudio. */
+let noGesto: boolean;
+let audios: AudioDoIphone[];
+/** Quando cada som saiu, em milissegundos do relógio da página. */
+let sons: number[];
+
+class AudioDoIphone {
+  state: AudioContextState = 'suspended';
+  destination = {};
+  /** Nada mais o faz andar. */
+  travado = false;
+  private ligando: ReturnType<typeof setTimeout> | undefined;
+  private andou = 0;
+  private desde = 0;
+  private esperando: (() => void)[] = [];
+
+  constructor() {
+    audios.push(this);
+  }
+  get currentTime() {
+    const anda = this.state === 'running' && !this.travado;
+    return (this.andou + (anda ? performance.now() - this.desde : 0)) / 1000;
+  }
+  resume() {
+    if (this.state === 'running') return Promise.resolve();
+    if (noGesto && !this.travado) this.ligando ??= setTimeout(() => this.ligar(), demoraParaLigar);
+    return new Promise<void>((pronto) => this.esperando.push(pronto));
+  }
+  private ligar() {
+    this.state = 'running';
+    this.desde = performance.now();
+    this.esperando.splice(0).forEach((pronto) => pronto());
+  }
+  parar(estado: AudioContextState) {
+    clearTimeout(this.ligando);
+    this.ligando = undefined;
+    this.andou = this.currentTime * 1000;
+    this.state = estado;
+    return Promise.resolve();
+  }
+  suspend() {
+    return this.parar('suspended');
+  }
+  close() {
+    return this.parar('closed');
+  }
+  /** O relógio para, e o estado continua o mesmo. */
+  travar() {
+    this.andou = this.currentTime * 1000;
+    this.travado = true;
+    clearTimeout(this.ligando);
+  }
+  createGain() {
+    const gain = { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} };
+    return { gain, connect: (destino: object) => destino, disconnect() {} };
+  }
+  createBufferSource() {
+    return {
+      connect: (destino: object) => destino,
+      addEventListener() {},
+      stop() {},
+      start: () => {
+        if (this.state === 'running' && !this.travado) sons.push(performance.now());
+      },
+    };
+  }
+}
+
+let tocador: Tocador;
+let parar: () => void;
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout'] });
+  demoraParaLigar = 50;
+  noGesto = false;
+  audios = [];
+  sons = [];
+  Object.defineProperty(navigator, 'userActivation', {
+    value: {
+      get isActive() {
+        return noGesto;
+      },
+    },
+    configurable: true,
+  });
+  document.body.innerHTML = '<a href="#x">a</a><p>texto</p>';
+  tocador = criarTocador({
+    criarContexto: () => new AudioDoIphone() as unknown as AudioContext,
+    gravar: () => Promise.resolve({} as AudioBuffer),
+  });
+  parar = ouvirPagina(tocador);
+  tocador.preparar();
+  await passar(0);
+});
+afterEach(() => {
+  parar();
+  Reflect.deleteProperty(navigator, 'userActivation');
+  esconder(false);
+  vi.useRealTimers();
+});
+
+const passar = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const ultimoAudio = () => audios.at(-1);
+
+function avisar(seletor: string, nome: string, dados: object = {}) {
+  const evento = Object.assign(new Event(nome, { bubbles: true }), dados);
+  document.querySelector(seletor)?.dispatchEvent(evento);
+}
+const encostar = (seletor: string) => avisar(seletor, 'pointerdown', { pointerType: 'touch' });
+/** O fim do toque e o clique, que é quando o navegador libera o áudio. */
+function soltar(seletor: string) {
+  noGesto = true;
+  avisar(seletor, 'touchend');
+  avisar(seletor, 'click');
+  noGesto = false;
+}
+async function tocarEm(seletor: string) {
+  encostar(seletor);
+  await passar(80);
+  soltar(seletor);
+}
+/** O fim de uma rolagem com o dedo: não vira clique nem libera o áudio. */
+async function rolarComODedo() {
+  encostar('p');
+  await passar(200);
+  avisar('p', 'touchend');
+}
+function esconder(hidden: boolean) {
+  Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
+it('R-22: encostar o dedo não abre o áudio; soltar abre, e o toque é ouvido', async () => {
+  encostar('a');
+  expect(audios).toHaveLength(0);
+  await passar(80);
+  soltar('a');
+  await passar(50);
+  expect(audios).toHaveLength(1);
+  expect(sons).toHaveLength(1);
+});
+
+it('R-22: rolar com o dedo não abre o áudio', async () => {
+  await rolarComODedo();
+  expect(audios).toHaveLength(0);
+});
+
+it('R-22: o primeiro toque é ouvido também no aparelho que leva 0,8 segundo para ligar', async () => {
+  demoraParaLigar = 800;
+  await tocarEm('a');
+  await passar(2_000);
+  expect(sons).toHaveLength(1);
+});
+
+it('R-22: o som que levaria mais de 1 segundo não sai', async () => {
+  demoraParaLigar = 1_100;
+  await tocarEm('a');
+  await passar(3_000);
+  expect(sons).toHaveLength(0);
+});
+
+it('R-22: o som que ainda espera o áudio não sai depois de outro toque, nem no vazio', async () => {
+  demoraParaLigar = 800;
+  await tocarEm('a');
+  await passar(400);
+  await tocarEm('p');
+  await passar(3_000);
+  expect(sons).toHaveLength(0);
+});
+
+it('R-22: de dois toques à espera do áudio, sai um som só', async () => {
+  demoraParaLigar = 800;
+  await tocarEm('a');
+  await passar(300);
+  await tocarEm('a');
+  await passar(3_000);
+  expect(sons).toHaveLength(1);
+});
+
+it('R-22: a interrupção que acaba com o toque seguinte não troca o áudio', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  void ultimoAudio()?.parar('interrupted');
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(2);
+  expect(audios).toHaveLength(1);
+});
+
+it('R-22: se a interrupção não acaba, o toque seguinte abre outro áudio e é ouvido', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  void ultimoAudio()?.parar('interrupted');
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(1_500);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(2);
+  expect(audios.map(({ state }) => state)).toEqual(['closed', 'running']);
+});
+
+it('R-22: o áudio que diz que toca com o relógio parado é trocado no toque seguinte', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  ultimoAudio()?.travar();
+  await tocarEm('a');
+  await passar(1_500);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(2);
+  expect(audios.map(({ state }) => state)).toEqual(['closed', 'running']);
+});
+
+it('R-22: o áudio que não volta com a aba é trocado já no primeiro toque', async () => {
+  await tocarEm('a');
+  await passar(2_000);
+  esconder(true);
+  ultimoAudio()?.travar();
+  esconder(false);
+  await passar(1_500);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(2);
+});
+
+it('R-22: voltar à aba não abre outro áudio, porque a volta não é um gesto', async () => {
+  demoraParaLigar = 800;
+  await tocarEm('a');
+  await passar(100);
+  esconder(true);
+  await passar(5_000);
+  esconder(false);
+  expect(audios).toHaveLength(1);
+});
+
+// No iPhone, só com Web Audio e sem escolher um tipo, o áudio se mistura ao de outro aplicativo. O tipo
+// "playback" e um elemento de áudio ou vídeo parariam a música. https://www.w3.org/TR/audio-session/
+it('R-22: o site não pede o áudio do aparelho só para ele: a música continua', async () => {
+  const sessao = { type: 'auto' };
+  Object.defineProperty(navigator, 'audioSession', { value: sessao, configurable: true });
+  await tocarEm('a');
+  await passar(500);
+  Reflect.deleteProperty(navigator, 'audioSession');
+  expect(sons).toHaveLength(1);
+  expect(sessao.type).toBe('auto');
+});
+
+it('R-22: toques espaçados usam o mesmo áudio enquanto ele anda', async () => {
+  await tocarEm('a');
+  await passar(5_000);
+  await tocarEm('a');
+  await passar(60_000);
+  await tocarEm('a');
+  await passar(500);
+  expect(sons).toHaveLength(3);
+  expect(audios).toHaveLength(1);
+});

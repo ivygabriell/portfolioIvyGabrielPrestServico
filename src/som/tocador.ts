@@ -5,6 +5,11 @@ import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from 
 
 /** O que não sair em até este tempo depois de pedido, em milissegundos, não sai mais. */
 const PRAZO = 300;
+/**
+ * O prazo do toque que espera o aparelho ligar o áudio, se ninguém tocar em mais nada. Um celular
+ * pode levar mais de 300 ms. Depois deste tempo, o áudio que não andou é dado como preso.
+ */
+const PRAZO_PARA_LIGAR = 1_000;
 const VOLUME = 0.42;
 /** Quanto o som anterior leva para sumir, em segundos: cortado de uma vez, ele estala. */
 const SUMICO = 0.025;
@@ -15,6 +20,9 @@ export interface Entrada {
   gravar: (trechos: Trecho[]) => Promise<AudioBuffer>;
 }
 
+/** O que o gesto pode com o áudio. O dedo que encosta e o Esc começam um gesto e não o liberam. */
+type Gesto = 'libera' | 'comeca';
+
 export function criarTocador({ criarContexto, gravar }: Entrada) {
   let ligado = true;
   let contexto: AudioContext | undefined;
@@ -24,6 +32,10 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   let voz: { fonte: AudioBufferSourceNode; volume: GainNode } | undefined;
   /** O clique que ainda espera o áudio. Um clique novo, ou a aba escondida, toma o lugar dele. */
   let espera: symbol | undefined;
+  /** Conta os gestos da página: o som que espera o áudio ligar não sai depois de outro. */
+  let gestos = 0;
+  /** O relógio do áudio na última vez em que ele andou, e desde quando está ali. */
+  let relogio: { hora: number; desde: number } | undefined;
   const interessados = new Set<() => void>();
 
   /** Grava a fita, se ainda não gravou. Se falhar, a página segue muda: o som é só um extra. */
@@ -48,10 +60,31 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   /** O navegador pode recusar enquanto não houver um gesto: o próximo tenta de novo. */
   const retomar = (parado: AudioContext) => parado.resume().catch(() => {});
 
-  /** Abre o áudio e a fita já no começo do gesto, para o clique dele não esperar. */
-  function acordar() {
-    if (!ligado || document.hidden) return;
+  /**
+   * O relógio do áudio só para com ele. No iPhone, o áudio interrompido pode não voltar, e o estado
+   * pode dizer que ele toca: https://bugs.webkit.org/show_bug.cgi?id=276687
+   */
+  function estaPreso({ currentTime }: AudioContext) {
+    const agora = performance.now();
+    if (relogio?.hora !== currentTime) relogio = { hora: currentTime, desde: agora };
+    return agora - relogio.desde > PRAZO_PARA_LIGAR;
+  }
+
+  /** Fecha o áudio, para o próximo gesto abrir outro. */
+  function descartar(preso: AudioContext) {
+    preso.close().catch(() => {});
+    contexto = undefined;
+    saida = undefined;
+    voz = undefined;
+    relogio = undefined;
+  }
+
+  /** Abre o áudio e a fita já no gesto, para o clique dele não esperar. O áudio preso é trocado. */
+  function acordar(gesto: Gesto = 'libera') {
+    gestos += 1;
+    if (gesto === 'comeca' || !ligado || document.hidden) return;
     preparar();
+    if (contexto && estaPreso(contexto)) descartar(contexto);
     const aberto = abrir();
     if (aberto && aberto.state !== 'running') void retomar(aberto);
   }
@@ -88,7 +121,12 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     // Só agora: abrir o áudio pela primeira vez trava a página, no Chromium, por até 0,4 s. A
     // resposta à vista atrasa junto, e o som sai com ela.
     const quando = performance.now();
-    const noPrazo = () => performance.now() - quando <= PRAZO;
+    const ligando = aberto.state !== 'running';
+    const esteGesto = gestos;
+    const noPrazo = () => {
+      const demora = performance.now() - quando;
+      return demora <= PRAZO || (ligando && esteGesto === gestos && demora <= PRAZO_PARA_LIGAR);
+    };
     const trecho = trechoDe(som, posicao);
     const este = Symbol(som);
     espera = este;
@@ -131,10 +169,11 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     conferirAba() {
       if (!contexto) return;
       if (!document.hidden) {
-        if (ligado) void retomar(contexto);
+        acordar();
         return;
       }
       espera = undefined;
+      relogio = undefined;
       voz?.volume.disconnect();
       voz = undefined;
       // Quem sai da página também esconde a aba, e o Firefox recusa o que ficou pela metade.
