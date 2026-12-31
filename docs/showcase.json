@@ -40,12 +40,12 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "1ff28eb5d04f",
+        "src/secoes/servicos/Servicos.tsx": "3f39cb03436e",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "8cc106ed130d",
+        "src/secoes/servicos/servicos.css": "623a69c4dff8",
         "src/secoes/topo/Topo.tsx": "2ef813696b21",
         "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -88,10 +88,10 @@
         "scripts/fotos.mjs": "f28dcf048d9f",
         "src/gerar.tsx": "9569f13e43e5",
         "src/textos/tipos.ts": "bc87bc1c1af9",
-        "vite.config.ts": "2baf3937b842"
+        "vite.config.ts": "dcf6fd67fbc2"
       },
       "text": "75fe0db4d5ff",
-      "note": "saiu a marca de prévia da árvore do React; o gerar.tsx faz o mesmo (#151)"
+      "note": "o build deixou de pôr o código do Vite em volta dos import(); os passos e as páginas são os mesmos"
     },
     {
       "doc": "README.md#da-chegada-à-primeira-interação",
@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "773cf423104f",
+        "processo/requisitos.md": "b05cd0e7f68d",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -246,12 +246,12 @@
         "src/secoes/movimentos.ts": "bee9a22584f9",
         "src/secoes/secao.css": "114d72c76ebc",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "1ff28eb5d04f",
+        "src/secoes/servicos/Servicos.tsx": "3f39cb03436e",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "8cc106ed130d",
+        "src/secoes/servicos/servicos.css": "623a69c4dff8",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -284,7 +284,8 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "c7288528b6e9"
+      "text": "c7288528b6e9",
+      "note": "o limite do Firefox é só do link que procura um texto na chegada, e a altura da seção continua igual em qualquer troca, como o texto já diz"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
