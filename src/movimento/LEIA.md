@@ -50,7 +50,7 @@ Os `ref` da tabela vêm do `refs.ts`.
 - O estado escondido (`data-espera`) é posto pelo script, só no que está fora da tela. Sem script, no papel e com movimento reduzido, tudo aparece no lugar. O que já está à vista quando o script chega não se move.
 - O texto de verdade nunca sai da página: por cima dele se move uma cópia, que só existe durante o movimento e não é texto para o leitor de tela, a busca nem o `textContent`.
 - Enquanto os blocos entram, o navegador não segura a rolagem por eles, e a página não anda junto. Depois, ele volta a segurar.
-- O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para por até 600 ms, e o clique vale.
+- O foco do teclado dentro de um bloco o mostra na hora. Enquanto a pessoa aperta um bloco que ainda entra, a entrada para onde ela o vê, por até 600 ms, e o clique vale. O aperto num bloco que ainda espera mostra todos no lugar, sem movimento.
 
 ## O que a seção cuida
 
