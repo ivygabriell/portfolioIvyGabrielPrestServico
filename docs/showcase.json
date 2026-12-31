@@ -193,7 +193,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "a50021cc69cd",
+        "processo/requisitos.md": "9fa93364377c",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -282,7 +282,8 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "cef7d03c771b"
+      "text": "cef7d03c771b",
+      "note": "o critério do R-18 passou a dizer as partes que o teste confere; a regra é a mesma (#151)"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

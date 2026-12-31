@@ -23,6 +23,16 @@ async function seguirLinks(page: Page, lista: Locator): Promise<string[]> {
   return destinos;
 }
 
+/**
+ * Mostra a lista do rodapé e espera os links entrarem. Nos primeiros 30 ms da subida, o WebKit ainda move o
+ * link apertado: o clique solta fora dele e se perde. O Playwright não percebe, porque só confere o apertar.
+ */
+async function mostrarLista(lista: Locator) {
+  await lista.scrollIntoViewIfNeeded();
+  await expect(lista.locator('[data-espera]')).toHaveCount(0);
+  await expect(lista.locator('[data-entrando]')).toHaveCount(0);
+}
+
 const EM_PORTUGUES = [
   'Serviços → Serviços',
   'IA → Sua empresa pode usar IA. Eu te ajudo a descobrir como.',
@@ -54,23 +64,17 @@ test('R-04: cada link do menu leva à seção certa, em inglês', async ({ page 
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
 
-/**
- * No rodapé, os links entram em sequência quando ele aparece, e o clique mediria um link que ainda se
- * move. O clique no meio da entrada tem os testes dele, em movimento.spec.ts.
- */
-const semEntrada = (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' });
-
 test('R-04: cada link do rodapé leva à seção certa, em português', async ({ page }) => {
-  await semEntrada(page);
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Seções do site' });
+  await mostrarLista(menu);
   expect(await seguirLinks(page, menu)).toEqual(EM_PORTUGUES);
 });
 
 test('R-04: cada link do rodapé leva à seção certa, em inglês', async ({ page }) => {
-  await semEntrada(page);
   await page.goto('/en/');
   const menu = page.getByRole('navigation', { name: 'Site sections' });
+  await mostrarLista(menu);
   expect(await seguirLinks(page, menu)).toEqual(EM_INGLES);
 });
 

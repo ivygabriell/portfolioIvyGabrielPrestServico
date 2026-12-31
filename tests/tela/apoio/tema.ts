@@ -19,8 +19,12 @@ export async function escolherTema(page: Page, tema: Tema) {
         return { ready: Promise.reject(new Error('sem o movimento')) };
       },
     });
+    const deAntes = new Set(document.getAnimations());
     document.querySelector<HTMLElement>('.botao-de-tema')?.click();
     Reflect.deleteProperty(document, 'startViewTransition');
+    // Os botões trocam de cor aos poucos: quem medisse agora leria uma cor do meio do caminho.
+    for (const troca of document.getAnimations())
+      if (troca instanceof CSSTransition && !deAntes.has(troca)) troca.finish();
   });
   // Sem isto, um teste do escuro poderia medir o claro e passar.
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(27, 22, 19)');

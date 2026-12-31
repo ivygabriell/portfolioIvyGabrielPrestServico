@@ -361,14 +361,14 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como visitante, quero ler no tema que prefiro, para ter conforto.
 - **Regras de negócio:**
   - A página abre sempre no claro, também com o aparelho no escuro. O escuro entra só pelo botão do cabeçalho.
-  - Vale também com o escurecimento automático do navegador ligado: ele não muda a página nem as telas de exemplo. Decisão da Lead em 2026-12-31, a partir do pedido da pessoa.
+  - Vale também com o escurecimento automático do navegador ligado: ele não escurece a página nem as telas de exemplo. Decisão da Lead em 2026-12-31, a partir do pedido da pessoa.
   - A cor da barra do navegador acompanha o tema da página.
   - A escolha vale enquanto a página está aberta: o site não guarda nada no aparelho (meta de cookies e armazenamento).
   - As telas de exemplo ficam claras nos dois temas. As cores da marca não mudam.
 - **Casos de erro:** sem JavaScript, a página fica no claro, e o botão não aparece.
 - **Critérios de sucesso:**
   - [ ] `[auto]` Com o aparelho no claro ou no escuro, a página inicial e a não encontrada abrem no claro, sem piscar no outro, também sem JavaScript.
-  - [ ] `[auto]` No Chromium, o escurecimento automático ligado não muda nenhuma cor, no claro nem no escuro do botão.
+  - [ ] `[auto]` No Chromium, o escurecimento automático ligado não escurece o topo, Serviços, Sob medida nem Trabalhos, com as telas de exemplo deles, no claro e no escuro do botão.
   - [ ] `[auto]` O botão troca o tema por clique e teclado e anuncia o estado.
   - [ ] `[auto]` Zero violações do axe em cada seção, nos dois temas e nas duas línguas.
 - **Dependências:** R-04, R-14. **Telas:** todas, inclusive a página não encontrada.
