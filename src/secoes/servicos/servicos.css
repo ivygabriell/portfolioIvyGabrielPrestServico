@@ -285,7 +285,6 @@
    continuam escondidos: ninguém busca por eles, e o Tab não pode passar por eles enquanto o serviço
    fecha. */
 .servicos-texto[hidden] {
-  contain-intrinsic-height: var(--maior-texto);
   visibility: visible;
   pointer-events: none;
 }
@@ -307,8 +306,7 @@
 }
 .servicos-resumo {
   max-width: var(--linha-do-resumo);
-  /* E não margem: a altura do texto é a soma das partes (Servicos.tsx). */
-  padding: 12px 0 10px;
+  margin: 12px 0 10px;
   font-weight: 500;
   font-size: 19px;
   line-height: 1.3;
@@ -373,6 +371,11 @@
 .servicos-pausa[aria-pressed='true'] svg {
   fill: currentColor;
   stroke-width: 2;
+}
+
+/* Na lista, o serviço fechado não ocupa lugar nenhum. */
+.servicos-lugar {
+  display: none;
 }
 
 /* A cena, medida em em. */
@@ -448,7 +451,7 @@
     line-height: 40px;
   }
   .servicos-resumo {
-    padding-top: 14px;
+    margin-top: 14px;
     font-size: clamp(20px, 1.8vw, 25px);
   }
   .servicos-cena {
@@ -476,6 +479,21 @@
   #servicos > .secao-cabeca {
     margin-bottom: 28px;
     padding-right: 150px;
+  }
+}
+
+/* O texto e a cópia que guarda o lugar dele, um sobre o outro (Servicos.tsx). */
+@media screen and (min-width: 900px) {
+  .servicos-texto,
+  .servicos-lugar {
+    grid-area: 1 / 1;
+  }
+  .servicos-lugar {
+    display: block;
+    visibility: hidden;
+  }
+  .servicos-cena {
+    grid-area: 1 / 2;
   }
 }
 

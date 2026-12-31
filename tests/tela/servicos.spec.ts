@@ -747,6 +747,27 @@ test('R-08: a busca do navegador acha o serviço fechado, sem ninguém tocar na 
   await expect.poll(() => acharNaPagina(page, pt.servicos.itens[7].resumo)).toBe(true);
 });
 
+test('R-08, R-14: quem espaça o texto com a página aberta não vê a seção mudar de altura a cada troca', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto('/en/');
+  await esperarReact(page);
+  await page.evaluate((regra) => document.styleSheets[0]?.insertRule(regra), ESPACADO);
+  const alturas = await page.locator('.servicos-lista').evaluate(async (lista) => {
+    const achadas = new Set<number>();
+    for (const botao of lista.querySelectorAll<HTMLButtonElement>('h3 button')) {
+      botao.click();
+      // O React só mostra a mudança depois do clique.
+      await new Promise((pronto) => setTimeout(pronto));
+      achadas.add(Math.round(lista.getBoundingClientRect().height));
+    }
+    return [...achadas];
+  });
+  expect(alturas).toHaveLength(1);
+});
+
 test('R-08: a lista que vira computador já tem a altura da maior frase', async ({ page }) => {
   // Em inglês, a 920 px, o texto mais alto passa da cena, e é ele quem dá a altura da seção.
   const altura = () =>
