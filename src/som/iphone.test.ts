@@ -262,6 +262,30 @@ it('R-22: o site não pede o áudio do aparelho só para ele: a música continua
   expect(sessao.type).toBe('auto');
 });
 
+it('R-22: o áudio que ficou preso duas vezes na visita é trocado nas duas', async () => {
+  for (const vez of [1, 2]) {
+    await tocarEm('a');
+    await passar(2_000);
+    ultimoAudio()?.travar();
+    await tocarEm('a');
+    await passar(1_500);
+    await tocarEm('a');
+    await passar(2_000);
+    expect(audios).toHaveLength(vez + 1);
+  }
+});
+
+it('R-22: o aparelho lento não tem o áudio trocado a cada toque, e acaba sendo ouvido', async () => {
+  demoraParaLigar = 1_500;
+  await tocarEm('a');
+  await passar(1_120);
+  await tocarEm('a');
+  await passar(1_120);
+  await tocarEm('a');
+  await passar(1_120);
+  expect(sons).toHaveLength(1);
+});
+
 it('R-22: toques espaçados usam o mesmo áudio enquanto ele anda', async () => {
   await tocarEm('a');
   await passar(5_000);

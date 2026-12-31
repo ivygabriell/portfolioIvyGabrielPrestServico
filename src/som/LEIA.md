@@ -31,3 +31,11 @@ Clicados na ordem, eles fazem a primeira nota de `etapa`, o toque curto, a terce
 - Ponha a marca no botão ou no link, e não no desenho de dentro. Um bot dentro de um botão faz o som do bot.
 - Rolagem, mouse por cima e cena que anda sozinha não fazem som. Um `click()` pedido por script faz: não o use para animar.
 - Nenhuma informação pode existir só no som.
+
+## No celular
+
+- O áudio abre quando o dedo solta. Encostar e rolar não o abrem, porque [o navegador não aceita esses gestos](https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model).
+- O som sai em até 0,3 segundo ou não sai. O toque que espera o aparelho ligar o áudio tem até 1 segundo, e um gesto novo o cancela.
+- O estado do áudio não prova que ele toca: no iPhone, ele pode dizer `running` [com o relógio parado](https://bugs.webkit.org/show_bug.cgi?id=276687). O tocador olha o relógio, o `currentTime`. Se ele não anda há mais de 1 segundo, o gesto seguinte fecha esse áudio e abre outro. Se a troca não adianta, a espera dobra, para o aparelho que só é lento ter tempo de ligar.
+- Não escolha um tipo em `navigator.audioSession` nem ponha `<audio>` ou `<video>` na página. Só com Web Audio, o iPhone mistura o site com a música da pessoa. Em troca, o silencioso cala o site.
+- O áudio de mentira que imita o iPhone está em `iphone.test.ts`. Ele não substitui ouvir num aparelho de verdade.

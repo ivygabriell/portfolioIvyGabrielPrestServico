@@ -7,7 +7,7 @@ import { DURACAO, inicioNaFita, TRECHOS, trechoDe, type Som, type Trecho } from 
 const PRAZO = 300;
 /**
  * O prazo do toque que espera o aparelho ligar o áudio, se ninguém tocar em mais nada. Um celular
- * pode levar mais de 300 ms. Depois deste tempo, o áudio que não andou é dado como preso.
+ * pode levar mais de 300 ms.
  */
 const PRAZO_PARA_LIGAR = 1_000;
 const VOLUME = 0.42;
@@ -36,6 +36,11 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
   let gestos = 0;
   /** O relógio do áudio na última vez em que ele andou, e desde quando está ali. */
   let relogio: { hora: number; desde: number } | undefined;
+  /**
+   * Quanto esperar o relógio andar antes de dar o áudio como preso. Dobra a cada troca: se o aparelho
+   * só é lento para ligar, trocar de novo recomeçaria a espera.
+   */
+  let paciencia = PRAZO_PARA_LIGAR;
   const interessados = new Set<() => void>();
 
   /** Grava a fita, se ainda não gravou. Se falhar, a página segue muda: o som é só um extra. */
@@ -66,8 +71,9 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
    */
   function estaPreso({ currentTime }: AudioContext) {
     const agora = performance.now();
+    if (relogio && relogio.hora !== currentTime) paciencia = PRAZO_PARA_LIGAR;
     if (relogio?.hora !== currentTime) relogio = { hora: currentTime, desde: agora };
-    return agora - relogio.desde > PRAZO_PARA_LIGAR;
+    return agora - relogio.desde > paciencia;
   }
 
   /** Fecha o áudio, para o próximo gesto abrir outro. */
@@ -77,6 +83,7 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     saida = undefined;
     voz = undefined;
     relogio = undefined;
+    paciencia *= 2;
   }
 
   /** Abre o áudio e a fita já no gesto, para o clique dele não esperar. O áudio preso é trocado. */
