@@ -1,7 +1,7 @@
-// A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo, ou o cartão, no celular. Este script
-// é só dela e roda no <head>, antes da primeira pintura: por isso não é um módulo nem espera o React, e
-// só pode importar o que mais nenhum script do site importa, que o build põe dentro dele. O nome já está
-// no HTML, escondido até este script pôr o data-abertura.
+// A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo, que no celular é
+// um cartão. Este script é só dela e roda no <head>, antes da primeira pintura: por isso não é um módulo
+// nem espera o React, e só pode importar o que mais nenhum script do site importa, que o build põe dentro
+// dele. O nome já está no HTML, escondido até este script pôr o data-abertura.
 
 import { PRAZO_DA_FONTE } from './prazo';
 
