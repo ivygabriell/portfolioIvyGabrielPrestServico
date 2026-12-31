@@ -233,23 +233,36 @@ async function prenderCarga(page: Page) {
   return soltar;
 }
 
-/** Anota, em cada quadro com a página montada, se a cor a cobre e onde a página está. */
+interface Quadro {
+  coberta: boolean;
+  /** A cor já começou a fechar, e a página aparece em volta do círculo. */
+  fechando: boolean;
+  y: number;
+}
+
+/** Anota, em cada quadro com a página montada, quanto a cor a cobre e onde a página está. */
 const anotarQuadros = (page: Page) =>
   page.addInitScript(() => {
-    const quadros: { coberta: boolean; y: number }[] = [];
+    const quadros: Quadro[] = [];
     Object.assign(window, { quadros });
     const olhar = () => {
       const parte = document.querySelector('.abertura');
       if (parte && document.querySelector('main'))
-        quadros.push({ coberta: parte.checkVisibility(), y: Math.round(scrollY) });
+        quadros.push({
+          coberta: parte.checkVisibility(),
+          fechando: parte
+            .getAnimations()
+            .some(
+              ({ currentTime, effect }) => Number(currentTime) > (effect?.getTiming().delay ?? 0),
+            ),
+          y: Math.round(scrollY),
+        });
       requestAnimationFrame(olhar);
     };
     requestAnimationFrame(olhar);
   });
 const quadrosAnotados = (page: Page) =>
-  page.evaluate(
-    () => (window as unknown as { quadros: { coberta: boolean; y: number }[] }).quadros,
-  );
+  page.evaluate(() => (window as unknown as { quadros: Quadro[] }).quadros);
 
 for (const { onde, caminho, y } of [
   { onde: 'no começo da página', caminho: '/', y: 0 },
@@ -277,12 +290,16 @@ for (const { onde, caminho, y } of [
     await page.waitForLoadState('load');
     await esperarRolagem(page);
 
-    // Nenhum lampejo: coberta desde o primeiro quadro, descoberta uma vez só, e sempre no topo.
+    // Nenhum lampejo: coberta desde o primeiro quadro, descoberta uma vez só, e no topo em todo quadro em
+    // que a página aparece. No primeiro, com a cor na tela inteira, o Chromium ainda a devolve ao meio.
     const quadros = await quadrosAnotados(page);
     const fim = quadros.findIndex(({ coberta }) => !coberta);
     expect(fim).toBeGreaterThan(0);
     expect(quadros.slice(fim).filter(({ coberta }) => coberta)).toEqual([]);
-    expect(quadros.filter((quadro) => quadro.y !== 0)).toEqual([]);
+    expect(quadros.some(({ fechando }) => fechando)).toBe(true);
+    expect(
+      quadros.filter(({ coberta, fechando, y: altura }) => (!coberta || fechando) && altura !== 0),
+    ).toEqual([]);
     expect(new URL(page.url()).hash).toBe('');
   });
 }
@@ -319,13 +336,19 @@ for (const { quando, carregar } of [
     await page.reload({ waitUntil: 'commit' });
     await page.locator('footer').waitFor({ state: 'attached' });
     await carregar(page, soltarCarga);
-    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    // Com a roda, como a pessoa: ela encerra a abertura antes de a página rolar.
+    await page.mouse.move(180, 320);
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
     await esperarRolagem(page);
+    const lugar = await page.evaluate(() => scrollY);
     await anotarAbertura(page);
-    await page.goto('/404.html');
+    // A página 404 também tem a imagem presa: o teste não espera a carga dela.
+    await page.goto('/404.html', { waitUntil: 'commit' });
     soltarCarga();
+    await page.waitForLoadState('load');
     await page.goBack();
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(lugar);
     await expect(abertura(page)).toBeHidden();
     // O navegador pode devolver a mesma página, que não anota nada: aí basta a cor não estar nela.
     expect((await anotado(page))?.entradas ?? 0).toBe(0);
