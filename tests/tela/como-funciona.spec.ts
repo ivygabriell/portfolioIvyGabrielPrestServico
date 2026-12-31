@@ -175,7 +175,7 @@ test('R-09: rolar para trás desfaz o desenho pelo mesmo caminho', async ({ page
 for (const { caminho, textos } of PAGINAS) {
   const { etapas, pronto } = textos.como;
 
-  for (const [width, height] of [...TAMANHOS, ...JANELAS_BAIXAS])
+  for (const [width, height] of TAMANHOS)
     test(`R-09, R-06: em ${caminho}, a ${width}x${height}, nada se cobre em nenhuma etapa`, async ({
       page,
     }) => {
@@ -193,6 +193,19 @@ for (const { caminho, textos } of PAGINAS) {
       for (const passagem of [0.5, 1.5, 2.5]) {
         await irAte(page, passagem);
         expect(await cobertos(page), `passagem ${passagem}`).toEqual([]);
+      }
+    });
+
+  for (const [width, height] of JANELAS_BAIXAS)
+    test(`R-09: em ${caminho}, a ${width}x${height}, a linha de baixo fica à vista e não encosta em nada`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await abrirRolando(page, caminho);
+      for (const etapas of [0, 0.5, 1, 1.5, 2, 2.5, 3]) {
+        await irAte(page, etapas);
+        expect(await vaoDaLinha(page), `em ${etapas}`).toBeGreaterThanOrEqual(8);
+        await expect(secao(page).locator('.como-pronto')).toBeInViewport({ ratio: 0.99 });
       }
     });
 
@@ -259,9 +272,7 @@ const linhasPorFonte = (page: Page) =>
       for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
       return [...parte.querySelectorAll<HTMLElement>('h2, h3, p')].map((texto) => {
         const { width } = texto.getBoundingClientRect();
-        // Preso no pé de uma tela larga, o parágrafo tem a largura do próprio texto e sobra lugar.
-        const solto = innerWidth >= 900 && getComputedStyle(texto).position === 'absolute';
-        const larguras = texto.matches('p') && !solto ? [1 - folga, 1 + folga] : [];
+        const larguras = texto.matches('p') ? [1 - folga, 1 + folga] : [];
         const contas = new Set([
           linhas(texto),
           ...larguras.map((f) => naLargura(texto, width * f)),
@@ -280,32 +291,33 @@ const linhasPorFonte = (page: Page) =>
 for (const caminho of ['/', '/en/'])
   for (const { como, reducedMotion, tamanhos } of [
     {
-      como: 'parada, até 370 de largura',
+      como: 'parada, até 371 de largura',
       reducedMotion: 'reduce',
-      tamanhos: [320, 328, 330, 340, 341, 345, 351, 355, 356, 360, 370].map(
+      tamanhos: [320, 328, 330, 340, 341, 343, 344, 351, 355, 356, 360, 371].map(
         (largura) => [largura, 720] as const,
       ),
     },
     {
-      como: 'parada, de 379 de largura em diante',
+      como: 'parada, de 372 de largura em diante',
       reducedMotion: 'reduce',
-      tamanhos: [379, 380, 383, 384, 390, 412, 768, 900, 1024, 1085, 1086, 1280].map(
-        (largura) => [largura, 720] as const,
-      ),
+      tamanhos: [
+        372, 380, 390, 412, 510, 511, 559, 768, 899, 900, 1024, 1053, 1054, 1085, 1086, 1280, 1920,
+      ].map((largura) => [largura, 720] as const),
     },
     {
       como: 'rolando, a 640 de altura',
       reducedMotion: 'no-preference',
-      tamanhos: [320, 330, 340, 345, 351, 355, 356, 360, 375].map(
+      tamanhos: [320, 330, 340, 343, 344, 350, 351, 356, 360, 375, 480, 481, 510, 511, 559].map(
         (largura) => [largura, 640] as const,
       ),
     },
     {
       como: 'rolando, a 780 de altura',
       reducedMotion: 'no-preference',
-      tamanhos: [320, 330, 345, 360, 370, 375, 390, 412, 768, 900, 1024, 1280].map(
-        (largura) => [largura, 780] as const,
-      ),
+      tamanhos: [
+        320, 330, 343, 344, 360, 371, 372, 390, 412, 510, 511, 559, 768, 899, 900, 1024, 1053, 1054,
+        1280, 1920,
+      ].map((largura) => [largura, 780] as const),
     },
   ] as const)
     test(`R-15: em ${caminho}, a chegada da fonte não muda as linhas da seção ${como}`, async ({

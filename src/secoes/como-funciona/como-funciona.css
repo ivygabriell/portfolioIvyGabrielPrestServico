@@ -145,21 +145,42 @@
     max-width: 10.7em;
   }
 }
+/* A linha de quem já tem algo pronto: duas linhas, três no celular e quatro nos mais estreitos, em que
+   cada língua tem a sua largura. A partir de 1054 px, uma só. */
+@media (max-width: 1053px) {
+  .como-pronto {
+    max-width: 39em;
+  }
+}
 @media (max-width: 899px) {
   .como-pronto {
     max-width: 34.5em;
   }
 }
-@media (max-width: 383px) {
+@media (max-width: 510px) {
   .como-pronto {
+    max-width: 26.3em;
+  }
+}
+@media (max-width: 371px) {
+  .como-pronto:lang(pt) {
     max-width: 18.5em;
   }
 }
-/* Aqui, só em duas linhas o desenho cabe na tela. */
-@media screen and (min-width: 356px) and (max-width: 383px) and (max-height: 680px) {
-  #como[data-rolando] .como-pronto {
-    right: 12px;
-    max-width: none;
+@media (max-width: 343px) {
+  .como-pronto:lang(en) {
+    max-width: 17.4em;
+  }
+}
+/* Numa tela baixa a letra é menor, e cabem mais palavras em cada linha. */
+@media screen and (min-width: 351px) and (max-width: 480px) and (max-height: 680px) {
+  [data-rolando] .como-pronto:lang(pt) {
+    max-width: 26.3em;
+  }
+}
+@media screen and (min-width: 481px) and (max-width: 510px) and (max-height: 680px) {
+  [data-rolando] .como-pronto {
+    max-width: 34.5em;
   }
 }
 /* O bot só existe enquanto a rolagem desenha. */
@@ -347,9 +368,10 @@
     opacity: 0;
   }
 
-  /* Os 76 px daqui e os 152 px do celular entram na conta do chão, em linha.ts. */
+  /* O "bottom" daqui e o do celular entram na conta do chão, em linha.ts. */
   [data-rolando] .como-pronto {
     position: absolute;
+    right: var(--lado);
     bottom: 76px;
     left: var(--lado);
     margin: 0;
@@ -375,14 +397,15 @@
   [data-rolando] .como-etapas h3 {
     font-size: 34px;
   }
+  /* Numa tela baixa, os dois descem até 16 px, e o lugar fica para o desenho. A medida é a da tela com
+     a barra do navegador à vista: quando ela some, nada se move. */
   [data-rolando] .como-pronto {
-    right: var(--lado);
-    bottom: 152px;
+    bottom: clamp(136px, 100svh - 544px, 152px);
   }
   #como[data-rolando] .botao {
     top: auto;
     right: auto;
-    bottom: 84px;
+    bottom: clamp(68px, 100svh - 612px, 84px);
     left: var(--lado);
   }
 }

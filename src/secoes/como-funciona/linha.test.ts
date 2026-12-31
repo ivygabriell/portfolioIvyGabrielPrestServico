@@ -205,6 +205,20 @@ it('R-09: no celular alto, a sobra fica dividida, e o texto não encosta na linh
   expect(chao).toBeGreaterThan(80 + 12 + 42 + 540 * (320 / 780));
 });
 
+it('R-09: no celular baixo, a linha de baixo desce 16 px, e o desenho fica com esse lugar', () => {
+  const { chao, escala } = enquadrar({ ...CELULAR, altura: 600, visivel: 600 });
+  // 600 menos os textos (22 + 82), a linha (44) e o que há embaixo dela (136 + 16).
+  expect(600 - 22 - 82 - 44 - 152 - 540 * escala - 42).toBeCloseTo(92);
+  expect(chao).toBeCloseTo(300);
+});
+
+it('R-09: entre o celular baixo e o alto, a linha de baixo sobe aos poucos, sem salto', () => {
+  const chaoCom = (altura: number) =>
+    enquadrar({ ...CELULAR, largura: 899, altura, visivel: altura }).chao;
+  expect(chaoCom(688) - chaoCom(680)).toBeCloseTo(0);
+  expect(chaoCom(704) - chaoCom(696)).toBeCloseTo(8);
+});
+
 it('R-14: um título mais alto empurra o desenho para baixo', () => {
   const { chao, escala } = enquadrar({ ...COMPUTADOR, titulo: 180 });
   expect(chao - 540 * escala - 56).toBeCloseTo(192);
