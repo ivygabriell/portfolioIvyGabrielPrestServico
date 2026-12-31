@@ -109,28 +109,17 @@ it('R-05, R-16: a página não encontrada tem as duas ações do cabeçalho', as
   );
 });
 
-/** A linha logo embaixo de cada botão, por lugar. */
-const linhas = () =>
-  ['.cabecalho-direita', '#cabecalho-lista', '.topo', '#orcamento'].map(
-    (lugar) => document.querySelector(`${lugar} .botao`)?.nextElementSibling?.textContent,
-  );
+const LUGARES = ['.cabecalho-direita', '#cabecalho-lista', '.topo', '#orcamento'];
+/** Os lugares em que o botão existe e não tem nada logo embaixo. */
+const semLinha = () =>
+  LUGARES.filter((lugar) => document.querySelector(`${lugar} .botao`)?.matches(':last-child'));
 
-it('R-05: a linha embaixo do botão muda com o lugar, em português', async () => {
+it('R-05: nenhum botão tem uma linha embaixo, em português', async () => {
   await abrir('https://example.com/', <Inicio textos={pt} />);
-  expect(linhas()).toEqual([
-    undefined,
-    undefined,
-    'Uma conversa de 30 minutos pelo WhatsApp.',
-    'Pelo WhatsApp.',
-  ]);
+  expect(semLinha()).toEqual(LUGARES);
 });
 
-it('R-05: a linha embaixo do botão muda com o lugar, em inglês', async () => {
+it('R-05: nenhum botão tem uma linha embaixo, em inglês', async () => {
   await abrir('https://example.com/', <Inicio textos={en} />);
-  expect(linhas()).toEqual([
-    undefined,
-    undefined,
-    'A 30-minute conversation on WhatsApp.',
-    'On WhatsApp.',
-  ]);
+  expect(semLinha()).toEqual(LUGARES);
 });

@@ -10,10 +10,11 @@ import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
 import { escolherTema } from './apoio/tema';
 
-const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
+const LARGURAS = [320, 360, 390, 430, 559, 560, 768, 900, 1024, 1199, 1200, 1280, 1920];
 /** As dos celulares, e as de perto de onde o apoio e a fila de botões mudam de linha. */
 const LARGURAS_DAS_LINHAS = [
-  320, 330, 345, 360, 375, 390, 393, 412, 430, 480, 540, 768, 900, 1024, 1060, 1080, 1280,
+  320, 330, 345, 360, 375, 389, 390, 393, 412, 430, 439, 440, 480, 540, 559, 560, 768, 900, 1024,
+  1060, 1080, 1280,
 ];
 /** IA, automação, sistema, atendimento e site. */
 const CORES = [
@@ -42,21 +43,45 @@ async function pararORelogio(page: Page) {
 }
 const animacoes = (page: Page) => page.evaluate(() => document.getAnimations().length);
 
-/** Quantas filas os botões ocupam, onde elas começam e acabam, e as bordas do disco e do texto. */
-const filaDeBotoes = (page: Page) =>
+/** As do cartão do celular, que vai até 559 px. */
+const LARGURAS_DO_CARTAO = [320, 360, 390, 430, 559];
+
+/** As partes do cartão e as que ficam em volta, como estão na tela. */
+const cartao = (page: Page) =>
   page.locator('.topo').evaluate((topo) => {
-    const caixa = (seletor: string) => topo.querySelector(seletor)?.getBoundingClientRect();
-    const botoes = [...topo.querySelectorAll('.topo-escolha button')].map((parte) =>
-      parte.getBoundingClientRect(),
-    );
+    const caixa = (seletor: string) => {
+      const parte = topo.querySelector(seletor);
+      if (!parte) throw new Error(`falta ${seletor}`);
+      return parte.getBoundingClientRect();
+    };
+    const { paddingLeft, paddingRight } = getComputedStyle(topo);
+    const lugar = topo.getBoundingClientRect();
     return {
-      filas: new Set(botoes.map(({ top }) => Math.round(top))).size,
-      esquerda: Math.min(...botoes.map(({ left }) => left)),
-      direita: Math.max(...botoes.map(({ right }) => right)),
-      disco: caixa('.topo-disco')?.right ?? NaN,
-      texto: caixa('.topo-apoio')?.left ?? NaN,
+      texto: {
+        left: lugar.left + parseFloat(paddingLeft),
+        right: lugar.right - parseFloat(paddingRight),
+      },
+      titulo: caixa('h1'),
+      apoio: caixa('.topo-apoio'),
+      disco: caixa('.topo-disco'),
+      cantos: getComputedStyle(topo.querySelector('.topo-disco') ?? topo).borderRadius,
+      foto: caixa('.foto'),
+      tela: caixa('.topo-tela[data-escolhida="true"] :is(.notebook, .celular)'),
+      etiqueta: caixa('.topo-etiqueta'),
+      bot: caixa('.bot svg'),
+      acao: caixa('.topo-acao .botao'),
+      escolha: caixa('.topo-escolha'),
+      botoes: [...topo.querySelectorAll('.topo-escolha button')].map((parte) =>
+        parte.getBoundingClientRect(),
+      ),
     };
   });
+
+/** Quantos botões há em cada fila, de cima para baixo. */
+const porFila = (botoes: { y: number }[]) =>
+  [...new Set(botoes.map(({ y }) => Math.round(y)))].map(
+    (alto) => botoes.filter(({ y }) => Math.round(y) === alto).length,
+  );
 
 /** Onde está cada parte que não pode andar, e a altura da página. */
 const lugares = (page: Page) =>
@@ -82,7 +107,7 @@ const cobertos = (page: Page) =>
       '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
     );
     const textos =
-      '.topo-linha, .topo-palavra, .topo-apoio, .topo .botao-linha, .topo button, header a, header button, #servicos h2';
+      '.topo-linha, .topo-palavra, .topo-apoio, .topo button, header a, header button, #servicos h2';
     return daTela(textos)
       .filter((parte) => parte.checkVisibility({ visibilityProperty: true }))
       .filter((parte) => {
@@ -156,8 +181,10 @@ const mudamDeLinha = (page: Page) =>
     // A letra média tem 0,45 da altura.
     const porLetra = 0.45 * folga;
     const TEXTOS =
-      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo .botao-linha, .topo-etiqueta, .topo button';
+      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo-etiqueta, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
+    const topo = document.querySelector<HTMLElement>('.topo');
+    if (!topo) throw new Error('falta o topo');
     const contar = (caixas: Iterable<DOMRect>) => {
       const altos: number[] = [];
       for (const { top } of caixas)
@@ -179,7 +206,8 @@ const mudamDeLinha = (page: Page) =>
     const certas = medir();
     const mudadas = new Set<string>();
     for (const fonte of ['Figtree', '"Figtree reserva"', 'Arial']) {
-      document.body.style.fontFamily = fonte;
+      // Só no topo: no body, cada troca remontaria a página inteira.
+      topo.style.fontFamily = fonte;
       await Promise.all(
         [400, 600, 700, 800].map((peso) => document.fonts.load(`${peso} 16px ${fonte}`)),
       );
@@ -199,7 +227,7 @@ const mudamDeLinha = (page: Page) =>
         });
       }
     }
-    document.body.style.fontFamily = '';
+    topo.style.fontFamily = '';
     for (const parte of partes) parte.style.letterSpacing = '';
     return [...mudadas];
   }, FOLGA);
@@ -223,8 +251,7 @@ const cortados = (page: Page) =>
       disco: caixaDe('.topo-disco'),
       aparelho: caixaDe('.topo-tela[data-escolhida="true"] :is(.notebook, .celular)'),
     };
-    const textos =
-      '.topo-linha, .topo-entra, .topo-apoio, .topo button, .topo .botao-linha, .topo-etiqueta';
+    const textos = '.topo-linha, .topo-entra, .topo-apoio, .topo button, .topo-etiqueta';
     const achados = [...document.querySelectorAll(textos)].flatMap((parte) => {
       const texto = document.createRange();
       texto.selectNodeContents(parte);
@@ -256,9 +283,9 @@ const cortados = (page: Page) =>
     return achados;
   });
 
-for (const { caminho, textos } of [
-  { caminho: '/', textos: pt },
-  { caminho: '/en/', textos: en },
+for (const { caminho, textos, umaFilaDesde } of [
+  { caminho: '/', textos: pt, umaFilaDesde: 390 },
+  { caminho: '/en/', textos: en, umaFilaDesde: 440 },
 ]) {
   const { topo } = textos;
   const { ia, automacao, sistema, atendimento, site } = topo.servicos;
@@ -307,7 +334,6 @@ for (const { caminho, textos } of [
           - heading "${topo.frase.join(' ')}" [level=1]
           - paragraph: ${topo.apoio}
           - button "${textos.comecar}"
-          - paragraph: ${textos.linhaDoTopo}
           - img "${topo.foto}"
           - paragraph: ${topo.etiqueta}
           - group "${topo.escolha}":
@@ -327,40 +353,99 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       await expect(botao(page, sistema.nome)).toHaveAttribute('aria-pressed', 'true');
     });
 
-    test('R-07: nenhuma escolha empurra o resto da página, em nenhuma largura', async ({
-      page,
-    }) => {
-      await semMovimento(page);
-      await page.goto(caminho);
-      await page.evaluate(() => document.fonts.ready);
-      // Antes da primeira escolha, a palavra ainda não está em letras soltas.
-      for (const width of [...LARGURAS]) {
-        await page.reload();
+    // Uma largura por teste: juntas, no WebKit do CI, passavam do limite de tempo.
+    for (const width of LARGURAS)
+      test(`R-07: a ${width} px, nenhuma escolha empurra o resto da página`, async ({ page }) => {
+        await semMovimento(page);
         await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
         await page.evaluate(() => document.fonts.ready);
+        // Antes da primeira escolha, a palavra ainda não está em letras soltas.
         const antes = await lugares(page);
         for (const nome of nomes) {
           await escolher(page, nome);
-          expect(await lugares(page), `${nome}, a ${width} px`).toEqual(antes);
+          expect(await lugares(page), nome).toEqual(antes);
         }
-      }
-    });
+      });
 
-    test('R-07: a frase, o apoio, a ação e os botões descem nessa ordem, e no celular a foto vem antes dos botões', async ({
+    for (const { width, ordem } of [
+      { width: 360, ordem: ['h1', '.topo-apoio', '.topo-palco', '.topo-acao', '.topo-escolha'] },
+      { width: 768, ordem: ['h1', '.topo-apoio', '.topo-acao', '.topo-palco', '.topo-escolha'] },
+      // A foto fica ao lado.
+      { width: 1280, ordem: ['h1', '.topo-apoio', '.topo-acao', '.topo-escolha'] },
+    ])
+      test(`R-07: a ${width} px, as partes do topo descem na ordem do desenho`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
+        const saltos = await page.locator('.topo').evaluate(
+          (topo, seletores) =>
+            seletores
+              .map((seletor) => topo.querySelector(seletor)?.getBoundingClientRect())
+              .map((caixa, i, caixas) => (caixa?.top ?? NaN) - (caixas[i - 1]?.bottom ?? -Infinity))
+              .slice(1),
+          ordem,
+        );
+        expect(saltos).toHaveLength(ordem.length - 1);
+        expect(Math.min(...saltos)).toBeGreaterThan(10);
+      });
+
+    for (const width of LARGURAS_DO_CARTAO)
+      test(`R-07: a ${width} px, a tela e a foto ficam lado a lado num cartão, na largura do texto`, async ({
+        page,
+      }) => {
+        await semMovimento(page);
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
+        await page.evaluate(() => document.fonts.ready);
+        for (const nome of nomes) {
+          await escolher(page, nome);
+          const { texto, disco, cantos, foto, tela, etiqueta, bot, acao } = await cartao(page);
+          expect(cantos).toBe('32px');
+          expect(disco.left).toBeCloseTo(texto.left, 0);
+          expect(disco.right).toBeCloseTo(texto.right, 0);
+          expect(acao.left).toBeCloseTo(texto.left, 0);
+          expect(acao.right).toBeCloseTo(texto.right, 0);
+          // A tela, inteira dentro do cartão, à esquerda do meio; a foto, à direita.
+          expect(tela.left).toBeGreaterThan(disco.left);
+          expect(tela.top).toBeGreaterThan(disco.top);
+          expect(tela.right).toBeLessThan(disco.left + disco.width / 2);
+          expect(foto.left + foto.width / 2).toBeGreaterThan(disco.left + disco.width / 2);
+          // A cabeça passa do alto do cartão, e a foto encosta embaixo.
+          expect(foto.top).toBeLessThan(disco.top - 20);
+          expect(foto.bottom).toBeCloseTo(disco.bottom, 0);
+          // A etiqueta fica na borda de baixo, longe da tela, e o bot pisa na de cima.
+          expect(etiqueta.top + etiqueta.height / 2).toBeCloseTo(disco.bottom, 0);
+          expect(etiqueta.top - tela.bottom).toBeGreaterThan(4);
+          expect(Math.abs(bot.bottom - disco.top)).toBeLessThanOrEqual(3);
+        }
+      });
+
+    for (const width of [...LARGURAS_DO_CARTAO, 389, 439, 440])
+      test(`R-07, R-14: a ${width} px, os botões do cartão têm 44 × 44 px, e nenhum fica sozinho numa fila`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(caminho);
+        await page.evaluate(() => document.fonts.ready);
+        const { texto, botoes } = await cartao(page);
+        expect(Math.min(...botoes.map((caixa) => caixa.width))).toBeGreaterThanOrEqual(44);
+        expect(Math.min(...botoes.map((caixa) => caixa.height))).toBeGreaterThanOrEqual(44);
+        expect(porFila(botoes)).toEqual(width >= umaFilaDesde ? [5] : [3, 2]);
+        expect(Math.min(...botoes.map(({ left }) => left))).toBeCloseTo(texto.left, 0);
+        expect(Math.max(...botoes.map(({ right }) => right))).toBeCloseTo(texto.right, 0);
+      });
+
+    test('R-07: a 390 × 780 px, do título ao "Vamos começar" cabe tudo na primeira tela', async ({
       page,
     }) => {
+      await page.setViewportSize({ width: 390, height: 780 });
       await page.goto(caminho);
-      // De 900 px em diante, a foto fica ao lado.
-      const foto = (page.viewportSize()?.width ?? 0) < 900 ? ', .topo-palco' : '';
-      const partes = page.locator(`.topo h1, .topo-apoio, .topo-acao, .topo-escolha${foto}`);
-      const saltos = await partes.evaluateAll((lista) =>
-        lista.slice(1).map((parte, i) => {
-          const deCima = lista[i]?.getBoundingClientRect().bottom ?? Infinity;
-          return parte.getBoundingClientRect().top - deCima;
-        }),
-      );
-      expect(saltos).toHaveLength(foto ? 4 : 3);
-      expect(Math.min(...saltos)).toBeGreaterThan(10);
+      await page.evaluate(() => document.fonts.ready);
+      const { titulo, acao } = await cartao(page);
+      expect(titulo.top).toBeGreaterThan(0);
+      expect(acao.bottom).toBeLessThanOrEqual(780);
     });
 
     // A 980 e a 1120 px, em janela baixa, os botões em inglês chegam mais perto do notebook.
@@ -402,7 +487,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
         expect(mudadas).toEqual([]);
       });
 
-    for (const width of [360, 1280])
+    for (const width of [360, 768, 1280])
       test(`R-07: a ${width} px, a foto não desloca o resto ao carregar`, async ({ page }) => {
         let soltar = () => {};
         const presa = new Promise<void>((pronto) => {
@@ -454,7 +539,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(quebradas).toEqual([]);
     });
 
-    for (const width of [320, 900, 1100, 1280, 1920])
+    for (const width of [320, 390, 900, 1100, 1280, 1920])
       test(`R-14: a ${width} px, com o texto espaçado, nada é cortado nem cruza o desenho`, async ({
         page,
       }) => {
@@ -553,13 +638,13 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(Math.abs((await altura('.topo-entra i:first-child')) - meio)).toBeLessThan(10);
     });
 
-    test('R-07: abaixo de 900 px, os botões vêm logo depois da etiqueta, sem um vão', async ({
+    test('R-07: de 560 a 899 px, os botões vêm logo depois da etiqueta, sem um vão', async ({
       page,
     }) => {
       await semMovimento(page);
       await page.goto(caminho);
       const vaos: number[] = [];
-      for (const width of [320, 360, 489, 600, 768, 899]) {
+      for (const width of [560, 600, 768, 899]) {
         await page.setViewportSize({ width, height: 800 });
         vaos.push(
           await page.evaluate(() => {
@@ -569,7 +654,7 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
           }),
         );
       }
-      expect(vaos).toEqual(Array(6).fill(18));
+      expect(vaos).toEqual(Array(4).fill(18));
     });
 
     test('R-07: cada serviço mostra só a tela dele, inteira', async ({ page }) => {
@@ -825,20 +910,22 @@ test('R-07: a tela que sai esmaece com o conteúdo dela', async ({ page }) => {
   expect(saida.aVista).toBe(true);
 });
 
-// Quem recarrega ou volta de outra página continua onde estava.
-test('recarregar no meio da página não a leva de volta ao topo', async ({ page }) => {
+// Quem volta de outra página continua onde estava. Quem recarrega recomeça do topo: abertura.spec.ts.
+test('voltar pelo histórico ao meio da página não a leva ao topo', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
   // O WebKit só guarda o lugar um pouco depois de a rolagem parar.
   await page.evaluate(() => new Promise((pronto) => setTimeout(pronto, 500)));
-  await page.reload();
+  await page.goto('/404.html');
+  await page.goBack();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
 });
 
 for (const { width, parte } of [
-  { width: 360, parte: 0.45 },
+  // Até 559 px, o disco é o cartão, mais largo.
+  { width: 390, parte: 0.334 },
   { width: 768, parte: 0.45 },
   { width: 900, parte: 0.471 },
 ])
@@ -854,32 +941,18 @@ for (const { width, parte } of [
     expect(Math.abs(medida - parte)).toBeLessThanOrEqual(0.002);
   });
 
-for (const { caminho, umaFila } of [
-  { caminho: '/', umaFila: [500, 560, 768, 899] },
-  { caminho: '/en/', umaFila: [560, 768, 899] },
-]) {
-  for (const width of umaFila)
+for (const caminho of ['/', '/en/'])
+  for (const width of [560, 768, 899])
     test(`R-07: em ${caminho}, a ${width} px, os botões ficam numa fila, à direita, embaixo do disco`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 1024 });
       await page.goto(caminho);
-      const { filas, direita, disco } = await filaDeBotoes(page);
-      expect(filas).toBe(1);
-      expect(Math.abs(direita - disco)).toBeLessThanOrEqual(1);
+      await expect(page.locator('.topo-disco')).toHaveCSS('border-radius', '50%');
+      const { botoes, disco } = await cartao(page);
+      expect(porFila(botoes)).toEqual([5]);
+      expect(Math.max(...botoes.map(({ right }) => right))).toBeCloseTo(disco.right, 0);
     });
-
-  for (const width of [360, 480])
-    test(`R-07: em ${caminho}, a ${width} px, as duas filas de botões começam embaixo do texto`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(caminho);
-      const { filas, esquerda, texto } = await filaDeBotoes(page);
-      expect(filas).toBe(2);
-      expect(Math.abs(esquerda - texto)).toBeLessThanOrEqual(1);
-    });
-}
 
 test('R-07: o toque no topo não pisca a seção, e os botões dela ainda piscam', async ({ page }) => {
   await page.goto('/');
@@ -944,8 +1017,11 @@ for (const { width, menor, maior } of [
   });
 }
 
-test('R-06: o bot fica parado no ombro do disco, à esquerda da foto', async ({ page }) => {
+test('R-06: de 560 px em diante, o bot fica parado no ombro do disco, à esquerda da foto', async ({
+  page,
+}) => {
   await semMovimento(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto('/');
   const bot = await page.locator('.topo .bot svg').boundingBox();
   const disco = await page.locator('.topo-disco').boundingBox();
@@ -954,21 +1030,24 @@ test('R-06: o bot fica parado no ombro do disco, à esquerda da foto', async ({ 
   expect(Math.abs(bot.y + bot.height - disco.y - disco.height * 0.124 - 2)).toBeLessThan(1);
 });
 
-test('R-06: sem o ponteiro por perto, o bot olha para o rosto', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
-  const bot = await page.locator('.topo .bot').boundingBox();
-  const disco = await page.locator('.topo-disco').boundingBox();
-  if (!bot || !disco) throw new Error('falta o bot ou o disco');
-  const x = disco.x + disco.width * 0.6 - bot.x - bot.width / 2;
-  const y = disco.y + disco.height * 0.4 - bot.y - bot.height / 2;
-  // O começo do desenho muda com o olhar, e não com o piscar.
-  const ponto = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number) ?? [];
-  const esperado = ponto(olho(-1, mirar(x, y)));
-  await expect(async () => {
-    await page.keyboard.press('Shift');
-    const agora = ponto(await page.locator('.topo .bot path').first().getAttribute('d'));
-    expect(agora[0]).toBeCloseTo(esperado[0] ?? NaN, 0);
-    expect(agora[1]).toBeCloseTo(esperado[1] ?? NaN, 0);
-  }).toPass({ timeout: 10_000 });
-});
+for (const width of [390, 1280])
+  test(`R-06: a ${width} px, sem o ponteiro por perto, o bot olha para o rosto`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const bot = await page.locator('.topo .bot').boundingBox();
+    const disco = await page.locator('.topo-disco').boundingBox();
+    if (!bot || !disco) throw new Error('falta o bot ou o disco');
+    const x = disco.x + disco.width * 0.6 - bot.x - bot.width / 2;
+    const y = disco.y + disco.height * 0.4 - bot.y - bot.height / 2;
+    // O começo do desenho muda com o olhar, e não com o piscar.
+    const ponto = (desenho: string | null) => desenho?.slice(1).split(/[ L]/, 2).map(Number) ?? [];
+    const esperado = ponto(olho(-1, mirar(x, y)));
+    await expect(async () => {
+      await page.keyboard.press('Shift');
+      const agora = ponto(await page.locator('.topo .bot path').first().getAttribute('d'));
+      expect(agora[0]).toBeCloseTo(esperado[0] ?? NaN, 0);
+      expect(agora[1]).toBeCloseTo(esperado[1] ?? NaN, 0);
+    }).toPass({ timeout: 10_000 });
+  });

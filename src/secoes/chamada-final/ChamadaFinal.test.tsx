@@ -6,19 +6,17 @@ import { en } from '../../textos/en';
 import { pt } from '../../textos/pt';
 import { ChamadaFinal } from './ChamadaFinal';
 
-it('R-03: em português, a seção mostra o título, o apoio e a linha do botão aprovados', () => {
+it('R-03: em português, a seção mostra só o título e a frase aprovados', () => {
   expect(cabecaDe(<ChamadaFinal textos={pt} />)).toEqual([
     'Traga o problema.',
-    'São 30 minutos de consultoria gratuita, focados na sua operação.',
-    'Pelo WhatsApp.',
+    'Você vai ter uma reunião diretamente comigo, onde ofereço uma consultoria gratuita na sua operação.',
   ]);
 });
 
-it('R-03: em inglês, a seção mostra o título, o apoio e a linha do botão aprovados', () => {
+it('R-03: em inglês, a seção mostra só o título e a frase aprovados', () => {
   expect(cabecaDe(<ChamadaFinal textos={en} />)).toEqual([
     'Bring the problem.',
-    'A free 30-minute consultation, focused on your operation.',
-    'On WhatsApp.',
+    'You’ll have a meeting directly with me, where I offer a free consultation on your operation.',
   ]);
 });
 

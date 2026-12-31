@@ -11,7 +11,7 @@ export const topo = {
   apoio: 'Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha.',
   // O nome do grupo de botões, para o leitor de tela.
   escolha: 'Escolher o serviço',
-  etiqueta: 'Ivy Gabriel · Engenheiro de Software',
+  etiqueta: 'Engenheiro de Software',
   // Igual nas duas línguas, por escolha da pessoa.
   foto: 'Foto de Ivy Gabriel de perfil',
 } as const;
