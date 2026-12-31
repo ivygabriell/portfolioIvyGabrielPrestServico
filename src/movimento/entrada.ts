@@ -144,5 +144,16 @@ export const blocosEmSequencia = comoRef((grupo) => {
     });
   };
   // No primeiro pixel: uma lista mais alta que a tela nunca mostraria uma parte grande dela.
-  return entrarUmaVez(grupo, { partes, visivel: 0, mover });
+  const terminar = entrarUmaVez(grupo, { partes, visivel: 0, mover });
+  // Quem aperta um bloco que ainda espera já está em cima dele: se a entrada começasse antes de a pessoa
+  // soltar, ela o tiraria de baixo do ponteiro.
+  const fim = new AbortController();
+  const apertar = () => {
+    if (partes.some(({ dataset }) => dataset.espera !== undefined)) terminar();
+  };
+  grupo.addEventListener('pointerdown', apertar, { signal: fim.signal });
+  return () => {
+    fim.abort();
+    terminar();
+  };
 });

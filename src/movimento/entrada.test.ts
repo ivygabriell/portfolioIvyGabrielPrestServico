@@ -309,6 +309,16 @@ const apertar = (alvo: Element | null, button = 0) =>
   alvo?.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { button }));
 const estados = () => pedidas.map(({ estado }) => estado);
 
+it('R-14: o aperto num bloco que espera mostra todos na hora, e nenhum sai do lugar depois', () => {
+  const lista = montar(LISTA);
+  blocosEmSequencia(lista);
+  avisar(0);
+  apertar(lista.querySelector('a'));
+  expect(esperando()).toBe(0);
+  avisarAtrasado(1);
+  expect(pedidas).toEqual([]);
+});
+
 it.each(['pointerup', 'pointercancel'])(
   'R-14: a entrada para enquanto a pessoa aperta um bloco e segue no %s, sem recomeçar o que acabou',
   (soltar) => {
