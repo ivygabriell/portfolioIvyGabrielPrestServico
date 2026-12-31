@@ -45,6 +45,13 @@ const comLugar = (aberta: boolean, abrir: () => void) => (texto: HTMLElement | n
   const lugar = texto?.cloneNode(true) as HTMLElement;
   lugar.className = 'servicos-lugar';
   lugar.removeAttribute('hidden');
+  // Só o tamanho dos botões: na página, cada ação existe uma vez.
+  for (const botao of lugar.querySelectorAll('a, button')) {
+    const caixa = document.createElement('span');
+    caixa.className = botao.className;
+    caixa.append(...botao.childNodes);
+    botao.replaceWith(caixa);
+  }
   texto?.after(lugar);
   return () => {
     soltar();

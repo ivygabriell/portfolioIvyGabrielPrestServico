@@ -167,7 +167,9 @@ it('R-08: cada frase aponta para o serviço, a explicação e a ação dela', ()
     const painel = document.getElementById(botao.getAttribute('aria-controls') ?? '');
     return [
       botao.textContent,
-      ...[...(painel?.querySelectorAll('.servicos-texto p') ?? [])].map((parte) => parte.textContent),
+      ...[...(painel?.querySelectorAll('.servicos-texto p') ?? [])].map(
+        (parte) => parte.textContent,
+      ),
       painel?.querySelector('.botao')?.textContent,
     ];
   });
