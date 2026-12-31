@@ -165,6 +165,8 @@ Provada em [ia.spec.ts](../../../../../tests/tela/ia.spec.ts).
 
 Conversa, proposta, construção e entrega, desenhadas por uma linha que segue a rolagem. Rolar de volta desfaz o desenho. Para o leitor de tela, é sempre uma lista ordenada de quatro itens.
 
+Embaixo delas, uma linha fala com quem já tem algo pronto ou pela metade: o trabalho começa pela análise do que dá para aproveitar e segue até melhorar ou finalizar. Ela fica à vista durante toda a rolagem, também numa janela baixa.
+
 Provada em [como-funciona.spec.ts](../../../../../tests/tela/como-funciona.spec.ts) e [linha.test.ts](../../../../../src/secoes/como-funciona/linha.test.ts).
 
 ### R-10 · Sob medida
