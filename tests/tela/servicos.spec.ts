@@ -763,10 +763,9 @@ test('R-08: a janela que muda no meio da subida do texto não deixa a seção ma
       subida.finish();
       dispatchEvent(new Event('resize'));
     });
-  await page.waitForFunction(() => {
-    const animacoes = document.querySelector('#servicos')?.getAnimations({ subtree: true }) ?? [];
-    return !animacoes.some((animacao) => animacao instanceof CSSTransition);
-  });
+  await page.waitForFunction(
+    () => document.querySelector('.servicos-lista')?.getAnimations().length === 0,
+  );
   expect(await altura()).toBeCloseTo(antes, 1);
 });
 
