@@ -6,4 +6,4 @@ O site de serviços é a página em que Ivy Gabriel, Engenheiro de Software, ven
 
 Este documento serve a quem vai manter, revisar ou estudar o projeto. Ele traz as regras de negócio, cada uma com um exemplo e o teste que a prova, a arquitetura, as decisões, a operação e a referência dos comandos. O texto completo de cada requisito está em [requisitos.md](../../../../../processo/requisitos.md).
 
-O site ainda não está publicado. As fotos aparecem aqui como silhuetas, e os trabalhos são projetos demonstrativos: nenhum deles é de um cliente.
+O site está no ar, em endereço provisório. As fotos aparecem aqui como silhuetas, e os trabalhos são projetos demonstrativos: nenhum deles é de um cliente.

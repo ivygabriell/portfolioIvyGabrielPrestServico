@@ -7,6 +7,7 @@ import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { esperarMarca } from './apoio/marca';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -246,12 +247,12 @@ for (const { caminho, textos } of PAGINAS) {
     expect(lido.split('\n').filter((linha) => /^- /.test(linha))).toHaveLength(4);
   });
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`R-14, R-18: em ${caminho}, no tema ${colorScheme}, o axe não acusa nada depois da chegada`, async ({
+  for (const tema of ['claro', 'escuro'] as const) {
+    test(`R-14, R-18: em ${caminho}, no tema ${tema}, o axe não acusa nada depois da chegada`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme });
       await abrir(page, caminho);
+      await escolherTema(page, tema);
       await rolar(page, '.ia-cena', 0.5, 0.5);
       await expect(cena(page)).toHaveAttribute('data-cena', 'encaixou', { timeout: 10_000 });
       expect(await violacoesDoAxe(page)).toEqual([]);

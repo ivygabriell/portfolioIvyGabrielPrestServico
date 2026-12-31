@@ -5,6 +5,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -102,12 +103,12 @@ for (const { caminho, textos } of PAGINAS) {
     }
   });
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`R-14: em ${caminho}, no tema ${colorScheme}, o axe não acusa a seção depois da cena`, async ({
+  for (const tema of ['claro', 'escuro'] as const) {
+    test(`R-14: em ${caminho}, no tema ${tema}, o axe não acusa a seção depois da cena`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme });
       await abrirNaEspera(page, caminho);
+      await escolherTema(page, tema);
       await mostrarParte(page, 1);
       await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
       await terminar(page);
@@ -272,15 +273,13 @@ for (const { width, height, pronto, construido } of [
     expect(await larguras).toEqual([pronto, construido]);
   });
 
-test('R-10: no papel, mesmo na espera, os motivos se leem, e a marca some com os aparelhos', async ({
+test('R-10: no papel, mesmo na espera, os motivos se leem, e os aparelhos somem', async ({
   page,
 }) => {
   await abrirNaEspera(page);
-  await expect(page.locator('.medida-marca')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   // O traço branco do primeiro ícone sumiria sem o fundo, que o papel não tem.
   await expect(page.locator('.medida-motivos svg').first()).toHaveCSS('stroke', 'rgb(27, 22, 19)');
-  await expect(page.locator('.medida-marca')).toBeHidden();
   await expect(desenho(page)).toBeHidden();
   await expect(page.locator('.medida-motivos')).toBeVisible();
 });
@@ -334,7 +333,6 @@ test('R-10: com movimento reduzido, tudo aparece pronto e "Ver de novo" some', a
   await desenho(page).scrollIntoViewIfNeeded();
   await expect(desenho(page)).toBeInViewport();
   expect(await opacidades(page)).toEqual(['1', '1', '1']);
-  await expect(page.locator('.medida-marca')).toBeVisible();
   await expect(page.locator('.medida-repetir')).toBeHidden();
 });
 
@@ -345,7 +343,6 @@ test.describe('sem JavaScript', () => {
     await page.goto('/');
     expect(await opacidades(page)).toEqual(['1', '1', '1']);
     await expect(page.locator('#medida').getByRole('heading', { level: 3 })).toHaveCount(5);
-    await expect(page.locator('.medida-marca')).toBeVisible();
     await expect(page.locator('.medida-repetir')).toBeHidden();
   });
 });

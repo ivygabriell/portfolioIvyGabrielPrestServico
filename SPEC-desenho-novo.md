@@ -12,7 +12,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 | Trava da produção | faltar chat, foto ou endereço                  | faltar número do WhatsApp, uma das fotos ou endereço                               | R-02                   |
 | Seções            | sete                                           | nove, com Trabalhos e IA na sua operação                                           | R-17, R-20             |
 | Abertura          | nenhuma                                        | o nome em tela cheia, por 2 segundos                                               | R-19                   |
-| Tema              | só claro                                       | claro e escuro                                                                     | R-18                   |
+| Tema              | só claro                                       | claro e escuro; abre sempre no claro (2026-12-30)                                  | R-18                   |
 | Sob medida        | uma chave entre pronta e sob medida            | o pronto ao lado de algo que se constrói                                           | R-10                   |
 | Movimento         | só os bots                                     | títulos, menu e blocos também                                                      | R-21                   |
 | Som               | nenhum                                         | efeitos curtos, só em resposta a um clique, com botão para desligar                | R-22                   |
@@ -24,7 +24,7 @@ Os textos estão em `processo/textos-desenho-novo.md`; cada tarefa passa a sua s
 
 - **Número do WhatsApp.** O build lê a variável `WHATSAPP` ou, no computador da pessoa, `privado/whatsapp.txt`, que o Git ignora. O número aparece no HTML publicado, porque é assim que o link funciona, mas não entra no repositório, nos testes nem nas capturas. Os testes usam um número falso que o `check:privado` aceite.
 - **Botão.** Com número, é um link comum para o WhatsApp, e por isso funciona sem JavaScript. Sem número, só na prévia, mostra o aviso. O ponto único é o `src/conversa.ts`.
-- **Tema.** As cores saem de propriedades CSS, e `prefers-color-scheme` escolhe o tema antes da primeira pintura, sem script em linha. O botão põe um atributo no `<html>`, que vale até a página fechar. Nada é guardado.
+- **Tema.** As cores saem de propriedades CSS. A página abre sempre no claro, qualquer que seja o tema do aparelho (2026-12-30). O botão põe um atributo no `<html>`, que troca para o escuro e vale até a página fechar. Nada é guardado.
 - **Abertura (R-19).** Um script externo pequeno, carregado antes da primeira pintura, decide se ela aparece, porque a política de conteúdo não aceita script em linha. O texto da página já está no HTML por baixo. Se ela piorar o LCP além da meta, quem muda é a abertura, não a meta.
 - **Movimento (R-21).** O HTML já traz os títulos inteiros. O script separa as letras só na hora de animar e devolve o texto normal no fim. O estado escondido só existe depois que o script roda, para nada sumir sem ele. A base comum vem antes das seções; cada seção só a usa.
 - **Fotos (R-07, R-11).** São duas: `privado/foto-topo.webp`, de perfil, e `privado/foto.webp`, de frente. Cada uma tem a sua silhueta, usada quando o arquivo falta e em todo teste e captura. A do topo carrega junto com a página, com prioridade e em mais de um tamanho, porque pode ser o maior elemento da abertura; a de Sobre mim carrega só perto da tela.

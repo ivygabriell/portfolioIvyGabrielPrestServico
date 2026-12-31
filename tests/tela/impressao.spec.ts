@@ -2,6 +2,7 @@
 // lê não pode depender deles. O que cada seção mostra ou esconde no papel está no teste dela.
 import type { Page } from '@playwright/test';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 /** O contraste mínimo de um texto comum com o papel branco. */
 const MINIMO = 4.5;
@@ -46,9 +47,9 @@ const ilegiveis = (page: Page) =>
 for (const caminho of ['/', '/en/']) {
   test(`R-14: em ${caminho}, no papel, todo texto e ícone se lê sem o fundo`, async ({ page }) => {
     // Quem usa o tema escuro também imprime em papel branco.
-    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(caminho);
-    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    await escolherTema(page, 'escuro');
+    await page.emulateMedia({ media: 'print' });
     expect(await ilegiveis(page)).toEqual([]);
   });
 }
@@ -57,9 +58,9 @@ test('R-14, R-16: na página não encontrada, no papel, todo texto e ícone se l
   page,
   guarda,
 }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
   await guarda.abrir404(page, '/nao-existe/');
-  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await escolherTema(page, 'escuro');
+  await page.emulateMedia({ media: 'print' });
   expect(await ilegiveis(page)).toEqual([]);
 });
 

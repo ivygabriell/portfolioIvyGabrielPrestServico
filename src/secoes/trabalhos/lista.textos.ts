@@ -7,7 +7,7 @@ import type { trabalhos } from './pt';
 export interface Trabalho {
   /** A tela de exemplo, de src/aparelhos/telas/. */
   tela: NomeDaTela;
-  /** Onde mora o site dele. Vazio, a prévia avisa ao clicar e a produção esconde o trabalho. */
+  /** Onde mora o site dele. Vazio, o clique mostra um aviso no lugar de abrir o site. */
   endereco: string;
   textos: Record<Idioma, { nome: string; frase: string }>;
 }

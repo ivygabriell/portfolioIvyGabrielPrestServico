@@ -5,6 +5,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const CORES = ['rgb(45, 79, 209)', 'rgb(240, 179, 35)', 'rgb(242, 74, 29)', 'rgb(30, 122, 87)'];
 const BRANCO = 'rgb(255, 255, 255)';
@@ -176,13 +177,13 @@ for (const [caminho, textos] of [['/', pt] as const, ['/en/', en] as const]) {
       });
 
       // Uma medida da página inteira por teste: cada seção nova a deixa mais demorada.
-      for (const [{ nome, texto }, colorScheme] of [
-        ...etapas.map((dados) => [dados, 'light'] as const),
-        [etapas[3], 'dark'] as const,
+      for (const [{ nome, texto }, tema] of [
+        ...etapas.map((dados) => [dados, 'claro'] as const),
+        [etapas[3], 'escuro'] as const,
       ])
-        test(`R-14: em ${nome}, no tema ${colorScheme}, o axe não acusa nada`, async ({ page }) => {
-          await page.emulateMedia({ colorScheme });
+        test(`R-14: em ${nome}, no tema ${tema}, o axe não acusa nada`, async ({ page }) => {
           await page.goto(caminho);
+          await escolherTema(page, tema);
           await etapa(page, nome).press('Enter');
           await expect(frases(page)).toHaveText([texto]);
           expect(await violacoesDoAxe(page)).toEqual([]);

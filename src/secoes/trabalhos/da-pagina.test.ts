@@ -21,11 +21,11 @@ const abrir = (arquivo: string) =>
   new DOMParser().parseFromString(paginas.get(arquivo) ?? '', 'text/html');
 
 it('R-17: em português, o navegador lê do HTML a mesma lista do build', () => {
-  expect(lerLista(abrir('index.html'))).toEqual(montarLista(LISTA, 'pt-BR', true));
+  expect(lerLista(abrir('index.html'))).toEqual(montarLista(LISTA, 'pt-BR'));
 });
 
 it('R-17: em inglês, o navegador lê do HTML a mesma lista do build', () => {
-  expect(lerLista(abrir('en/index.html'))).toEqual(montarLista(LISTA, 'en', true));
+  expect(lerLista(abrir('en/index.html'))).toEqual(montarLista(LISTA, 'en'));
 });
 
 it('R-17: a página sem Trabalhos dá uma lista vazia', () => {
@@ -54,20 +54,21 @@ const COM_E_SEM: Categoria[] = [
   },
 ];
 
-it('R-17: na produção, a lista traz só o que tem endereço, na língua da página', () => {
-  expect(montarLista(COM_E_SEM, 'en', false)).toEqual([
+it('R-17: a lista traz também o que não tem endereço, na língua da página', () => {
+  expect(montarLista(COM_E_SEM, 'en')).toEqual([
     {
       id: 'sites',
       cor: 'laranja',
       trabalhos: [
         { tela: 'site', endereco: 'https://loja.example/', nome: 'Store', frase: 'One.' },
+        { tela: 'cafe', endereco: '', nome: 'Coffee', frase: 'Two.' },
       ],
     },
   ]);
 });
 
 it('R-17: o endereço de cada trabalho volta do HTML como estava, e o vazio continua vazio', () => {
-  const lista = montarLista(COM_E_SEM, 'pt-BR', true);
+  const lista = montarLista(COM_E_SEM, 'pt-BR');
   document.body.innerHTML = renderToStaticMarkup(
     createElement(ListaDaPagina, { value: lista }, createElement(Trabalhos, { textos: pt })),
   );
@@ -76,4 +77,9 @@ it('R-17: o endereço de cada trabalho volta do HTML como estava, e o vazio cont
     '',
   ]);
   expect(lerLista(document)).toEqual(lista);
+});
+
+it('R-17: todo endereço da lista está vazio ou é completo, com https', () => {
+  const enderecos = LISTA.flatMap(({ trabalhos }) => trabalhos.map(({ endereco }) => endereco));
+  expect(enderecos.filter((endereco) => !/^(https:\/\/[^ ]+)?$/.test(endereco))).toEqual([]);
 });

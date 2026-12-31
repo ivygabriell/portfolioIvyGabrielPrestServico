@@ -23,10 +23,10 @@ const RAIZ = join(AQUI, '../../..');
 const DESENHOS = ['banner', 'pecas', 'capa'];
 const COMPUTADOR = { width: 1280, height: 720 };
 const CAPTURAS = {
-  topo: { tema: 'light' },
-  servicos: { tema: 'light', secao: '#servicos' },
-  trabalhos: { tema: 'light', secao: '#trabalhos' },
-  escuro: { tema: 'dark', secao: '#medida' },
+  topo: {},
+  servicos: { secao: '#servicos' },
+  trabalhos: { secao: '#trabalhos' },
+  escuro: { escuro: true, secao: '#medida' },
 };
 const DEMONSTRACAO = 'demonstracao';
 
@@ -96,15 +96,22 @@ function conferirSite(pasta) {
 
 /** Com movimento reduzido: cada seção aparece no estado final, igual a cada vez. */
 async function capturar(navegador, endereco, nome) {
-  const { tema, secao } = CAPTURAS[nome];
+  const { escuro, secao } = CAPTURAS[nome];
   const pagina = await navegador.newPage({
-    colorScheme: tema,
     reducedMotion: 'reduce',
     deviceScaleFactor: 2,
     viewport: COMPUTADOR,
   });
   pagina.setDefaultTimeout(PRAZO);
   await pagina.goto(endereco);
+  if (escuro) {
+    // O site abre sempre no claro: quem troca é o botão, depois de o React assumir a página.
+    await pagina.waitForFunction(() =>
+      Object.keys(document.body).some((chave) => chave.startsWith('__react')),
+    );
+    await pagina.getByRole('button', { name: 'Tema escuro' }).click();
+    await pagina.locator('html[data-tema="escuro"]').waitFor();
+  }
   if (secao) await pagina.locator(secao).evaluate((parte) => parte.scrollIntoView());
   await pagina.mouse.move(5, COMPUTADOR.height - 5);
   await pagina.waitForLoadState('networkidle');

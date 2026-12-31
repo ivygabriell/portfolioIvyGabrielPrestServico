@@ -8,6 +8,7 @@ import { FOLGA } from './apoio/folga';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
 /** As dos celulares, e as de perto de onde o apoio e a fila de botões mudam de linha. */
@@ -61,7 +62,7 @@ const filaDeBotoes = (page: Page) =>
 const lugares = (page: Page) =>
   page.evaluate(() => {
     const partes =
-      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, .topo-marca, #servicos';
+      '.topo-linha, .topo-apoio, .topo-acao, .topo button, .topo-disco, .topo-etiqueta, #servicos';
     return [...document.querySelectorAll(partes)]
       .map((parte) => parte.getBoundingClientRect())
       .map(({ x, y }) => [Math.round(x), Math.round(y)])
@@ -69,8 +70,8 @@ const lugares = (page: Page) =>
   });
 
 /**
- * Os textos e botões à vista que o desenho do topo cobre: o disco, o bot, a tela, a etiqueta e a
- * marca. O menu fechado do celular fica por cima do disco, mas invisível, e não conta.
+ * Os textos e botões à vista que o desenho do topo cobre: o disco, o bot, a tela e a etiqueta. O
+ * menu fechado do celular fica por cima do disco, mas invisível, e não conta.
  */
 const cobertos = (page: Page) =>
   page.evaluate(() => {
@@ -78,7 +79,7 @@ const cobertos = (page: Page) =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const daTela = (seletor: string) => [...document.querySelectorAll(seletor)];
     const desenho = daTela(
-      '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-marca, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
+      '.topo .bot svg, .topo-disco, .topo-etiqueta, .topo-tela[data-escolhida="true"] :is(.notebook, .celular)',
     );
     const textos =
       '.topo-linha, .topo-palavra, .topo-apoio, .topo button, header a, header button, #servicos h2';
@@ -155,7 +156,7 @@ const mudamDeLinha = (page: Page) =>
     // A letra média tem 0,45 da altura.
     const porLetra = 0.45 * folga;
     const TEXTOS =
-      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo-etiqueta, .topo-marca, .topo button';
+      '.topo-entra, .topo-linha, .topo-apoio, .topo .botao, .topo-etiqueta, .topo button';
     const partes = [...document.querySelectorAll<HTMLElement>(TEXTOS)];
     const contar = (caixas: Iterable<DOMRect>) => {
       const altos: number[] = [];
@@ -275,12 +276,13 @@ for (const { caminho, textos } of [
       await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(0);
     });
 
-    for (const colorScheme of ['light', 'dark'] as const)
-      test(`R-07, R-18: no tema ${colorScheme}, cada escolha troca a cor da palavra, do disco, do botão e do bot`, async ({
+    for (const tema of ['claro', 'escuro'] as const)
+      test(`R-07, R-18: no tema ${tema}, cada escolha troca a cor da palavra, do disco, do botão e do bot`, async ({
         page,
       }) => {
-        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(caminho);
+        await escolherTema(page, tema);
         for (const [i, { nome, palavra }] of servicos.entries()) {
           const cor = CORES[i] ?? '';
           await botao(page, nome).click();
@@ -469,21 +471,19 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       });
 
     // Uma medida da página inteira por teste: as seis juntas chegavam perto do limite de tempo.
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${colorScheme}`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+    for (const tema of ['claro', 'escuro'] as const) {
+      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${tema}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(caminho);
+        await escolherTema(page, tema);
         expect(await violacoesDoAxe(page)).toEqual([]);
       });
 
       for (const nome of nomes)
-        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${colorScheme}`, async ({
-          page,
-        }) => {
-          await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${tema}`, async ({ page }) => {
+          await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.goto(caminho);
+          await escolherTema(page, tema);
           await escolher(page, nome);
           expect(await violacoesDoAxe(page)).toEqual([]);
         });
@@ -552,14 +552,30 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       expect(Math.abs((await altura('.topo-entra i:first-child')) - meio)).toBeLessThan(10);
     });
 
-    test('R-07: cada serviço mostra só a tela dele, inteira, e a marca de exemplo', async ({
+    test('R-07: abaixo de 900 px, os botões vêm logo depois da etiqueta, sem um vão', async ({
       page,
     }) => {
       await semMovimento(page);
       await page.goto(caminho);
+      const vaos: number[] = [];
+      for (const width of [320, 360, 489, 600, 768, 899]) {
+        await page.setViewportSize({ width, height: 800 });
+        vaos.push(
+          await page.evaluate(() => {
+            const caixa = (seletor: string) =>
+              document.querySelector(seletor)?.getBoundingClientRect() ?? new DOMRect(0, NaN);
+            return Math.round(caixa('.topo-escolha').top - caixa('.topo-etiqueta').bottom);
+          }),
+        );
+      }
+      expect(vaos).toEqual(Array(6).fill(18));
+    });
+
+    test('R-07: cada serviço mostra só a tela dele, inteira', async ({ page }) => {
+      await semMovimento(page);
+      await page.goto(caminho);
       const aVista = page.locator('.topo-tela').filter({ visible: true });
       await expect(aVista).toHaveClass('topo-tela topo-tela-ia');
-      await expect(page.locator('.topo-marca')).toHaveText(topo.marca);
       const telas = ['ia', 'auto', 'sistema', 'atendimento', 'site'];
       for (const [i, nome] of nomes.entries()) {
         await botao(page, nome).click();
@@ -692,22 +708,16 @@ test('R-14: no alto contraste, o escolhido tem borda, também com o foco', async
 
 const CLARO = { comContorno: ['Sistema', 'Site'], borda: 'rgb(163, 150, 138)' };
 const ESCURO = { comContorno: ['IA'], borda: 'rgb(125, 113, 104)' };
-// O escuro do aparelho e o do botão são dois blocos no CSS: um não pode mudar sem o outro.
-for (const { tema, colorScheme, peloBotao, comContorno, borda } of [
-  { tema: 'claro do aparelho', colorScheme: 'light', peloBotao: false, ...CLARO },
-  { tema: 'escuro do aparelho', colorScheme: 'dark', peloBotao: false, ...ESCURO },
-  { tema: 'claro do botão', colorScheme: 'dark', peloBotao: true, ...CLARO },
-  { tema: 'escuro do botão', colorScheme: 'light', peloBotao: true, ...ESCURO },
+for (const { tema, comContorno, borda } of [
+  { tema: 'claro', ...CLARO },
+  { tema: 'escuro', ...ESCURO },
 ] as const)
-  test(`R-14, R-18: no ${tema}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
+  test(`R-14, R-18: no tema ${tema}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    if (peloBotao) {
-      await page.getByRole('button', { name: pt.temaEscuro }).click();
-      await expect(page.locator('html')).toHaveAttribute('data-tema', tema.split(' ')[0] ?? '');
-    }
+    await escolherTema(page, tema);
     // A borda dos que não estão escolhidos, no começo todos eles.
     for (const nome of ['IA', 'Site'])
       await expect(botao(page, nome)).toHaveCSS(

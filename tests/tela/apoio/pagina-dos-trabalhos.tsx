@@ -1,7 +1,6 @@
 // Uma página só de teste, com Trabalhos em todas as quantidades de cartões (R-17). A lista é daqui: a
 // do site muda sem mexer nos testes. Os textos têm o tamanho dos maiores do site.
 import type { NomeDaTela } from '../../../src/aparelhos/telas';
-import { Previa } from '../../../src/previa';
 import { BotaoDeTema } from '../../../src/layout/BotaoDeTema';
 import { Documento } from '../../../src/paginas/Documento';
 import '../../../src/componentes/botao.css';
@@ -47,7 +46,7 @@ const TODAS: Categoria[] = [
     trabalhos: cartoes(['rotina', 'site', 'pousada', 'cafe', 'painel', 'producao']),
   },
 ];
-/** Na prévia, com dois trabalhos ainda sem endereço. */
+/** Dois trabalhos ainda sem endereço. */
 const SEM_ENDERECO: Categoria[] = [
   {
     id: 'sistemas',
@@ -57,9 +56,9 @@ const SEM_ENDERECO: Categoria[] = [
 ];
 
 const CASOS = [
-  { caso: 'pt', textos: pt, lista: TODAS, previa: false },
-  { caso: 'en', textos: en, lista: TODAS, previa: false },
-  { caso: 'sem-endereco', textos: en, lista: SEM_ENDERECO, previa: true },
+  { caso: 'pt', textos: pt, lista: TODAS },
+  { caso: 'en', textos: en, lista: TODAS },
+  { caso: 'sem-endereco', textos: en, lista: SEM_ENDERECO },
 ];
 
 export function Pagina() {
@@ -70,13 +69,11 @@ export function Pagina() {
       </header>
       <main>
         <h1>Bancada dos trabalhos</h1>
-        {CASOS.map(({ caso, textos, lista, previa }) => (
+        {CASOS.map(({ caso, textos, lista }) => (
           <div key={caso} data-caso={caso} lang={textos.lang}>
-            <Previa value={previa}>
-              <ListaDaPagina value={montarLista(lista, textos.lang, previa)}>
-                <Trabalhos textos={textos} />
-              </ListaDaPagina>
-            </Previa>
+            <ListaDaPagina value={montarLista(lista, textos.lang)}>
+              <Trabalhos textos={textos} />
+            </ListaDaPagina>
           </div>
         ))}
       </main>

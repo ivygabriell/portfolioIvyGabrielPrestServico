@@ -285,7 +285,6 @@
         "src/aparelhos/**",
         "src/fotos/**",
         "src/movimento/**",
-        "src/previa.ts",
         "src/estilos/base.css"
       ],
       "seen": {
