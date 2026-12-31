@@ -386,6 +386,34 @@ test('R-14: o clique que começa antes de a lista entrar vale', async ({ page })
   await expect(page.locator('#servicos:target')).toHaveCount(1);
 });
 
+test('R-14: o link apertado entre dois quadros da entrada não sai do lugar', async ({ page }) => {
+  // Dez vezes mais devagar: numa máquina lenta, a entrada ainda não acabou na hora do aperto.
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (quadros, opcoes) {
+      return original.call(this, quadros, { ...Object(opcoes), duration: 4800 });
+    };
+  });
+  await page.goto('/');
+  await esperarEspera(page);
+  const { movendo, salto } = await page.locator('.rodape ul').evaluate(async (lista) => {
+    const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
+    const link = lista.querySelector('a');
+    const topo = () => link?.getBoundingClientRect().top ?? NaN;
+    lista.scrollIntoView({ block: 'center', behavior: 'instant' });
+    while (lista.querySelector('[data-espera]')) await quadro();
+    await quadro();
+    // A página ocupada não desenha, e o WebKit leva o link adiante assim mesmo.
+    const livre = performance.now() + 200;
+    while (performance.now() < livre);
+    const antes = topo();
+    link?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    return { movendo: lista.getAnimations({ subtree: true }).length, salto: topo() - antes };
+  });
+  expect(movendo).toBeGreaterThan(0);
+  expect(Math.abs(salto)).toBeLessThanOrEqual(0.5);
+});
+
 for (const gesto of ['botão direito', 'arrasto sem soltar'] as const)
   test(`R-14: ${gesto} num link que ainda entra não deixa nenhum escondido`, async ({ page }) => {
     const { x, y } = await linkEntrando(page);

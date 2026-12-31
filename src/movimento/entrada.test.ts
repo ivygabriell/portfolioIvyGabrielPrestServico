@@ -87,6 +87,11 @@ beforeEach(() => {
     return {
       finished,
       cancel,
+      effect: {
+        getComputedTiming: () => ({
+          endTime: Number(pedida.opcoes.delay) + Number(pedida.opcoes.duration),
+        }),
+      },
       get playState() {
         return pedida.estado;
       },
@@ -345,6 +350,28 @@ it('R-14: a pausa vale no mesmo instante, sem andar mais um quadro', () => {
   avisar(1);
   apertar(lista);
   expect(pedidas.map(({ tempo }) => tempo)).toEqual([138, 138, 138]);
+});
+
+it.each([
+  ['para onde a pessoa o vê, 12 ms adiante do último quadro', 138, 150],
+  ['no fim da entrada, para antes de acabar: do fim, o play recomeçaria', 475, 479],
+])('R-14: no WebKit, que desenha entre os quadros, o bloco %s', (_, tempo, parado) => {
+  vi.stubGlobal('performance', { now: () => 1012 });
+  Object.assign(document, { timeline: { currentTime: 1000 } });
+  const lista = montar('<ul><li><a href="#a">a</a></li></ul>');
+  blocosEmSequencia(lista);
+  avisar(0);
+  avisar(1);
+  const [pedida] = pedidas;
+  if (!pedida) throw new Error('sem animação');
+  pedida.tempo = tempo;
+  // Andando, o WebKit mostra o bloco adiante do currentTime; parado, no currentTime.
+  vi.stubGlobal('getComputedStyle', () => ({
+    transform: `${pedida.tempo + (pedida.estado === 'running' ? 12 : 0)}`,
+  }));
+  apertar(lista);
+  expect(pedida.tempo).toBe(parado);
+  Reflect.deleteProperty(document, 'timeline');
 });
 
 it('R-14: sem o aviso de que a pessoa soltou, a entrada segue sozinha em 600 ms', () => {
