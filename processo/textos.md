@@ -12,7 +12,6 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Botão do menu | Menu | Menu |
 | Menu | Serviços · IA · Como funciona · Sob medida · Trabalhos · Sobre mim · Dúvidas | Services · AI · How it works · Custom built · Work · About me · Questions |
 | Ação principal, em todo lugar | Vamos começar | Let's get started |
-| Linha embaixo do botão, na chamada final | Pelo WhatsApp. | On WhatsApp. |
 | Mensagem do WhatsApp | Olá, Ivy! Quero marcar uma conversa sobre a minha empresa. | Hi, Ivy! I'd like to book a conversation about my company. |
 | Aviso, só na prévia sem número | Aqui abre o WhatsApp com a mensagem pronta. | WhatsApp will open here with the message ready. |
 | Rodapé | WhatsApp · Anápolis - GO · © 2026 Ivy Gabriel | WhatsApp · Anápolis, Brazil · © 2026 Ivy Gabriel |
@@ -156,7 +155,7 @@ O inglês da linha "Nos objetos das etapas" foi aprovado pela Lead em 2026-12-29
 | Português | Inglês |
 |---|---|
 | Traga o problema. | Bring the problem. |
-| São 30 minutos de consultoria gratuita, focados na sua operação. | A free 30-minute consultation, focused on your operation. |
+| Você vai ter uma reunião diretamente comigo, onde ofereço uma consultoria gratuita na sua operação. | You’ll have a meeting directly with me, where I offer a free consultation on your operation. |
 
 ## Página não encontrada
 

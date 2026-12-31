@@ -67,7 +67,7 @@ const estado = () => ({
     .map((botao) => botao.textContent),
 });
 
-it('R-03: em português, a seção mostra o título e o apoio aprovados, sem linha embaixo do botão', () => {
+it('R-03: em português, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(<Topo textos={pt} />)).toEqual([
     // O leitor de tela lê a primeira; a outra é a que troca, e só se vê.
     'A tecnologia certa para a sua empresa começa aqui. A tecnologia certa para a sua empresa começa aqui.',
@@ -75,7 +75,7 @@ it('R-03: em português, a seção mostra o título e o apoio aprovados, sem lin
   ]);
 });
 
-it('R-03: em inglês, a seção mostra o título e o apoio aprovados, sem linha embaixo do botão', () => {
+it('R-03: em inglês, a seção mostra o título e o apoio aprovados', () => {
   expect(cabecaDe(<Topo textos={en} />)).toEqual([
     'The right technology for your company starts here. The right technology for your company starts here.',
     'I build AI, automation, systems and websites around the way your company works.',

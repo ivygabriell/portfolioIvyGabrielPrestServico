@@ -26,7 +26,6 @@ export const en: Textos = {
     duvidas: 'Questions',
   },
   comecar: "Let's get started",
-  linhaDaChamada: 'On WhatsApp.',
   mensagem: "Hi, Ivy! I'd like to book a conversation about my company.",
   aviso: 'WhatsApp will open here with the message ready.',
   rodape: { whatsapp: 'WhatsApp', cidade: 'Anápolis, Brazil', direitos: '© 2026 Ivy Gabriel' },

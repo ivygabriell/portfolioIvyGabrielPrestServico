@@ -42,7 +42,7 @@ Onde uma linha contraria a tabela de cima, vale esta.
 |---|---|
 | Desenho | O protótipo `viva/`, com a página inteira: abertura, topo em que a frase troca, telas dentro de aparelhos com acabamento limpo, Trabalhos e Sobre mim com a faixa de promessas |
 | Ação principal | "Vamos começar", que abre o WhatsApp com uma mensagem pronta, a mesma em toda a página. O chat com IA sai. |
-| Botão | "Vamos começar", igual em toda a página. Embaixo dele, na chamada final: "Pelo WhatsApp."; no topo, nada (pedido da pessoa em 2026-12-31) |
+| Botão | "Vamos começar", igual em toda a página. Embaixo dele, nada, nem no topo nem na chamada final (pedidos da pessoa em 2026-12-31) |
 | Topo | Os serviços são IA, automação, sistema, atendimento e site, nesta ordem |
 | Telas | Telas vivas, com conteúdo e fotos de exemplo, no topo, em Serviços, em Sob medida e em Trabalhos. Os ícones e "Como funciona" ficam como estavam. |
 | Som | Só em resposta a um clique ou a uma tecla, um por vez e mais baixo. Rolar e as cenas que andam sozinhas não fazem som. |
@@ -168,7 +168,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **História:** como gestor, quero marcar uma conversa de qualquer parte da página, para agir na hora em que decido.
 - **Regras de negócio:**
   - É a única ação principal. Aparece no cabeçalho, no topo, em cada serviço, no fim de cada seção e na chamada final. O "WhatsApp" do rodapé faz o mesmo.
-  - O texto é o mesmo em todo lugar: "Vamos começar". Só na chamada final há uma linha embaixo, com o canal da conversa.
+  - O texto é o mesmo em todo lugar: "Vamos começar", sem linha embaixo.
   - Abre o WhatsApp com a mensagem pronta, na língua da página e igual em todos os botões. Nada é enviado sem a pessoa tocar em enviar.
   - O número não fica no repositório. Sem ele, na prévia, o botão só mostra um aviso.
   - Todos os botões usam o mesmo ponto do código.
@@ -322,13 +322,15 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
 - **Necessidade:** quem leu tudo precisa do convite ali, sem voltar ao topo. Hipótese.
 - **História:** como gestor convencido, quero agir no fim da página, para não procurar o botão.
 - **Regras de negócio:**
-  - Cinco bots trazem a placa com "Traga o problema." e o botão, uma vez.
+  - Cinco bots trazem a placa com "Traga o problema.", a frase da reunião e o botão, uma vez.
+  - A frase diz que a reunião é diretamente com a pessoa e que a consultoria é gratuita. Embaixo do botão não fica nada. Pedido da pessoa em 2026-12-31.
   - O rodapé tem o logo, as sete seções, o WhatsApp, a cidade e "© 2026 Ivy Gabriel". Nenhuma rede social.
 - **Casos de erro:** com movimento reduzido ou sem JavaScript, a placa já está no lugar.
 - **Critérios de sucesso:**
   - [ ] `[auto]` A placa chega uma vez, em até 3 s, e o botão funciona ao chegar.
   - [ ] `[auto]` O teclado alcança o botão mesmo antes de a placa chegar, e ele fica visível.
   - [ ] `[auto]` A entrada não cria barra de rolagem lateral.
+  - [ ] `[auto]` De 320 a 1920 px, nas duas línguas, a frase cabe na placa, longe dos bots, dos cantos e do botão, e a chegada da fonte não muda o número de linhas.
 - **Dependências:** R-04, R-05, R-06. **Telas:** chamada final e rodapé.
 - **Peso:** valor médio, esforço M, risco médio.
 

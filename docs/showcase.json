@@ -193,7 +193,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "3901d517a992",
+        "processo/requisitos.md": "db3c8da8fdaa",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -213,11 +213,11 @@
         "src/layout/secao-atual.ts": "887754368bf7",
         "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
-        "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
-        "src/secoes/chamada-final/chamada-final.css": "8a32565933c8",
-        "src/secoes/chamada-final/en.ts": "1cb9dc1e1633",
+        "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
+        "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
+        "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
-        "src/secoes/chamada-final/pt.ts": "b32629cb68f1",
+        "src/secoes/chamada-final/pt.ts": "712df0b97c06",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
         "src/secoes/como-funciona/como-funciona.css": "e7531de62fd9",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
@@ -278,11 +278,11 @@
         "src/secoes/trabalhos/movimento.ts": "1cb78f8434b3",
         "src/secoes/trabalhos/pt.ts": "b94de35c6a90",
         "src/secoes/trabalhos/trabalhos.css": "3a8cc87ea560",
-        "src/textos/en.ts": "12983c6c35e2",
-        "src/textos/pt.ts": "998ee4867ecd",
+        "src/textos/en.ts": "2cb9dd466fcd",
+        "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "04ea053f7053"
+      "text": "7579efc1c04f"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

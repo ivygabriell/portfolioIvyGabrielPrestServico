@@ -213,6 +213,6 @@ Provada em [duvidas.spec.ts](../../../../../tests/tela/duvidas.spec.ts).
 
 ### R-13 · Chamada final
 
-Cinco bots trazem uma placa com "Traga o problema." e o botão, uma vez, em até 3 segundos. O teclado alcança o botão antes de a placa chegar. A entrada não cria rolagem lateral.
+Cinco bots trazem uma placa com "Traga o problema.", a frase da reunião e o botão, uma vez, em até 3 segundos. A frase diz que a reunião é diretamente com Ivy Gabriel e que a consultoria é gratuita. O teclado alcança o botão antes de a placa chegar. A entrada não cria rolagem lateral.
 
 Provada em [chamada-final.spec.ts](../../../../../tests/tela/chamada-final.spec.ts).

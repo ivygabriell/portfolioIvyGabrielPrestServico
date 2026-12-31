@@ -29,6 +29,8 @@ ee9c3ca5fad5922e400b87fe90834d4d9e7779728e1b6b9515d0555d08cf862b  processo/telas
 35bc667c062930354c52bba0cde82b03300a905d6845977123ea5c0c45d44566  processo/telas/capturas/R-10-sob-medida-construindo-1280.png
 60a85f9fe6f67f33ed57b7cffcd10947937a4a53129a8be5ffbcf90d1180c536  processo/telas/capturas/R-10-sob-medida-construindo-360.png
 c0189ef4a94541e35fee15d99b29e166cebb412513e01131a34d9695edf071cd  processo/telas/capturas/R-10-sob-medida-construindo-360.png
+c2ad09671c7bde1d1e734218d7b74e6b8d86ea65beb7154f2ff6d0a3485aae2e  processo/telas/capturas/R-13-chamada-final-1280.png
+0fdf8a9b55b0989cc33d374eb3701a4b40ce3f4d525281103110080bc35d9020  processo/telas/capturas/R-13-chamada-final-360.png
 437fcf8c4e254e8478c62134cf216acc1a56a9ec7fc3e0b11617242f826393e2  processo/telas/capturas/R-16-nao-encontrada-en-1280.png
 c8d37148077dec075174186664029fc0d265066a8819ae2fdbf97facc8364f97  processo/telas/capturas/R-16-nao-encontrada-en-360.png
 d6251303e8cb52c163e36dfe19e5eea7efb7b47f1a75de232a178ae61f838400  processo/telas/capturas/R-16-nao-encontrada-pt-1280.png
