@@ -109,15 +109,16 @@
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "e26266221782",
         "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/som/LEIA.md": "6dbdccc7be94",
+        "src/som/LEIA.md": "efb3a834d58f",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
         "src/som/instrumentos.ts": "8dde8a706e9c",
         "src/som/ouvinte.ts": "571aa3ff5bef",
-        "src/som/tocador.ts": "4edd45f86782",
+        "src/som/tocador.ts": "5fd247340ddd",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "6dda190686a1"
+      "text": "6dda190686a1",
+      "note": "só mudou quanto o tocador espera antes de trocar o áudio; o texto já diz que ele troca"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
