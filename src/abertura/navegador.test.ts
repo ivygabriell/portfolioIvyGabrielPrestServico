@@ -33,7 +33,7 @@ beforeEach(() => {
   });
   document.body.innerHTML = `
     <div class="abertura" hidden><p><span><i>I</i><i>V</i></span><span><i>G</i></span></p></div>
-    <div class="topo-disco"></div>`;
+    <div class="topo-disco" style="border-radius: 50%"></div>`;
   const disco = document.querySelector('.topo-disco');
   vi.stubGlobal('scrollY', 0);
   vi.stubGlobal('scrollTo', ({ top }: ScrollToOptions) => vi.stubGlobal('scrollY', top));
@@ -244,6 +244,21 @@ it('R-19: se a fonte passa de meio segundo, a página aparece sem a abertura', a
   expect(aberta()).toBe(true);
   await passar(200);
   expect(aberta()).toBe(false);
+});
+
+/** O primeiro e o último recorte da cor, na abertura inteira. */
+const recortes = () =>
+  pedidas.flatMap(({ quadros }) => quadros).flatMap(({ clipPath }) => (clipPath ? [clipPath] : []));
+
+it('R-19: no celular, onde o disco é um cartão, a cor fecha nele, com os mesmos cantos', async () => {
+  const disco = document.querySelector<HTMLElement>('.topo-disco');
+  const abertura = document.querySelector('.abertura');
+  if (!disco || !abertura) throw new Error('falta o disco ou a abertura');
+  abertura.getBoundingClientRect = () => new DOMRect(0, 0, 390, 780);
+  disco.getBoundingClientRect = () => new DOMRect(20, 327, 350, 236);
+  disco.style.borderRadius = '32px';
+  await abrirPronta();
+  expect(recortes()).toEqual(['inset(0px round 0px)', 'inset(327px 20px 217px 20px round 32px)']);
 });
 
 it('R-19: com a espera da fonte, tudo acaba em até 2,5 segundos', async () => {

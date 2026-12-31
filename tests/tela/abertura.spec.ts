@@ -123,6 +123,8 @@ for (const caminho of ['/', '/en/']) {
 }
 
 test('R-19: a cor fecha exatamente no disco do topo', async ({ page }) => {
+  // Até 559 px, o disco é um cartão.
+  await page.setViewportSize({ width: 768, height: 1024 });
   await pararEm(page, 1768);
   await page.goto('/');
   await esperarParada(page);
@@ -138,6 +140,56 @@ test('R-19: a cor fecha exatamente no disco do topo', async ({ page }) => {
   });
   expect(circulo).toHaveLength(3);
   circulo?.forEach((numero, i) => expect(numero).toBeCloseTo(disco?.[i] ?? NaN, 0));
+});
+
+for (const { width, height } of [
+  { width: 320, height: 568 },
+  { width: 390, height: 780 },
+  { width: 559, height: 900 },
+])
+  test(`R-19: a ${width} × ${height}, a cor fecha exatamente no cartão do topo, na cor dele`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await pararEm(page, 1768);
+    await page.goto('/');
+    await esperarParada(page);
+    await esperarReact(page);
+    const { recorte, cartao, cores } = await page.evaluate(() => {
+      const parte = document.querySelector('.abertura');
+      const disco = document.querySelector('.topo-disco');
+      if (!parte || !disco) throw new Error('falta a abertura ou o cartão');
+      const tela = parte.getBoundingClientRect();
+      const caixa = disco.getBoundingClientRect();
+      // O navegador encurta as medidas repetidas, como na margem.
+      const [lados = '', cantos = ''] = getComputedStyle(parte)
+        .clipPath.replace(/^inset\(|\)$/g, '')
+        .split(' round ');
+      const [topo = NaN, direita = topo, base = topo, esquerda = direita] = lados
+        .split(' ')
+        .map(parseFloat);
+      return {
+        recorte: [topo, direita, base, esquerda, parseFloat(cantos)],
+        cartao: [
+          caixa.top,
+          tela.right - caixa.right,
+          tela.bottom - caixa.bottom,
+          caixa.left,
+          parseFloat(getComputedStyle(disco).borderRadius),
+        ],
+        cores: [parte, disco].map((alvo) => getComputedStyle(alvo).backgroundColor),
+      };
+    });
+    recorte.forEach((numero, i) => expect(numero).toBeCloseTo(cartao[i] ?? NaN, 0));
+    expect(cores[0]).toBe(cores[1]);
+  });
+
+test('R-19: no cartão, a cor cobre a tela inteira até começar a fechar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await pararEm(page, 1048);
+  await page.goto('/');
+  await esperarParada(page);
+  await expect(abertura(page)).toHaveCSS('clip-path', /^inset\(0px/);
 });
 
 for (const { nome, evento, interagir } of [

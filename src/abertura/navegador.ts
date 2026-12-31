@@ -1,4 +1,4 @@
-// A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo. Este script
+// A abertura (R-19): o nome em tela cheia, e a cor que fecha até virar o disco do topo, ou o cartão, no celular. Este script
 // é só dela e roda no <head>, antes da primeira pintura: por isso não é um módulo nem espera o React, e
 // só pode importar o que mais nenhum script do site importa, que o build põe dentro dele. O nome já está
 // no HTML, escondido até este script pôr o data-abertura.
@@ -38,16 +38,32 @@ function recomecarDoTopo(aoAcabar: () => void) {
   );
 }
 
+/** A cor, da tela inteira até a forma do disco do topo: um círculo ou, no celular, um cartão. */
+function fecharNoDisco(abertura: Element, disco: Element): Keyframe[] {
+  const { left, top, right, bottom, width } = disco.getBoundingClientRect();
+  const { borderRadius } = getComputedStyle(disco);
+  // Os cantos do círculo são em porcentagem.
+  if (borderRadius.endsWith('px')) {
+    const tela = abertura.getBoundingClientRect();
+    const lados = [top, tela.right - right, tela.bottom - bottom, left].map((lado) => `${lado}px`);
+    return [
+      { clipPath: 'inset(0px round 0px)' },
+      { clipPath: `inset(${lados.join(' ')} round ${borderRadius})` },
+    ];
+  }
+  const [x, y] = [left + width / 2, top + width / 2];
+  const ateOCanto = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  return [ateOCanto, width / 2].map((raio) => ({
+    clipPath: `circle(${raio}px at ${x}px ${y}px)`,
+  }));
+}
+
 /** Pede todas as animações de uma vez, cada uma com a sua hora. Os tempos são os do protótipo. */
 function mover(): Animation[] {
   const [abertura, nome, disco] = ['.abertura', '.abertura p', '.topo-disco'].map((seletor) =>
     document.querySelector(seletor),
   );
   if (!abertura || !nome || !disco) return [];
-  const { left, top, width } = disco.getBoundingClientRect();
-  const [x, y] = [left + width / 2, top + width / 2];
-  const ateOCanto = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const circulo = (raio: number) => ({ clipPath: `circle(${raio}px at ${x}px ${y}px)` });
   const animar = (
     alvo: Element,
     quadros: Keyframe[],
@@ -61,13 +77,7 @@ function mover(): Animation[] {
       animar(letra, [{}, { transform: 'none' }], i * 32, 420, 'cubic-bezier(.2,.9,.25,1)'),
     ),
     animar(nome, [{}, { opacity: 0, transform: 'scale(.9)' }], 928, 240, 'ease-in'),
-    animar(
-      abertura,
-      [circulo(ateOCanto), circulo(width / 2)],
-      1048,
-      720,
-      'cubic-bezier(.6,0,.15,1)',
-    ),
+    animar(abertura, fecharNoDisco(abertura, disco), 1048, 720, 'cubic-bezier(.6,0,.15,1)'),
     animar(abertura, [{}, { opacity: 0 }], 1768, 200),
   ];
 }
