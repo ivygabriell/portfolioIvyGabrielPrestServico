@@ -10,9 +10,9 @@ A foto de verdade só existe em `privado/`, no computador da pessoa, e só entra
 
 - `textos` é o do topo. A descrição é em português nas duas línguas, e o componente já põe o `lang`.
 - Ela é virada para a esquerda, não tem fundo e encosta embaixo. O queixo fica a 690 dos 964 px.
-- A imagem inteira tem 96% da largura do círculo, com o centro a 69% dela. O que passa da direita é cortado: aparecem só os primeiros 690 dos 839 px. O enquadramento completo está em `processo/telas/README.md`.
+- De 560 px em diante, a imagem inteira tem 96% da largura do círculo, com o centro a 69% dela. O que passa da direita é cortado: aparecem só os primeiros 690 dos 839 px. Até 559 px, ela tem 68% da largura do cartão e passa 8,6% dele à direita, onde é cortada. O enquadramento completo está em `processo/telas/README.md`.
 - Ela é pedida logo, com prioridade. Não a esconda até o JavaScript rodar nem a monte depois: o LCP pode ser ela.
-- A largura da imagem inteira, com a parte cortada, está em `LARGURA_NO_TOPO`, em `fotos.tsx`: 96% do círculo, que tem `min(74vw, 440px)` até 899 px e `min(37vw, 560px, 100svh - 230px)` acima. Se o círculo mudar, mude lá também, ou o navegador baixa o arquivo errado.
+- A largura da imagem inteira, com a parte cortada, está em `LARGURA_NO_TOPO`, em `fotos.tsx`: 68% do cartão, que tem `100vw - 40px`, até 559 px; depois, 96% do círculo, que tem `min(74vw, 440px)` até 899 px e `min(37vw, 560px, 100svh - 230px)` acima. Se o cartão ou o círculo mudar, mude lá também, ou o navegador baixa o arquivo errado.
 
 ## Em Sobre mim (T18)
 

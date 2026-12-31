@@ -12,6 +12,6 @@ export const topo: Forma<typeof pt> = {
   },
   apoio: 'I build AI, automation, systems and websites around the way your company works.',
   escolha: 'Choose the service',
-  etiqueta: 'Ivy Gabriel · Software Engineer',
+  etiqueta: 'Software Engineer',
   foto: 'Foto de Ivy Gabriel de perfil',
 };

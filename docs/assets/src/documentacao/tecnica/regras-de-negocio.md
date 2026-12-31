@@ -97,14 +97,18 @@ Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 
 ### R-19 · Abertura com o nome
 
-"IVY GABRIEL" cobre a página por cerca de 2 segundos e sai em até 2,5. Um toque, uma tecla ou a rolagem encerra na hora. O leitor de tela não a anuncia.
+"IVY GABRIEL" cobre a página por cerca de 2 segundos e sai em até 2,5. No fim, a cor se fecha na forma em volta da foto do topo: o cartão ou o círculo. Um toque, uma tecla ou a rolagem encerra na hora. O leitor de tela não a anuncia.
 
 | Quem chega                               | Vê a abertura |
 | ---------------------------------------- | ------------- |
 | Pelo endereço do site                    | Sim           |
 | Por um link direto, como `/#duvidas`     | Não           |
+| Recarregando, em qualquer ponto          | Sim           |
+| Voltando ou avançando no histórico       | Não           |
 | Trocando de idioma                       | Não           |
 | Com movimento reduzido ou sem JavaScript | Não           |
+
+Quem recarrega recomeça do topo, e a seção sai do endereço, também com a rede lenta. Se a fonte do site demorar mais de meio segundo, o nome aparece na fonte de reserva. Com movimento reduzido, quem recarrega fica onde estava. Quem volta ou avança no histórico fica no lugar em que estava.
 
 Provada em [abertura.spec.ts](../../../../../tests/tela/abertura.spec.ts).
 
@@ -131,6 +135,8 @@ Provada em [som.spec.ts](../../../../../tests/tela/som.spec.ts) e [ouvinte.test.
 ### R-07 · Topo
 
 A frase começa em "A tecnologia certa para a sua empresa começa aqui." O início troca entre IA, automação, sistema, atendimento e site, junto com a cor, a tela e o bot. A troca passa uma vez pelos cinco e volta ao começo. Nada cobre o rosto da foto.
+
+Até 559 px de largura, a tela e a foto ficam lado a lado num cartão, antes de "Vamos começar". A 390 × 780 px, do título a esse botão cabe tudo na primeira tela. De 560 px em diante, a foto fica num círculo.
 
 | Durante a troca                 | Resultado                      |
 | ------------------------------- | ------------------------------ |
@@ -207,6 +213,6 @@ Provada em [duvidas.spec.ts](../../../../../tests/tela/duvidas.spec.ts).
 
 ### R-13 · Chamada final
 
-Cinco bots trazem uma placa com "Traga o problema." e o botão, uma vez, em até 3 segundos. O teclado alcança o botão antes de a placa chegar. A entrada não cria rolagem lateral.
+Cinco bots trazem uma placa com "Traga o problema.", a frase da reunião e o botão, uma vez, em até 3 segundos. A frase diz que a reunião é diretamente com Ivy Gabriel e que a consultoria é gratuita. O teclado alcança o botão antes de a placa chegar. A entrada não cria rolagem lateral.
 
 Provada em [chamada-final.spec.ts](../../../../../tests/tela/chamada-final.spec.ts).
