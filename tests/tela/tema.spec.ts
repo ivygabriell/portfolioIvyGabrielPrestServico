@@ -150,7 +150,7 @@ test('R-18: o aparelho que muda de tema com a página aberta não muda a página
 for (const tema of ['claro', 'escuro'] as const) {
   test.describe(`no tema ${tema}`, () => {
     test(
-      'R-18: o navegador que escurece os sites sozinho não muda a página nem as telas de exemplo',
+      'R-18: o navegador que escurece os sites sozinho não escurece a página nem as telas de exemplo',
       { tag: ESCURECE_SOZINHO },
       async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
@@ -160,7 +160,7 @@ for (const tema of ['claro', 'escuro'] as const) {
         const escurecer = (enabled: boolean) =>
           navegador.send('Emulation.setAutoDarkModeOverride', { enabled });
         // Uma foto que chegasse entre as duas capturas pareceria uma mudança de cor.
-        await page.locator(':is(.topo, #medida) img').evaluateAll((fotos) =>
+        await page.locator(':is(.topo, #servicos, #medida, #trabalhos) img').evaluateAll((fotos) =>
           Promise.all(
             (fotos as HTMLImageElement[]).map((foto) => {
               foto.loading = 'eager';
@@ -168,8 +168,8 @@ for (const tema of ['claro', 'escuro'] as const) {
             }),
           ),
         );
-        // O topo e Sob medida têm aparelhos com telas, que ficam claras nos dois temas.
-        for (const secao of ['.topo', '#medida .medida-desenho']) {
+        // As partes da página com aparelhos: as telas deles ficam claras nos dois temas.
+        for (const secao of ['.topo', '#servicos', '#medida .medida-desenho', '#trabalhos']) {
           await page
             .locator(secao)
             .first()
