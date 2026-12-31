@@ -194,7 +194,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "773cf423104f",
+        "processo/requisitos.md": "b05cd0e7f68d",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -285,7 +285,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "471c9b7e5691",
-      "note": "o texto achado abre sem animar e fica à vista; a regra escrita é a mesma"
+      "note": "o limite do Firefox é só do link que procura um texto na chegada; a busca do navegador, que o texto cita, é a mesma"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

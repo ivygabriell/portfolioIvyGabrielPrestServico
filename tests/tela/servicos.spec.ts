@@ -5,6 +5,7 @@ import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { TELAS_DA_BUSCA, acharNaPagina, enderecoDoTexto } from './apoio/busca';
 import { FOLGA } from './apoio/folga';
+import { ABRE_NA_CHEGADA } from './apoio/motores';
 import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
@@ -712,29 +713,31 @@ test('R-08: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta
 });
 
 for (const tela of TELAS_DA_BUSCA)
-  for (const { quando, antes } of [
-    { quando: 'na chegada', antes: 'about:blank' },
-    { quando: 'com a página aberta', antes: '/' },
+  for (const { quando, antes, tag } of [
+    { quando: 'na chegada', antes: 'about:blank', tag: ABRE_NA_CHEGADA },
+    { quando: 'com a página aberta', antes: '/', tag: [] },
   ])
-    test(`R-08: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre o serviço e fica à vista`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(tela);
-      await page.goto(antes);
-      if (antes === '/') await esperarReact(page);
-      const { frase, resumo } = pt.servicos.itens[7];
-      await page.goto(enderecoDoTexto(resumo));
-      await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
-      // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
-      // no WebKit, que arredonda.
-      await page.waitForFunction(() =>
-        [...document.querySelectorAll('.servicos-lista, .servicos-item')].every(
-          (parte) => parte.getAnimations().length === 0,
-        ),
-      );
-      await expect(page.getByText(resumo)).toBeInViewport({ ratio: 0.99 });
-      await expect(page.locator('.servicos-aberto')).toHaveCount(tela.width < 900 ? 2 : 1);
-    });
+    test(
+      `R-08: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre o serviço e fica à vista`,
+      { tag },
+      async ({ page }) => {
+        await page.setViewportSize(tela);
+        await page.goto(antes);
+        if (antes === '/') await esperarReact(page);
+        const { frase, resumo } = pt.servicos.itens[7];
+        await page.goto(enderecoDoTexto(resumo));
+        await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
+        // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
+        // no WebKit, que arredonda.
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.servicos-lista, .servicos-item')].every(
+            (parte) => parte.getAnimations().length === 0,
+          ),
+        );
+        await expect(page.getByText(resumo)).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator('.servicos-aberto')).toHaveCount(tela.width < 900 ? 2 : 1);
+      },
+    );
 
 test('R-08: a busca do navegador acha o serviço fechado, sem ninguém tocar na página', async ({
   page,

@@ -6,6 +6,7 @@ import { violacoesDoAxe } from './apoio/axe';
 import { TELAS_DA_BUSCA, acharNaPagina, enderecoDoTexto } from './apoio/busca';
 import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
+import { ABRE_NA_CHEGADA } from './apoio/motores';
 import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
@@ -459,29 +460,31 @@ test('R-12: na chegada, nenhuma resposta espera para se esconder da página', as
 });
 
 for (const tela of TELAS_DA_BUSCA)
-  for (const { quando, antes } of [
-    { quando: 'na chegada', antes: 'about:blank' },
-    { quando: 'com a página aberta', antes: '/' },
+  for (const { quando, antes, tag } of [
+    { quando: 'na chegada', antes: 'about:blank', tag: ABRE_NA_CHEGADA },
+    { quando: 'com a página aberta', antes: '/', tag: [] },
   ])
-    test(`R-12: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre a resposta e fica à vista`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(tela);
-      await page.goto(antes);
-      if (antes === '/') await esperarReact(page);
-      const { pergunta, resposta } = pt.duvidas.itens[7];
-      await page.goto(enderecoDoTexto(resposta));
-      await expect(page.getByRole('button', { name: pergunta, expanded: true })).toBeVisible();
-      // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
-      // no WebKit, que arredonda.
-      await page.waitForFunction(() =>
-        [...document.querySelectorAll('.duvida, .duvida-resposta')].every(
-          (parte) => parte.getAnimations().length === 0,
-        ),
-      );
-      await expect(page.getByText(resposta)).toBeInViewport({ ratio: 0.99 });
-      await expect(respostas(page)).toHaveCount(tela.width < 900 ? 2 : 1);
-    });
+    test(
+      `R-12: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre a resposta e fica à vista`,
+      { tag },
+      async ({ page }) => {
+        await page.setViewportSize(tela);
+        await page.goto(antes);
+        if (antes === '/') await esperarReact(page);
+        const { pergunta, resposta } = pt.duvidas.itens[7];
+        await page.goto(enderecoDoTexto(resposta));
+        await expect(page.getByRole('button', { name: pergunta, expanded: true })).toBeVisible();
+        // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
+        // no WebKit, que arredonda.
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.duvida, .duvida-resposta')].every(
+            (parte) => parte.getAnimations().length === 0,
+          ),
+        );
+        await expect(page.getByText(resposta)).toBeInViewport({ ratio: 0.99 });
+        await expect(respostas(page)).toHaveCount(tela.width < 900 ? 2 : 1);
+      },
+    );
 
 test('R-12: a busca do navegador acha a resposta fechada, sem ninguém tocar na página', async ({
   page,
