@@ -40,12 +40,12 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "ffc14f7ef93e",
+        "src/secoes/servicos/Servicos.tsx": "3aed9034358d",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "c24d8342c6f0",
+        "src/secoes/servicos/servicos.css": "820196e0ea0e",
         "src/secoes/topo/Topo.tsx": "2ef813696b21",
         "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -246,12 +246,12 @@
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
         "src/secoes/segurar.ts": "83b67537571e",
-        "src/secoes/servicos/Servicos.tsx": "ffc14f7ef93e",
+        "src/secoes/servicos/Servicos.tsx": "3aed9034358d",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
         "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/servicos.css": "c24d8342c6f0",
+        "src/secoes/servicos/servicos.css": "820196e0ea0e",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -284,7 +284,8 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "471c9b7e5691"
+      "text": "471c9b7e5691",
+      "note": "a altura da seção continua igual em qualquer troca, como o texto já diz"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
