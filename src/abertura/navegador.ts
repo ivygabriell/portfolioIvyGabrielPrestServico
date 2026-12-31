@@ -10,21 +10,30 @@ const ENCERRAM = ['click', 'keydown', 'wheel', 'touchmove', 'scroll'];
 
 const raiz = document.documentElement;
 
-// Quem recarrega ou volta pode estar no meio da página.
 const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-const voltou = /^[rb]/.test(navegacao?.type ?? '');
+const recarregou = navegacao?.type === 'reload';
+
+/** A medida do disco só vale com o HTML inteiro. */
+const htmlPronto = () =>
+  new Promise<unknown>((pronto) => {
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', pronto);
+    else pronto(undefined);
+  });
 
 /**
- * Espera o HTML. Para quem voltou, espera a página inteira e mais um quadro: é quando o último navegador,
- * o WebKit, a devolve ao lugar.
+ * Quem recarrega recomeça do topo, em qualquer ponto da página e com qualquer endereço. O navegador só
+ * devolve a pessoa ao lugar até a página acabar de carregar: depois disso, ou se ela sair antes, ele
+ * volta a guardar o lugar, para o voltar e o avançar.
  */
-const paginaPronta = () =>
-  new Promise<unknown>((pronta) => {
-    const seguir = () => (voltou ? requestAnimationFrame(pronta) : pronta(undefined));
-    const falta = voltou ? document.readyState !== 'complete' : document.readyState === 'loading';
-    if (falta) addEventListener(voltou ? 'load' : 'DOMContentLoaded', seguir);
-    else seguir();
-  });
+function recomecarDoTopo() {
+  const guardarLugar = () => {
+    history.scrollRestoration = 'auto';
+  };
+  history.scrollRestoration = 'manual';
+  addEventListener('load', () => requestAnimationFrame(guardarLugar));
+  addEventListener('pagehide', guardarLugar);
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+}
 
 /** Pede todas as animações de uma vez, cada uma com a sua hora. Os tempos são os do protótipo. */
 function mover(): Animation[] {
@@ -75,23 +84,24 @@ function abrir() {
 
   async function correr() {
     const prazo = setTimeout(terminar, PRAZO_DA_FONTE);
-    await Promise.all([paginaPronta(), document.fonts.load('900 1em Figtree')]);
+    await Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
     clearTimeout(prazo);
-    // A página já pode estar no meio, e o aviso da rolagem só vem no quadro seguinte.
-    if (signal.aborted || scrollY > 0) return;
-    raiz.dataset.abertura = '';
+    if (signal.aborted) return;
     animacoes = mover();
     await Promise.all(animacoes.map(({ finished }) => finished));
   }
 
-  // Até a página voltar ao lugar, a cor é a dela, e não a da abertura.
-  raiz.dataset.abertura = voltou ? 'espera' : '';
+  if (recarregou) recomecarDoTopo();
+  raiz.dataset.abertura = '';
   for (const nome of ENCERRAM)
     addEventListener(nome, terminar, { signal, capture: true, passive: true });
   // O primeiro quadro só vem com o estilo pronto e a aba à vista: é aí que a pessoa começa a ver.
   requestAnimationFrame(() => void correr().then(terminar, terminar));
 }
 
-// Quem vem de outra página do site, como na troca de idioma, já viu a abertura.
-const jaViu = document.referrer.startsWith(`${location.origin}/`);
-if (!location.hash && !jaViu && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
+/** Quem volta, avança ou vem de outra página do site, como na troca de idioma, já viu a abertura. */
+const jaViu =
+  navegacao?.type === 'back_forward' || document.referrer.startsWith(`${location.origin}/`);
+// Recarregar mostra sempre: o endereço e a origem ainda são os de antes.
+const mostra = recarregou || (!location.hash && !jaViu);
+if (mostra && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();

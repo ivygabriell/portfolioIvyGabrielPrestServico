@@ -114,55 +114,67 @@ it.each(['click', 'keydown', 'wheel', 'touchmove', 'scroll'])(
   },
 );
 
-describe.each(['reload', 'back_forward'])('R-19: em %s', (type) => {
-  beforeEach(() => {
-    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
-    fonte.resolve([]);
-  });
-  const cor = () => document.documentElement.dataset.abertura;
+/** Como a pessoa chegou a esta página: o navegador diz se foi por um link, recarregando ou pelo histórico. */
+const chegar = (type: NavigationTimingType) =>
+  vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
 
-  it('no começo da página, a cor aparece depois de ela carregar', async () => {
-    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    await abrir();
-    await passar(100);
-    expect(cor()).toBe('espera');
-    estado.mockReturnValue('complete');
-    dispatchEvent(new Event('load'));
-    await passar(40);
-    expect(cor()).toBe('');
+describe('R-19: quem recarrega', () => {
+  beforeEach(() => {
+    chegar('reload');
+    history.scrollRestoration = 'auto';
+  });
+
+  it('vê a abertura sem esperar a página acabar de carregar', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await abrirPronta();
+    expect(aberta()).toBe(true);
     expect(pedidas.length).toBeGreaterThan(0);
   });
 
-  it('a cor não aparece se a página volta ao meio no quadro depois de carregar, como no WebKit', async () => {
-    const estado = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    await abrir();
-    await passar(100);
-    estado.mockReturnValue('complete');
+  it('vê a abertura também depois de trocar de idioma', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${location.origin}/en/`);
+    await abrirPronta();
+    expect(aberta()).toBe(true);
+  });
+
+  it('com uma seção no endereço, vê a abertura, e a seção sai do endereço', async () => {
+    history.replaceState(null, '', '/en/?a=1#duvidas');
+    await abrirPronta();
+    expect(aberta()).toBe(true);
+    expect(location.pathname + location.search + location.hash).toBe('/en/?a=1');
+    history.replaceState(null, '', '/');
+  });
+
+  it('recomeça do topo até um quadro depois de a página carregar; aí o navegador volta a guardar o lugar', async () => {
+    await abrirPronta();
+    expect(history.scrollRestoration).toBe('manual');
     dispatchEvent(new Event('load'));
-    await passar(0);
-    vi.stubGlobal('scrollY', 1500);
-    await passar(100);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+    expect(history.scrollRestoration).toBe('manual');
+    await passar(20);
+    expect(history.scrollRestoration).toBe('auto');
   });
 
-  it('se a página nunca acaba de carregar, ela aparece sem a abertura em meio segundo', async () => {
-    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    await abrir();
-    await passar(400);
-    expect(cor()).toBe('espera');
-    await passar(200);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+  it('e sai antes de a página carregar encontra o lugar guardado ao voltar', async () => {
+    await abrirPronta();
+    dispatchEvent(new Event('pagehide'));
+    expect(history.scrollRestoration).toBe('auto');
   });
 
-  it('no meio da página, a cor não aparece, mesmo antes do aviso da rolagem', async () => {
-    vi.stubGlobal('scrollY', 1500);
-    await abrir();
-    await passar(100);
-    expect(cor()).toBeUndefined();
-    expect(pedidas).toEqual([]);
+  it('com movimento reduzido, não vê a abertura e fica onde estava', async () => {
+    reduzido = true;
+    location.hash = '#duvidas';
+    await abrirPronta();
+    expect(aberta()).toBe(false);
+    expect(location.hash).toBe('#duvidas');
+    expect(history.scrollRestoration).toBe('auto');
   });
+});
+
+it('R-19: a abertura não aparece para quem volta ou avança no histórico', async () => {
+  chegar('back_forward');
+  await abrirPronta();
+  expect(aberta()).toBe(false);
+  expect(pedidas).toEqual([]);
 });
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {
