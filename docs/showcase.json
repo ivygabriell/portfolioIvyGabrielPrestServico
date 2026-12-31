@@ -168,10 +168,11 @@
       "doc": "README.md#testes",
       "covers": ["playwright.config.ts", ".github/workflows/ci.yml"],
       "seen": {
-        ".github/workflows/ci.yml": "cd36d6217d20",
+        ".github/workflows/ci.yml": "fa61757fcf32",
         "playwright.config.ts": "bbd3f37d5000"
       },
-      "text": "ec9063450e2c"
+      "text": "ec9063450e2c",
+      "note": "o CI só divide os testes de tela em mais partes; os sete checks e os comandos são os mesmos"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/visao-geral.md",
@@ -403,11 +404,12 @@
       ],
       "seen": {
         ".githooks/pre-push": "34f97b5d8e9a",
-        ".github/workflows/ci.yml": "cd36d6217d20",
+        ".github/workflows/ci.yml": "fa61757fcf32",
         "scripts/ambiente.mjs": "7fb3127ad9b9",
         "scripts/conferir-envio.mjs": "e4df3fc4a8d3"
       },
-      "text": "aab3a844a559"
+      "text": "aab3a844a559",
+      "note": "o CI só divide os testes de tela em mais partes; os sete checks e os comandos são os mesmos"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/referencia.md",
