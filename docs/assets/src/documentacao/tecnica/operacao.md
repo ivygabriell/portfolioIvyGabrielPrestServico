@@ -10,7 +10,7 @@ Uma mudança passa por cinco pontos até poder ir ao ar. Integrar na `main` não
 
 ## Publicar
 
-O site está no ar, em endereço provisório; falta o domínio próprio. Cada envio pede a aprovação de Ivy. O que conferir no primeiro envio com o domínio está na [decisão 003](../../../../../processo/decisoes/003-hospedagem-na-cloudflare.md).
+O site está no ar, em endereço provisório; falta o domínio próprio. A configuração que dá o endereço fica no computador de Ivy, fora do repositório: o `wrangler.json` daqui não publica em lugar nenhum. Cada envio pede a aprovação de Ivy. O que conferir no primeiro envio com o domínio está na [decisão 003](../../../../../processo/decisoes/003-hospedagem-na-cloudflare.md).
 
 ## Trocar uma foto
 

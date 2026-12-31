@@ -31,7 +31,7 @@ Situação: **aprovado pela pessoa em 2026-12-24**, com a ordem, os textos em in
 | Público | Qualquer empresa, sem setor nem serviço principal. A oficina fica como exemplo. |
 | Contato | Nenhum no rodapé. O site só vai ao ar com o chat pronto. |
 | Trabalhos de cliente | Nenhum por enquanto, e sem essa seção |
-| Hospedagem | Cloudflare, com o domínio `.com` também lá (2026-12-29; decisão 003). A compra e a conta ficam para a publicação. |
+| Hospedagem | Cloudflare, com o domínio `.com` também lá (2026-12-29; decisão 003). A conta existe; falta comprar o domínio. |
 | Repositório | Público |
 
 ## Decisões da pessoa (2026-12-28)
