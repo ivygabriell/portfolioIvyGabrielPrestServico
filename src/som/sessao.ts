@@ -5,7 +5,8 @@ declare global {
   }
 }
 
-export const temSessao = () => navigator.audioSession !== undefined;
+/** Só onde há toque: o Safari do computador também a tem, e lá o som não muda. */
+export const temSessao = () => navigator.audioSession !== undefined && navigator.maxTouchPoints > 0;
 
 /**
  * "playback" é o volume de mídia: toca também no silencioso, e a música de outro aplicativo para.
@@ -13,7 +14,7 @@ export const temSessao = () => navigator.audioSession !== undefined;
  */
 export function pedirSessao(tipo: 'playback' | 'auto') {
   try {
-    if (navigator.audioSession) navigator.audioSession.type = tipo;
+    if (temSessao() && navigator.audioSession) navigator.audioSession.type = tipo;
   } catch {
     // O aparelho recusou: o som segue como ele deixar.
   }

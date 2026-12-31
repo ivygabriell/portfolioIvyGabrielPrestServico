@@ -41,6 +41,7 @@ class AudioDoIphone {
   private agendados: { ligado: boolean }[] = [];
   private ligando: ReturnType<typeof setTimeout> | undefined;
   private pausando: ReturnType<typeof setTimeout> | undefined;
+  private voltaDepois = false;
   private andou = 0;
   private desde = 0;
   private esperando: (() => void)[] = [];
@@ -54,8 +55,11 @@ class AudioDoIphone {
     return (this.andou + (this.anda ? performance.now() - this.desde : 0)) / 1000;
   }
   resume() {
-    // A volta pedida durante a pausa vale por último.
-    clearTimeout(this.pausando);
+    // O WebKit faz uma coisa de cada vez: a volta pedida durante a pausa espera por ela.
+    if (this.pausando !== undefined) {
+      this.voltaDepois = true;
+      return new Promise<void>((pronto) => this.esperando.push(pronto));
+    }
     if (this.state === 'running') return Promise.resolve();
     if (noGesto && !this.travado) this.ligando ??= setTimeout(() => this.ligar(), demoraParaLigar);
     return new Promise<void>((pronto) => this.esperando.push(pronto));
@@ -76,8 +80,15 @@ class AudioDoIphone {
   suspend() {
     tipoAoPausar.push(sessao.type);
     if (demoraParaPausar === 0) return this.parar('suspended');
-    this.pausando = setTimeout(() => this.parar('suspended'), demoraParaPausar);
-    return Promise.resolve();
+    return new Promise<void>((pronto) => {
+      this.pausando = setTimeout(() => {
+        this.pausando = undefined;
+        void this.parar('suspended');
+        pronto();
+        if (this.voltaDepois) this.ligando = setTimeout(() => this.ligar(), demoraParaLigar);
+        this.voltaDepois = false;
+      }, demoraParaPausar);
+    });
   }
   close() {
     return this.parar('closed');
@@ -119,7 +130,8 @@ class AudioDoIphone {
       addEventListener() {},
       stop() {},
       start: () => {
-        if (this.anda) sons.push(performance.now());
+        // O som pedido no meio da pausa também fica preso.
+        if (this.anda && this.pausando === undefined) sons.push(performance.now());
         else this.agendados.push(volume);
         this.volumes.push(volume);
       },
@@ -141,6 +153,7 @@ beforeEach(async () => {
   tipoAoAbrir = [];
   tipoAoPausar = [];
   sessao = { type: 'auto' };
+  Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
   Object.defineProperty(navigator, 'audioSession', { value: sessao, configurable: true });
   Object.defineProperty(navigator, 'userActivation', {
     value: {
@@ -163,6 +176,7 @@ afterEach(() => {
   parar();
   Reflect.deleteProperty(navigator, 'userActivation');
   Reflect.deleteProperty(navigator, 'audioSession');
+  Reflect.deleteProperty(navigator, 'maxTouchPoints');
   esconder(false);
   vi.useRealTimers();
 });
@@ -459,6 +473,49 @@ it('R-22: sem a sessão de áudio, o toque é ouvido, e desligar não pausa nada
   await passar(3_000);
   expect(sons).toHaveLength(2);
   expect(ultimoAudio()?.state).toBe('running');
+});
+
+it('R-22: no Safari do computador, que também tem a sessão, nada muda', async () => {
+  Object.defineProperty(navigator, 'maxTouchPoints', { value: 0, configurable: true });
+  await clicarComOMouse('a');
+  await passar(500);
+  expect(tipoAoAbrir).toEqual(['auto']);
+  expect(sessao.type).toBe('auto');
+  desligarOuLigar();
+  await passar(3_000);
+  expect(sons).toHaveLength(2);
+  expect(ultimoAudio()?.state).toBe('running');
+});
+
+it('R-22: ligar o som durante a pausa de quem o desligou também é ouvido', async () => {
+  demoraParaPausar = 30;
+  await tocarEm('a');
+  await passar(2_000);
+  desligarOuLigar();
+  await passar(2_010);
+  desligarOuLigar();
+  await passar(0);
+  // Pedido agora, o som começaria e pararia no meio.
+  expect(ultimoAudio()?.volumes).toHaveLength(2);
+  await passar(500);
+  expect(sons).toHaveLength(3);
+  expect(ultimoAudio()?.state).toBe('running');
+  expect(sessao.type).toBe('playback');
+  // Acabada a pausa, o som volta a sair na hora do toque.
+  soltar('a');
+  expect(sons).toHaveLength(4);
+});
+
+it('R-22: ligar durante a pausa também espera o aparelho lento, e é ouvido', async () => {
+  demoraParaPausar = 30;
+  demoraParaLigar = 600;
+  await tocarEm('a');
+  await passar(2_000);
+  desligarOuLigar();
+  await passar(2_010);
+  desligarOuLigar();
+  await passar(1_000);
+  expect(sons).toHaveLength(3);
 });
 
 it('R-22: desligar devolve o áudio do aparelho, depois do som de desligar', async () => {

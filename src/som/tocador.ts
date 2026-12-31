@@ -50,6 +50,8 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
    */
   let paciencia = PRAZO_PARA_LIGAR;
   let pausa: ReturnType<typeof setTimeout> | undefined;
+  /** A pausa pedida que ainda não aconteceu. Até lá, o estado do áudio diz que ele toca. */
+  let pausando: Promise<void> | undefined;
   const interessados = new Set<() => void>();
 
   /** Grava a fita, se ainda não gravou. Se falhar, a página segue muda: o som é só um extra. */
@@ -97,8 +99,11 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     saida = undefined;
     voz = undefined;
     relogio = undefined;
+    pausando = undefined;
     paciencia *= 2;
   }
+
+  const estaTocando = ({ state }: AudioContext) => state === 'running' && !pausando;
 
   /** Abre o áudio e a fita já no gesto, para o clique dele não esperar. O áudio preso é trocado. */
   function acordar(comeco?: Comeco) {
@@ -123,7 +128,13 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     relogio = undefined;
     pedirSessao('auto');
     // Quem sai da página também esconde a aba, e o Firefox recusa o que ficou pela metade.
-    contexto?.suspend().catch(() => {});
+    const esta = contexto
+      ?.suspend()
+      .catch(() => {})
+      .then(() => {
+        if (pausando === esta) pausando = undefined;
+      });
+    pausando = esta;
   }
 
   function apagarAnterior(agora: number) {
@@ -166,7 +177,7 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     // Só agora: abrir o áudio pela primeira vez trava a página, no Chromium, por até 0,4 s. A
     // resposta à vista atrasa junto, e o som sai com ela.
     const quando = performance.now();
-    const esperaMais = comDedo && aberto.state !== 'running';
+    const esperaMais = comDedo && !estaTocando(aberto);
     const esteGesto = gestos;
     const noPrazo = () => {
       const demora = performance.now() - quando;
@@ -175,7 +186,7 @@ export function criarTocador({ criarContexto, gravar }: Entrada) {
     const trecho = trechoDe(som, posicao);
     const este = Symbol(som);
     espera = este;
-    if (fita && aberto.state === 'running') {
+    if (fita && estaTocando(aberto)) {
       soltar(aberto, fita, inicioNaFita(trecho));
       return;
     }

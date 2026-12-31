@@ -53,7 +53,7 @@ Um ouvinte só, no documento, decide o som de cada clique pela marca `data-som` 
 
 No celular, o navegador só libera o áudio quando o dedo solta, e é aí que ele abre. O iPhone pode interromper o áudio e não o devolver, às vezes sem mudar o estado que informa. Por isso o tocador confere o relógio do áudio: se ele parou, o toque seguinte abre outro.
 
-No Safari, o toque que abre o áudio também pede à **sessão de áudio**, a parte do navegador que diz ao aparelho como tratar o som da página, o tipo de mídia (`playback`). Com ele, o site toca mesmo no silencioso, por decisão de 2026-12-31, e a música de outro aplicativo pode parar. Desligar o som ou esconder a aba devolve o tipo automático e pausa o áudio. A tabela das marcas está no [contrato do som](../../../../../src/som/LEIA.md).
+No Safari do iPhone e do iPad, o toque que abre o áudio também pede à **sessão de áudio**, a parte do navegador que diz ao aparelho como tratar o som da página, o tipo de mídia (`playback`). Com ele, o site toca mesmo no silencioso, por decisão de 2026-12-31, e a música de outro aplicativo pode parar. Desligar o som ou esconder a aba devolve o tipo automático e pausa o áudio. A tabela das marcas está no [contrato do som](../../../../../src/som/LEIA.md).
 
 ## Fotos
 
