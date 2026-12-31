@@ -11,3 +11,18 @@ export const acharNaPagina = (page: Page, texto: string) =>
     getSelection()?.removeAllRanges();
     return (window as unknown as { find: (texto: string) => boolean }).find(procurado);
   }, texto);
+
+/**
+ * O endereço que procura o texto na página e o abre, como o dos resultados do Google. É o que mais se
+ * parece com a busca do navegador num teste: acha, abre e rola. O hífen separa as partes do endereço.
+ * https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments
+ */
+export const enderecoDoTexto = (texto: string) =>
+  `/#:~:text=${encodeURIComponent(texto).replaceAll('-', '%2D')}`;
+
+/** As telas em que o achado precisa ficar à vista: o celular, ele deitado e o computador. */
+export const TELAS_DA_BUSCA = [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 720 },
+];

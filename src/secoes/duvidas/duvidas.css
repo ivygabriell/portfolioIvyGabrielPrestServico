@@ -120,12 +120,15 @@ ul[data-aberta] .duvida[data-aberta] {
   overflow: hidden;
 }
 /* Fechada, a busca do navegador acha a resposta e a abre (busca.ts). Ela não acha o que tem visibility:
-   hidden. Quem deixa o texto fora do leitor de tela é o content-visibility que vem com o hidden, e ele
-   espera a altura chegar a zero. */
+   hidden. Quem deixa o texto fora do leitor de tela é o content-visibility que vem com o hidden. */
 .duvida-resposta > div[hidden] {
   visibility: visible;
-  transition: content-visibility 0.45s allow-discrete;
   pointer-events: none;
+}
+/* Ele espera a altura chegar a zero. Antes do primeiro toque, nada fecha, e a espera deixaria a busca
+   achar o texto sem o abrir. */
+.duvidas-quadro[data-em-uso] .duvida-resposta > div[hidden] {
+  transition: content-visibility 0.45s allow-discrete;
 }
 /* À direita, o lugar do bot. */
 .duvida-resposta p {

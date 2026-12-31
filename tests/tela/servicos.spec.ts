@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
-import { acharNaPagina } from './apoio/busca';
+import { TELAS_DA_BUSCA, acharNaPagina, enderecoDoTexto } from './apoio/busca';
 import { FOLGA } from './apoio/folga';
 import { CORTADO, PARADO, alturaAoFechar, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
@@ -711,28 +711,53 @@ test('R-08: na lista, o que fecha encolhe aos poucos, com o texto ainda na conta
   expect(await alturaAoFechar(frases(page).nth(3))).toBeGreaterThan(0.95);
 });
 
-for (const { onde, width } of [
-  { onde: 'na lista', width: 390 },
-  { onde: 'no computador', width: 1280 },
-])
-  test(`R-08: ${onde}, a busca do navegador acha o serviço fechado, e ele abre à vista`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    await esperarReact(page);
-    const { frase, resumo } = pt.servicos.itens[7];
-    await expect.poll(() => acharNaPagina(page, resumo)).toBe(true);
-    // O teste não abre a busca do navegador. O endereço com # abre o texto pelo mesmo caminho, e pede
-    // um id dentro dele.
-    await page.getByText(resumo).evaluate((texto) => {
-      texto.id = 'achado';
-      location.hash = 'achado';
+for (const tela of TELAS_DA_BUSCA)
+  for (const { quando, antes } of [
+    { quando: 'na chegada', antes: 'about:blank' },
+    { quando: 'com a página aberta', antes: '/' },
+  ])
+    test(`R-08: a ${tela.width} x ${tela.height}, ${quando}, o texto procurado abre o serviço e fica à vista`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(tela);
+      await page.goto(antes);
+      if (antes === '/') await esperarReact(page);
+      const { frase, resumo } = pt.servicos.itens[7];
+      await page.goto(enderecoDoTexto(resumo));
+      await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
+      // O lugar que vale é o do fim: a altura que ainda cresce leva o texto embora. Inteiro, ele dá 0,998
+      // no WebKit, que arredonda.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('.servicos-lista, .servicos-item')].every(
+          (parte) => parte.getAnimations().length === 0,
+        ),
+      );
+      await expect(page.getByText(resumo)).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator('.servicos-aberto')).toHaveCount(tela.width < 900 ? 2 : 1);
     });
-    await expect(page.getByRole('button', { name: frase, expanded: true })).toBeVisible();
-    await expect(page.getByText(resumo)).toBeInViewport();
-    await expect(page.locator('.servicos-aberto')).toHaveCount(width < 900 ? 2 : 1);
-  });
+
+test('R-08: a busca do navegador acha o serviço fechado, sem ninguém tocar na página', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await esperarReact(page);
+  await expect.poll(() => acharNaPagina(page, pt.servicos.itens[7].resumo)).toBe(true);
+});
+
+test('R-08: a lista que vira computador já tem a altura da maior frase', async ({ page }) => {
+  // Em inglês, a 920 px, o texto mais alto passa da cena, e é ele quem dá a altura da seção.
+  const altura = () =>
+    page.locator('.servicos-lista').evaluate((lista) => lista.getBoundingClientRect().height);
+  await page.setViewportSize({ width: 920, height: 800 });
+  await page.goto('/en/');
+  await esperarReact(page);
+  const noComputador = await altura();
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/en/');
+  await esperarReact(page);
+  await page.setViewportSize({ width: 920, height: 800 });
+  await expect.poll(altura).toBeCloseTo(noComputador, 1);
+});
 
 test('R-08: a janela que muda no meio da subida do texto não deixa a seção mais alta', async ({
   page,

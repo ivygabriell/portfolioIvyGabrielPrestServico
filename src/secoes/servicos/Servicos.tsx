@@ -43,13 +43,15 @@ const alturaDoTexto = ({ children }: Element) =>
 
 /**
  * Guarda a altura do maior texto. O que a busca do navegador acha fechado não conta na altura, e no
- * computador a seção mudaria de tamanho a cada troca. As larguras só dependem da janela.
+ * computador a seção mudaria de tamanho a cada troca. As larguras só dependem da janela. Na lista, cada
+ * serviço tem a altura dele, e não há o que medir.
  */
 function useAlturaDosTextos(lista: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const { current } = lista;
     if (!current) return;
     const medir = () => {
+      if (emLista()) return;
       const alturas = [...current.querySelectorAll('.servicos-texto')].map(alturaDoTexto);
       current.style.setProperty('--maior-texto', `${Math.max(...alturas)}px`);
     };

@@ -22,8 +22,16 @@ export const achavel = (aberto: boolean, abrir: () => void) => (texto: HTMLEleme
     return;
   }
   texto.setAttribute('hidden', 'until-found');
-  // Na hora: logo depois do aviso, o navegador rola até o texto, que já precisa estar aberto.
-  const achar = () => flushSync(abrir);
+  // Na hora e sem animar (secao.css): logo depois do aviso, o navegador rola até o texto. Se a altura
+  // ainda fosse crescer, ela o levaria para fora da tela.
+  const achar = () => {
+    const secao = texto.closest('section');
+    secao?.toggleAttribute('data-achando', true);
+    flushSync(abrir);
+    // Lido aqui, o lugar final já vale, e as transições podem voltar.
+    texto.getBoundingClientRect();
+    secao?.toggleAttribute('data-achando', false);
+  };
   texto.addEventListener('beforematch', achar);
   return () => texto.removeEventListener('beforematch', achar);
 };

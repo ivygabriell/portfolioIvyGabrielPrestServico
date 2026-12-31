@@ -26,3 +26,8 @@
 .secao > .botao {
   margin-top: 28px;
 }
+/* O que a busca do navegador achou abre de uma vez (busca.ts). */
+.secao[data-achando] *,
+.secao[data-achando] *::before {
+  transition: none !important;
+}

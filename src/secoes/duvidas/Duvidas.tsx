@@ -88,13 +88,13 @@ function useMovimento(abertas: ReturnType<typeof useAbertas>) {
 
 export function Duvidas({ textos }: { textos: Textos }) {
   const abertas = useAbertas();
-  const { atual, umPorVez, estaAberta, tocar } = abertas;
+  const { atual, jaTocou, umPorVez, estaAberta, tocar } = abertas;
   const { quadro, abrirPelaBusca } = useMovimento(abertas);
   const perguntas = textos.duvidas.itens.map((item, i) => ({ ...item, ...ASPECTOS[i], i }));
 
   return (
     <Secao id="duvidas" titulo={textos.secoes.duvidas} apoio={textos.duvidas.apoio}>
-      <div className="duvidas-quadro" ref={quadro}>
+      <div className="duvidas-quadro" ref={quadro} data-em-uso={jaTocou ? '' : undefined}>
         {FILEIRAS.map(([comeco, fim]) => (
           <ul
             key={comeco}
