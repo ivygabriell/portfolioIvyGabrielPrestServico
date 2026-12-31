@@ -137,10 +137,7 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
       await expect(page.locator('.aparelho').filter({ visible: true })).toHaveCount(0);
     });
 
-    test('R-18: as telas ficam claras no tema escuro, do aparelho e do botão', async ({
-      page,
-      abrirBancada,
-    }) => {
+    test('R-18: as telas ficam claras no tema escuro', async ({ page, abrirBancada }) => {
       const fundo = page.locator('body');
       const [claro, escuro] = ['rgb(251, 247, 240)', 'rgb(27, 22, 19)'];
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -148,11 +145,6 @@ for (const nomeDaBancada of ['dos-aparelhos', 'dos-exemplos'] as const) {
       await expect(fundo).toHaveCSS('background-color', claro);
       const noClaro = await cores(page);
       expect(noClaro.join()).toContain(' light: rgb(247, 242, 234)');
-      await page.emulateMedia({ colorScheme: 'dark' });
-      await expect(fundo).toHaveCSS('background-color', escuro);
-      expect(await cores(page)).toEqual(noClaro);
-      await page.emulateMedia({ colorScheme: 'light' });
-      await expect(fundo).toHaveCSS('background-color', claro);
       await page.getByRole('button', { name: pt.temaEscuro }).click();
       await expect(fundo).toHaveCSS('background-color', escuro);
       expect(await cores(page)).toEqual(noClaro);

@@ -8,6 +8,7 @@ import { FOLGA } from './apoio/folga';
 import { tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const LARGURAS = [320, 360, 768, 900, 1024, 1199, 1200, 1280, 1920];
 /** As dos celulares, e as de perto de onde o apoio e a fila de botões mudam de linha. */
@@ -275,12 +276,13 @@ for (const { caminho, textos } of [
       await expect(page.locator('.topo-escolha [aria-pressed="true"]')).toHaveCount(0);
     });
 
-    for (const colorScheme of ['light', 'dark'] as const)
-      test(`R-07, R-18: no tema ${colorScheme}, cada escolha troca a cor da palavra, do disco, do botão e do bot`, async ({
+    for (const tema of ['claro', 'escuro'] as const)
+      test(`R-07, R-18: no tema ${tema}, cada escolha troca a cor da palavra, do disco, do botão e do bot`, async ({
         page,
       }) => {
-        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(caminho);
+        await escolherTema(page, tema);
         for (const [i, { nome, palavra }] of servicos.entries()) {
           const cor = CORES[i] ?? '';
           await botao(page, nome).click();
@@ -470,21 +472,19 @@ ${nomes.map((outro) => `            - button "${outro}"${marcar(outro)}`).join('
       });
 
     // Uma medida da página inteira por teste: as seis juntas chegavam perto do limite de tempo.
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${colorScheme}`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+    for (const tema of ['claro', 'escuro'] as const) {
+      test(`R-14, R-18: o axe não acusa nada sem escolha, no tema ${tema}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(caminho);
+        await escolherTema(page, tema);
         expect(await violacoesDoAxe(page)).toEqual([]);
       });
 
       for (const nome of nomes)
-        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${colorScheme}`, async ({
-          page,
-        }) => {
-          await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        test(`R-14, R-18: o axe não acusa nada com ${nome}, no tema ${tema}`, async ({ page }) => {
+          await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.goto(caminho);
+          await escolherTema(page, tema);
           await escolher(page, nome);
           expect(await violacoesDoAxe(page)).toEqual([]);
         });
@@ -693,22 +693,16 @@ test('R-14: no alto contraste, o escolhido tem borda, também com o foco', async
 
 const CLARO = { comContorno: ['Sistema', 'Site'], borda: 'rgb(163, 150, 138)' };
 const ESCURO = { comContorno: ['IA'], borda: 'rgb(125, 113, 104)' };
-// O escuro do aparelho e o do botão são dois blocos no CSS: um não pode mudar sem o outro.
-for (const { tema, colorScheme, peloBotao, comContorno, borda } of [
-  { tema: 'claro do aparelho', colorScheme: 'light', peloBotao: false, ...CLARO },
-  { tema: 'escuro do aparelho', colorScheme: 'dark', peloBotao: false, ...ESCURO },
-  { tema: 'claro do botão', colorScheme: 'dark', peloBotao: true, ...CLARO },
-  { tema: 'escuro do botão', colorScheme: 'light', peloBotao: true, ...ESCURO },
+for (const { tema, comContorno, borda } of [
+  { tema: 'claro', ...CLARO },
+  { tema: 'escuro', ...ESCURO },
 ] as const)
-  test(`R-14, R-18: no ${tema}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
+  test(`R-14, R-18: no tema ${tema}, o escolhido tem 3:1 com o fundo na cor ou no contorno`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    if (peloBotao) {
-      await page.getByRole('button', { name: pt.temaEscuro }).click();
-      await expect(page.locator('html')).toHaveAttribute('data-tema', tema.split(' ')[0] ?? '');
-    }
+    await escolherTema(page, tema);
     // A borda dos que não estão escolhidos, no começo todos eles.
     for (const nome of ['IA', 'Site'])
       await expect(botao(page, nome)).toHaveCSS(

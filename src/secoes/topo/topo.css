@@ -337,15 +337,6 @@
 .topo[data-servico='site'] {
   --contorno: var(--letra);
 }
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-tema]) .topo {
-    --borda: #7d7168;
-    --contorno: transparent;
-  }
-  :root:not([data-tema]) .topo[data-servico='ia'] {
-    --contorno: var(--letra);
-  }
-}
 @media screen {
   :root[data-tema='escuro'] .topo {
     --borda: #7d7168;

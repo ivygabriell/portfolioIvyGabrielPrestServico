@@ -5,6 +5,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { expect, test } from './apoio/tela';
+import { escolherTema } from './apoio/tema';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -102,12 +103,12 @@ for (const { caminho, textos } of PAGINAS) {
     }
   });
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`R-14: em ${caminho}, no tema ${colorScheme}, o axe não acusa a seção depois da cena`, async ({
+  for (const tema of ['claro', 'escuro'] as const) {
+    test(`R-14: em ${caminho}, no tema ${tema}, o axe não acusa a seção depois da cena`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme });
       await abrirNaEspera(page, caminho);
+      await escolherTema(page, tema);
       await mostrarParte(page, 1);
       await expect(cena(page)).toHaveAttribute('data-cena', 'constroi');
       await terminar(page);
