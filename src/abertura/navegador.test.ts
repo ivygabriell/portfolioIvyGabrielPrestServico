@@ -35,6 +35,8 @@ beforeEach(() => {
     <div class="abertura" hidden><p><span><i>I</i><i>V</i></span><span><i>G</i></span></p></div>
     <div class="topo-disco"></div>`;
   const disco = document.querySelector('.topo-disco');
+  vi.stubGlobal('scrollY', 0);
+  vi.stubGlobal('scrollTo', ({ top }: ScrollToOptions) => vi.stubGlobal('scrollY', top));
   vi.stubGlobal('innerWidth', 1000);
   vi.stubGlobal('innerHeight', 800);
   if (disco) disco.getBoundingClientRect = () => new DOMRect(600, 200, 400, 400);
@@ -145,18 +147,51 @@ describe('R-19: quem recarrega', () => {
     history.replaceState(null, '', '/');
   });
 
-  it('recomeça do topo até um quadro depois de a página carregar; aí o navegador volta a guardar o lugar', async () => {
+  it('recomeça do topo, e a abertura segue, se o navegador a devolve ao meio, como o Chromium', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    fonte.resolve([]);
+    await abrir();
+    vi.stubGlobal('scrollY', 1500);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(0);
+    await passar(20);
+    expect(aberta()).toBe(true);
+    expect(pedidas.length).toBeGreaterThan(0);
+  });
+
+  it('é medida no topo, mesmo antes do aviso da rolagem', async () => {
+    fonte.resolve([]);
+    await abrir();
+    vi.stubGlobal('scrollY', 1500);
+    await passar(20);
+    expect(pedidas.length).toBeGreaterThan(0);
+    expect(scrollY).toBe(0);
+  });
+
+  it('e rola depois de a página carregar encerra a abertura e fica onde rolou', async () => {
+    await abrirPronta();
+    dispatchEvent(new Event('load'));
+    await passar(20);
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(aberta()).toBe(false);
+    expect(scrollY).toBe(300);
+  });
+
+  it('e encerra a abertura antes de a página carregar rola à vontade', async () => {
+    await abrirPronta();
+    dispatchEvent(new Event('wheel'));
+    vi.stubGlobal('scrollY', 300);
+    dispatchEvent(new Event('scroll'));
+    expect(scrollY).toBe(300);
+  });
+
+  it('tem o lugar guardado de novo um quadro depois de a página carregar', async () => {
     await abrirPronta();
     expect(history.scrollRestoration).toBe('manual');
     dispatchEvent(new Event('load'));
     expect(history.scrollRestoration).toBe('manual');
     await passar(20);
-    expect(history.scrollRestoration).toBe('auto');
-  });
-
-  it('e sai antes de a página carregar encontra o lugar guardado ao voltar', async () => {
-    await abrirPronta();
-    dispatchEvent(new Event('pagehide'));
     expect(history.scrollRestoration).toBe('auto');
   });
 
@@ -175,6 +210,13 @@ it('R-19: a abertura não aparece para quem volta ou avança no histórico', asy
   await abrirPronta();
   expect(aberta()).toBe(false);
   expect(pedidas).toEqual([]);
+});
+
+it('R-19: quem recarregou e saiu antes de a página carregar fica no lugar ao voltar', async () => {
+  chegar('back_forward');
+  history.scrollRestoration = 'manual';
+  await abrirPronta();
+  expect(history.scrollRestoration).toBe('auto');
 });
 
 it('R-19: encerrada antes de a fonte chegar, a abertura não volta', async () => {

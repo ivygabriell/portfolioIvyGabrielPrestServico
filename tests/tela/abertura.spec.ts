@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { PRAZO_DA_FONTE } from '../../src/abertura/prazo';
 import { abrirMenu, tab } from './apoio/menu';
 import { esperarReact } from './apoio/react';
+import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 
 // Aqui, quem interage é cada teste: a interação encerra a abertura.
@@ -63,8 +64,7 @@ const anotarAbertura = (page: Page) =>
     const olhar = () => {
       const agora = performance.now();
       const parte = document.querySelector('.abertura');
-      const espera = document.documentElement.dataset.abertura === 'espera';
-      if (!espera && parte?.checkVisibility({ visibilityProperty: true }))
+      if (parte?.checkVisibility({ visibilityProperty: true }))
         visto.tempo += Math.min(agora - antes, 50);
       antes = agora;
       requestAnimationFrame(olhar);
@@ -217,35 +217,118 @@ test('R-19: no link direto para uma seção, a abertura não aparece', async ({ 
   expect((await anotado(page)).entradas).toBe(0);
 });
 
-for (const nome of ['recarrega', 'volta']) {
-  test(`R-19: quem ${nome} com a página já rolada não vê a abertura`, async ({
+/**
+ * Atrasa a rede: as próximas páginas só acabam de carregar quando o teste solta. O que falta chegar é uma
+ * imagem do teste, porque as do site o WebKit tira da memória ao recarregar. Devolve o soltar.
+ */
+async function prenderCarga(page: Page) {
+  const { promise: solta, resolve: soltar } = Promise.withResolvers<void>();
+  await page.route('**/icone.svg?preso', async (rota) => {
+    await solta;
+    await rota.fulfill({ path: 'public/icone.svg' });
+  });
+  await page.addInitScript(() =>
+    addEventListener('DOMContentLoaded', () => (new Image().src = '/icone.svg?preso')),
+  );
+  return soltar;
+}
+
+/** Anota, em cada quadro com a página montada, se a cor a cobre e onde a página está. */
+const anotarQuadros = (page: Page) =>
+  page.addInitScript(() => {
+    const quadros: { coberta: boolean; y: number }[] = [];
+    Object.assign(window, { quadros });
+    const olhar = () => {
+      const parte = document.querySelector('.abertura');
+      if (parte && document.querySelector('main'))
+        quadros.push({ coberta: parte.checkVisibility(), y: Math.round(scrollY) });
+      requestAnimationFrame(olhar);
+    };
+    requestAnimationFrame(olhar);
+  });
+const quadrosAnotados = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { quadros: { coberta: boolean; y: number }[] }).quadros,
+  );
+
+for (const { onde, caminho, y } of [
+  { onde: 'no começo da página', caminho: '/', y: 0 },
+  { onde: 'no meio da página', caminho: '/', y: 1500 },
+  { onde: 'com uma seção no endereço', caminho: '/en/#duvidas', y: 1500 },
+]) {
+  test(`R-19: quem recarrega ${onde} com a rede lenta vê a abertura e recomeça do topo`, async ({
     page,
-    browserName,
   }) => {
+    await page.goto(caminho);
+    await esperarReact(page);
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    const soltarCarga = await prenderCarga(page);
+    await segurarPrazo(page);
     await anotarAbertura(page);
+    await anotarQuadros(page);
+
+    await page.reload({ waitUntil: 'commit' });
+    // A cor sai sozinha, com a carga ainda presa: ela não espera a página acabar de carregar.
+    await expect.poll(async () => (await anotado(page)).entradas).toBe(1);
+    await expect(page.locator('html')).not.toHaveAttribute('data-abertura');
+    expect(await page.evaluate(() => document.readyState)).toBe('interactive');
+    soltarCarga();
+    await page.waitForLoadState('load');
+    await esperarRolagem(page);
+
+    // Nenhum lampejo: coberta desde o primeiro quadro, descoberta uma vez só, e sempre no topo.
+    const quadros = await quadrosAnotados(page);
+    const fim = quadros.findIndex(({ coberta }) => !coberta);
+    expect(fim).toBeGreaterThan(0);
+    expect(quadros.slice(fim).filter(({ coberta }) => coberta)).toEqual([]);
+    expect(quadros.filter((quadro) => quadro.y !== 0)).toEqual([]);
+    expect(new URL(page.url()).hash).toBe('');
+  });
+}
+
+test('R-03, R-19: quem troca de idioma e recarrega vê a abertura', async ({ page }) => {
+  await page.goto('/');
+  await esperarReact(page);
+  await page.keyboard.press('Shift');
+  await abrirMenu(page);
+  await page.locator('a[hreflang="en"]:visible').first().click();
+  await page.waitForURL('**/en/');
+  await segurarPrazo(page);
+  await anotarAbertura(page);
+  await page.reload();
+  await expect.poll(async () => (await anotado(page)).entradas).toBe(1);
+});
+
+for (const { quando, carregar } of [
+  {
+    quando: 'depois de a página carregar',
+    carregar: async (page: Page, soltarCarga: () => void) => {
+      soltarCarga();
+      await page.waitForLoadState('load');
+    },
+  },
+  { quando: 'antes de a página carregar', carregar: () => Promise.resolve() },
+]) {
+  test(`R-19: quem recarrega, sai ${quando} e volta fica no lugar, sem a abertura`, async ({
+    page,
+  }) => {
     await page.goto('/');
     await esperarReact(page);
-    await page.mouse.wheel(0, 1500);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
-    // O WebKit nem sempre guarda o lugar ao recarregar: nele, este teste rola por conta própria. Que a
-    // cor espera a página voltar ao lugar depois do load quem prova é o src/abertura/navegador.test.ts.
-    if (browserName === 'webkit')
-      await page.addInitScript(() => {
-        history.scrollRestoration = 'manual';
-        document.addEventListener('DOMContentLoaded', () => scrollTo(0, 1500));
-      });
-    if (nome === 'recarrega') await page.reload();
-    else {
-      await page.goto('/404.html');
-      await page.goBack();
-    }
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    const soltarCarga = await prenderCarga(page);
+    await page.reload({ waitUntil: 'commit' });
+    await page.locator('footer').waitFor({ state: 'attached' });
+    await carregar(page, soltarCarga);
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    await esperarRolagem(page);
+    await anotarAbertura(page);
+    await page.goto('/404.html');
+    soltarCarga();
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
     await expect(abertura(page)).toBeHidden();
-    // Na volta, o navegador pode devolver a mesma página, com o que ela anotou antes.
-    const guardada = await page.evaluate(
-      () => performance.getEntriesByType('navigation')[0]?.toJSON().type === 'navigate',
-    );
-    if (!guardada) expect((await anotado(page)).entradas).toBe(0);
+    // O navegador pode devolver a mesma página, que não anota nada: aí basta a cor não estar nela.
+    expect((await anotado(page))?.entradas ?? 0).toBe(0);
   });
 }
 
@@ -271,16 +354,6 @@ test('R-16, R-19: quem sai da página não encontrada não vê a abertura', asyn
   await page.waitForURL((endereco) => endereco.pathname === '/');
   await esperarReact(page);
   expect((await anotado(page)).entradas).toBe(0);
-});
-
-test('R-19: quem recarrega no começo da página vê a abertura de novo', async ({ page }) => {
-  await segurarPrazo(page);
-  await anotarAbertura(page);
-  await page.goto('/');
-  await expect(abertura(page)).toBeHidden();
-  await page.reload();
-  await expect.poll(async () => (await anotado(page)).entradas).toBeGreaterThan(0);
-  await expect(abertura(page)).toBeHidden();
 });
 
 test('R-19: se o script da abertura não chega, a página aparece sem ela', async ({

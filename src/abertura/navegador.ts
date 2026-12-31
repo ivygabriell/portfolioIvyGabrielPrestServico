@@ -6,7 +6,7 @@
 import { PRAZO_DA_FONTE } from './prazo';
 
 /** O toque é o click, e não o apertar: se a abertura saísse antes, o clique cairia no que está embaixo. */
-const ENCERRAM = ['click', 'keydown', 'wheel', 'touchmove', 'scroll'];
+const ENCERRAM = ['click', 'keydown', 'wheel', 'touchmove'];
 
 const raiz = document.documentElement;
 
@@ -20,19 +20,22 @@ const htmlPronto = () =>
     else pronto(undefined);
   });
 
+const irAoTopo = () => scrollTo({ top: 0, behavior: 'instant' });
+
 /**
- * Quem recarrega recomeça do topo, em qualquer ponto da página e com qualquer endereço. O navegador só
- * devolve a pessoa ao lugar até a página acabar de carregar: depois disso, ou se ela sair antes, ele
- * volta a guardar o lugar, para o voltar e o avançar.
+ * Quem recarrega recomeça do topo, em qualquer ponto da página e com qualquer endereço. Pede ao navegador
+ * que não devolva a pessoa ao lugar e avisa quando ele já não pode fazer isso: o Chromium devolve mesmo
+ * assim, no primeiro quadro.
  */
-function recomecarDoTopo() {
-  const guardarLugar = () => {
-    history.scrollRestoration = 'auto';
-  };
+function recomecarDoTopo(aoAcabar: () => void) {
   history.scrollRestoration = 'manual';
-  addEventListener('load', () => requestAnimationFrame(guardarLugar));
-  addEventListener('pagehide', guardarLugar);
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  addEventListener('load', () =>
+    requestAnimationFrame(() => {
+      history.scrollRestoration = 'auto';
+      aoAcabar();
+    }),
+  );
 }
 
 /** Pede todas as animações de uma vez, cada uma com a sua hora. Os tempos são os do protótipo. */
@@ -72,7 +75,9 @@ function mover(): Animation[] {
 function abrir() {
   const fim = new AbortController();
   const { signal } = fim;
+  const ouvir = { signal, capture: true, passive: true };
   let animacoes: Animation[] = [];
+  let recomecando = recarregou;
 
   function terminar() {
     if (signal.aborted) return;
@@ -87,21 +92,27 @@ function abrir() {
     await Promise.all([htmlPronto(), document.fonts.load('900 1em Figtree')]);
     clearTimeout(prazo);
     if (signal.aborted) return;
+    // O disco é medido no lugar em que a pessoa vai vê-lo.
+    if (recomecando) irAoTopo();
     animacoes = mover();
     await Promise.all(animacoes.map(({ finished }) => finished));
   }
 
-  if (recarregou) recomecarDoTopo();
+  if (recarregou) recomecarDoTopo(() => (recomecando = false));
   raiz.dataset.abertura = '';
-  for (const nome of ENCERRAM)
-    addEventListener(nome, terminar, { signal, capture: true, passive: true });
+  for (const nome of ENCERRAM) addEventListener(nome, terminar, ouvir);
+  // Até a página recarregada acabar de carregar, quem rola é o navegador, e não a pessoa.
+  addEventListener('scroll', () => (recomecando ? irAoTopo() : terminar()), ouvir);
   // O primeiro quadro só vem com o estilo pronto e a aba à vista: é aí que a pessoa começa a ver.
   requestAnimationFrame(() => void correr().then(terminar, terminar));
 }
 
-/** Quem volta, avança ou vem de outra página do site, como na troca de idioma, já viu a abertura. */
-const jaViu =
-  navegacao?.type === 'back_forward' || document.referrer.startsWith(`${location.origin}/`);
-// Recarregar mostra sempre: o endereço e a origem ainda são os de antes.
+const voltou = navegacao?.type === 'back_forward';
+// Quem recarregou e saiu antes de a página carregar a deixou sem guardar o lugar.
+if (voltou) history.scrollRestoration = 'auto';
+
+// Quem volta ou vem de outra página do site, como na troca de idioma, já viu a abertura. Recarregar a
+// mostra sempre: o endereço e a origem ainda são os de quando a pessoa chegou.
+const jaViu = voltou || document.referrer.startsWith(`${location.origin}/`);
 const mostra = recarregou || (!location.hash && !jaViu);
 if (mostra && !matchMedia('(prefers-reduced-motion: reduce)').matches) abrir();
