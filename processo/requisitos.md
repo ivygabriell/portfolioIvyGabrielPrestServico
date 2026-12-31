@@ -234,7 +234,7 @@ A ordem põe primeiro o que não se desfaz (dado publicado) e o que todas as se�
   - Onze frases, começando pela primeira aberta. A aberta mostra o serviço, uma explicação, a cena dentro de um aparelho e o botão.
   - Até 899 px, cada frase abre e fecha por si. Tocar numa delas não move nada do que está acima, nem o título dela: o serviço abre para baixo, no lugar. Abrir uma não fecha as outras, e tocar na aberta a fecha. Pedido da pessoa em 2026-12-31.
   - A partir de 900 px, fica uma aberta por vez, e a aberta não fecha. Trocar de frase não muda a altura da seção nem tira a frase escolhida da tela.
-  - Quando o tablet gira e a tela passa a ter 900 px ou mais, fica aberta só a última frase tocada. Quem estava dentro da seção vai para ela; quem lia outra parte não é levado. O foco que estava num serviço que fechou vai para o título dele.
+  - Quando o tablet gira e a tela passa a ter 900 px ou mais, fica aberta só a última frase tocada. Quem estava dentro da seção vai para ela; quem lia outra parte não é levado. Se a pessoa desvira o tablet sem tocar em nada, continua aberta só essa frase, no mesmo lugar da tela. O foco que estava num serviço que fechou vai para o título dele.
   - As cenas não levam marca de exemplo. Escolha da pessoa em 2026-12-30.
   - A cena da automação mostra quatro fluxos ao mesmo tempo, em sequência e sem parar enquanto está à vista. Como passa de 5 segundos, um botão pausa e retoma (WCAG 2.2.2).
   - A cena do App mobile é um aplicativo que o cliente da empresa usa: pedido a caminho, agendar, pagar e produtos.
