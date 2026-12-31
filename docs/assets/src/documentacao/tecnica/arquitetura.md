@@ -32,7 +32,7 @@ O build recusa gravar numa pasta que já existe, a não ser `dist/`, e numa que 
 ## A chegada
 
 1. **O nome abre.** Um script pequeno, no começo do documento e depois do estilo, roda antes da primeira pintura e cobre a página. Se a letra não chega em meio segundo, ele desiste. Se ele próprio falha no meio, o estilo descobre a página em 2,5 segundos.
-2. **O React assume.** O HTML do build e o primeiro desenho do navegador precisam ser iguais. Por isso o que muda com a versão, como o número e a lista de trabalhos, é lido do próprio HTML, e não do script.
+2. **O React assume.** O HTML do build e o primeiro desenho do navegador precisam ser iguais. Por isso o número, que só a produção tem, é lido do próprio HTML. A lista de trabalhos também, para não pesar no script.
 3. **O som se grava.** Todos os efeitos ficam numa gravação só, feita fora da linha principal da página. Sem suporte a áudio, a página segue muda e sem erro.
 4. **A pessoa rola.** A primeira interação pede o arquivo de movimento, uma vez só. Quem abre um link direto para uma seção já o recebe na chegada.
 5. **A página responde.** Cada seção liga o seu movimento quando o arquivo chega. O que já está à vista não se esconde nem salta.

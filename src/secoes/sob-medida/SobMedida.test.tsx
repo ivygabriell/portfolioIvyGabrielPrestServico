@@ -52,7 +52,6 @@ it('R-10: em português, o leitor de tela lê os cartões, os motivos e as açõ
     'P As etapas, as regras e as palavras são as da sua empresa.',
     'BUTTON Vamos começar',
     'BUTTON Ver de novo',
-    'P Telas de exemplo',
   ]);
 });
 
@@ -72,6 +71,5 @@ it('R-10: em inglês, o leitor de tela lê os cartões, os motivos e as ações,
     "P The steps, the rules and the terms are your company's.",
     "BUTTON Let's get started",
     'BUTTON Play again',
-    'P Sample screens',
   ]);
 });

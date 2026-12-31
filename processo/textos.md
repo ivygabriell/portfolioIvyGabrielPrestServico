@@ -32,7 +32,6 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Atendimento | O atendimento certo · Atendimento | The right service · Customer service |
 | Site | O site certo · Site | The right website · Website |
 | Apoio | Construo IA, automações, sistemas e sites para o jeito como a sua empresa trabalha. | I build AI, automation, systems and websites around the way your company works. |
-| Marca | Telas de exemplo | Sample screens |
 | Grupo de botões (leitor de tela) | Escolher o serviço | Choose the service |
 | Etiqueta da foto | Ivy Gabriel · Engenheiro de Software | Ivy Gabriel · Software Engineer |
 | Descrição da foto no topo | Foto de Ivy Gabriel de perfil | Foto de Ivy Gabriel de perfil |
@@ -54,7 +53,6 @@ Situação: **aprovado pela pessoa em 2026-12-24**, nas duas línguas. O portugu
 | Continuação | “Comecei um sistema e ele parou no meio.” **Continuação de projeto** · Entendo o que já existe, ajudo a definir o que falta e levo até a entrega. | “I started a system and it stopped halfway.” **Project continuation** · I understand what exists, help define what's missing and take it to delivery. |
 | Melhoria | “O sistema funciona, mas podia ser bem melhor.” **Melhoria do sistema atual** · Organizo o código e melhoro telas, velocidade e funções do que você já usa, sem começar do zero. | “The system works, but it could be much better.” **Improving your current system** · I organize the code and improve the screens, speed and features of what you already use, without starting over. |
 | Botão da cena da automação (leitor de tela) | Pausar os fluxos | Pause the flows |
-| Marca | Cenas de exemplo | Sample scenes |
 
 ## IA na sua operação
 
@@ -95,7 +93,6 @@ Nas figuras, em ordem. O nome é fictício, e a frase do balão ocupa duas linha
 | Razão 2 | **Faço só o que você usa** · Sem tela sobrando, sem função que ninguém abre. | **I build only what you use** · No spare screens, no features nobody opens. |
 | Razão 3 | **Com os nomes da casa** · As etapas, as regras e as palavras são as da sua empresa. | **In your own words** · The steps, the rules and the terms are your company's. |
 | Botão que repete a cena | Ver de novo | Play again |
-| Marca | Telas de exemplo | Sample screens |
 
 ## Trabalhos
 
@@ -108,7 +105,7 @@ Exemplos da Lead, aprovados por enquanto. O {n} é a quantidade, e o {nome}, o d
 | Contagem, depois do endereço "Trabalhos / Sistemas" | 1 trabalho · {n} trabalhos | 1 project · {n} projects |
 | Selo | Projeto demonstrativo | Demo project |
 | Grupo de abas (leitor de tela) | Escolher o tipo de trabalho | Choose the type of work |
-| Aviso, só na prévia, do trabalho sem endereço | Aqui abre o site deste trabalho: {nome}. Ele ainda vai ser criado. | This project's site opens here: {nome}. It hasn't been built yet. |
+| Aviso do trabalho sem endereço | Aqui abre o site deste trabalho: {nome}. Ele ainda vai ser criado. | This project's site opens here: {nome}. It hasn't been built yet. |
 | Sistemas | **Sistema da oficina** · Os carros no pátio, as entregas do dia e as peças em falta. | **Auto shop system** · The cars in the lot, the day's deliveries and the missing parts. |
 | Sistemas | **Pedidos da loja** · Cada pedido, do orçado ao entregue. | **Store orders** · Every order, from quote to delivery. |
 | Sistemas | **Venda e financeiro juntos** · A venda no celular já aparece no financeiro. | **Sales and finance together** · A sale on the phone shows up in finance right away. |

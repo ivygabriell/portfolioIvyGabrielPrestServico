@@ -7,6 +7,7 @@ import { pt } from '../../src/textos/pt';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
 import { pararOTopo } from './apoio/topo';
+import { escolherTema } from './apoio/tema';
 
 const PAGINAS = [
   { caminho: '/', textos: pt },
@@ -270,9 +271,9 @@ test('R-21: cada letra da cópia fica em cima da letra do texto', async ({ page 
 });
 
 test('R-21, R-18: no tema escuro, a cópia tem a cor do título', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
   await pararNoMeio(page);
   await page.goto('/');
+  await escolherTema(page, 'escuro');
   await esperarEspera(page);
   await page.locator('#duvidas h2').scrollIntoViewIfNeeded();
   const letra = page.locator('#duvidas .letras i').first();
