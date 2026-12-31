@@ -280,6 +280,17 @@
   opacity: 1;
   transition: opacity 0.3s 0.15s;
 }
+/* Fechado, a busca do navegador acha o texto e o abre (busca.ts). Ela não acha o que tem visibility:
+   hidden. Quem o deixa fora do leitor de tela é o content-visibility que vem com o hidden. Os botões
+   continuam escondidos: ninguém busca por eles, e o Tab não pode passar por eles enquanto o serviço
+   fecha. */
+.servicos-texto[hidden] {
+  visibility: visible;
+  pointer-events: none;
+}
+.servicos-texto[hidden] .servicos-acoes {
+  visibility: hidden;
+}
 .servicos-nome {
   --lado: 14px;
   width: fit-content;
@@ -505,6 +516,13 @@
       opacity 0.15s,
       visibility 0s 0.15s;
   }
+  /* O texto só sai da conta da altura depois de ela chegar a zero. */
+  .servicos-texto[hidden] {
+    transition: content-visibility var(--troca) allow-discrete;
+  }
+  .servicos-texto[hidden] .servicos-acoes {
+    transition: visibility 0s 0.15s;
+  }
   .servicos-lista > .bot {
     grid-row: var(--atual);
   }
@@ -625,6 +643,9 @@
     color: var(--frente);
     visibility: visible;
     opacity: 1;
+  }
+  .servicos-texto[hidden] {
+    content-visibility: visible;
   }
 }
 /* No papel, o nome não tem fundo, e a margem dele sobraria. */

@@ -5,6 +5,7 @@ import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { emLista, useAbertas } from '../abertas';
+import { achavel } from '../busca';
 import { Secao } from '../Secao';
 import { useSegurar } from '../segurar';
 import type { ligarBot, subirPalavras } from './movimento';
@@ -42,7 +43,8 @@ const FILEIRAS = [
 const idDaResposta = (i: number) => `duvida-${i + 1}`;
 
 /** Leva o bot à pergunta que a pessoa acabou de tocar e, se ela abriu, faz a resposta subir. */
-function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeof useAbertas>) {
+function useMovimento(abertas: ReturnType<typeof useAbertas>) {
+  const { escolha, atual, umPorVez, estaAberta, tocar } = abertas;
   const quadro = useRef<HTMLDivElement>(null);
   const pagina = useSegurar(quadro, umPorVez);
   /** Só existe depois que o arquivo do movimento chega. */
@@ -51,6 +53,7 @@ function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeo
     subirPalavras: typeof subirPalavras;
   }>(undefined);
   const anterior = useRef(escolha);
+  const pelaBusca = useRef(false);
   const abriu = estaAberta(atual);
 
   useEffect(() => {
@@ -68,17 +71,25 @@ function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeo
     anterior.current = escolha;
     if (emLista()) pagina.current?.deixarParada();
     movimento.current?.bot.irParaAtual();
+    // Separada em palavras, a resposta perderia a marca do que a busca achou.
+    const inteira = pelaBusca.current;
+    pelaBusca.current = false;
     const resposta = document.getElementById(idDaResposta(atual));
-    if (resposta && abriu) return movimento.current?.subirPalavras(resposta);
+    if (resposta && abriu && !inteira) return movimento.current?.subirPalavras(resposta);
   }, [escolha, atual, abriu, pagina]);
 
-  return quadro;
+  function abrirPelaBusca(i: number) {
+    pelaBusca.current = true;
+    tocar(i);
+  }
+
+  return { quadro, abrirPelaBusca };
 }
 
 export function Duvidas({ textos }: { textos: Textos }) {
   const abertas = useAbertas();
   const { atual, umPorVez, estaAberta, tocar } = abertas;
-  const quadro = useMovimento(abertas);
+  const { quadro, abrirPelaBusca } = useMovimento(abertas);
   const perguntas = textos.duvidas.itens.map((item, i) => ({ ...item, ...ASPECTOS[i], i }));
 
   return (
@@ -111,7 +122,7 @@ export function Duvidas({ textos }: { textos: Textos }) {
                   </button>
                 </h3>
                 <div className="duvida-resposta">
-                  <div>
+                  <div ref={achavel(estaAberta(i), () => abrirPelaBusca(i))}>
                     <p id={idDaResposta(i)}>{resposta}</p>
                   </div>
                 </div>

@@ -119,6 +119,14 @@ ul[data-aberta] .duvida[data-aberta] {
   min-height: 0;
   overflow: hidden;
 }
+/* Fechada, a busca do navegador acha a resposta e a abre (busca.ts). Ela não acha o que tem visibility:
+   hidden. Quem deixa o texto fora do leitor de tela é o content-visibility que vem com o hidden, e ele
+   espera a altura chegar a zero. */
+.duvida-resposta > div[hidden] {
+  visibility: visible;
+  transition: content-visibility 0.45s allow-discrete;
+  pointer-events: none;
+}
 /* À direita, o lugar do bot. */
 .duvida-resposta p {
   min-height: 120px;
@@ -319,6 +327,9 @@ ul:nth-child(2) .duvida:nth-child(3) {
     opacity: 1;
     visibility: visible;
     transition: none;
+  }
+  .duvida-resposta > div[hidden] {
+    content-visibility: visible;
   }
   .duvidas-quadro .duvida-resposta p {
     min-height: 0;

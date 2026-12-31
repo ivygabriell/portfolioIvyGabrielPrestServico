@@ -7,6 +7,7 @@ import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
 import { emLista, useAbertas } from '../abertas';
+import { achavel } from '../busca';
 import { Secao } from '../Secao';
 import { useSegurar } from '../segurar';
 import type { ligarServicos } from './movimento';
@@ -135,6 +136,10 @@ export function Servicos({ textos }: { textos: Textos }) {
             const { cor, tela } = ASPECTOS[i] ?? { cor: 'laranja' };
             const comFluxos = i === AUTOMACAO;
             const aberta = estaAberta(i);
+            const abrirOuFechar = () => {
+              sair();
+              tocar(i);
+            };
             return (
               <li
                 key={frase}
@@ -149,16 +154,13 @@ export function Servicos({ textos }: { textos: Textos }) {
                     aria-disabled={(umPorVez && aberta) || undefined}
                     aria-controls={idDoPainel(i)}
                     data-som="frase"
-                    onClick={() => {
-                      sair();
-                      tocar(i);
-                    }}
+                    onClick={abrirOuFechar}
                   >
                     {frase}
                   </button>
                 </h3>
                 <div className="servicos-painel" id={idDoPainel(i)}>
-                  <div className="servicos-texto">
+                  <div className="servicos-texto" ref={achavel(aberta, abrirOuFechar)}>
                     <p className="servicos-nome">{servico}</p>
                     <p className="servicos-resumo">{resumo}</p>
                     <div className="servicos-acoes">
