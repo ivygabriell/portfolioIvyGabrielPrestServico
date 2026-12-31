@@ -39,13 +39,13 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
+        "src/secoes/servicos/Servicos.tsx": "4218542e8ed2",
         "src/secoes/servicos/en.ts": "d8e1f352633e",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/movimento.ts": "59e81652473e",
         "src/secoes/servicos/pt.ts": "733c3873949e",
         "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
+        "src/secoes/servicos/servicos.css": "56893b2aa66b",
         "src/secoes/topo/Topo.tsx": "234f90426c94",
         "src/secoes/topo/en.ts": "690a63924036",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -53,7 +53,8 @@
         "src/secoes/topo/topo.css": "76c95e2d1b3a",
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
-      "text": "e5a47f61e964"
+      "text": "e5a47f61e964",
+      "note": "o texto e o GIF mostram Serviços a 1280 px, onde a seção continua igual; a mudança é só até 899 px"
     },
     {
       "doc": "README.md#as-peças",
@@ -186,7 +187,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "1dfe526f7bd9",
+        "processo/requisitos.md": "9e1ab61fe65f",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -206,6 +207,7 @@
         "src/layout/secao-atual.ts": "887754368bf7",
         "src/layout/tema.ts": "734e1699c148",
         "src/secoes/Secao.tsx": "dee418aceced",
+        "src/secoes/abertas.ts": "74e96dd55e48",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "f3e1dad72b6f",
         "src/secoes/chamada-final/chamada-final.css": "1111c0c800eb",
         "src/secoes/chamada-final/en.ts": "1cb9dc1e1633",
@@ -222,12 +224,11 @@
         "src/secoes/como-funciona/pt.ts": "b2527cfe7b17",
         "src/secoes/como-funciona/rolar.ts": "183c7b774253",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
-        "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
-        "src/secoes/duvidas/duvidas.css": "32da27e47ada",
+        "src/secoes/duvidas/Duvidas.tsx": "075d38bea1d3",
+        "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
-        "src/secoes/duvidas/movimento.ts": "48f470784606",
+        "src/secoes/duvidas/movimento.ts": "0d64e7b51349",
         "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
-        "src/secoes/duvidas/segurar.ts": "67e25605eabb",
         "src/secoes/ia/Ia.tsx": "1f2f31ac8b57",
         "src/secoes/ia/cena.ts": "b0cca7d9e313",
         "src/secoes/ia/en.ts": "e1d5bddea39f",
@@ -236,13 +237,13 @@
         "src/secoes/ia/pt.ts": "958209a03d5e",
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
-        "src/secoes/servicos/Servicos.tsx": "3254063cf1aa",
+        "src/secoes/servicos/Servicos.tsx": "4218542e8ed2",
         "src/secoes/servicos/en.ts": "d8e1f352633e",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/movimento.ts": "59e81652473e",
         "src/secoes/servicos/pt.ts": "733c3873949e",
         "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "b3ab8f56b731",
+        "src/secoes/servicos/servicos.css": "56893b2aa66b",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "2e9e4f35c01d",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -276,8 +277,7 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "3d85ec45026c",
-      "note": "a espera e a pausa no aperto foram para o movimento comum; o que R-10, R-12, R-13 e R-21 prometem não mudou"
+      "text": "6ec834ccd580"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -368,7 +368,7 @@
         "src/fotos/fotos.css": "6e9f44705d34",
         "src/fotos/fotos.tsx": "69d6d2415538",
         "src/fotos/medidas.mjs": "40211d6dc24d",
-        "src/movimento/LEIA.md": "e68727846f3b",
+        "src/movimento/LEIA.md": "30cc402ff328",
         "src/movimento/aperto.ts": "c717c61624b2",
         "src/movimento/bots.ts": "42eb4d44f190",
         "src/movimento/calma.ts": "34e1e430aa61",
@@ -383,7 +383,7 @@
         "src/previa.ts": "5b8c0e844cd8"
       },
       "text": "ca63d6454dbf",
-      "note": "o aperto.ts é um detalhe do contrato do movimento, que o capítulo cita; o laço, o estado parado e o arquivo depois da abertura continuam iguais"
+      "note": "o contrato do movimento só perdeu a exceção do segurar.ts de Dúvidas, que a arquitetura não cita"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",

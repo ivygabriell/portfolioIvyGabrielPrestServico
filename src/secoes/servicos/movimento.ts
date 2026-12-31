@@ -27,9 +27,9 @@ function subirPartes(lista: HTMLElement): () => void {
 }
 
 /**
- * O bot que vai até a frase tocada, e fica nela também se ela fechar. O estilo já o põe no lugar dela: o --y é só a distância que
- * falta. Chame o sair antes de trocar a frase, e o chegar depois de a tela mudar: a volta dele
- * termina a subida do texto.
+ * O bot que vai até a frase tocada, e fica nela também se ela fechar. O estilo já o põe no lugar dela:
+ * o --y é só a distância que falta. Chame o sair antes de trocar a frase, e o chegar depois de a tela
+ * mudar: a volta dele termina a subida do texto.
  */
 export function ligarServicos(lista: HTMLElement) {
   let distancia = 0;
