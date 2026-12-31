@@ -16,25 +16,24 @@ function ouvirLargura(avisar: () => void) {
 interface Escolha {
   /** O último item tocado, aberto ou fechado: é nele que o bot fica. */
   atual: number;
-  /** Só conta na lista: no computador, o aberto é sempre o atual. */
-  abertos: number[];
 }
-const COMECO: Escolha = { atual: 0, abertos: [0] };
+const COMECO: Escolha = { atual: 0 };
 
 export function useAbertas() {
   // Sem script, ninguém fecha nada: o HTML pronto não avisa que um item não fecha.
   const umPorVez = !useSyncExternalStore(ouvirLargura, emLista, () => true);
   const [escolha, setEscolha] = useState(COMECO);
-  const { atual, abertos } = escolha;
-  const estaAberta = (i: number) => (umPorVez ? i === atual : abertos.includes(i));
+  const [abertos, setAbertos] = useState([COMECO.atual]);
+  const { atual } = escolha;
+  // Os que fecharam quando a tela alargou não reabrem se ela estreita: empurrariam o item que a pessoa lê.
+  if (umPorVez && (abertos.length !== 1 || abertos[0] !== atual)) setAbertos([atual]);
+  const estaAberta = (i: number) => abertos.includes(i);
 
   function tocar(i: number) {
+    if (umPorVez && i === atual) return;
+    setEscolha({ atual: i });
     if (!umPorVez)
-      setEscolha({
-        atual: i,
-        abertos: estaAberta(i) ? abertos.filter((aberto) => aberto !== i) : [...abertos, i],
-      });
-    else if (i !== atual) setEscolha({ atual: i, abertos: [i] });
+      setAbertos(estaAberta(i) ? abertos.filter((aberto) => aberto !== i) : [...abertos, i]);
   }
 
   return {

@@ -80,6 +80,14 @@ it('R-08, R-12: quando a tela alarga com vários abertos, fica só o último toc
   expect(naTela()).toBe('fechado aberto fechado');
 });
 
+it('R-08, R-12: quando a tela alarga e volta sem ninguém tocar, só o último tocado continua aberto', async () => {
+  await tocar(2);
+  await tocar(1);
+  await mudarLargura(false);
+  await mudarLargura(true);
+  expect(naTela()).toBe('fechado aberto fechado');
+});
+
 it('R-08, R-12: quando a tela alarga com todos fechados, o último tocado abre', async () => {
   await tocar(0);
   await mudarLargura(false);

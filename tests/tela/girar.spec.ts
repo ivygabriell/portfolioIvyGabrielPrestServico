@@ -38,11 +38,9 @@ const levar = (page: Page, qual: string, distancia: number) =>
     { qual, distancia },
   );
 
-/** Deita o tablet e espera a seção parar com um item só. */
-async function deitar(page: Page, secao: string) {
-  await page.setViewportSize(DEITADO);
-  await expect(page.locator(`${secao} [aria-expanded="true"]`)).toHaveCount(1);
-  await page.waitForFunction(
+/** Espera os itens pararem de mudar de tamanho. */
+const esperarParar = (page: Page) =>
+  page.waitForFunction(
     () =>
       !document
         .getAnimations()
@@ -50,6 +48,19 @@ async function deitar(page: Page, secao: string) {
           (a) => a instanceof CSSTransition && /grid|flex|padding|parte/.test(a.transitionProperty),
         ),
   );
+
+/** Deita o tablet e espera a seção parar com um item só. */
+async function deitar(page: Page, secao: string) {
+  await page.setViewportSize(DEITADO);
+  await expect(page.locator(`${secao} [aria-expanded="true"]`)).toHaveCount(1);
+  await esperarParar(page);
+}
+
+/** Põe o tablet em pé de novo e espera a seção voltar a ser uma lista, em que o aberto fecha. */
+async function levantar(page: Page, secao: string) {
+  await page.setViewportSize(EM_PE);
+  await expect(page.locator(`${secao} [aria-disabled]`)).toHaveCount(0);
+  await esperarParar(page);
 }
 
 const alto = (page: Page, secao: string, i: number) =>
@@ -82,6 +93,20 @@ for (const [secao, requisito] of [
       await deitar(page, secao);
       expect(Math.abs((await alto(page, secao, 4)) - NO_ALTO)).toBeLessThan(2);
     });
+
+    for (const reducedMotion of ['no-preference', 'reduce'] as const)
+      test(`${requisito}: quem deita e desvira o tablet sem tocar em nada continua no item, com movimento "${reducedMotion}"`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion });
+        await abrirCinco(page, secao);
+        await levar(page, `${secao} li[data-atual]`, 200);
+        await deitar(page, secao);
+        await levantar(page, secao);
+        await expect(page.locator(`${secao} [aria-expanded="true"]`)).toHaveCount(1);
+        await expect(titulos(page, secao).nth(4)).toHaveAttribute('aria-expanded', 'true');
+        expect(Math.abs((await alto(page, secao, 4)) - NO_ALTO)).toBeLessThan(2);
+      });
 
     test(`${requisito}: quem está no alto da página não é levado à seção quando o tablet gira`, async ({
       page,
