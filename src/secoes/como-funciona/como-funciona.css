@@ -220,8 +220,7 @@
    antes de o script ligar, e com a página ainda baixa a pessoa voltaria a outro lugar. Até lá, as
    etapas prontas descem com a tela, presas pelo pé, e não sobra vazio. O script põe o data-decidida
    quando assume. As telas são as do "cabe" de linha.ts e rolar.ts, medidas na
-   língua de textos mais largos e com a folga das letras do Linux. Um pouco abaixo delas a seção ainda
-   pode rolar, e o script segura a página ao ligar. */
+   língua de textos mais largos e com a folga das letras do Linux. A partir de 900 px, o limite é o mesmo. */
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   @media (max-width: 899px) and (min-height: 620px),
     (min-width: 356px) and (max-width: 899px) and (min-height: 600px),

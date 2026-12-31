@@ -68,7 +68,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **"Como funciona" em janela baixa e larga (R-09):** a partir de 1060 px de largura, os textos de duas etapas se cobriam, em português até cerca de 660 px de altura e em inglês até 676. Agora a letra deles acompanha a escala do desenho. Pedido da Lead em 2026-12-31, dentro do aceite da issue #168:
   - **Letra:** o texto desce de até 22 px para até 15 px, e o nome da etapa, na mesma proporção. A 1366 × 625, são 17,7 e 53 px. Ela só muda onde o vão entre a segunda etapa e a terceira ficaria pequeno, até perto de 690 px de altura.
   - **Última etapa:** o texto da Entrega para a 12 px ou mais da borda da tela. Antes, numa janela baixa, saía cortado à direita.
-  - **Onde ainda não cabe um vão de 12 px entre os textos,** a seção não rola e mostra as quatro etapas prontas. Só acontece abaixo de 590 px de altura.
+  - **Onde ainda não cabe um vão de 12 px entre os textos,** como com as letras espaçadas por quem lê, ou com menos de 590 px de altura a partir de 900 px de largura, a seção não rola e mostra as quatro etapas prontas.
 - **"Como funciona" sem movimento:** a seção fica sem bot, como nas capturas da página, e não segue o caso geral do R-06. Decisão da Lead em 2026-12-27.
 - **Serviços e Dúvidas até 899 px:** cada item abre para baixo, no lugar, sem fechar os outros, e tocar no aberto o fecha. No protótipo, abrir um fechava o anterior, e a página andava. Pedido da pessoa em 2026-12-31 (#152). O que isso muda no desenho:
   - **Altura dos cartões de Serviços:** cada um tem a altura do próprio conteúdo, e não a do maior, e a seção cresce quando mais de um está aberto.

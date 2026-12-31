@@ -80,7 +80,9 @@ const ESQUERDAS = [180, 1250, 2180, 3240];
 /** Abaixo disso, a figura não se lê. */
 const MENOR_ESCALA = 0.26;
 /** Numa janela mais baixa que isso, o pé do desenho ficaria fora da tela. */
-const MENOR_JANELA = 520;
+const MENOR_JANELA_NO_CELULAR = 520;
+/** O mesmo limite em que o como-funciona.css reserva a altura da seção. */
+const MENOR_JANELA_NO_COMPUTADOR = 590;
 
 /** O menor vão, em pixels, de um texto até o da etapa seguinte ou até a borda da tela. */
 const MENOR_VAO = 12;
@@ -119,13 +121,14 @@ export function enquadrar(palco: Palco) {
   // Numa janela baixa, a última figura fica mais estreita que o texto dela, que pode usar a margem.
   const ultimaEtapa = Math.max(680 * escala, ultimo - lado + MENOR_VAO);
   const passo = celular ? 0 : Math.max(0, util - ultimaEtapa) / 3;
+  const menorJanela = celular ? MENOR_JANELA_NO_CELULAR : MENOR_JANELA_NO_COMPUTADOR;
   return {
     escala,
     /** Do alto da tela ao chão da linha. */
     chao: celular ? chaoMaisBaixo - 0.4 * folga : chaoMaisBaixo,
     /** Quanto o desenho anda para o lado, em pixels, com cada etapa pronta. */
     camera: ESQUERDAS.map((x, i) => lado + passo * i - x * escala),
-    cabe: escala >= MENOR_ESCALA && visivel >= MENOR_JANELA,
+    cabe: escala >= MENOR_ESCALA && visivel >= menorJanela,
   };
 }
 

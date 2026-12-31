@@ -260,10 +260,10 @@ for (const { caminho, textos } of PAGINAS) {
     await abrirRolando(page, caminho);
     // Nestas larguras, o desenho divide a tela baixa com a linha.
     for (const [width, height] of [
-      [900, 520],
+      [900, 590],
       [900, 600],
-      [1024, 520],
-      [1059, 520],
+      [1024, 590],
+      [1059, 590],
       [1059, 680],
     ] as const) {
       await page.setViewportSize({ width, height });
@@ -678,7 +678,7 @@ for (const [width, height] of [
   });
 }
 
-test('R-15: onde os textos das etapas ficariam juntos, a seção já sai do build com a altura de parada', async ({
+test('R-15: numa janela de computador baixa demais, a seção já sai do build com a altura de parada', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1059, height: 540 });

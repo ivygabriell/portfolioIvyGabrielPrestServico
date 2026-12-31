@@ -174,6 +174,8 @@ const CELULAR = {
   bot: 42,
 };
 
+const COM_590 = { ...COMPUTADOR, visivel: 590 };
+
 it('R-09: no computador, o chão fica logo acima dos textos e da linha de quem já tem algo', () => {
   const { chao, escala } = enquadrar(COMPUTADOR);
   // Os 696 px do alto da linha menos o vão (26) e os textos (22 + 130).
@@ -235,8 +237,10 @@ it.each([
     medidas: { ...COMPUTADOR, altura: 580, visivel: 400 },
     cabe: false,
   },
-  { nome: 'com 520 px à vista', medidas: { ...COMPUTADOR, visivel: 520 }, cabe: true },
-  { nome: 'com 519 px à vista', medidas: { ...COMPUTADOR, visivel: 519 }, cabe: false },
+  { nome: 'no computador, com 590 px à vista', medidas: COM_590, cabe: true },
+  { nome: 'no computador, com 589 px à vista', medidas: { ...COM_590, visivel: 589 }, cabe: false },
+  { nome: 'no celular, com 520 px à vista', medidas: { ...CELULAR, visivel: 520 }, cabe: true },
+  { nome: 'no celular, com 519 px à vista', medidas: { ...CELULAR, visivel: 519 }, cabe: false },
   // A escala é (474 - textos) / 540: 0,2611 e 0,2593, dos dois lados de 0,26.
   { nome: 'na menor escala', medidas: { ...COMPUTADOR, textos: 333 }, cabe: true },
   { nome: 'logo abaixo da menor escala', medidas: { ...COMPUTADOR, textos: 334 }, cabe: false },
