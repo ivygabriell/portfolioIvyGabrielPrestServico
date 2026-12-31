@@ -103,8 +103,12 @@ Provada em [tema.spec.ts](../../../../../tests/tela/tema.spec.ts).
 | ---------------------------------------- | ------------- |
 | Pelo endereço do site                    | Sim           |
 | Por um link direto, como `/#duvidas`     | Não           |
+| Recarregando, em qualquer ponto          | Sim           |
+| Voltando ou avançando no histórico       | Não           |
 | Trocando de idioma                       | Não           |
 | Com movimento reduzido ou sem JavaScript | Não           |
+
+Quem recarrega recomeça do topo, e a seção sai do endereço, também com a rede lenta. Quem volta ou avança no histórico fica no lugar em que estava.
 
 Provada em [abertura.spec.ts](../../../../../tests/tela/abertura.spec.ts).
 
