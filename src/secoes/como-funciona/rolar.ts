@@ -106,16 +106,19 @@ export function prenderNaRolagem(secao: HTMLElement, naoCabeMais: () => void) {
       pronto: pronto.offsetTop,
       bot: bot.offsetWidth,
     };
+    const desenharEm = (escala: number) => palco.style.setProperty('--k', escala.toFixed(4));
     // A letra e a largura dos textos seguem a escala, e a altura deles muda a escala: acerta em voltas.
-    let novo = enquadrar({ ...medidas, textos: 0, ultimo: 0 });
-    let desenhada = '';
-    for (let volta = 0; volta < VOLTAS && novo.escala.toFixed(4) !== desenhada; volta += 1) {
-      desenhada = novo.escala.toFixed(4);
-      palco.style.setProperty('--k', desenhada);
-      const textos = Math.max(...itens.map((item) => item.offsetHeight));
-      novo = enquadrar({ ...medidas, textos, ultimo: maiorTexto(ultima) });
+    let { escala } = enquadrar({ ...medidas, textos: 0, ultimo: 0 });
+    let textos = 0;
+    for (let volta = 0; volta < VOLTAS; volta += 1) {
+      desenharEm(escala);
+      textos = Math.max(...itens.map((item) => item.offsetHeight));
+      const seguinte = enquadrar({ ...medidas, textos, ultimo: 0 }).escala;
+      if (seguinte === escala) break;
+      escala = seguinte;
     }
-    palco.style.setProperty('--k', novo.escala.toFixed(4));
+    desenharEm(escala);
+    const novo = enquadrar({ ...medidas, textos, ultimo: maiorTexto(ultima) });
     palco.style.setProperty('--chao', `${novo.chao.toFixed(1)}px`);
     const cabe = novo.cabe && separados(itens.map(maiorTexto), novo.escala);
     return { ...novo, cabe, largura: medidas.largura, altura: medidas.altura };
