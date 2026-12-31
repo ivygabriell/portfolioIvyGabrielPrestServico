@@ -109,15 +109,15 @@
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "e26266221782",
         "src/secoes/movimentos.ts": "a51b61929fa9",
-        "src/som/LEIA.md": "fd7cefb4274b",
+        "src/som/LEIA.md": "6dbdccc7be94",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
         "src/som/instrumentos.ts": "8dde8a706e9c",
-        "src/som/ouvinte.ts": "f37e8a64496d",
-        "src/som/tocador.ts": "0413a85f9e7d",
+        "src/som/ouvinte.ts": "571aa3ff5bef",
+        "src/som/tocador.ts": "4edd45f86782",
         "src/som/trechos.ts": "a30e346249f6"
       },
-      "text": "76f972f6753c"
+      "text": "6dda190686a1"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -186,7 +186,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "1dfe526f7bd9",
+        "processo/requisitos.md": "06e515e042b8",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -276,8 +276,7 @@
         "src/textos/pt.ts": "be1a7ea4c757",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "3d85ec45026c",
-      "note": "a espera e a pausa no aperto foram para o movimento comum; o que R-10, R-12, R-13 e R-21 prometem não mudou"
+      "text": "5924e633a446"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

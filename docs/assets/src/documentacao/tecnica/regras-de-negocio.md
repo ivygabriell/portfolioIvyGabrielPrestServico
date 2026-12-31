@@ -116,15 +116,16 @@ Provada em [movimento.spec.ts](../../../../../tests/tela/movimento.spec.ts) e [d
 
 ### R-22 · Som só em resposta a um toque
 
-Um clique, um toque ou uma tecla faz um som, um por vez e de até 0,6 segundo. Rolar, passar o mouse e as cenas são mudos. Um botão desliga tudo, até a página fechar. Nenhuma informação existe só no som.
+Um clique, um toque ou uma tecla faz um som, um por vez e de até 0,6 segundo. Rolar, passar o mouse e as cenas são mudos. Um botão desliga tudo, até a página fechar. Nenhuma informação existe só no som. No celular, a música de outro aplicativo continua, e o silencioso do iPhone cala o site.
 
 | Ação                                | Som                     |
 | ----------------------------------- | ----------------------- |
 | Escolher "Automação" no topo        | A nota da segunda opção |
 | Escolher de novo a opção já marcada | O toque curto           |
 | Rolar a página inteira              | Nenhum                  |
+| Tocar com o áudio interrompido      | Nenhum; o seguinte sai  |
 
-Provada em [som.spec.ts](../../../../../tests/tela/som.spec.ts) e [ouvinte.test.ts](../../../../../src/som/ouvinte.test.ts).
+Provada em [som.spec.ts](../../../../../tests/tela/som.spec.ts), [ouvinte.test.ts](../../../../../src/som/ouvinte.test.ts) e [iphone.test.ts](../../../../../src/som/iphone.test.ts).
 
 ## As seções
 
