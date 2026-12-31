@@ -40,17 +40,27 @@ function quandoSair(secao: Element, sair: () => void) {
 }
 
 /**
- * Avisa quando a seção pode passar a rolar, ou deve voltar às etapas prontas. A janela é um elemento
- * da altura da tela com a barra do navegador à vista: a barra que some no meio da rolagem não conta.
- * A volta desliga.
+ * Entrega o que prende a seção à rolagem quando ela pode rolar, e nada quando deve voltar às etapas
+ * prontas. A janela é um elemento da altura da tela com a barra do navegador à vista: a barra que some
+ * no meio da rolagem não conta. A volta desliga.
  */
-export function acompanharPermissao(secao: HTMLElement, avisar: (pode: boolean) => void) {
+export function acompanharPermissao(
+  secao: HTMLElement,
+  avisar: (prender: typeof prenderNaRolagem | undefined) => void,
+) {
   const janela = achar(secao, '.como-janela');
   const fim = new AbortController();
   const { signal } = fim;
   const permitido = matchMedia(PERMITIDO);
   const tamanho = () => `${innerWidth} ${janela.clientHeight}`;
   let ultimo: string;
+  // O tamanho em que faltou espaço pode não ter tido aviso da janela: sem anotá-lo aqui, a volta ao
+  // tamanho de antes não pareceria mudança.
+  const prender: typeof prenderNaRolagem = (parte, naoCabeMais) =>
+    prenderNaRolagem(parte, () => {
+      ultimo = tamanho();
+      naoCabeMais();
+    });
   function conferir() {
     ultimo = tamanho();
     // O WebKit às vezes roda o script antes de o CSS chegar, e a janela ainda não tem altura. Decidir
@@ -61,7 +71,7 @@ export function acompanharPermissao(secao: HTMLElement, avisar: (pode: boolean) 
     if (pode && secao.hasAttribute('data-rolando')) return;
     // Parada, ela não guarda a altura de quando rola, nem se o movimento for liberado depois.
     if (!pode) secao.toggleAttribute('data-decidida', true);
-    avisar(pode);
+    avisar(pode ? prender : undefined);
   }
   // A janela que cresceu pode voltar a ter espaço.
   const mudou = () => {

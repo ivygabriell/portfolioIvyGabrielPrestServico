@@ -254,6 +254,16 @@ it('R-14: a janela que encolhe e volta enquanto a seção liga deixa a seção r
   expect(rolando()).toBe(true);
 });
 
+it('R-14: a janela que encolhe sem aviso e depois avisa que voltou deixa a seção rolando', async () => {
+  await montar();
+  alturaDaTela = 400;
+  await act(async () => avisarMedida());
+  expect(rolando()).toBe(false);
+  alturaDaTela = 800;
+  await act(async () => dispatchEvent(new Event('resize')));
+  expect(rolando()).toBe(true);
+});
+
 it('R-09: se o script roda antes de o CSS chegar, a seção liga quando ele chega', async () => {
   // Sem o CSS, a janela não tem altura. No WebKit acontece, uma vez ou outra.
   alturaDaTela = 0;

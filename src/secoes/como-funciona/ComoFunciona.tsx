@@ -29,10 +29,8 @@ export function ComoFunciona({ textos }: { textos: Textos }) {
     // Na hora, e não quando o React puder: a janela que mudasse nesse meio-tempo deixaria a seção
     // parada, porque a medida seria de um tamanho, e a decisão, de outro.
     // https://react.dev/reference/react-dom/flushSync#flushing-updates-for-third-party-integrations
-    return quandoChegar(({ acompanharComo, prenderComo }) =>
-      acompanharComo(secao, (pode) =>
-        flushSync(() => setPrender(() => (pode ? prenderComo : undefined))),
-      ),
+    return quandoChegar(({ acompanharComo }) =>
+      acompanharComo(secao, (oQuePrende) => flushSync(() => setPrender(() => oQuePrende))),
     );
   }, []);
   useEffect(() => {

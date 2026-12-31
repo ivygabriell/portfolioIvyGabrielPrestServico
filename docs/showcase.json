@@ -111,7 +111,7 @@
         "src/navegador.en.tsx": "09276fa892f5",
         "src/navegador.pt.tsx": "7ca0d260d8eb",
         "src/navegador.tsx": "fc4d94fc7b7f",
-        "src/secoes/movimentos.ts": "a51b61929fa9",
+        "src/secoes/movimentos.ts": "bee9a22584f9",
         "src/som/LEIA.md": "928380d958bd",
         "src/som/fita.ts": "3bc0577bd2f0",
         "src/som/index.ts": "c181f58b73dc",
@@ -122,7 +122,7 @@
         "src/som/trechos.ts": "a30e346249f6"
       },
       "text": "cef5e3eab708",
-      "note": "o som no silencioso ficou só onde há toque, e o README já diz que é no iPhone"
+      "note": "o movimentos.ts só deixou de exportar um nome; a ordem dos passos é a mesma"
     },
     {
       "doc": "README.md#tecnologias-e-conceitos",
@@ -220,7 +220,7 @@
         "src/secoes/chamada-final/en.ts": "4910672af95c",
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
-        "src/secoes/como-funciona/ComoFunciona.tsx": "4e066ec3cce8",
+        "src/secoes/como-funciona/ComoFunciona.tsx": "d61143c98a14",
         "src/secoes/como-funciona/como-funciona.css": "0f7562608f2d",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
         "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
@@ -229,7 +229,7 @@
         "src/secoes/como-funciona/linha.ts": "12f4afbc4a17",
         "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
-        "src/secoes/como-funciona/rolar.ts": "b9cc8af75b92",
+        "src/secoes/como-funciona/rolar.ts": "2d7a7f4d591f",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
         "src/secoes/duvidas/Duvidas.tsx": "d7b04712604d",
         "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
@@ -242,7 +242,7 @@
         "src/secoes/ia/ia.css": "6f65acb79e2d",
         "src/secoes/ia/percurso.ts": "9eecfe138983",
         "src/secoes/ia/pt.ts": "958209a03d5e",
-        "src/secoes/movimentos.ts": "a51b61929fa9",
+        "src/secoes/movimentos.ts": "bee9a22584f9",
         "src/secoes/secao.css": "ff806761f90b",
         "src/secoes/segurar.ts": "83b67537571e",
         "src/secoes/servicos/Servicos.tsx": "59b2dc18563f",
@@ -284,7 +284,7 @@
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
       "text": "4828e1609dd5",
-      "note": "Como funciona aplica na hora a troca entre rolar e ficar parada; nenhuma regra descrita mudou"
+      "note": "Como funciona aplica na hora a troca entre rolar e ficar parada, e anota o tamanho em que faltou espaço; nenhuma regra descrita mudou"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
