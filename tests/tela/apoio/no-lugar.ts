@@ -6,18 +6,20 @@ export const PARADO = { pagina: 0, titulo: 0, texto: 0, lado: 0, acima: 0 };
 
 /** A distância do título ao alto da tela, como a de um polegar no meio dela. */
 const NO_MEIO = 420;
+/** O título cortado pelo alto da tela: ali o Firefox segura a página por outra parte. */
+export const CORTADO = -10;
 
 /**
- * Põe o título no meio da tela, toca nele e mede, a cada quadro até a seção parar, quanto andaram a
+ * Põe o título no meio da tela, ou a outra distância do alto, toca nele e mede, a cada quadro até a seção parar, quanto andaram a
  * página, ele, o texto dele e os títulos acima dele. Devolve o maior desvio de cada um, em pixels inteiros: menos de um
  * pixel é arredondamento.
  *
  * A demora ocupa o aparelho depois do toque, antes do primeiro quadro. A seção parou quando fica dez
  * quadros sem se animar: a transição começa um pouco depois do toque.
  */
-export const tocarEMedir = (titulo: Locator, demora = 0) =>
+export const tocarEMedir = (titulo: Locator, demora = 0, distancia = NO_MEIO) =>
   titulo.evaluate(
-    async (botao: HTMLButtonElement, { NO_MEIO, demora }) => {
+    async (botao: HTMLButtonElement, { distancia, demora }) => {
       const quadro = () => new Promise((pronto) => requestAnimationFrame(pronto));
       const secao = botao.closest('section');
       if (!secao) throw new Error('o título não está numa seção');
@@ -26,7 +28,7 @@ export const tocarEMedir = (titulo: Locator, demora = 0) =>
         animacao instanceof CSSTransition &&
         /grid|padding|height/.test(animacao.transitionProperty);
 
-      scrollBy({ top: botao.getBoundingClientRect().top - NO_MEIO, behavior: 'instant' });
+      scrollBy({ top: botao.getBoundingClientRect().top - distancia, behavior: 'instant' });
       // Enquanto entra, o bloco ainda está abaixo do lugar dele.
       const entrando = () =>
         [...secao.querySelectorAll('li')].some((bloco) => bloco.getAnimations().length > 0);
@@ -71,5 +73,5 @@ export const tocarEMedir = (titulo: Locator, demora = 0) =>
         acima: Math.floor(desvios.acima),
       };
     },
-    { NO_MEIO, demora },
+    { distancia, demora },
   );

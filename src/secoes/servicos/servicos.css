@@ -313,6 +313,13 @@
     padding: 0 16px;
   }
 }
+/* A pausa cabe ao lado da ação em qualquer fonte: se ela descesse, o cartão cresceria 52 px quando a
+   fonte chega. */
+@media (max-width: 339px) {
+  .servicos-acoes .botao {
+    padding: 0 10px;
+  }
+}
 /* Claro também no tema escuro, como as telas. */
 .servicos-acoes .botao {
   background: #fbf7f0;

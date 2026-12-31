@@ -5,7 +5,7 @@ import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { esperarMarca } from './apoio/marca';
 import { tab } from './apoio/menu';
-import { PARADO, tocarEMedir } from './apoio/no-lugar';
+import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { pararRelogio, rolarAte } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -372,6 +372,28 @@ for (const { width, height } of [
         await expect(perguntas(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
         await expect(perguntas(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
       });
+
+    test('R-12: a pergunta cortada pelo alto da tela abre sem mover a página', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto('/');
+      await esperarReact(page);
+      await esperarBot(page);
+      await chegarNaSecao(page);
+      expect(await tocarEMedir(perguntas(page).nth(3), 0, CORTADO)).toEqual(PARADO);
+      await expect(perguntas(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test('R-12: a pergunta cortada pelo alto da tela abre sem mover a página, com movimento reduzido', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await esperarReact(page);
+      await esperarBot(page);
+      await chegarNaSecao(page);
+      expect(await tocarEMedir(perguntas(page).nth(3), 0, CORTADO)).toEqual(PARADO);
+      await expect(perguntas(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+    });
 
     test('R-12: tocar na pergunta aberta a fecha, sem mover a página, nem o título, nem o que está acima', async ({
       page,

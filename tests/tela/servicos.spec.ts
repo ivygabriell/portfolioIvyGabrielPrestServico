@@ -4,7 +4,7 @@ import { en } from '../../src/textos/en';
 import { pt } from '../../src/textos/pt';
 import { violacoesDoAxe } from './apoio/axe';
 import { FOLGA } from './apoio/folga';
-import { PARADO, tocarEMedir } from './apoio/no-lugar';
+import { CORTADO, PARADO, tocarEMedir } from './apoio/no-lugar';
 import { esperarReact } from './apoio/react';
 import { esperarRolagem } from './apoio/relogio';
 import { expect, test } from './apoio/tela';
@@ -356,6 +356,29 @@ for (const { caminho, textos } of [
       });
     }
 
+    test('R-08, R-15: a 320 px, a pausa fica ao lado da ação nas três fontes, com folga', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(caminho);
+      const sobras = await page
+        .locator('#servico-1 .servicos-acoes')
+        .evaluate(async (acoes, FOLGA) => {
+          const [acao, pausa] = acoes.querySelectorAll<HTMLElement>('button, a');
+          if (!acao || !pausa) throw new Error('faltam a ação e a pausa');
+          const vao = parseFloat(getComputedStyle(acoes).columnGap);
+          const medir = async (fonte: string) => {
+            await document.fonts.load(`700 17px ${fonte}`);
+            acao.style.fontFamily = fonte;
+            return Math.floor(
+              acoes.clientWidth - vao - pausa.offsetWidth - acao.offsetWidth * (1 + FOLGA),
+            );
+          };
+          return [await medir('Figtree'), await medir('"Figtree reserva"'), await medir('Arial')];
+        }, FOLGA);
+      expect(Math.min(...sobras), `${sobras}`).toBeGreaterThanOrEqual(0);
+    });
+
     for (const { i, cor, colorScheme } of [
       { i: 1, cor: 'verde', colorScheme: 'light' },
       { i: 2, cor: 'mostarda', colorScheme: 'dark' },
@@ -418,6 +441,26 @@ for (const { width, height } of [
         await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
         await expect(frases(page).nth(0)).toHaveAttribute('aria-expanded', 'true');
       });
+
+    test('R-08: a frase cortada pelo alto da tela abre sem mover a página', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto('/');
+      await esperarMovimento(page);
+      await chegarNaSecao(page);
+      expect(await tocarEMedir(frases(page).nth(3), 0, CORTADO)).toEqual(NO_LUGAR);
+      await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test('R-08: a frase cortada pelo alto da tela abre sem mover a página, com movimento reduzido', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await esperarMovimento(page);
+      await chegarNaSecao(page);
+      expect(await tocarEMedir(frases(page).nth(3), 0, CORTADO)).toEqual(NO_LUGAR);
+      await expect(frases(page).nth(3)).toHaveAttribute('aria-expanded', 'true');
+    });
 
     test('R-08: tocar na frase aberta a fecha, sem mover a página, nem o título, nem o que está acima', async ({
       page,

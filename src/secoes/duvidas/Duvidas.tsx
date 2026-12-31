@@ -4,7 +4,7 @@ import { BotaoConversa } from '../../componentes/BotaoConversa';
 import { quandoChegar } from '../../movimento/depois';
 import { blocosEmSequencia } from '../../movimento/refs';
 import type { Textos } from '../../textos/tipos';
-import { useAbertas } from '../abertas';
+import { emLista, useAbertas } from '../abertas';
 import { Secao } from '../Secao';
 import { useSegurar } from '../segurar';
 import type { ligarBot, subirPalavras } from './movimento';
@@ -44,7 +44,7 @@ const idDaResposta = (i: number) => `duvida-${i + 1}`;
 /** Leva o bot à pergunta que a pessoa acabou de tocar e, se ela abriu, faz a resposta subir. */
 function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeof useAbertas>) {
   const quadro = useRef<HTMLDivElement>(null);
-  useSegurar(quadro, umPorVez);
+  const pagina = useSegurar(quadro, umPorVez);
   /** Só existe depois que o arquivo do movimento chega. */
   const movimento = useRef<{
     bot: ReturnType<typeof ligarBot>;
@@ -66,10 +66,11 @@ function useMovimento({ escolha, atual, umPorVez, estaAberta }: ReturnType<typeo
   useEffect(() => {
     if (anterior.current === escolha) return;
     anterior.current = escolha;
+    if (emLista()) pagina.current?.deixarParada();
     movimento.current?.bot.irParaAtual();
     const resposta = document.getElementById(idDaResposta(atual));
     if (resposta && abriu) return movimento.current?.subirPalavras(resposta);
-  }, [escolha, atual, abriu]);
+  }, [escolha, atual, abriu, pagina]);
 
   return quadro;
 }

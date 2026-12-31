@@ -57,6 +57,7 @@ O registro das telas aprovadas pela pessoa (decisões 015 e 023 do método). É 
 - **Serviços e Dúvidas até 899 px:** cada item abre para baixo, no lugar, sem fechar os outros, e tocar no aberto o fecha. No protótipo, abrir um fechava o anterior, e a página andava. Pedido da pessoa em 2026-12-31 (#152). O que isso muda no desenho:
   - **Altura dos cartões de Serviços:** cada um tem a altura do próprio conteúdo, e não a do maior, e a seção cresce quando mais de um está aberto.
   - **Espaço em Serviços:** o cartão tem 36 px embaixo, e não 22, para o bot caber na frase seguinte sem cobrir o botão de pausa. A frase aberta fica cerca de 2 px mais perto do alto do cartão, para não descer ao abrir. Ela ainda anda 20 px para a direita, para dentro do cartão, como no protótipo.
+  - **"Vamos começar" em Serviços, abaixo de 340 px:** tem 10 px de cada lado, e não 16, para a pausa ficar sempre ao lado dele. Com a altura própria do cartão, a pausa que descia uma linha empurrava a página quando a fonte chegava.
   - **O bot** fica no último item tocado, também se ele fechou. Em Serviços, em pé na frase; em Dúvidas, no lugar do desenho da pergunta fechada.
 - **Dúvidas, altura dos blocos:** o bloco cresce se o texto não couber; no protótipo, a altura é fixa e o texto podia ser cortado.
 - **"Ver de novo", em Sob medida:** no protótipo, o botão só repete a cena, e no celular ela podia tocar fora da tela. No site, se o desenho não está inteiro à vista, a página rola só o necessário até ele antes de a cena começar. Ajuste aprovado pela Lead em 2026-12-29.

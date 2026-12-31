@@ -15,9 +15,17 @@ const mudaOLugar = (animacao: Animation) =>
 function segurarItem(lista: HTMLElement) {
   const fim = new AbortController();
   const { signal } = fim;
+  const raiz = document.documentElement;
   let pedido = 0;
+  let espera = 0;
   /** Se a pessoa estava dentro da seção na última vez em que os itens estavam em lista. */
   let dentro = false;
+
+  const mexendo = () => lista.getAnimations({ subtree: true }).some(mudaOLugar);
+  const devolverAncora = () => {
+    cancelAnimationFrame(espera);
+    raiz.style.removeProperty('overflow-anchor');
+  };
 
   // Um laço só dele, e só durante a troca: o dos bots chega depois.
   function acompanhar(precisaAndar: (alto: number) => boolean) {
@@ -25,9 +33,7 @@ function segurarItem(lista: HTMLElement) {
     const { top } = titulo.getBoundingClientRect();
     if (precisaAndar(top)) scrollBy({ top: top - FOLGA, behavior: 'instant' });
     // Vai até os itens pararem, e não por um tempo fixo: num aparelho lento, a troca começa tarde.
-    pedido = lista.getAnimations({ subtree: true }).some(mudaOLugar)
-      ? requestAnimationFrame(() => acompanhar(precisaAndar))
-      : 0;
+    pedido = mexendo() ? requestAnimationFrame(() => acompanhar(precisaAndar)) : 0;
   }
   const soltar = () => cancelAnimationFrame(pedido);
 
@@ -60,6 +66,21 @@ function segurarItem(lista: HTMLElement) {
       soltar();
       acompanhar((alto) => alto < FOLGA);
     },
+    /**
+     * O item abre para baixo, e nada anda. Só falta o navegador não compensar: com o título cortado pelo
+     * alto da tela, o Firefox segura a página por uma parte que a abertura desloca.
+     */
+    deixarParada() {
+      devolverAncora();
+      raiz.style.setProperty('overflow-anchor', 'none');
+      const esperar = () => {
+        // O último passo precisa estar medido antes de o navegador voltar a segurar.
+        lista.getBoundingClientRect();
+        if (mexendo()) espera = requestAnimationFrame(esperar);
+        else devolverAncora();
+      };
+      espera = requestAnimationFrame(esperar);
+    },
     /** Só um item ficou aberto: quem estava na seção vai para ele. */
     ficarComUm() {
       salvarFoco();
@@ -70,6 +91,7 @@ function segurarItem(lista: HTMLElement) {
     },
     desligar() {
       soltar();
+      devolverAncora();
       fim.abort();
     },
   };

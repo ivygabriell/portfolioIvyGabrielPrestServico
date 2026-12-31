@@ -52,8 +52,8 @@ function useMovimento({ escolha, umPorVez }: ReturnType<typeof useAbertas>) {
   useEffect(() => {
     if (anterior.current === escolha) return;
     anterior.current = escolha;
-    // Na lista, nada fecha acima da frase, e ela não sai do lugar.
-    if (!emLista()) pagina.current?.segurar();
+    if (emLista()) pagina.current?.deixarParada();
+    else pagina.current?.segurar();
     return movimento.current?.chegar();
   }, [escolha, pagina]);
 

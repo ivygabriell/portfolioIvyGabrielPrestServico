@@ -19,14 +19,20 @@ let altoDoTitulo: number;
 function Lista() {
   const { atual, umPorVez, estaAberta, tocar } = useAbertas();
   const lista = useRef<HTMLUListElement>(null);
-  useSegurar(lista, umPorVez);
+  const pagina = useSegurar(lista, umPorVez);
   return (
     <section>
       <ul ref={lista}>
         {[0, 1, 2].map((i) => (
           <li key={i} data-atual={i === atual || undefined}>
             <h3>
-              <button aria-expanded={estaAberta(i)} onClick={() => tocar(i)}>
+              <button
+                aria-expanded={estaAberta(i)}
+                onClick={() => {
+                  tocar(i);
+                  pagina.current?.deixarParada();
+                }}
+              >
                 Título {i}
               </button>
             </h3>
@@ -124,6 +130,19 @@ it('R-08, R-12: quem gira de novo, já fora da seção, fica onde está', async 
   rolagens = [];
   await girar(false);
   expect(rolagens).toEqual([]);
+});
+
+it('R-08, R-12: na lista, o navegador não segura a página por conta própria enquanto o item abre', async () => {
+  const { style } = document.documentElement;
+  await andar(17);
+  expect(style.getPropertyValue('overflow-anchor')).toBe('');
+  trocando = 'grid-template-rows';
+  await act(async () => titulo(2)?.click());
+  await andar(500);
+  expect(style.getPropertyValue('overflow-anchor')).toBe('none');
+  trocando = undefined;
+  await andar(17);
+  expect(style.getPropertyValue('overflow-anchor')).toBe('');
 });
 
 it('R-14: o foco num item que fecha vai para o título dele', async () => {

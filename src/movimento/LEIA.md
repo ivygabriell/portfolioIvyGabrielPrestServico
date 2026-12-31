@@ -64,7 +64,7 @@ Os `ref` da tabela vêm do `refs.ts`.
 - Os blocos são os que existem ao montar. Um grupo que muda os filhos depois não anima os novos.
 - Para um aparelho entrar em sequência, o bloco é o elemento em volta do `<Aparelho>`, nunca uma parte de dentro da tela. A espera do bloco é passageira: para trocar de tela, vale a receita de `src/aparelhos/LEIA.md`, sem `opacity`.
 - O `ref` já é a função. Quem também precisa do elemento o pega por outro caminho, como o elemento de fora.
-- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`. A exceção é o `src/secoes/segurar.ts`, de Serviços e Dúvidas, que só age a partir de 900 px ou quando a tela passa a ter essa largura: ele fica na abertura, antes de o laço dos bots da seção chegar, e só pede quadros durante a troca, até ela parar. Em Serviços, nenhum item muda de tamanho, e um `ResizeObserver` não avisaria.
+- Não crie outro `requestAnimationFrame`: o que precisa de um passo por quadro usa o `movimento` do `animarBots`. A exceção é o `src/secoes/segurar.ts`, de Serviços e Dúvidas, que segura a página no toque e quando o tablet gira: ele fica na abertura, antes de o laço dos bots da seção chegar, e só pede quadros durante a troca, até ela parar. Em Serviços, nenhum item muda de tamanho, e um `ResizeObserver` não avisaria.
 
 ## Nos testes
 
