@@ -220,15 +220,15 @@
         "src/secoes/chamada-final/placa.ts": "de64168a7bc2",
         "src/secoes/chamada-final/pt.ts": "712df0b97c06",
         "src/secoes/como-funciona/ComoFunciona.tsx": "78c8729bc7e3",
-        "src/secoes/como-funciona/como-funciona.css": "e7531de62fd9",
+        "src/secoes/como-funciona/como-funciona.css": "f5d1441f4d02",
         "src/secoes/como-funciona/desenhos.ts": "e008f0611fe5",
-        "src/secoes/como-funciona/en.ts": "d871bbe2f42b",
+        "src/secoes/como-funciona/en.ts": "1129e93f4fd3",
         "src/secoes/como-funciona/figuras.textos.ts": "d2b63743bf86",
         "src/secoes/como-funciona/figuras.tsx": "93685aa6ebf7",
-        "src/secoes/como-funciona/linha.ts": "32d853714bc1",
+        "src/secoes/como-funciona/linha.ts": "231aa82fae48",
         "src/secoes/como-funciona/pagina.ts": "843fd65c734b",
-        "src/secoes/como-funciona/pt.ts": "b2527cfe7b17",
-        "src/secoes/como-funciona/rolar.ts": "183c7b774253",
+        "src/secoes/como-funciona/pt.ts": "d888998545fc",
+        "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
         "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
         "src/secoes/duvidas/duvidas.css": "32da27e47ada",
@@ -283,8 +283,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "cef7d03c771b",
-      "note": "o critério do R-18 passou a dizer as partes que o teste confere; a regra é a mesma (#151)"
+      "text": "69d64f90169d"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",

@@ -10,6 +10,7 @@ export const como = {
   ],
   pronto: {
     pergunta: 'Já tem algo pronto ou pela metade?',
-    resposta: 'Começo analisando o que dá para aproveitar.',
+    resposta:
+      'Começo analisando o que dá para aproveitar. Posso te ajudar a melhorar ou finalizar isso.',
   },
 } as const;
