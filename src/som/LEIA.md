@@ -43,5 +43,4 @@ Clicados na ordem, eles fazem a primeira nota de `etapa`, o toque curto, a terce
 - Em troca, a música de outro aplicativo pode parar no primeiro toque. Carregar a página, encostar e rolar não pedem o tipo. Não o peça fora de um gesto.
 - Quem desliga o som ou esconde a aba devolve o tipo a `auto`, e o áudio pausa. O `auto` vem antes da pausa: com um tipo escolhido, [o WebKit segura a sessão](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/MediaSessionManagerInterface.cpp) mesmo com o áudio pausado. Ao desligar, a pausa espera 2 segundos, para o som de desligar sair inteiro.
 - A música pode voltar, mas não sozinha em todo aplicativo: isso é do iPhone e do aplicativo dela.
-- Não feche o microfone em `Permissions-Policy`, no `public/_headers`: [o WebKit passaria a ignorar o tipo](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/audiosession/DOMAudioSession.cpp), sem erro, e o silencioso voltaria a calar o site.
 - O áudio de mentira que imita o iPhone está em `iphone.test.ts`. Ele não substitui ouvir num aparelho de verdade.

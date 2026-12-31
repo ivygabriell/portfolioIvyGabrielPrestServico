@@ -231,8 +231,7 @@ test.describe('com o dedo', { tag: SAIDA_DE_AUDIO }, () => {
     expect((await audio(page)).abertos).toBe(1);
   });
 
-  // Decisão da pessoa em 2026-12-31. O WebKit ignora o pedido, sem erro, se um cabeçalho da página
-  // fechar o microfone. Só ele tem a sessão de áudio.
+  // Decisão da pessoa em 2026-12-31. Destes navegadores, só o WebKit tem a sessão de áudio.
   test('R-22: o toque pede o volume de mídia, e desligar o som o devolve', async ({ page }) => {
     const tipo = () => page.evaluate(() => navigator.audioSession?.type);
     await page.goto('/');
