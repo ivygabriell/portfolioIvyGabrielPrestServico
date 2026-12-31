@@ -40,13 +40,12 @@
       "covers": ["src/secoes/topo/**", "src/secoes/servicos/**"],
       "media": ["docs/assets/src/demonstracao.mjs", "docs/assets/src/gerar.mjs"],
       "seen": {
-        "src/secoes/servicos/Servicos.tsx": "a2abd8fca754",
+        "src/secoes/servicos/Servicos.tsx": "59b2dc18563f",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "86db6dfc9bb6",
+        "src/secoes/servicos/servicos.css": "e573676f2b08",
         "src/secoes/topo/Topo.tsx": "2ef813696b21",
         "src/secoes/topo/en.ts": "52a6b49c6cb8",
         "src/secoes/topo/passagem.ts": "b45e4d3551fe",
@@ -55,7 +54,7 @@
         "src/secoes/topo/trocar-palavra.ts": "0d93acb67fbb"
       },
       "text": "84bdc7e5bfba",
-      "note": "o texto continua certo; as imagens do topo, com a etiqueta nova e sem a linha do botão, são geradas antes de o PR sair do rascunho (#154)"
+      "note": "o texto e o GIF mostram Serviços a 1280 px, onde a seção continua igual; o que muda é até 899 px e quando o tablet gira"
     },
     {
       "doc": "README.md#as-peças",
@@ -194,7 +193,7 @@
       ],
       "media": ["docs/assets/src/gerar.mjs"],
       "seen": {
-        "processo/requisitos.md": "255dcc76b40c",
+        "processo/requisitos.md": "6f5b33a35eed",
         "src/componentes/Bot.tsx": "84e79ed7e1d1",
         "src/componentes/BotaoConversa.tsx": "5f526bece872",
         "src/componentes/bot.css": "4f8611bd2a5c",
@@ -214,6 +213,7 @@
         "src/layout/secao-atual.ts": "887754368bf7",
         "src/layout/tema.ts": "e415c8a0336c",
         "src/secoes/Secao.tsx": "dee418aceced",
+        "src/secoes/abertas.ts": "0fad2fc0e0c3",
         "src/secoes/chamada-final/ChamadaFinal.tsx": "97996544d5cf",
         "src/secoes/chamada-final/chamada-final.css": "28de728cf9b0",
         "src/secoes/chamada-final/en.ts": "4910672af95c",
@@ -230,12 +230,11 @@
         "src/secoes/como-funciona/pt.ts": "d888998545fc",
         "src/secoes/como-funciona/rolar.ts": "c225b625b9f0",
         "src/secoes/como-funciona/segurar.ts": "21d700819663",
-        "src/secoes/duvidas/Duvidas.tsx": "b1f121747a94",
-        "src/secoes/duvidas/duvidas.css": "32da27e47ada",
+        "src/secoes/duvidas/Duvidas.tsx": "d7b04712604d",
+        "src/secoes/duvidas/duvidas.css": "0167d03b60d0",
         "src/secoes/duvidas/en.ts": "3b287b2f55c6",
-        "src/secoes/duvidas/movimento.ts": "48f470784606",
+        "src/secoes/duvidas/movimento.ts": "0d64e7b51349",
         "src/secoes/duvidas/pt.ts": "5c4c38cd3189",
-        "src/secoes/duvidas/segurar.ts": "67e25605eabb",
         "src/secoes/ia/Ia.tsx": "1f2f31ac8b57",
         "src/secoes/ia/cena.ts": "b0cca7d9e313",
         "src/secoes/ia/en.ts": "e1d5bddea39f",
@@ -244,13 +243,13 @@
         "src/secoes/ia/pt.ts": "958209a03d5e",
         "src/secoes/movimentos.ts": "a51b61929fa9",
         "src/secoes/secao.css": "ff806761f90b",
-        "src/secoes/servicos/Servicos.tsx": "a2abd8fca754",
+        "src/secoes/segurar.ts": "83b67537571e",
+        "src/secoes/servicos/Servicos.tsx": "59b2dc18563f",
         "src/secoes/servicos/en.ts": "afbb126e8cf6",
         "src/secoes/servicos/fluxos.ts": "499404dddd07",
-        "src/secoes/servicos/movimento.ts": "5c9c1baaceec",
+        "src/secoes/servicos/movimento.ts": "b45f1bc32fb0",
         "src/secoes/servicos/pt.ts": "c696a3b4d94f",
-        "src/secoes/servicos/segurar.ts": "bc86ef1af373",
-        "src/secoes/servicos/servicos.css": "86db6dfc9bb6",
+        "src/secoes/servicos/servicos.css": "e573676f2b08",
         "src/secoes/sob-medida/Planta.tsx": "815c328f3767",
         "src/secoes/sob-medida/SobMedida.tsx": "506f3cc46ad9",
         "src/secoes/sob-medida/cena.ts": "55528aeedbed",
@@ -283,7 +282,7 @@
         "src/textos/pt.ts": "15172e4cfd18",
         "src/textos/tipos.ts": "bc87bc1c1af9"
       },
-      "text": "5622b9dca82d"
+      "text": "0d51d383b1a7"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/arquitetura.md",
@@ -368,7 +367,7 @@
         "src/fotos/fotos.css": "6e9f44705d34",
         "src/fotos/fotos.tsx": "8fc83831a260",
         "src/fotos/medidas.mjs": "40211d6dc24d",
-        "src/movimento/LEIA.md": "e68727846f3b",
+        "src/movimento/LEIA.md": "0fa3238534ce",
         "src/movimento/aperto.ts": "c717c61624b2",
         "src/movimento/bots.ts": "42eb4d44f190",
         "src/movimento/calma.ts": "34e1e430aa61",
@@ -381,7 +380,8 @@
         "src/movimento/quando-parar.ts": "5dea428215c0",
         "src/movimento/refs.ts": "da24cc0e45a0"
       },
-      "text": "941066e00e94"
+      "text": "941066e00e94",
+      "note": "no contrato do movimento, só mudou a frase sobre o segurar.ts, que a arquitetura não cita"
     },
     {
       "doc": "docs/assets/src/documentacao/tecnica/decisoes.md",
