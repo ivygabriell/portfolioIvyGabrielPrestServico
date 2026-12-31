@@ -126,6 +126,13 @@
     width: 17.6em;
   }
 }
+/* Com as letras espaçadas por quem lê, os textos crescem, e o desenho encolhe: cada um para 8 px antes
+   da etapa seguinte. Os 930 são a menor distância entre duas etapas, a da segunda à terceira. */
+@media screen and (min-width: 900px) and (min-height: 681px) {
+  [data-rolando] .como-etapas li p {
+    max-width: calc(930px * var(--k) - 8px);
+  }
+}
 /* Numa tela baixa o desenho encolhe, e o texto mais largo entraria na etapa seguinte. */
 @media (max-width: 899px) and (max-height: 680px) {
   [data-rolando] .como-etapas li p {
@@ -181,6 +188,13 @@
 @media screen and (min-width: 481px) and (max-width: 510px) and (max-height: 680px) {
   [data-rolando] .como-pronto {
     max-width: 34.5em;
+  }
+}
+/* Aqui a linha ocupa duas linhas: com a letra menor, o desenho ainda cabe na tela baixa. */
+@media screen and (min-width: 900px) and (max-width: 1053px) and (max-height: 680px) {
+  [data-rolando] :is(.como-etapas p, .como-pronto) {
+    font-size: 15px;
+    line-height: 1.3;
   }
 }
 /* O bot só existe enquanto a rolagem desenha. */

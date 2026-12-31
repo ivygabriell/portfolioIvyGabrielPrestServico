@@ -37,6 +37,8 @@ const JANELAS_BAIXAS = [
   [559, 600],
   [899, 600],
   [900, 520],
+  [1053, 520],
+  [1054, 520],
   [1260, 520],
   [1261, 590],
   [1320, 590],
@@ -193,6 +195,25 @@ for (const { caminho, textos } of PAGINAS) {
       for (const passagem of [0.5, 1.5, 2.5]) {
         await irAte(page, passagem);
         expect(await cobertos(page), `passagem ${passagem}`).toEqual([]);
+      }
+    });
+
+  // Nestas larguras a linha ocupa duas linhas, e o desenho divide a tela com ela.
+  for (const [width, height] of [
+    [900, 520],
+    [900, 600],
+    [1024, 520],
+    [1053, 520],
+    [1053, 680],
+  ] as const)
+    test(`R-09: em ${caminho}, a ${width}x${height}, a linha em duas linhas não junta os textos das etapas`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await abrirRolando(page, caminho);
+      for (const etapa of [0, 1, 2, 3]) {
+        await irAte(page, etapa);
+        expect(await cobertos(page), `etapa ${etapa}`).toEqual([]);
       }
     });
 
